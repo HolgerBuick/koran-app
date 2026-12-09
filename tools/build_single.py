@@ -48,7 +48,7 @@ def repl(m):
 first = html.index('<script src="')
 html = html[:first] + "<script>\n" + safe_script(inline) + "\n</script>\n  " + html[first:]
 html, n = re.subn(r'<script src="([^"]+)"></script>', repl, html)
-assert n == 9, n
+assert n == html.count('<script>') - 1 and n >= 9, n
 assert 'src="js/' not in html and 'href="css/' not in html
 
 OUT.parent.mkdir(exist_ok=True)

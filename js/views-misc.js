@@ -3,7 +3,7 @@
   'use strict';
   const Q = window.Q, h = Q.h, D = Q.Data, S = Q.Store, ui = Q.ui, O = Q.Offline;
   const V = (Q.Views = Q.Views || {});
-  Q.VERSION = '1.0.1'; // bei Änderungen zusammen mit VERSION in sw.js erhöhen
+  Q.VERSION = '1.0.2'; // bei Änderungen zusammen mit VERSION in sw.js erhöhen
 
   const pad3 = (n) => String(n).padStart(3, '0');
   const rangeOf = (n) => { const [a, b] = D.surahRange(n); const o = []; for (let i = a; i < b; i++) o.push(i); return o; };
@@ -116,6 +116,10 @@
           h('div.stat', h('b', st.solid), h('small', 'Verse gefestigt')))));
       if (Q.canInstall()) body.appendChild(h('div.card.row', h('div.grow', h('b', 'Als App installieren'), h('p.muted', { style: { fontSize: '14px' } }, 'Startet wie eine normale App und funktioniert offline.')), h('button.btn.primary', { type: 'button', onclick: () => Q.install() }, Q.icon('download', 18), 'Installieren')));
       else if (Q.isIOS() && !Q.isStandalone()) body.appendChild(h('div.notice', Q.icon('info', 16), ' iPhone/iPad: Teilen-Symbol antippen → „Zum Home-Bildschirm“. Dann läuft die App wie eine normale App – auch ohne Internet.'));
+      body.appendChild(h('div.card.row',
+        h('div.grow', h('b', 'App teilen'), h('p.muted', { style: { fontSize: '14px' } }, 'Link und QR-Code für Familie und Freunde.')),
+        h('button.btn.primary', { type: 'button', onclick: () => Q.share() }, Q.icon('share', 18), 'Teilen'),
+        h('button.icon-btn', { type: 'button', 'aria-label': 'QR-Code und Link anzeigen', onclick: () => Q.share({ sheet: true }) }, Q.icon('qr', 22))));
       const nB = S.state.bookmarks.length, nN = Object.keys(S.notes).length;
       const stored = O.totalBytes();
       const item = (href, icon, title, sub) => h('a', { href }, Q.icon(icon, 22), h('div', title, sub ? h('small', sub) : null));
@@ -429,6 +433,7 @@
         h('div.ar', { lang: 'ar', style: { fontFamily: 'var(--ar-font)', fontSize: '44px', color: 'var(--primary)', lineHeight: 1.6 } }, 'القرآن الكريم'),
         h('h2', 'Koran – Lesen, Hören, Lernen'),
         h('p.muted', { style: { fontSize: '14.5px', marginTop: '6px' } }, 'Arabischer Text mit deutscher Übersetzung und Umschrift, Rezitationen Vers für Vers, Karteikarten, Hifz-Trainer und Quiz. Läuft ohne Installation im Browser und nach dem ersten Laden auch ohne Internet.')),
+      h('div.row.gap-s', h('button.btn.primary.grow', { type: 'button', onclick: () => Q.share() }, Q.icon('share', 18), 'App teilen'), h('button.btn.grow', { type: 'button', onclick: () => Q.share({ sheet: true }) }, Q.icon('qr', 18), 'QR-Code')),
       ui.sec('Was drin ist'),
       h('div.card', h('ul', { style: { margin: 0, paddingLeft: '18px', lineHeight: 1.75, fontSize: '15px' } },
         h('li', 'Alle 114 Suren – nach Sure, Juz und Seite lesbar'),
@@ -436,12 +441,14 @@
         h('li', 'Offline-Audio: Suren auf dem Gerät speichern'),
         h('li', 'Lernen: Wiederholungsplan, Hifz-Trainer mit Ausblenden, Quiz'),
         h('li', 'Suche in Arabisch, Deutsch und Lautschrift'),
-        h('li', 'Lesezeichen, Notizen, Sicherung als Datei'))),
+        h('li', 'Lesezeichen, Notizen, Sicherung als Datei'),
+        h('li', 'Teilen per Link oder QR-Code'))),
       ui.sec('Quellen & Lizenzen'),
       h('div.card', { style: { fontSize: '14.5px', lineHeight: 1.65 } },
         h('p', { style: { margin: '0 0 10px' } }, h('b', 'Arabischer Text: '), 'Hafs-Text des King-Fahd-Komplexes, über das Projekt ', ext('https://github.com/fawazahmed0/quran-api', 'quran-api'), ' bezogen.'),
         h('p', { style: { margin: '0 0 10px' } }, h('b', 'Übersetzung & Umschrift: '), 'Bubenheim & Elyas sowie Lautschrift, bereitgestellt von ', ext('https://tanzil.net', 'Tanzil.net'), '.'),
         h('p', { style: { margin: '0 0 10px' } }, h('b', 'Rezitationen: '), 'Die Aufnahmen werden von ', ext('https://everyayah.com', 'everyayah.com'), ' abgespielt. Sie gehören den jeweiligen Rezitatoren bzw. dem Anbieter und liegen nicht in dieser App.'),
+        h('p', { style: { margin: '0 0 10px' } }, h('b', 'QR-Code: '), 'qrcode-generator von Kazuhiko Arase (MIT-Lizenz), ', ext('https://github.com/kazuhikoarase/qrcode-generator', 'kazuhikoarase/qrcode-generator'), '.'),
         h('p', { style: { margin: '0 0 10px' } }, h('b', 'Schrift: '), 'Amiri Quran (SIL Open Font License 1.1), ', ext('https://github.com/aliftype/amiri-quran', 'aliftype/amiri-quran'), '.'),
         h('p.muted', { style: { margin: 0, fontSize: '13px' } }, 'Für Texte und Aufnahmen gelten die Bedingungen der jeweiligen Anbieter. Bitte dort nachlesen, bevor du etwas davon weiterverbreitest.')),
       ui.sec('Hinweis'),

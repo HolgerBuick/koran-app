@@ -96,6 +96,9 @@
       else if (Q.isIOS()) hint.appendChild(h('div.notice', Q.icon('info', 16), ' Auf dem iPhone: Teilen-Symbol antippen → „Zum Home-Bildschirm“, dann läuft die App wie eine normale App und offline.'));
     };
     drawInstall();
+    root.appendChild(h('div.card.row', { style: { marginTop: '14px' } },
+      h('div.grow', h('b', 'App weitergeben'), h('p.muted', { style: { fontSize: '14px' } }, 'Link und QR-Code an Familie und Freunde schicken.')),
+      h('button.btn.primary', { type: 'button', onclick: () => Q.share() }, Q.icon('share', 18), 'Teilen')));
     const off = Q.bus.on('install', drawInstall);
     return { el: root, title: 'Koran', destroy: off };
   };

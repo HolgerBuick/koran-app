@@ -18,6 +18,7 @@ nach dem ersten Laden auch **ohne Internet**.
   - Lernliste, Tagesserie.
 - **Suche** auf Arabisch (Vokalzeichen egal), Deutsch und in der Umschrift; Sprung mit `2:255`.
 - **Lesezeichen und Notizen**, Sicherung/Wiederherstellung als Datei.
+- **Teilen**: Link und QR-Code der App (und einzelner Verse) per WhatsApp, Telegram, E-Mail, SMS oder dem Teilen-Menü des Handys.
 - **Offline**: Text, Übersetzung, Schrift und App-Code liegen nach dem ersten Besuch auf dem Gerät.
   Audio lässt sich sure-weise auf dem Gerät speichern (*Mehr → Offline-Audio*), als ZIP sichern oder
   aus selbst heruntergeladenen Dateien importieren.
@@ -62,6 +63,7 @@ manifest.webmanifest  App-Beschreibung (Name, Symbole)
 sw.js                 Service Worker: legt die App für den Offline-Betrieb in den Cache
 css/app.css           Gestaltung (Hell/Sepia/Dunkel, Handy und Desktop)
 js/util.js            Hilfsfunktionen, Symbole, Dialoge
+js/vendor/qrcode.js   QR-Code-Erzeugung (qrcode-generator, MIT)
 js/store.js           Einstellungen, Lesezeichen, Lernstand (localStorage)
 js/data.js            Koran-Daten laden, Suche
 js/audio.js           Rezitatoren, Player, Offline-Audio (IndexedDB), ZIP
@@ -113,6 +115,7 @@ Bitte beides einmal auf dem Handy ausprobieren.
 | Arabischer Text (Hafs) | King-Fahd-Komplex, über [fawazahmed0/quran-api](https://github.com/fawazahmed0/quran-api) |
 | Deutsche Übersetzung, Umschrift | Bubenheim & Elyas und Lautschrift von [Tanzil.net](https://tanzil.net) |
 | Rezitationen | [everyayah.com](https://everyayah.com) (werden abgespielt, nicht im Repository gespeichert) |
+| QR-Code | [qrcode-generator](https://github.com/kazuhikoarase/qrcode-generator) von Kazuhiko Arase, MIT-Lizenz (`js/vendor/qrcode.js`) |
 | Schrift | [Amiri Quran](https://github.com/aliftype/amiri-quran), SIL Open Font License 1.1 (`fonts/AmiriQuran-OFL.txt`) |
 
 Der **Programmcode** steht unter der MIT-Lizenz (`LICENSE`). Für die **Texte, Übersetzung und Aufnahmen**

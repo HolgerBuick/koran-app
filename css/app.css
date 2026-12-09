@@ -343,3 +343,7 @@ input[type=range] { accent-color: var(--primary); width: 160px; }
   *, *::before, *::after { animation-duration: .001ms !important; transition-duration: .001ms !important; scroll-behavior: auto !important; }
 }
 @media print { #nav, #mini, .topbar, .v-actions { display: none !important; } }
+
+/* Teilen */
+.qr-box { width: 208px; max-width: 70%; margin: 0 auto; padding: 6px; background: #fff; border-radius: 14px; border: 1px solid var(--border); line-height: 0; }
+.qr-box svg { width: 100%; height: auto; display: block; border-radius: 8px; }

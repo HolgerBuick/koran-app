@@ -92,7 +92,7 @@
     const items = [];
     const add = (icon, text, sub, fn) => items.push(h('button', { type: 'button', onclick: () => { s.close(); fn(); } }, Q.icon(icon, 22), h('div', text, sub ? h('small', sub) : null)));
     add('copy', 'Vers kopieren', 'Arabisch, Übersetzung und Quelle', async () => { await Q.copyText(Q.Data.plain(i)); Q.toast('Kopiert.'); });
-    if (navigator.share) add('external', 'Teilen …', null, () => navigator.share({ text: Q.Data.plain(i) }).catch(() => {}));
+    add('share', 'Vers teilen', 'Text und Link zu dieser Stelle', () => Q.share({ sheetTitle: 'Vers teilen', title: Q.Data.label(i), text: Q.Data.plain(i), url: Q.appUrl() + '#/read/' + r.s + '/' + r.a }));
     add('edit', Q.Store.getNote(i) ? 'Notiz bearbeiten' : 'Notiz hinzufügen', null, () => ui.noteSheet(i));
     const inL = Q.Store.inLearn(i);
     add('layers', inL ? 'Aus Lernliste entfernen' : 'Zur Lernliste hinzufügen', inL ? null : 'Wird mit Wiederholungsplan abgefragt', () => {
@@ -121,5 +121,44 @@
       h('div', h('div.sec-title', { style: { marginTop: '14px' } }, 'Rezitator'), ui.reciterSelect(S.reciter, (v) => { Q.Store.setSetting('reciter', v); const was = P.item; if (was && P.state !== 'idle') { P.pause(); Q.toast('Rezitator gewechselt – Wiedergabe mit Play fortsetzen.'); } })),
       h('div', ui.switchRow('Basmala vor jeder Sure', 'Spielt die Aufnahme von Al-Fatiha 1:1 davor ab', 'basmala'), ui.switchRow('Danach nächste Sure abspielen', null, 'nextSurah')));
     return Q.sheet({ title: 'Wiedergabe', body });
+  };
+
+  /* ---------- Teilen ---------- */
+  // Adresse der veröffentlichten App (wird genutzt, wenn die App nicht selbst von dort läuft)
+  Q.SHARE_URL = 'https://holgerbuick.github.io/koran-app/';
+  Q.appUrl = () => (location.protocol === 'https:' && !/^(localhost|127\.|\[::1\])/.test(location.hostname)
+    ? location.origin + location.pathname.replace(/index\.html$/, '') : Q.SHARE_URL);
+  Q.APP_TEXT = 'Koran-App zum Lesen, Hören und Lernen – kostenlos im Browser nutzbar, als App installierbar und auch offline.';
+
+  /* Auf dem Handy öffnet sich das normale Teilen-Menü; sonst (oder mit sheet:true) unser Fenster mit Link und QR-Code */
+  Q.share = async (o = {}) => {
+    const data = { title: o.title || 'Koran – Lesen, Hören, Lernen', text: o.text || Q.APP_TEXT, url: o.url || Q.appUrl() };
+    if (navigator.share && !o.sheet) {
+      try { await navigator.share(data); return 'shared'; } catch (e) { if (e && e.name === 'AbortError') return 'cancel'; }
+    }
+    ui.shareSheet(data, o.sheetTitle || 'App teilen');
+    return 'sheet';
+  };
+
+  ui.shareSheet = (data, title = 'App teilen') => {
+    const enc = encodeURIComponent, msg = data.text + ' ' + data.url;
+    let qr = null;
+    try {
+      const code = window.qrcode(0, 'M'); code.addData(data.url); code.make();
+      qr = h('div.qr-box', { role: 'img', 'aria-label': 'QR-Code für ' + data.url });
+      qr.innerHTML = code.createSvgTag({ cellSize: 4, margin: 16, scalable: true }); // Ausgabe der eingebundenen Bibliothek, nur URL-Daten
+    } catch (e) { qr = null; }
+    const input = h('input.field', { type: 'text', readOnly: true, inputMode: 'none', value: data.url, 'aria-label': 'Link', onfocus: (e) => e.target.select() });
+    const copy = async () => { await Q.copyText(data.url); Q.toast('Link kopiert.'); };
+    const ext = (label, href) => h('a.chip', { href, target: href.startsWith('http') ? '_blank' : null, rel: 'noopener noreferrer' }, label);
+    const body = h('div.stack',
+      qr ? h('div', { style: { textAlign: 'center' } }, qr, h('p.muted', { style: { fontSize: '13px', margin: '8px 0 0' } }, 'Zum Scannen mit der Handy-Kamera')) : null,
+      h('div', h('label', { style: { fontWeight: 600, fontSize: '14px' } }, 'Link'),
+        h('div.row.gap-s', { style: { marginTop: '6px' } }, input, h('button.btn', { type: 'button', onclick: copy }, Q.icon('copy', 16), 'Kopieren'))),
+      h('div.chips', ext('WhatsApp', 'https://wa.me/?text=' + enc(msg)), ext('Telegram', 'https://t.me/share/url?url=' + enc(data.url) + '&text=' + enc(data.text)),
+        ext('E-Mail', 'mailto:?subject=' + enc(data.title) + '&body=' + enc(msg)), ext('SMS', 'sms:?&body=' + enc(msg))),
+      navigator.share ? h('button.btn.block', { type: 'button', onclick: () => navigator.share(data).catch(() => {}) }, Q.icon('share', 18), 'Mit anderer App teilen …') : null,
+      h('p.muted', { style: { fontSize: '13px', margin: 0 } }, 'Wer den Link öffnet, kann die App direkt im Browser nutzen oder über „Installieren“ (Android, Computer) bzw. „Zum Home-Bildschirm“ (iPhone) als App auf dem Gerät speichern.'));
+    return Q.sheet({ title, body });
   };
 })();
