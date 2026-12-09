@@ -396,7 +396,7 @@
           const r = Q.Data.ref(it.i), s = Q.Data.S[r.s - 1];
           navigator.mediaSession.metadata = new MediaMetadata({
             title: s.tr + (it.bsm ? ' · Basmala' : ' · Vers ' + r.a), artist: Q.reciter(settings().reciter).name, album: 'Koran',
-            artwork: [{ src: 'icons/icon-192.png', sizes: '192x192', type: 'image/png' }, { src: 'icons/icon-512.png', sizes: '512x512', type: 'image/png' }]
+            artwork: /^https?:$/.test(location.protocol) ? [{ src: 'icons/icon-192.png', sizes: '192x192', type: 'image/png' }, { src: 'icons/icon-512.png', sizes: '512x512', type: 'image/png' }] : []
           });
         }
       } catch (e) { /* ignore */ }

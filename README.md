@@ -42,6 +42,12 @@ richtig: Offline-Betrieb und Installation brauchen eine `http://`- oder `https:/
 Hinweis: GitHub Pages ist bei kostenlosen Konten in der Regel nur für **öffentliche** Repositories verfügbar.
 Bevor du das Repository öffentlich machst, lies bitte den Abschnitt „Quellen und Lizenzen“.
 
+## Ein-Datei-Version zum Doppelklicken
+
+`python3 tools/build_single.py` erzeugt `dist/koran-offline.html`: Text, Übersetzung, Schrift, Stil und Code in
+einer einzigen Datei (ca. 3 MB), die sich auf dem Computer per Doppelklick öffnen lässt. Die Rezitationen werden
+dabei online abgespielt. Installation als App und Audio-Speicher fehlen in dieser Version.
+
 ## Auf dem Handy installieren
 
 - **Android (Chrome)**: Seite öffnen → *Mehr* → *Installieren* (oder Browser-Menü → „App installieren“).

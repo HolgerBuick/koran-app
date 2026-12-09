@@ -3,7 +3,7 @@
   'use strict';
   const Q = window.Q, h = Q.h, D = Q.Data, S = Q.Store, ui = Q.ui, O = Q.Offline;
   const V = (Q.Views = Q.Views || {});
-  Q.VERSION = '1.0.0'; // bei Änderungen zusammen mit VERSION in sw.js erhöhen
+  Q.VERSION = '1.0.1'; // bei Änderungen zusammen mit VERSION in sw.js erhöhen
 
   const pad3 = (n) => String(n).padStart(3, '0');
   const rangeOf = (n) => { const [a, b] = D.surahRange(n); const o = []; for (let i = a; i < b; i++) o.push(i); return o; };
@@ -221,6 +221,7 @@
 
     /* ---- Kopf: App-Status, Rezitator, Speicher, Sammel-Aktionen ---- */
     const appStatus = () => {
+      if (location.protocol === 'file:') return h('div.notice', Q.icon('check', 16), ' Du nutzt die Ein-Datei-Version: Text, Übersetzung und Schrift stecken in der Datei und funktionieren immer ohne Internet. Die Rezitationen werden online abgespielt.');
       const sw = 'serviceWorker' in navigator && /^https?:$/.test(location.protocol);
       if (sw && navigator.serviceWorker.controller) return h('div.notice', Q.icon('check', 16), ' App, Text, Übersetzung und Schrift sind auf diesem Gerät gespeichert – das alles funktioniert ohne Internet.');
       if (sw) return h('div.notice', Q.icon('info', 16), ' Die App bereitet sich gerade für Offline-Betrieb vor. Lade die Seite einmal neu, dann ist alles gespeichert.');
