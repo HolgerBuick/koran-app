@@ -187,6 +187,7 @@
     const splash = Q.$('#splash');
     try {
       await Promise.all([D.load(), Q.Offline.init()]);
+      await Q.Offline.attach();
     } catch (e) {
       console.error(e);
       splash.replaceChildren(h('div', h('div.ar', 'القرآن'), h('p', 'Die Daten konnten nicht geladen werden.'),
