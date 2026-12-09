@@ -3,7 +3,7 @@
   'use strict';
   const Q = window.Q, h = Q.h, D = Q.Data, S = Q.Store, ui = Q.ui, O = Q.Offline;
   const V = (Q.Views = Q.Views || {});
-  Q.VERSION = '1.0.2'; // bei Änderungen zusammen mit VERSION in sw.js erhöhen
+  Q.VERSION = '1.1.0'; // bei Änderungen zusammen mit VERSION in sw.js erhöhen
 
   const pad3 = (n) => String(n).padStart(3, '0');
   const rangeOf = (n) => { const [a, b] = D.surahRange(n); const o = []; for (let i = a; i < b; i++) o.push(i); return o; };
@@ -186,7 +186,8 @@
 
   async function runDownloads(folder, surahs, label) {
     if (DL.running) { Q.toast('Es läuft schon ein Download.'); return; }
-    if (!O.available) { Q.toast('Der Browser erlaubt hier kein Speichern (privater Modus?).', { ms: 5000 }); return; }
+    if (O.needsPermission) { Q.toast('Bitte erlaube der App zuerst wieder den Zugriff auf deinen Speicher-Ordner (Offline-Audio → Speicherort).', { ms: 6000 }); return; }
+    if (!O.writable) { Q.toast('Der Browser erlaubt hier kein Speichern (privater Modus?).', { ms: 5000 }); return; }
     Object.assign(DL, { running: true, ctrl: new AbortController(), folder, cur: 0, curDone: 0, curTotal: 0, doneSurahs: 0, totalSurahs: surahs.length, label });
     O.persist();
     let failed = 0, blocked = false, offline = false, aborted = false;
@@ -233,10 +234,30 @@
     };
     const meterBox = h('div');
     const fillMeter = async () => {
-      const est = await O.estimate();
+      const est = O.mode === 'dir' ? null : await O.estimate();
       if (!est || !est.quota) { meterBox.replaceChildren(); return; }
       meterBox.replaceChildren(h('div.meter', h('i', { style: { width: Math.max(1, Math.min(100, (est.usage / est.quota) * 100)) + '%' } })),
         h('small.muted', 'Browser-Speicher: ' + Q.fmtBytes(est.usage) + ' belegt von ca. ' + Q.fmtBytes(est.quota)));
+    };
+
+    /* ---- Speicherort: Browser-Speicher oder eigener Ordner (z. B. SD-Karte) ---- */
+    const placeCard = () => {
+      if (!O.dirSupported) return h('div.card', h('b', { style: { fontSize: '14px' } }, 'Speicherort'),
+        h('p.muted', { style: { fontSize: '13px', margin: '6px 0 0' } }, 'Die Aufnahmen liegen im Speicher des Browsers. Einen eigenen Ordner (z. B. auf der SD-Karte) kann man nur mit der installierten App in Chrome oder Edge auf Android bzw. am Computer wählen.'));
+      const pick = async () => {
+        try { await O.chooseDir(); Q.toast('Speicherort: Ordner „' + O.dirName + '“.'); }
+        catch (e) { if (!e || e.name !== 'AbortError') Q.toast('Der Ordner konnte nicht gewählt werden. Lege auf der SD-Karte einen neuen Ordner an (z. B. „Koran“) und wähle genau diesen.', { ms: 7000 }); }
+      };
+      const dirMode = O.mode === 'dir';
+      return h('div.card', h('b', { style: { fontSize: '14px' } }, 'Speicherort'),
+        h('p.muted', { style: { fontSize: '13px', margin: '6px 0 10px' } },
+          dirMode ? 'Ordner „' + O.dirName + '“ auf deinem Gerät. Die Dateien liegen dort als normale MP3-Dateien.' : 'Im Speicher des Browsers (Standard).'),
+        O.needsPermission ? h('div.notice.warn', { style: { marginBottom: '10px' } }, Q.icon('info', 16), ' Nach einem Neustart fragt der Browser erneut nach der Erlaubnis. Bitte tippe auf „Zugriff erlauben“.') : null,
+        h('div.row.gap-s', { style: { flexWrap: 'wrap' } },
+          O.needsPermission ? h('button.btn.primary.grow', { type: 'button', onclick: async () => { if (!(await O.grantDir())) Q.toast('Zugriff nicht erlaubt.'); } }, 'Zugriff erlauben') : null,
+          h('button.btn.grow', { type: 'button', onclick: pick }, Q.icon('download', 18), dirMode ? 'Anderen Ordner wählen' : 'Ordner / SD-Karte wählen'),
+          dirMode ? h('button.btn.grow', { type: 'button', onclick: async () => { await O.useBrowser(); Q.toast('Speicherort: Browser.'); } }, 'Browser-Speicher nutzen') : null),
+        h('p.muted', { style: { fontSize: '12px', margin: '10px 0 0' } }, 'Tipp für die SD-Karte: Im Auswahlfenster oben links auf das Menü tippen, die SD-Karte wählen, einen neuen Ordner „Koran“ anlegen und „Diesen Ordner verwenden“ bestätigen. Bereits im Browser gespeicherte Dateien bleiben dort und werden nicht verschoben.'));
     };
 
     const drawTop = () => {
@@ -256,7 +277,7 @@
       const blockedNote = O.blocked ? h('div.notice.warn', { style: { marginTop: '12px' } }, Q.icon('info', 16),
         ' Die Aufnahmen konnten nicht direkt von everyayah.com gespeichert werden – meist wegen einer technischen Sperre („CORS“) des Servers, manchmal auch wegen des Netzwerks. Anhören online funktioniert weiterhin. Aufnahmen, die du selbst von der Seite heruntergeladen hast, kannst du unten importieren.') : null;
       top.replaceChildren(
-        h('div.stack', appStatus(),
+        h('div.stack', appStatus(), placeCard(),
           h('div.card',
             h('label', { style: { fontWeight: 600, fontSize: '14px' } }, 'Rezitator (gilt auch fürs Abspielen)'), sel,
             h('p.muted', { style: { fontSize: '13px', margin: '8px 0 0' } }, rec.name + (rec.note ? ' · ' + rec.note : '') + ' – ' + have + ' von ' + all + ' Versen gespeichert (' + Q.fmtBytes(mine) + ')'),

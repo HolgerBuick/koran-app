@@ -65,39 +65,128 @@
     let db = null;
     const sizes = new Map();
     let blocked = false; // Server erlaubt keinen direkten Download (CORS)
+    /* Speicherort: 'db' = Browser-Speicher, 'dir' = eigener Ordner (z. B. SD-Karte) über die Ordner-Auswahl des Browsers */
+    let mode = 'db', dir = null, needPerm = false;
 
     const open = () => new Promise((res, rej) => {
       if (!window.indexedDB) return rej(new Error('IndexedDB fehlt'));
-      const r = indexedDB.open('koran-offline', 1);
-      r.onupgradeneeded = () => r.result.createObjectStore('audio');
+      const r = indexedDB.open('koran-offline', 2);
+      r.onupgradeneeded = () => { const d = r.result; if (!d.objectStoreNames.contains('audio')) d.createObjectStore('audio'); if (!d.objectStoreNames.contains('meta')) d.createObjectStore('meta'); };
       r.onsuccess = () => res(r.result);
       r.onerror = () => rej(r.error);
     });
     const tx = (mode) => db.transaction('audio', mode).objectStore('audio');
     const wrap = (req) => new Promise((res, rej) => { req.onsuccess = () => res(req.result); req.onerror = () => rej(req.error); });
 
+    const metaStore = (m) => db.transaction('meta', m).objectStore('meta');
+    const loadDbSizes = () => new Promise((res) => {
+      sizes.clear();
+      const c = tx('readonly').openCursor();
+      c.onsuccess = () => { const cur = c.result; if (cur) { sizes.set(cur.key, cur.value.size || 0); cur.continue(); } else res(); };
+      c.onerror = () => res();
+    });
+    const pad = (n) => String(n).padStart(3, '0');
+    const splitKey = (key) => { const k = key.lastIndexOf('/'); return { folder: key.slice(0, k), i: +key.slice(k + 1) }; };
+    const fileName = (i) => { const r = Q.Data.ref(i); return pad(r.s) + pad(r.a) + '.mp3'; };
+    const dirOk = async (ask) => {
+      if (!dir) return false;
+      try {
+        let p = await dir.queryPermission({ mode: 'readwrite' });
+        if (p !== 'granted' && ask) p = await dir.requestPermission({ mode: 'readwrite' });
+        return p === 'granted';
+      } catch (e) { return false; }
+    };
+    /* Ordner einlesen: <Ordner>/<Rezitator>/SSSAAA.mp3 */
+    async function scanDir() {
+      sizes.clear();
+      const jobs = [];
+      for await (const [fname, sub] of dir.entries()) {
+        if (sub.kind !== 'directory') continue;
+        for await (const [name, fh] of sub.entries()) {
+          const m = fh.kind === 'file' && name.match(/^(\d{3})(\d{3})\.mp3$/i);
+          if (!m) continue;
+          const sN = +m[1], a = +m[2];
+          if (sN < 1 || sN > 114 || a < 1 || a > Q.Data.S[sN - 1].v) continue;
+          jobs.push([fname + '/' + Q.Data.idx(sN, a), fh]);
+        }
+      }
+      for (let k = 0; k < jobs.length; k += 30) {
+        await Promise.all(jobs.slice(k, k + 30).map(async ([key, fh]) => { try { sizes.set(key, (await fh.getFile()).size); } catch (e) { /* ignorieren */ } }));
+      }
+    }
+    async function subDir(folder, create) { return dir.getDirectoryHandle(folder, { create: !!create }); }
+
     async function init() {
       try {
         db = await open();
-        await new Promise((res) => {
-          const c = tx('readonly').openCursor();
-          c.onsuccess = () => { const cur = c.result; if (cur) { sizes.set(cur.key, cur.value.size || 0); cur.continue(); } else res(); };
-          c.onerror = () => res();
-        });
+        try {
+          mode = (await wrap(metaStore('readonly').get('mode'))) || 'db';
+          dir = (await wrap(metaStore('readonly').get('dir'))) || null;
+        } catch (e) { mode = 'db'; }
+        if (mode === 'dir' && !dir) mode = 'db';
+        if (mode === 'db') await loadDbSizes();
       } catch (e) { db = null; }
+    }
+    /* nach dem Laden der Koran-Daten: Ordner einlesen, falls gewählt und erlaubt */
+    async function attach() {
+      if (mode !== 'dir') return;
+      needPerm = !(await dirOk(false));
+      if (!needPerm) { try { await scanDir(); } catch (e) { needPerm = true; } }
     }
     let notifyT = null;
     const notify = () => { clearTimeout(notifyT); notifyT = setTimeout(() => Q.bus.emit('offline'), 120); };
 
     const api = {
       init,
+      attach,
       get available() { return !!db; },
+      get writable() { return mode === 'dir' ? !!dir && !needPerm : !!db; },
+      get mode() { return mode; },
+      get dirName() { return dir ? dir.name : ''; },
+      get needsPermission() { return mode === 'dir' && needPerm; },
+      get dirSupported() { return typeof window.showDirectoryPicker === 'function'; },
+      /* eigenen Ordner wählen (nur nach Tippen aufrufen) */
+      async chooseDir() {
+        const h = await window.showDirectoryPicker({ mode: 'readwrite', id: 'koran-audio' });
+        dir = h; mode = 'dir'; needPerm = false;
+        await wrap(metaStore('readwrite').put(h, 'dir')); await wrap(metaStore('readwrite').put('dir', 'mode'));
+        await scanDir(); notify();
+      },
+      async grantDir() {
+        if (!(await dirOk(true))) return false;
+        needPerm = false; await scanDir(); notify(); return true;
+      },
+      async useBrowser() {
+        mode = 'db'; needPerm = false;
+        await wrap(metaStore('readwrite').put('db', 'mode'));
+        await loadDbSizes(); notify();
+      },
       get blocked() { return blocked; },
       key: (folder, i) => folder + '/' + i,
       has: (key) => sizes.has(key),
-      get: (key) => wrap(tx('readonly').get(key)),
-      async put(key, blob) { await wrap(tx('readwrite').put(blob, key)); sizes.set(key, blob.size); notify(); },
+      async get(key) {
+        if (mode !== 'dir') return wrap(tx('readonly').get(key));
+        const { folder, i } = splitKey(key);
+        return (await (await subDir(folder)).getFileHandle(fileName(i))).getFile();
+      },
+      async put(key, blob) {
+        if (mode === 'dir') {
+          if (!dir || needPerm) throw Object.assign(new Error('Ordner nicht erlaubt'), { code: 'nodb' });
+          const { folder, i } = splitKey(key);
+          const fh = await (await subDir(folder, true)).getFileHandle(fileName(i), { create: true });
+          const w = await fh.createWritable(); await w.write(blob); await w.close();
+        } else await wrap(tx('readwrite').put(blob, key));
+        sizes.set(key, blob.size); notify();
+      },
       async del(keys) {
+        if (mode === 'dir') {
+          for (const k of keys) {
+            const { folder, i } = splitKey(k);
+            try { await (await subDir(folder)).removeEntry(fileName(i)); } catch (e) { /* fehlt schon */ }
+            sizes.delete(k);
+          }
+          notify(); return;
+        }
         if (!db) return;
         const t = db.transaction('audio', 'readwrite'), st = t.objectStore('audio');
         keys.forEach((k) => st.delete(k));
@@ -159,7 +248,7 @@
 
       /* ganze Sure (oder Bereich) laden. onProgress({done,total,bytes}) */
       async download(folder, idxs, { onProgress, signal } = {}) {
-        if (!db) throw Object.assign(new Error('Speicher nicht verfügbar'), { code: 'nodb' });
+        if (!api.writable) throw Object.assign(new Error('Speicher nicht verfügbar'), { code: 'nodb' });
         const todo = idxs.filter((i) => !sizes.has(folder + '/' + i));
         const total = idxs.length; let done = total - todo.length, bytes = 0, failed = 0, firstErr = null;
         onProgress && onProgress({ done, total, bytes });
