@@ -1,0 +1,207 @@
+/* App-Rahmen: Router, Navigation, Mini-Player, Theme, Service Worker, Installation */
+(function () {
+  'use strict';
+  const Q = window.Q, h = Q.h, D = Q.Data, S = Q.Store;
+  const V = (Q.Views = Q.Views || {});
+
+  /* ---------- Theme & Schriftgrößen ---------- */
+  const mq = window.matchMedia ? matchMedia('(prefers-color-scheme: dark)') : null;
+  function applyTheme() {
+    const s = S.settings;
+    let t = s.theme;
+    if (t === 'auto') t = mq && mq.matches ? 'dark' : 'light';
+    const root = document.documentElement;
+    root.dataset.theme = t;
+    root.style.setProperty('--ar-size', s.arSize + 'px');
+    root.style.setProperty('--de-size', s.deSize + 'px');
+    const meta = Q.$('meta[name="theme-color"]');
+    if (meta) meta.setAttribute('content', { light: '#0f5c4d', dark: '#0c1613', sepia: '#7a4b17' }[t]);
+  }
+  applyTheme();
+  Q.bus.on('settings', applyTheme);
+  mq && mq.addEventListener && mq.addEventListener('change', applyTheme);
+
+  /* ---------- Router ---------- */
+  const routes = [];
+  Q.route = (re, nav, fn) => routes.push({ re, nav, fn });
+  let current = null, navCount = 0, replacing = false, runToken = 0;
+  Q.go = (path) => { location.hash = '#' + path; };
+  Q.replace = (path) => { replacing = true; location.replace('#' + path); };
+  Q.back = (fallback = '/') => { if (history.length > 1 && navCount > 1) history.back(); else Q.go(fallback); };
+
+  function setNav(id) {
+    Q.$$('#nav a').forEach((a) => a.classList.toggle('on', a.dataset.id === id));
+  }
+  async function run() {
+    const view = Q.$('#view');
+    const raw = location.hash.slice(1) || '/';
+    const [path, qs] = raw.split('?');
+    const query = new URLSearchParams(qs || '');
+    let route = null, m = null;
+    for (const r of routes) { m = path.match(r.re); if (m) { route = r; break; } }
+    const my = ++runToken;
+    if (replacing) replacing = false; else navCount++;
+    if (current && current.destroy) { try { current.destroy(); } catch (e) { console.error(e); } }
+    current = null;
+    let res;
+    try { res = route ? await route.fn(m, query) : V.notFound(); }
+    catch (e) {
+      console.error(e);
+      res = { el: h('div', { style: { paddingTop: '40px' } }, h('div.notice.warn', 'Hier ist etwas schiefgelaufen: ' + (e && e.message ? e.message : e)), h('p', { style: { marginTop: '14px' } }, h('a.btn', { href: '#/' }, 'Zur Startseite'))), title: 'Fehler' };
+    }
+    if (my !== runToken) return; // inzwischen woanders hin navigiert
+    view.replaceChildren(res.el);
+    current = res;
+    document.title = res.title ? res.title : 'Koran – Lesen, Hören, Lernen';
+    setNav(route ? route.nav : '');
+    if (!res.noScrollReset) window.scrollTo(0, 0);
+    res.mounted && res.mounted();
+  }
+
+  /* ---------- Navigation ---------- */
+  const NAV = [
+    { id: 'home', label: 'Start', icon: 'home', href: '#/' },
+    { id: 'quran', label: 'Koran', icon: 'book', href: '#/quran' },
+    { id: 'learn', label: 'Lernen', icon: 'learn', href: '#/learn' },
+    { id: 'search', label: 'Suche', icon: 'search', href: '#/search' },
+    { id: 'more', label: 'Mehr', icon: 'menu', href: '#/more' }
+  ];
+  function buildNav() {
+    const nav = Q.$('#nav');
+    nav.replaceChildren(...NAV.map((n) => h('a', { href: n.href, dataset: { id: n.id }, 'aria-label': n.label }, Q.icon(n.icon, 24), h('span', n.label))));
+    const drawBadge = () => {
+      const a = nav.querySelector('[data-id="learn"]'); const old = a.querySelector('.badge'); if (old) old.remove();
+      const d = S.learnStats().due; if (d > 0) a.appendChild(h('span.badge', d > 99 ? '99+' : d));
+    };
+    drawBadge();
+    Q.bus.on('srs', drawBadge);
+  }
+
+  /* ---------- Mini-Player ---------- */
+  function buildMini() {
+    const box = Q.$('#mini');
+    let fill = null;
+    const P = Q.Player;
+    const draw = () => {
+      // In Lern-Ansichten (Hifz, Wiederholen, Quiz) gibt es eigene Bedienelemente – dort kein Mini-Player
+      const own = /^(hifz|review|quiz)/.test(P.opts.ctx || '');
+      if (!P.active || !P.item || own) { box.replaceChildren(); document.body.classList.remove('has-mini'); fill = null; return; }
+      document.body.classList.add('has-mini');
+      const it = P.item, r = D.ref(it.i), s = D.S[r.s - 1];
+      const rec = Q.reciter(S.settings.reciter);
+      const subs = [rec.name, S.settings.speed !== 1 ? S.settings.speed + '×' : null, P.opts.repeatVerse > 1 && !it.bsm ? 'Wdh. ' + (P.rep + 1) + '/' + P.opts.repeatVerse : null, P.opts.repeatRange > 1 ? 'Block ' + (P.blk + 1) + '/' + P.opts.repeatRange : null, P.sleepEnd ? 'Timer' : null].filter(Boolean);
+      const busy = P.state === 'loading';
+      const pp = h('button.icon-btn.play', { type: 'button', 'aria-label': P.state === 'playing' || busy ? 'Pause' : 'Play', onclick: () => P.toggle() }, Q.icon(P.state === 'playing' || busy ? 'pause' : 'play', 24));
+      const bar = h('div.mini-bar', { onclick: (e) => { const rc = e.currentTarget.getBoundingClientRect(); P.seek((e.clientX - rc.left) / rc.width); } }, h('i'));
+      fill = bar.firstChild;
+      const el = h('div.mini', bar,
+        h('button.mini-main', { type: 'button', onclick: () => { const rr = D.ref(it.i); Q.go('/read/' + rr.s + '/' + (it.bsm ? 1 : rr.a)); } },
+          h('b', s.tr + ' · ' + (it.bsm ? 'Basmala' : r.s + ':' + r.a)), h('small', subs.join(' · '))),
+        Q.iconBtn('sliders', 'Wiedergabe-Optionen', () => Q.ui.playerSheet()),
+        Q.iconBtn('prev', 'Zurück', () => P.prev()),
+        pp,
+        Q.iconBtn('next', 'Weiter', () => P.next()),
+        Q.iconBtn('x', 'Player schließen', () => P.stop()));
+      box.replaceChildren(el);
+    };
+    Q.bus.on('player', draw);
+    Q.bus.on('player:item', draw);
+    Q.bus.on('settings', (k) => { if (k === 'speed' || k === 'reciter' || k === '*') draw(); });
+    Q.bus.on('player:time', ({ t, d }) => { if (fill && d > 0) fill.style.width = Math.min(100, (t / d) * 100) + '%'; });
+    draw();
+  }
+
+  /* ---------- Installation (PWA) ---------- */
+  let installEvt = null;
+  window.addEventListener('beforeinstallprompt', (e) => { e.preventDefault(); installEvt = e; Q.bus.emit('install'); });
+  window.addEventListener('appinstalled', () => { installEvt = null; Q.bus.emit('install'); Q.toast('App installiert.'); });
+  Q.canInstall = () => !!installEvt;
+  Q.install = async () => { if (!installEvt) return; installEvt.prompt(); try { await installEvt.userChoice; } catch (e) { /* ignore */ } installEvt = null; Q.bus.emit('install'); };
+  Q.isStandalone = () => (window.matchMedia && matchMedia('(display-mode: standalone)').matches) || navigator.standalone === true;
+  Q.isIOS = () => /iphone|ipad|ipod/i.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+
+  /* ---------- Service Worker (Offline) ---------- */
+  Q.sw = { reg: null, waiting: null };
+  function setupSW() {
+    if (!('serviceWorker' in navigator) || !/^https?:$/.test(location.protocol)) return;
+    let reloading = false;
+    navigator.serviceWorker.addEventListener('controllerchange', () => { if (reloading) return; if (Q.sw.updating) { reloading = true; location.reload(); } });
+    navigator.serviceWorker.register('sw.js').then((reg) => {
+      Q.sw.reg = reg;
+      const onWaiting = (w) => {
+        Q.sw.waiting = w; Q.bus.emit('sw-update');
+        Q.toast('Neue Version der App verfügbar.', { action: { label: 'Aktualisieren', fn: () => Q.applyUpdate() }, ms: 12000 });
+      };
+      if (reg.waiting && navigator.serviceWorker.controller) onWaiting(reg.waiting);
+      reg.addEventListener('updatefound', () => {
+        const w = reg.installing;
+        if (!w) return;
+        w.addEventListener('statechange', () => { if (w.state === 'installed' && navigator.serviceWorker.controller) onWaiting(w); });
+      });
+    }).catch((e) => console.warn('Service Worker:', e));
+  }
+  Q.applyUpdate = () => { if (Q.sw.waiting) { Q.sw.updating = true; Q.sw.waiting.postMessage({ type: 'SKIP_WAITING' }); } else location.reload(); };
+  Q.checkUpdate = async () => {
+    if (!Q.sw.reg) return 'unsupported';
+    try { await Q.sw.reg.update(); } catch (e) { return 'error'; }
+    return Q.sw.waiting ? 'available' : 'current';
+  };
+
+  /* ---------- Tastatur ---------- */
+  document.addEventListener('keydown', (e) => {
+    const t = e.target;
+    if (t && (/^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName) || t.isContentEditable)) return;
+    if (e.ctrlKey || e.metaKey || e.altKey) return;
+    if (document.body.classList.contains('modal-open')) return;
+    if (e.key === ' ' && Q.Player.active) { e.preventDefault(); Q.Player.toggle(); }
+    else if (e.key === 'ArrowRight' && Q.Player.active) { Q.Player.next(); }
+    else if (e.key === 'ArrowLeft' && Q.Player.active) { Q.Player.prev(); }
+    else if (e.key === '/') { e.preventDefault(); Q.go('/search'); }
+  });
+
+  /* ---------- Online/Offline-Hinweis ---------- */
+  window.addEventListener('offline', () => Q.toast('Du bist offline – gespeicherte Inhalte funktionieren weiter.', { ms: 4000 }));
+  window.addEventListener('online', () => Q.toast('Wieder online.', { ms: 2000 }));
+  window.addEventListener('scroll', Q.throttle(() => { const tb = Q.$('.topbar'); if (tb) tb.classList.toggle('scrolled', window.scrollY > 6); }, 80), { passive: true });
+
+  /* ---------- Routen ---------- */
+  Q.route(/^\/?$/, 'home', () => V.home());
+  Q.route(/^\/quran(?:\/(juz|page))?$/, 'quran', (m) => V.library(m[1] || 'surah'));
+  Q.route(/^\/read\/(\d+)(?:\/(\d+))?$/, 'quran', (m) => V.reader({ kind: 'surah', n: +m[1], ayah: +m[2] || 0 }));
+  Q.route(/^\/juz\/(\d+)$/, 'quran', (m) => V.reader({ kind: 'juz', n: +m[1] }));
+  Q.route(/^\/page\/(\d+)$/, 'quran', (m) => V.reader({ kind: 'page', n: +m[1] }));
+  Q.route(/^\/learn$/, 'learn', () => V.learn());
+  Q.route(/^\/learn\/review$/, 'learn', () => V.review());
+  Q.route(/^\/learn\/hifz$/, 'learn', (m, q) => V.hifz(q));
+  Q.route(/^\/learn\/quiz$/, 'learn', (m, q) => V.quiz(q));
+  Q.route(/^\/learn\/list$/, 'learn', () => V.learnList());
+  Q.route(/^\/search$/, 'search', (m, q) => V.search(q));
+  Q.route(/^\/more$/, 'more', () => V.more());
+  Q.route(/^\/bookmarks$/, 'more', () => V.bookmarks());
+  Q.route(/^\/offline$/, 'more', () => V.offline());
+  Q.route(/^\/settings$/, 'more', () => V.settings());
+  Q.route(/^\/about$/, 'more', () => V.about());
+
+  /* ---------- Start ---------- */
+  async function boot() {
+    const splash = Q.$('#splash');
+    try {
+      await Promise.all([D.load(), Q.Offline.init()]);
+    } catch (e) {
+      console.error(e);
+      splash.replaceChildren(h('div', h('div.ar', 'القرآن'), h('p', 'Die Daten konnten nicht geladen werden.'),
+        h('p', { style: { fontSize: '13px', margin: '6px 0 14px' } }, String(e && e.message || e)),
+        h('button.btn', { type: 'button', onclick: () => location.reload() }, 'Erneut versuchen')));
+      return;
+    }
+    buildNav();
+    buildMini();
+    window.addEventListener('hashchange', run);
+    await run();
+    splash.classList.add('hide');
+    setTimeout(() => splash.remove(), 500);
+    setupSW();
+  }
+  Q.boot = boot;
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot); else boot();
+})();

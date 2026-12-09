@@ -1,0 +1,161 @@
+/* Persönliche Daten: Einstellungen, Lesezeichen, Notizen, Lernfortschritt (alles lokal im Browser) */
+(function () {
+  'use strict';
+  const Q = window.Q;
+  const KEY = 'quran-app/v1';
+
+  const DEFAULT_SETTINGS = {
+    theme: 'auto',          // auto | light | dark | sepia
+    arSize: 34,             // Schriftgröße Arabisch (px)
+    deSize: 16,             // Schriftgröße Übersetzung (px)
+    showDe: true,           // Deutsche Übersetzung zeigen
+    showTr: false,          // Umschrift (Lautschrift) zeigen
+    reciter: 'Alafasy_128kbps',
+    speed: 1,
+    basmala: true,          // Basmala vor jeder Sure mitsprechen
+    autoScroll: true,       // beim Hören mitscrollen
+    nextSurah: true,        // nach der Sure automatisch die nächste abspielen
+    repeatVerse: 1,         // jeden Vers n-mal
+    single: false,          // nach einem Vers stoppen
+    wake: true              // Bildschirm beim Hören/Lernen anlassen
+  };
+
+  const INTERVALS = [0, 1, 3, 7, 14, 30, 60, 120, 240]; // Tage je Lern-Stufe
+
+  let mem = null; // Fallback, falls localStorage nicht erlaubt ist
+  let S;
+
+  function fresh() {
+    return { v: 1, settings: { ...DEFAULT_SETTINGS }, bookmarks: [], notes: {}, last: null, srs: {}, act: {}, quiz: { played: 0, best: 0, correct: 0, total: 0 }, seen: {} };
+  }
+  function load() {
+    const base = fresh();
+    try {
+      const raw = localStorage.getItem(KEY);
+      if (!raw) return base;
+      const o = JSON.parse(raw);
+      return Object.assign(base, o, { settings: { ...DEFAULT_SETTINGS, ...(o.settings || {}) } });
+    } catch (e) { return mem || base; }
+  }
+  S = load();
+
+  let timer = null;
+  function flush() {
+    clearTimeout(timer); timer = null;
+    try { localStorage.setItem(KEY, JSON.stringify(S)); }
+    catch (e) { mem = S; }
+  }
+  function save() { if (!timer) timer = setTimeout(flush, 400); }
+  window.addEventListener('pagehide', flush);
+  document.addEventListener('visibilitychange', () => { if (document.hidden) flush(); });
+
+  const Store = (Q.Store = {
+    get settings() { return S.settings; },
+    setSetting(k, v) { S.settings[k] = v; save(); Q.bus.emit('settings', k); },
+    get state() { return S; },
+    flush,
+
+    /* ----- Lesezeichen ----- */
+    isBookmarked(i) { return S.bookmarks.includes(i); },
+    toggleBookmark(i) {
+      const p = S.bookmarks.indexOf(i);
+      if (p >= 0) S.bookmarks.splice(p, 1); else S.bookmarks.unshift(i);
+      save(); Q.bus.emit('bookmarks', i);
+      return p < 0;
+    },
+    get bookmarks() { return S.bookmarks; },
+
+    /* ----- Notizen ----- */
+    getNote(i) { return S.notes[i] || ''; },
+    setNote(i, text) {
+      text = (text || '').trim();
+      if (text) S.notes[i] = text; else delete S.notes[i];
+      save(); Q.bus.emit('notes', i);
+    },
+    get notes() { return S.notes; },
+
+    /* ----- Leseposition ----- */
+    get last() { return S.last; },
+    setLast(i) { if (S.last !== i) { S.last = i; save(); } },
+
+    /* ----- Lernliste mit Wiederholungsplan (Leitner-System) ----- */
+    get srs() { return S.srs; },
+    inLearn(i) { return !!S.srs[i]; },
+    addToLearn(idxs) {
+      let n = 0; const t = Q.dayNum();
+      for (const i of idxs) if (!S.srs[i]) { S.srs[i] = [0, t]; n++; }
+      if (n) { save(); Q.bus.emit('srs'); }
+      return n;
+    },
+    removeFromLearn(idxs) {
+      let n = 0;
+      for (const i of idxs) if (S.srs[i]) { delete S.srs[i]; n++; }
+      if (n) { save(); Q.bus.emit('srs'); }
+      return n;
+    },
+    dueList(today = Q.dayNum()) {
+      return Object.keys(S.srs).map(Number).filter((i) => S.srs[i][1] <= today).sort((a, b) => S.srs[a][1] - S.srs[b][1] || a - b);
+    },
+    /* q: 0 = nochmal, 1 = schwer, 2 = gut, 3 = leicht ; lapsed = wurde in dieser Runde schon vergessen */
+    grade(i, q, lapsed = false) {
+      const e = S.srs[i] || (S.srs[i] = [0, Q.dayNum()]);
+      let box = e[0];
+      if (q === 0) box = 1;
+      else if (q === 1) box = Math.max(1, box);
+      else if (q === 2) box = lapsed ? 1 : Math.min(8, box + 1);
+      else box = lapsed ? 1 : Math.min(8, box + 2);
+      let days = INTERVALS[box];
+      if (q === 1) days = Math.max(1, Math.round(days / 2));
+      if (q === 0) days = 0;
+      e[0] = box; e[1] = Q.dayNum() + days;
+      save(); Q.bus.emit('srs');
+    },
+    learnStats() {
+      const t = Q.dayNum(); let total = 0, due = 0, solid = 0, fresh = 0;
+      for (const k in S.srs) { total++; const e = S.srs[k]; if (e[1] <= t) due++; if (e[0] >= 4) solid++; if (e[0] === 0) fresh++; }
+      return { total, due, solid, fresh };
+    },
+
+    /* ----- Aktivität / Serie ----- */
+    bump(kind, n = 1) {
+      const d = Q.dayNum();
+      const a = S.act[d] || (S.act[d] = {});
+      a[kind] = (a[kind] || 0) + n;
+      // alte Tage aufräumen (max. 400)
+      const keys = Object.keys(S.act);
+      if (keys.length > 400) keys.sort((x, y) => x - y).slice(0, keys.length - 400).forEach((k) => delete S.act[k]);
+      save();
+    },
+    today() { return S.act[Q.dayNum()] || {}; },
+    streak() {
+      const t = Q.dayNum(); let d = S.act[t] ? t : t - 1, n = 0;
+      while (S.act[d]) { n++; d--; }
+      return n;
+    },
+    activeDays() { return Object.keys(S.act).length; },
+    totals() {
+      const o = { l: 0, r: 0, q: 0, h: 0, v: 0 };
+      for (const d in S.act) for (const k in S.act[d]) o[k] = (o[k] || 0) + S.act[d][k];
+      return o;
+    },
+
+    /* ----- Quiz ----- */
+    recordQuiz(correct, total) {
+      const z = S.quiz; z.played++; z.correct += correct; z.total += total;
+      z.best = Math.max(z.best, Math.round((100 * correct) / Math.max(1, total)));
+      save();
+    },
+
+    /* ----- Sicherung ----- */
+    exportJSON() { flush(); return JSON.stringify({ app: 'koran-app', exportedAt: new Date().toISOString(), data: S }, null, 1); },
+    importJSON(text) {
+      const o = JSON.parse(text);
+      if (!o || o.app !== 'koran-app' || !o.data) throw new Error('Keine gültige Sicherungsdatei.');
+      const b = fresh();
+      S = Object.assign(b, o.data, { settings: { ...DEFAULT_SETTINGS, ...(o.data.settings || {}) } });
+      flush(); Q.bus.emit('settings', '*'); Q.bus.emit('bookmarks'); Q.bus.emit('srs'); Q.bus.emit('notes');
+    },
+    reset() { S = fresh(); flush(); Q.bus.emit('settings', '*'); Q.bus.emit('bookmarks'); Q.bus.emit('srs'); Q.bus.emit('notes'); }
+  });
+  Q.INTERVALS = INTERVALS;
+})();

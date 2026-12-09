@@ -1,0 +1,434 @@
+/* Audio: Rezitatoren (Every Ayah), Player, Offline-Speicher (IndexedDB), Download, ZIP-Export */
+(function () {
+  'use strict';
+  const Q = window.Q;
+
+  /* Rezitatoren – Ordnernamen wie in https://everyayah.com/data/recitations.js */
+  Q.RECITERS = [
+    { id: 'Alafasy_128kbps', name: 'Mishary Alafasy', note: 'Murattal', kbps: 128 },
+    { id: 'Husary_Muallim_128kbps', name: 'Mahmoud Khalil Al-Husary', note: 'Lehrmodus (zum Auswendiglernen)', kbps: 128 },
+    { id: 'Husary_128kbps', name: 'Mahmoud Khalil Al-Husary', note: 'Murattal', kbps: 128 },
+    { id: 'Husary_128kbps_Mujawwad', name: 'Mahmoud Khalil Al-Husary', note: 'Mujawwad', kbps: 128 },
+    { id: 'Minshawy_Murattal_128kbps', name: 'Muhammad Siddiq Al-Minshawi', note: 'Murattal', kbps: 128 },
+    { id: 'Minshawy_Mujawwad_192kbps', name: 'Muhammad Siddiq Al-Minshawi', note: 'Mujawwad', kbps: 192 },
+    { id: 'Abdul_Basit_Murattal_192kbps', name: 'Abdul Basit Abdus-Samad', note: 'Murattal', kbps: 192 },
+    { id: 'Abdul_Basit_Mujawwad_128kbps', name: 'Abdul Basit Abdus-Samad', note: 'Mujawwad', kbps: 128 },
+    { id: 'Abdurrahmaan_As-Sudais_192kbps', name: 'Abdurrahman As-Sudais', note: '', kbps: 192 },
+    { id: 'Saood_ash-Shuraym_128kbps', name: 'Saud Asch-Schuraim', note: '', kbps: 128 },
+    { id: 'MaherAlMuaiqly128kbps', name: 'Maher Al-Muaiqly', note: '', kbps: 128 },
+    { id: 'Abu_Bakr_Ash-Shaatree_128kbps', name: 'Abu Bakr Asch-Schatri', note: '', kbps: 128 },
+    { id: 'Hudhaify_128kbps', name: 'Ali Al-Hudhaifi', note: '', kbps: 128 },
+    { id: 'Hani_Rifai_192kbps', name: 'Hani Ar-Rifai', note: '', kbps: 192 },
+    { id: 'Ghamadi_40kbps', name: 'Saad Al-Ghamdi', note: 'kleine Dateien', kbps: 40 },
+    { id: 'Abdullah_Basfar_192kbps', name: 'Abdullah Basfar', note: '', kbps: 192 },
+    { id: 'Ahmed_ibn_Ali_al-Ajamy_128kbps_ketaballah.net', name: 'Ahmed Al-Ajamy', note: '', kbps: 128 },
+    { id: 'Muhammad_Ayyoub_128kbps', name: 'Muhammad Ayyoub', note: '', kbps: 128 },
+    { id: 'Muhammad_Jibreel_128kbps', name: 'Muhammad Jibreel', note: '', kbps: 128 },
+    { id: 'Salah_Al_Budair_128kbps', name: 'Salah Al-Budair', note: '', kbps: 128 },
+    { id: 'Yasser_Ad-Dussary_128kbps', name: 'Yasser Ad-Dosari', note: '', kbps: 128 },
+    { id: 'Nasser_Alqatami_128kbps', name: 'Nasser Al-Qatami', note: '', kbps: 128 },
+    { id: 'Ali_Hajjaj_AlSuesy_128kbps', name: 'Ali Hajjaj As-Suesy', note: '', kbps: 128 },
+    { id: 'Muhsin_Al_Qasim_192kbps', name: 'Muhsin Al-Qasim', note: '', kbps: 192 },
+    { id: 'Salaah_AbdulRahman_Bukhatir_128kbps', name: 'Salah Bukhatir', note: '', kbps: 128 },
+    { id: 'Abdullah_Matroud_128kbps', name: 'Abdullah Matroud', note: '', kbps: 128 },
+    { id: 'Khaalid_Abdullaah_al-Qahtaanee_192kbps', name: 'Khalid Al-Qahtani', note: '', kbps: 192 },
+    { id: 'Fares_Abbad_64kbps', name: 'Fares Abbad', note: '', kbps: 64 },
+    { id: 'Ibrahim_Akhdar_64kbps', name: 'Ibrahim Al-Akhdar', note: '', kbps: 64 },
+    { id: 'Ayman_Sowaid_64kbps', name: 'Ayman Suwaid', note: '', kbps: 64 },
+    { id: 'Mohammad_al_Tablaway_128kbps', name: 'Mohammad Al-Tablawi', note: '', kbps: 128 },
+    { id: 'Sahl_Yassin_128kbps', name: 'Sahl Yassin', note: '', kbps: 128 },
+    { id: 'Yaser_Salamah_128kbps', name: 'Yaser Salamah', note: '', kbps: 128 },
+    { id: 'Akram_AlAlaqimy_128kbps', name: 'Akram Al-Alaqimi', note: '', kbps: 128 },
+    { id: 'Ali_Jaber_64kbps', name: 'Ali Jaber', note: '', kbps: 64 },
+    { id: 'Abdullaah_3awwaad_Al-Juhaynee_128kbps', name: 'Abdullah Al-Juhani', note: '', kbps: 128 },
+    { id: 'Ahmed_Neana_128kbps', name: 'Ahmed Neana', note: '', kbps: 128 },
+    { id: 'Muhammad_AbdulKareem_128kbps', name: 'Muhammad AbdulKareem', note: '', kbps: 128 },
+    { id: 'Mustafa_Ismail_48kbps', name: 'Mustafa Ismail', note: '', kbps: 48 }
+  ];
+  Q.reciter = (id) => Q.RECITERS.find((r) => r.id === id) || Q.RECITERS[0];
+  Q.reciterLabel = (r) => r.name + (r.note ? ' · ' + r.note : '');
+
+  const BASE = 'https://everyayah.com/data/';
+  /* globaler Index (0..6235) -> Every-Ayah-Dateiname SSSAAA.mp3 */
+  Q.audioUrl = (folder, i) => {
+    const { s, a } = Q.Data.ref(i);
+    return BASE + folder + '/' + Q.pad3(s) + Q.pad3(a) + '.mp3';
+  };
+
+  /* kurze, stille WAV-Datei: "entsperrt" das Audio-Element beim ersten Tippen (iOS/Safari) */
+  const SILENT = 'data:audio/wav;base64,UklGRkQDAABXQVZFZm10IBAAAAABAAEAQB8AAEAfAAABAAgAZGF0YSADAACAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgA==';
+
+  /* =============================================================
+     Offline-Speicher (IndexedDB): Schlüssel "<Rezitator>/<Index>" -> Blob
+     ============================================================= */
+  const Offline = (Q.Offline = (() => {
+    let db = null;
+    const sizes = new Map();
+    let blocked = false; // Server erlaubt keinen direkten Download (CORS)
+
+    const open = () => new Promise((res, rej) => {
+      if (!window.indexedDB) return rej(new Error('IndexedDB fehlt'));
+      const r = indexedDB.open('koran-offline', 1);
+      r.onupgradeneeded = () => r.result.createObjectStore('audio');
+      r.onsuccess = () => res(r.result);
+      r.onerror = () => rej(r.error);
+    });
+    const tx = (mode) => db.transaction('audio', mode).objectStore('audio');
+    const wrap = (req) => new Promise((res, rej) => { req.onsuccess = () => res(req.result); req.onerror = () => rej(req.error); });
+
+    async function init() {
+      try {
+        db = await open();
+        await new Promise((res) => {
+          const c = tx('readonly').openCursor();
+          c.onsuccess = () => { const cur = c.result; if (cur) { sizes.set(cur.key, cur.value.size || 0); cur.continue(); } else res(); };
+          c.onerror = () => res();
+        });
+      } catch (e) { db = null; }
+    }
+    let notifyT = null;
+    const notify = () => { clearTimeout(notifyT); notifyT = setTimeout(() => Q.bus.emit('offline'), 120); };
+
+    const api = {
+      init,
+      get available() { return !!db; },
+      get blocked() { return blocked; },
+      key: (folder, i) => folder + '/' + i,
+      has: (key) => sizes.has(key),
+      get: (key) => wrap(tx('readonly').get(key)),
+      async put(key, blob) { await wrap(tx('readwrite').put(blob, key)); sizes.set(key, blob.size); notify(); },
+      async del(keys) {
+        if (!db) return;
+        const t = db.transaction('audio', 'readwrite'), st = t.objectStore('audio');
+        keys.forEach((k) => st.delete(k));
+        await new Promise((res, rej) => { t.oncomplete = res; t.onerror = () => rej(t.error); });
+        keys.forEach((k) => sizes.delete(k));
+        notify();
+      },
+      /* wie viele Verse einer Sure sind für den Rezitator gespeichert? */
+      surahCount(folder, n) {
+        const [a, b] = Q.Data.surahRange(n); let c = 0;
+        for (let i = a; i < b; i++) if (sizes.has(folder + '/' + i)) c++;
+        return c;
+      },
+      surahBytes(folder, n) {
+        const [a, b] = Q.Data.surahRange(n); let c = 0;
+        for (let i = a; i < b; i++) c += sizes.get(folder + '/' + i) || 0;
+        return c;
+      },
+      totalBytes(folder) {
+        let c = 0; const pre = folder ? folder + '/' : '';
+        for (const [k, v] of sizes) if (!pre || k.startsWith(pre)) c += v;
+        return c;
+      },
+      reciterBytes() {
+        const m = {};
+        for (const [k, v] of sizes) { const f = k.slice(0, k.lastIndexOf('/')); m[f] = (m[f] || 0) + v; }
+        return m;
+      },
+      /* grobe Schätzung der Dateigröße einer Sure: ca. 0,25 s je Buchstabe + 1 s je Vers, mal Bitrate */
+      estimateBytes(folder, n) {
+        const [a, b] = Q.Data.surahRange(n); Q.Data.prepSearch();
+        let letters = 0; for (let i = a; i < b; i++) letters += Q.Data._arN[i].length;
+        return Math.round((letters * 0.25 + (b - a)) * Q.reciter(folder).kbps * 125);
+      },
+
+      /* eine Aya laden; wirft Fehler mit .code = 'abort' | 'offline' | 'net' | 'http' */
+      async fetchVerse(folder, i, signal) {
+        const url = Q.audioUrl(folder, i);
+        let lastErr;
+        for (let t = 0; t < 3; t++) {
+          if (signal && signal.aborted) { const e = new Error('abgebrochen'); e.code = 'abort'; throw e; }
+          try {
+            const res = await fetch(url, { mode: 'cors', signal });
+            if (!res.ok) { const e = new Error('HTTP ' + res.status); e.code = 'http'; throw e; }
+            const blob = await res.blob();
+            if (blob.size < 300) { const e = new Error('Datei zu klein'); e.code = 'http'; throw e; }
+            return blob.type && blob.type.startsWith('audio') ? blob : new Blob([blob], { type: 'audio/mpeg' });
+          } catch (e) {
+            if (e.name === 'AbortError' || (signal && signal.aborted)) { const x = new Error('abgebrochen'); x.code = 'abort'; throw x; }
+            lastErr = e;
+            if (e.code === 'http') break;
+            if (navigator.onLine === false) { const x = new Error('offline'); x.code = 'offline'; throw x; }
+            await Q.sleep(400 * (t + 1));
+          }
+        }
+        if (!lastErr.code) lastErr.code = 'net';
+        throw lastErr;
+      },
+
+      /* ganze Sure (oder Bereich) laden. onProgress({done,total,bytes}) */
+      async download(folder, idxs, { onProgress, signal } = {}) {
+        if (!db) throw Object.assign(new Error('Speicher nicht verfügbar'), { code: 'nodb' });
+        const todo = idxs.filter((i) => !sizes.has(folder + '/' + i));
+        const total = idxs.length; let done = total - todo.length, bytes = 0, failed = 0, firstErr = null;
+        onProgress && onProgress({ done, total, bytes });
+        let next = 0;
+        const worker = async () => {
+          while (next < todo.length) {
+            if (signal && signal.aborted) return;
+            const i = todo[next++];
+            try {
+              const blob = await api.fetchVerse(folder, i, signal);
+              await api.put(folder + '/' + i, blob);
+              bytes += blob.size; done++;
+            } catch (e) {
+              if (e.code === 'abort') return;
+              failed++; firstErr = firstErr || e;
+              if (e.code === 'net' && done === total - todo.length) { blocked = true; next = todo.length; return; }
+            }
+            onProgress && onProgress({ done, total, bytes });
+          }
+        };
+        await Promise.all([worker(), worker(), worker()]);
+        if (!(firstErr && firstErr.code === 'net' && done === total - todo.length)) blocked = false;
+        return { done, total, failed, error: firstErr, aborted: !!(signal && signal.aborted), blocked };
+      },
+
+      /* ZIP aus gespeicherten (oder geladenen) Dateien erzeugen */
+      async zip(folder, idxs, nameOf, { onProgress, signal } = {}) {
+        const files = []; let n = 0;
+        for (const i of idxs) {
+          if (signal && signal.aborted) return null;
+          const key = folder + '/' + i;
+          let blob = sizes.has(key) ? await api.get(key) : null;
+          if (!blob) blob = await api.fetchVerse(folder, i, signal);
+          files.push({ name: nameOf(i), blob });
+          onProgress && onProgress({ done: ++n, total: idxs.length });
+        }
+        return buildZip(files);
+      },
+      async estimate() {
+        try { return navigator.storage && navigator.storage.estimate ? await navigator.storage.estimate() : null; } catch (e) { return null; }
+      },
+      async persist() { try { return navigator.storage && navigator.storage.persist ? await navigator.storage.persist() : false; } catch (e) { return false; } }
+    };
+    return api;
+  })());
+
+  /* ---------- ZIP (ohne Kompression, MP3 ist ohnehin komprimiert) ---------- */
+  const CRC_T = (() => { const t = new Uint32Array(256); for (let n = 0; n < 256; n++) { let c = n; for (let k = 0; k < 8; k++) c = c & 1 ? 0xEDB88320 ^ (c >>> 1) : c >>> 1; t[n] = c >>> 0; } return t; })();
+  function crc32(u8) { let c = 0xFFFFFFFF; for (let i = 0; i < u8.length; i++) c = CRC_T[(c ^ u8[i]) & 255] ^ (c >>> 8); return (c ^ 0xFFFFFFFF) >>> 0; }
+  async function buildZip(files) {
+    const enc = new TextEncoder(), parts = [], central = []; let offset = 0;
+    const d = new Date();
+    const dosTime = (d.getHours() << 11) | (d.getMinutes() << 5) | (d.getSeconds() >> 1);
+    const dosDate = ((d.getFullYear() - 1980) << 9) | ((d.getMonth() + 1) << 5) | d.getDate();
+    for (const f of files) {
+      const data = new Uint8Array(await f.blob.arrayBuffer());
+      const name = enc.encode(f.name), crc = crc32(data);
+      const lh = new DataView(new ArrayBuffer(30));
+      lh.setUint32(0, 0x04034b50, true); lh.setUint16(4, 20, true); lh.setUint16(6, 0x0800, true); lh.setUint16(8, 0, true);
+      lh.setUint16(10, dosTime, true); lh.setUint16(12, dosDate, true); lh.setUint32(14, crc, true);
+      lh.setUint32(18, data.length, true); lh.setUint32(22, data.length, true); lh.setUint16(26, name.length, true); lh.setUint16(28, 0, true);
+      parts.push(lh.buffer, name, data);
+      const ch = new DataView(new ArrayBuffer(46));
+      ch.setUint32(0, 0x02014b50, true); ch.setUint16(4, 20, true); ch.setUint16(6, 20, true); ch.setUint16(8, 0x0800, true); ch.setUint16(10, 0, true);
+      ch.setUint16(12, dosTime, true); ch.setUint16(14, dosDate, true); ch.setUint32(16, crc, true);
+      ch.setUint32(20, data.length, true); ch.setUint32(24, data.length, true); ch.setUint16(28, name.length, true);
+      ch.setUint32(42, offset, true);
+      central.push(ch.buffer, name);
+      offset += 30 + name.length + data.length;
+    }
+    let csize = 0; for (let k = 0; k < central.length; k++) csize += central[k].byteLength;
+    parts.push(...central);
+    const end = new DataView(new ArrayBuffer(22));
+    end.setUint32(0, 0x06054b50, true); end.setUint16(8, files.length, true); end.setUint16(10, files.length, true);
+    end.setUint32(12, csize, true); end.setUint32(16, offset, true);
+    parts.push(end.buffer);
+    return new Blob(parts, { type: 'application/zip' });
+  }
+  Q.buildZip = buildZip;
+
+  /* =============================================================
+     Player
+     ============================================================= */
+  const Player = (Q.Player = (() => {
+    const el = new Audio();
+    el.preload = 'auto';
+    let queue = [], pos = -1, rep = 0, blk = 0, token = 0, state = 'idle';
+    let opts = { repeatVerse: 1, repeatRange: 1, extend: null, single: false, ctx: '' };
+    let objUrl = null, sleepT = null, sleepEnd = 0, listenT = null, wakeLock = null;
+
+    const settings = () => Q.Store.settings;
+    const revoke = () => { if (objUrl) { URL.revokeObjectURL(objUrl); objUrl = null; } };
+    function setState(s) { state = s; Q.bus.emit('player'); syncSession(); syncWake(); }
+    const cur = () => queue[pos] || null;
+
+    async function load() {
+      const it = cur();
+      if (!it) return;
+      const my = ++token;
+      const folder = settings().reciter;
+      const aIdx = it.bsm ? 0 : it.i;
+      const key = folder + '/' + aIdx;
+      // Basmala nicht gespeichert und kein Netz: einfach überspringen statt abzubrechen
+      if (it.bsm && !Offline.has(key) && navigator.onLine === false && pos + 1 < queue.length) { pos++; return load(); }
+      setState('loading');
+      Q.bus.emit('player:item', { item: it, rep, blk });
+      let src = null;
+      if (Offline.has(key)) {
+        try {
+          const blob = await Offline.get(key);
+          if (my !== token) return;
+          if (blob) { revoke(); objUrl = URL.createObjectURL(blob); src = objUrl; }
+        } catch (e) { /* Netzwerk-Fallback */ }
+      }
+      if (my !== token) return;
+      if (!src) { revoke(); src = Q.audioUrl(folder, aIdx); }
+      el.src = src;
+      el.playbackRate = settings().speed;
+      el.defaultPlaybackRate = settings().speed;
+      try {
+        await el.play();
+      } catch (e) {
+        if (my !== token) return;
+        if (e && e.name === 'NotAllowedError') { setState('paused'); Q.toast('Tippe auf Play, um die Wiedergabe zu starten.'); }
+        else if (e && e.name !== 'AbortError') fail();
+      }
+    }
+    let failCount = 0;
+    function fail() {
+      const it = cur();
+      if (failCount++ < 1 && it) { setTimeout(() => { if (cur() === it) load(); }, 600); return; }
+      failCount = 0;
+      const folder = settings().reciter;
+      const hint = navigator.onLine === false ? 'Du bist offline und diese Aufnahme ist nicht gespeichert.' : 'Die Aufnahme konnte nicht geladen werden.';
+      Q.toast(hint + ' ' + (Offline.available ? 'Lade Suren unter „Mehr → Offline-Audio“ herunter.' : ''), { ms: 5000 });
+      void folder;
+      pause();
+    }
+    el.addEventListener('error', () => { if (state !== 'idle' && el.src && !el.src.startsWith('data:')) fail(); });
+    el.addEventListener('playing', () => { failCount = 0; if (state !== 'playing') setState('playing'); });
+    el.addEventListener('pause', () => { if (state === 'playing' && !el.ended) setState('paused'); });
+    el.addEventListener('waiting', () => { if (state === 'playing') Q.bus.emit('player'); });
+    el.addEventListener('timeupdate', () => Q.bus.emit('player:time', { t: el.currentTime, d: el.duration }));
+    el.addEventListener('ended', advance);
+
+    function advance() {
+      const it = cur();
+      if (it && !it.bsm && ++rep < opts.repeatVerse) return load();
+      rep = 0;
+      if (opts.single) { stopKeep(); return; }
+      if (pos + 1 < queue.length) { pos++; return load(); }
+      if (++blk < opts.repeatRange) { pos = 0; return load(); }
+      blk = 0;
+      if (opts.extend) {
+        const more = opts.extend();
+        if (more && more.length) { queue = more; pos = 0; return load(); }
+      }
+      Q.bus.emit('player:done');
+      stop();
+    }
+    function stopKeep() { el.pause(); setState('paused'); }
+
+    function play(items, o = {}) {
+      if (!items || !items.length) return;
+      // Entsperren innerhalb der Nutzer-Geste (iOS)
+      try { el.src = SILENT; const p = el.play(); p && p.catch(() => {}); } catch (e) { /* ignore */ }
+      queue = items; pos = Math.min(o.start || 0, items.length - 1); rep = 0; blk = 0; failCount = 0;
+      opts = { repeatVerse: o.repeatVerse || settings().repeatVerse || 1, repeatRange: o.repeatRange || 1, extend: o.extend || null, single: !!(o.single ?? settings().single), ctx: o.ctx || '' };
+      startListenTimer();
+      load();
+    }
+    function pause() { el.pause(); if (state !== 'idle') setState('paused'); }
+    function resume() { if (!cur()) return; if (!el.src || el.src.startsWith('data:')) load(); else el.play().catch(() => load()); }
+    function toggle() {
+      if (state === 'playing' || state === 'loading') pause();
+      else if (state === 'paused') resume();
+    }
+    function next() {
+      if (!queue.length) return;
+      rep = 0;
+      if (pos + 1 < queue.length) { pos++; load(); }
+      else if (opts.extend) { const more = opts.extend(); if (more && more.length) { queue = more; pos = 0; load(); } }
+    }
+    function prev() {
+      if (!queue.length) return;
+      rep = 0;
+      if (el.currentTime > 3) { el.currentTime = 0; return; }
+      if (pos > 0) { pos--; load(); }
+    }
+    function stop() {
+      token++; el.pause(); try { el.removeAttribute('src'); el.load(); } catch (e) { /* ignore */ }
+      revoke(); queue = []; pos = -1; rep = 0; blk = 0; clearInterval(listenT); listenT = null;
+      setSleep(0); setState('idle'); Q.bus.emit('player:item', { item: null });
+    }
+    function seek(frac) { if (el.duration) el.currentTime = frac * el.duration; }
+    function setSpeed(v) { Q.Store.setSetting('speed', v); el.playbackRate = v; el.defaultPlaybackRate = v; }
+    function setSleep(min) {
+      clearTimeout(sleepT); sleepT = null; sleepEnd = 0;
+      if (min > 0) { sleepEnd = Date.now() + min * 60000; sleepT = setTimeout(() => { pause(); sleepEnd = 0; Q.toast('Schlaf-Timer: Wiedergabe angehalten.'); Q.bus.emit('player'); }, min * 60000); }
+      Q.bus.emit('player');
+    }
+    function startListenTimer() {
+      clearInterval(listenT);
+      listenT = setInterval(() => { if (state === 'playing') Q.Store.bump('l', 5); }, 5000);
+    }
+
+    /* Items für einen Index-Bereich [a,b); setzt vor Vers 1 die Basmala ein */
+    function items(a, b, { bsmFirst = true } = {}) {
+      const out = [];
+      for (let i = a; i < b; i++) {
+        const { s, a: ay } = Q.Data.ref(i);
+        if (ay === 1 && s !== 1 && s !== 9 && settings().basmala && (bsmFirst || i !== a)) out.push({ i, bsm: true });
+        out.push({ i });
+      }
+      return out;
+    }
+    /* Hilfsfunktion: nächste Sure als Fortsetzung */
+    function nextSurahExtender(fromIdx) {
+      let s = Q.Data.sOf[fromIdx];
+      return () => {
+        if (!settings().nextSurah || s >= 114) return null;
+        s++; const [a, b] = Q.Data.surahRange(s);
+        return items(a, b);
+      };
+    }
+
+    /* Mediensteuerung auf Sperrbildschirm */
+    function syncSession() {
+      if (!('mediaSession' in navigator)) return;
+      const it = cur();
+      try {
+        navigator.mediaSession.playbackState = state === 'playing' ? 'playing' : state === 'paused' ? 'paused' : 'none';
+        if (it && window.MediaMetadata) {
+          const r = Q.Data.ref(it.i), s = Q.Data.S[r.s - 1];
+          navigator.mediaSession.metadata = new MediaMetadata({
+            title: s.tr + (it.bsm ? ' · Basmala' : ' · Vers ' + r.a), artist: Q.reciter(settings().reciter).name, album: 'Koran',
+            artwork: [{ src: 'icons/icon-192.png', sizes: '192x192', type: 'image/png' }, { src: 'icons/icon-512.png', sizes: '512x512', type: 'image/png' }]
+          });
+        }
+      } catch (e) { /* ignore */ }
+    }
+    if ('mediaSession' in navigator) {
+      const set = (a, f) => { try { navigator.mediaSession.setActionHandler(a, f); } catch (e) { /* ignore */ } };
+      set('play', () => toggle()); set('pause', () => toggle());
+      set('nexttrack', () => next()); set('previoustrack', () => prev());
+    }
+
+    /* Bildschirm wach halten */
+    async function syncWake() {
+      try {
+        const want = state === 'playing' && settings().wake && 'wakeLock' in navigator;
+        if (want && !wakeLock) { wakeLock = await navigator.wakeLock.request('screen'); wakeLock.addEventListener('release', () => { wakeLock = null; }); }
+        else if (!want && wakeLock) { await wakeLock.release(); wakeLock = null; }
+      } catch (e) { wakeLock = null; }
+    }
+    document.addEventListener('visibilitychange', () => { if (!document.hidden) syncWake(); });
+
+    return {
+      el, play, pause, toggle, next, prev, stop, seek, setSpeed, setSleep, items, nextSurahExtender,
+      get state() { return state; },
+      get item() { return cur(); },
+      get pos() { return pos; },
+      get length() { return queue.length; },
+      get rep() { return rep; },
+      get blk() { return blk; },
+      get opts() { return opts; },
+      get sleepEnd() { return sleepEnd; },
+      get active() { return state !== 'idle'; },
+      isPlayingVerse(i) { const it = cur(); return !!it && !it.bsm && it.i === i && (state === 'playing' || state === 'loading'); }
+    };
+  })());
+})();

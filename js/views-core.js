@@ -1,0 +1,357 @@
+/* Bildschirme: Start, Koran-Liste (Suren/Juz/Seiten) und der Leser */
+(function () {
+  'use strict';
+  const Q = window.Q, h = Q.h, D = Q.Data, S = Q.Store, ui = Q.ui;
+  const V = (Q.Views = Q.Views || {});
+
+  const revLabel = (s) => (s.rev === 'M' ? 'Mekka' : 'Medina');
+
+  /* ====================================================================
+     START
+     ==================================================================== */
+  let votdCache = null;
+  function verseOfDay() {
+    const day = Q.dayNum();
+    if (votdCache && votdCache.day === day) return votdCache.i;
+    const ok = [];
+    for (let i = 0; i < 6236; i++) { const l = D.ar[i].length; if (l > 45 && l < 220 && D.de[i].length < 260) ok.push(i); }
+    const i = ok[Q.hash32('votd' + day) % ok.length];
+    votdCache = { day, i };
+    return i;
+  }
+
+  V.home = () => {
+    const root = h('div');
+    const last = S.last;
+    const st = S.learnStats();
+    const today = S.today();
+
+    root.appendChild(h('section.hero',
+      h('div.row',
+        h('div', h('h1', 'Koran'), h('p', 'Lesen · Hören · Lernen')),
+        h('div.ar', { lang: 'ar' }, 'القرآن الكريم'))));
+
+    const stack = h('div.stack', { style: { marginTop: '14px' } });
+    root.appendChild(stack);
+
+    /* weiterlesen */
+    if (last != null && last >= 0 && last < 6236) {
+      const r = D.ref(last), s = D.S[r.s - 1];
+      stack.appendChild(h('a.card.resume', { href: '#/read/' + r.s + '/' + r.a },
+        ui.rosette(r.s),
+        h('div.rt.grow', h('small.muted', 'Weiterlesen'), h('div', h('b', s.tr + ' · Vers ' + r.a)), h('p', D.shortText(last, 110))),
+        Q.icon('right', 22)));
+    } else {
+      stack.appendChild(h('a.card.resume', { href: '#/read/1' },
+        ui.rosette(1),
+        h('div.rt.grow', h('small.muted', 'Los geht’s'), h('div', h('b', 'Mit Al-Fatiha beginnen')), h('p', 'Die Eröffnung – die erste Sure des Korans.')),
+        Q.icon('right', 22)));
+    }
+
+    /* heute */
+    const mins = Math.round((today.l || 0) / 60);
+    const learnCard = h('div.card',
+      h('div.row.between', h('h2', 'Heute'), S.streak() ? h('span.chip.on', Q.icon('flame', 16), S.streak() + ' ' + Q.plural(S.streak(), 'Tag', 'Tage') + ' in Folge') : h('span.muted', { style: { fontSize: '13px' } }, 'Starte deine Serie')),
+      h('div.stat-row',
+        h('div.stat', h('b', mins), h('small', 'Min. gehört')),
+        h('div.stat', h('b', st.due), h('small', 'Karten fällig')),
+        h('div.stat', h('b', st.total), h('small', 'in Lernliste'))),
+      h('div.row.gap-s', { style: { marginTop: '12px' } },
+        st.due ? h('a.btn.primary.grow', { href: '#/learn/review' }, Q.icon('layers', 18), 'Wiederholen (' + st.due + ')') : h('a.btn.primary.grow', { href: '#/learn' }, Q.icon('learn', 18), 'Lernen'),
+        h('a.btn.grow', { href: '#/learn/quiz' }, Q.icon('help', 18), 'Quiz')));
+    stack.appendChild(learnCard);
+
+    /* Vers des Tages */
+    const vi = verseOfDay(), vr = D.ref(vi);
+    const votd = h('div.card.votd',
+      h('div.row.between', h('h2', 'Vers des Tages'), h('span.muted', { style: { fontSize: '13px' } }, D.S[vr.s - 1].tr + ' ' + vr.s + ':' + vr.a)),
+      h('p.ar-line.ar', { lang: 'ar', style: { fontSize: 'calc(var(--ar-size) * .9)', lineHeight: 2.1, textAlign: 'right', margin: '8px 0' } }, D.ar[vi]),
+      h('p.de', D.de[vi]),
+      h('div.row.gap-s', { style: { marginTop: '12px' } },
+        h('button.btn.small', { type: 'button', onclick: () => Q.Player.play(Q.Player.items(vi, vi + 1, { bsmFirst: false }), { single: true, ctx: 'votd' }) }, Q.icon('play', 16), 'Anhören'),
+        h('a.btn.small', { href: '#/read/' + vr.s + '/' + vr.a }, 'In der Sure lesen'),
+        h('button.btn.small.ghost', { type: 'button', onclick: async () => { await Q.copyText(D.plain(vi)); Q.toast('Kopiert.'); } }, Q.icon('copy', 16))));
+    stack.appendChild(votd);
+
+    /* Schnellzugriff */
+    root.appendChild(ui.sec('Schnellzugriff'));
+    const T = (href, ar, name, sub) => h('a.tile', { href }, h('div.ar', { lang: 'ar' }, ar), h('b', name), h('small', sub));
+    root.appendChild(h('div.tile-grid',
+      T('#/read/1', D.surah(1).ar, 'Al-Fatiha', 'Die Eröffnung'),
+      T('#/read/2/255', 'آية الكرسي', 'Ayat al-Kursi', '2:255 · Thronvers'),
+      T('#/read/36', D.surah(36).ar, 'Ya-Sin', 'Sure 36'),
+      T('#/read/18', D.surah(18).ar, 'Al-Kahf', 'Die Höhle'),
+      T('#/read/55', D.surah(55).ar, 'Ar-Rahman', 'Der Allerbarmer'),
+      T('#/read/67', D.surah(67).ar, 'Al-Mulk', 'Die Herrschaft'),
+      T('#/juz/30', 'جزء عم', 'Juz Amma', 'Der 30. Teil'),
+      T('#/read/112', D.surah(112).ar, 'Al-Ikhlas', 'Die Aufrichtigkeit')));
+
+    /* Installation / Offline-Hinweis */
+    const hint = h('div');
+    root.appendChild(h('div', { style: { marginTop: '18px' } }, hint));
+    const drawInstall = () => {
+      hint.innerHTML = '';
+      if (Q.isStandalone()) return;
+      if (Q.canInstall()) hint.appendChild(h('div.card.row', h('div.grow', h('b', 'Als App installieren'), h('p.muted', { style: { fontSize: '14px' } }, 'Startet wie eine App und funktioniert offline.')), h('button.btn.primary', { type: 'button', onclick: () => Q.install() }, Q.icon('download', 18), 'Installieren')));
+      else if (Q.isIOS()) hint.appendChild(h('div.notice', Q.icon('info', 16), ' Auf dem iPhone: Teilen-Symbol antippen → „Zum Home-Bildschirm“, dann läuft die App wie eine normale App und offline.'));
+    };
+    drawInstall();
+    const off = Q.bus.on('install', drawInstall);
+    return { el: root, title: 'Koran', destroy: off };
+  };
+
+  /* ====================================================================
+     KORAN-LISTE
+     ==================================================================== */
+  V.library = (tab = 'surah') => {
+    const root = h('div');
+    root.appendChild(ui.topbar({ title: 'Koran', sub: '114 Suren · 30 Teile · 604 Seiten' }));
+    const body = h('div');
+    const seg = ui.seg([{ v: 'surah', t: 'Suren' }, { v: 'juz', t: 'Juz' }, { v: 'page', t: 'Seite' }], tab, (v) => Q.replace('/quran' + (v === 'surah' ? '' : '/' + v)));
+    root.append(seg, h('div', { style: { height: '12px' } }), body);
+
+    const folder = S.settings.reciter;
+    if (tab === 'surah') {
+      const lastS = S.last != null ? D.sOf[S.last] : 0;
+      const inp = h('input.field', { type: 'search', placeholder: 'Sure suchen (Name oder Nummer) …', 'aria-label': 'Sure suchen', autocomplete: 'off' });
+      const list = h('div.list');
+      body.append(h('div.search-box', Q.icon('search', 18), inp), h('div', { style: { height: '6px' } }), list);
+      const draw = () => {
+        const q = inp.value.trim();
+        const fq = D.foldLa(q), aq = D.foldAr(q);
+        list.innerHTML = '';
+        let n = 0;
+        for (const s of D.S) {
+          if (q && !(String(s.n) === q || (fq && (D.foldLa(s.tr).includes(fq) || D.foldLa(s.de).includes(fq))) || (aq && /[؀-ۿ]/.test(q) && D.foldAr(s.ar).includes(aq)))) continue;
+          n++;
+          const complete = Q.Offline.surahCount(folder, s.n) === s.v;
+          list.appendChild(h('a.item' + (s.n === lastS ? '.cur' : ''), { href: '#/read/' + s.n },
+            ui.rosette(s.n),
+            h('div.tx', h('b', s.tr), h('small', s.de + ' · ' + revLabel(s) + ' · ' + s.v + ' Verse')),
+            h('span.marks', complete ? h('span', { title: 'Offline verfügbar' }, Q.icon('cloud', 16)) : null),
+            h('span.arn', { lang: 'ar' }, s.ar)));
+        }
+        if (!n) list.appendChild(ui.empty('Keine Sure gefunden.', 'search'));
+      };
+      inp.addEventListener('input', Q.debounce(draw, 120));
+      draw();
+    } else if (tab === 'juz') {
+      const list = h('div.list');
+      for (let n = 1; n <= 30; n++) {
+        const [a] = D.juzRange(n), r = D.ref(a), s = D.S[r.s - 1];
+        list.appendChild(h('a.item', { href: '#/juz/' + n },
+          ui.rosette(n),
+          h('div.tx', h('b', 'Juz ' + n), h('small', 'ab ' + s.tr + ' ' + r.s + ':' + r.a + ' · Seite ' + D.pageOf(a))),
+          h('span.arn', { lang: 'ar', style: { fontSize: '20px', maxWidth: '40%', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' } }, D.words(a).slice(0, 3).join(' '))));
+      }
+      body.appendChild(list);
+    } else {
+      const inp = h('input.field.num-input', { type: 'number', min: 1, max: 604, inputmode: 'numeric', placeholder: '1–604', 'aria-label': 'Seitenzahl' });
+      const go = () => { const n = +inp.value; if (n >= 1 && n <= 604) Q.go('/page/' + n); else Q.toast('Bitte eine Seite von 1 bis 604 eingeben.'); };
+      inp.addEventListener('keydown', (e) => { if (e.key === 'Enter') go(); });
+      const grid = h('div.page-grid');
+      for (let n = 1; n <= 604; n++) grid.appendChild(h('a', { href: '#/page/' + n }, n));
+      body.append(
+        h('p.muted', { style: { marginBottom: '10px', fontSize: '14px' } }, 'Seitenzählung der Medina-Ausgabe (Mushaf, 604 Seiten).'),
+        h('div.row.gap-s', inp, h('button.btn.primary', { type: 'button', onclick: go }, 'Seite öffnen')),
+        h('details', { style: { marginTop: '14px' } }, h('summary.muted', { style: { cursor: 'pointer' } }, 'Alle Seiten anzeigen'), grid));
+    }
+    return { el: root, title: 'Koran' };
+  };
+
+  /* ====================================================================
+     LESER (Sure / Juz / Seite)
+     ==================================================================== */
+  V.reader = ({ kind, n, ayah }) => {
+    const set = S.settings;
+    let a, b, title, sub, prevHref = null, nextHref = null, prevTxt = '', nextTxt = '';
+    if (kind === 'surah') {
+      if (!(n >= 1 && n <= 114)) return V.notFound();
+      const s = D.surah(n); [a, b] = D.surahRange(n);
+      title = s.n + '. ' + s.tr;
+      sub = s.de + ' · Juz ' + D.juzOf(a) + ' · ' + s.v + ' Verse';
+      if (n > 1) { prevHref = '#/read/' + (n - 1); prevTxt = D.surah(n - 1).tr; }
+      if (n < 114) { nextHref = '#/read/' + (n + 1); nextTxt = D.surah(n + 1).tr; }
+    } else if (kind === 'juz') {
+      if (!(n >= 1 && n <= 30)) return V.notFound();
+      [a, b] = D.juzRange(n); title = 'Juz ' + n; sub = 'Seite ' + D.pageOf(a) + '–' + D.pageOf(b - 1);
+      if (n > 1) { prevHref = '#/juz/' + (n - 1); prevTxt = 'Juz ' + (n - 1); }
+      if (n < 30) { nextHref = '#/juz/' + (n + 1); nextTxt = 'Juz ' + (n + 1); }
+    } else {
+      if (!(n >= 1 && n <= 604)) return V.notFound();
+      [a, b] = D.pageRange(n); const r0 = D.ref(a);
+      title = 'Seite ' + n; sub = D.S[r0.s - 1].tr + ' ' + r0.s + ':' + r0.a + ' · Juz ' + D.juzOf(a);
+      if (n > 1) { prevHref = '#/page/' + (n - 1); prevTxt = 'Seite ' + (n - 1); }
+      if (n < 604) { nextHref = '#/page/' + (n + 1); nextTxt = 'Seite ' + (n + 1); }
+    }
+
+    const els = {};      // Index -> Vers-Element
+    const bsmEls = {};   // Surennr -> Basmala-Element
+    const root = h('div');
+
+    /* Wiedergabe */
+    const startFrom = (i, bsmFirst) => {
+      const extend = kind === 'surah' ? Q.Player.nextSurahExtender(b - 1) : null;
+      Q.Player.play(Q.Player.items(i, b, { bsmFirst }), { extend, ctx: 'read' });
+    };
+    const inView = (it) => !!it && it.i >= a && it.i < b;
+    const onPlay = (i) => {
+      const it = Q.Player.item;
+      if (Q.Player.active && it && !it.bsm && it.i === i) { Q.Player.toggle(); return; }
+      Q.Player.play(Q.Player.items(i, set.single ? i + 1 : b, { bsmFirst: false }), { extend: !set.single && kind === 'surah' ? Q.Player.nextSurahExtender(b - 1) : null, ctx: 'read' });
+    };
+    const topIdx = () => { let best = a; const y = 90; for (let i = a; i < b; i++) { const r = els[i].getBoundingClientRect(); if (r.bottom > y) { best = i; break; } } return best; };
+    const playAll = () => {
+      if (Q.Player.active && Q.Player.opts.ctx === 'read' && inView(Q.Player.item)) { Q.Player.toggle(); return; }
+      const st = window.scrollY < 120 ? a : topIdx();
+      startFrom(st, st === a);
+    };
+
+    /* Kopf */
+    const playBtn = Q.iconBtn('play', 'Alles abspielen', playAll, 'primary');
+    const acts = [playBtn];
+    if (kind === 'surah' && D.S[n - 1].v > 15) acts.push(Q.iconBtn('jump', 'Zu Vers springen', () => jumpSheet()));
+    acts.push(Q.iconBtn('type', 'Darstellung', () => ui.quickSettings()));
+    root.appendChild(ui.topbar({ title, sub, back: kind === 'surah' ? '/quran' : '/quran/' + kind, actions: acts }));
+    const syncPlayBtn = () => {
+      const on = Q.Player.active && Q.Player.opts.ctx === 'read' && inView(Q.Player.item) && (Q.Player.state === 'playing' || Q.Player.state === 'loading');
+      playBtn.replaceChildren(Q.icon(on ? 'pause' : 'play'));
+      playBtn.setAttribute('aria-label', on ? 'Pause' : 'Alles abspielen');
+    };
+
+    /* Verse */
+    const list = h('div.verses');
+    const classes = () => { list.classList.toggle('hide-de', !set.showDe); list.classList.toggle('hide-tr', !set.showTr); };
+    classes();
+
+    const banner = (sn) => {
+      const s = D.surah(sn);
+      list.appendChild(h('div.surah-banner',
+        h('div.ar', { lang: 'ar' }, 'سورة ' + s.ar),
+        h('h2', s.n + '. ' + s.tr), h('p', s.de + ' · ' + revLabel(s) + ' · ' + s.v + ' Verse')));
+      if (sn !== 1 && sn !== 9) {
+        const bs = h('div.basmala.ar', { lang: 'ar', id: 'bsm' + sn }, D.ar[0]);
+        bsmEls[sn] = bs; list.appendChild(bs);
+      }
+    };
+
+    const buildNote = (i) => { const t = S.getNote(i); return t ? h('div.note', { title: 'Notiz bearbeiten', onclick: () => ui.noteSheet(i) }, t) : null; };
+
+    const buildVerse = (i) => {
+      const { s, a: ay } = D.ref(i);
+      const pb = h('button.icon-btn.pbtn', { type: 'button', 'aria-label': 'Vers abspielen', onclick: () => onPlay(i) });
+      const ip = Q.icon('play', 20); ip.classList.add('i-play');
+      const ipp = Q.icon('pause', 20); ipp.classList.add('i-pause');
+      pb.append(ip, ipp);
+      const bm = h('button.icon-btn.bm' + (S.isBookmarked(i) ? '.on' : ''), { type: 'button', 'aria-label': 'Lesezeichen', onclick: () => { const on = S.toggleBookmark(i); Q.toast(on ? 'Lesezeichen gesetzt.' : 'Lesezeichen entfernt.'); } }, Q.icon(S.isBookmarked(i) ? 'bookmark-f' : 'bookmark', 20));
+      const el = h('article.verse', { id: 'v' + i, dataset: { i } },
+        h('div.v-head',
+          h('span.v-num', kind === 'surah' ? String(ay) : s + ':' + ay),
+          h('span.v-tags', D.isSajda(i) ? h('span', { title: 'Sadschda – Niederwerfung' }, '۩') : null, S.inLearn(i) ? h('span', { title: 'In Lernliste' }, Q.icon('layers', 14)) : null),
+          h('div.v-actions', pb, bm, Q.iconBtn('menu', 'Mehr', () => ui.verseMenu(i)))),
+        h('p.ar-text', { lang: 'ar', dir: 'rtl' }, D.ar[i] + ' ', h('span.end', '۝' + Q.toAI(ay))),
+        h('p.tr-text'),
+        h('p.de-text', D.de[i]),
+        buildNote(i));
+      els[i] = el;
+      return el;
+    };
+
+    for (let i = a; i < b; i++) {
+      if (D.ref(i).a === 1) banner(D.sOf[i]);
+      list.appendChild(buildVerse(i));
+    }
+    root.appendChild(list);
+
+    /* Navigation unten */
+    root.appendChild(h('div.reader-nav',
+      prevHref ? h('a.btn', { href: prevHref }, Q.icon('left', 18), prevTxt) : null,
+      nextHref ? h('a.btn.primary', { href: nextHref }, nextTxt, Q.icon('right', 18)) : null));
+
+    /* Umschrift nachladen */
+    const fillTr = () => {
+      if (!D.tr) return;
+      for (let i = a; i < b; i++) { const p = els[i].querySelector('.tr-text'); if (p && !p.textContent) p.textContent = D.tr[i]; }
+    };
+    if (set.showTr) D.loadTr().then(fillTr).catch(() => {});
+
+    /* Springen */
+    const scrollToVerse = (i, flash = true) => {
+      const el = els[i]; if (!el) return;
+      if (i === a && kind === 'surah') window.scrollTo({ top: 0, behavior: 'instant' });
+      else el.scrollIntoView({ block: 'start', behavior: 'instant' });
+      if (flash) { el.classList.remove('flash'); void el.offsetWidth; el.classList.add('flash'); setTimeout(() => el.classList.remove('flash'), 1900); }
+    };
+    function jumpSheet() {
+      const cnt = D.S[n - 1].v;
+      const inp = h('input.field.num-input', { type: 'number', min: 1, max: cnt, inputmode: 'numeric', placeholder: '1–' + cnt });
+      const go = (v) => { v = Math.max(1, Math.min(cnt, v)); sh.close(); setTimeout(() => scrollToVerse(a + v - 1), 240); };
+      inp.addEventListener('keydown', (e) => { if (e.key === 'Enter' && inp.value) go(+inp.value); });
+      const quick = [1, Math.round(cnt * .25), Math.round(cnt * .5), Math.round(cnt * .75), cnt].filter((v, k, arr) => v >= 1 && arr.indexOf(v) === k);
+      const sh = Q.sheet({
+        title: 'Zu Vers springen',
+        body: [h('div.row.gap-s', inp, h('button.btn.primary', { type: 'button', onclick: () => inp.value && go(+inp.value) }, 'Springen')),
+          h('div.chips', { style: { marginTop: '14px' } }, quick.map((v) => h('button.chip', { type: 'button', onclick: () => go(v) }, 'Vers ' + v)))]
+      });
+    }
+
+    /* Hervorhebung beim Abspielen */
+    let hl = null, followable = false;
+    const sync = (scroll) => {
+      if (hl) { hl.classList.remove('playing'); hl.removeAttribute('data-ps'); hl = null; }
+      const it = Q.Player.item, st = Q.Player.state;
+      syncPlayBtn();
+      if (!it || st === 'idle') return;
+      const el = it.bsm ? bsmEls[D.sOf[it.i]] : els[it.i];
+      if (!el) { followable = false; return; }
+      followable = true;
+      el.classList.add('playing'); el.dataset.ps = st; hl = el;
+      if (scroll && set.autoScroll) { const r = el.getBoundingClientRect(); if (r.top < 90 || r.bottom > innerHeight - 140) el.scrollIntoView({ block: 'center', behavior: 'smooth' }); }
+    };
+    const offs = [];
+    offs.push(Q.bus.on('player', () => sync(false)));
+    offs.push(Q.bus.on('player:item', ({ item }) => {
+      if (item && followable && kind === 'surah' && Q.Player.opts.ctx === 'read' && D.sOf[item.i] !== n && set.autoScroll) { const r = D.ref(item.i); Q.replace('/read/' + r.s + '/' + (item.bsm ? 1 : r.a)); return; }
+      sync(true);
+    }));
+    offs.push(Q.bus.on('bookmarks', (i) => {
+      const el = els[i]; if (!el) return;
+      const btn = el.querySelector('.bm'), on = S.isBookmarked(i);
+      btn.classList.toggle('on', on); btn.replaceChildren(Q.icon(on ? 'bookmark-f' : 'bookmark', 20));
+    }));
+    offs.push(Q.bus.on('notes', (i) => {
+      const el = els[i]; if (!el) return;
+      const old = el.querySelector('.note'); if (old) old.remove();
+      const nn = buildNote(i); if (nn) el.appendChild(nn);
+    }));
+    offs.push(Q.bus.on('srs', () => {
+      for (let i = a; i < b; i++) { const tag = els[i].querySelector('.v-tags'); const want = S.inLearn(i); const has = !!tag.querySelector('.ic'); if (want !== has) { tag.querySelector('.ic')?.parentNode.remove(); if (want) tag.appendChild(h('span', { title: 'In Lernliste' }, Q.icon('layers', 14))); } }
+    }));
+    offs.push(Q.bus.on('settings', (k) => {
+      if (k === 'showDe' || k === 'showTr' || k === '*') classes();
+      if (k === 'showTr' || k === 'tr-loaded' || k === '*') { if (set.showTr) D.loadTr().then(fillTr).catch(() => {}); }
+    }));
+
+    /* Leseposition merken */
+    let io = null;
+    const visible = new Set();
+    const saveLast = Q.throttle(() => {
+      if (!visible.size) return;
+      const i = Math.min(...visible);
+      if (S.last !== i) { S.setLast(i); S.bump('v', 1); }
+    }, 1500);
+
+    const mounted = () => {
+      if (ayah) scrollToVerse(a + ayah - 1, true); else window.scrollTo(0, 0);
+      io = new IntersectionObserver((es) => {
+        for (const e of es) { const i = +e.target.dataset.i; if (e.isIntersecting) visible.add(i); else visible.delete(i); }
+        saveLast();
+      }, { rootMargin: '-90px 0px -55% 0px' });
+      for (let i = a; i < b; i++) io.observe(els[i]);
+      sync(false);
+    };
+    return { el: root, title: title + ' – Koran', mounted, noScrollReset: true, destroy: () => { offs.forEach((f) => f()); io && io.disconnect(); } };
+  };
+
+  V.notFound = () => ({ el: h('div', ui.topbar({ title: 'Nicht gefunden', back: '/' }), h('div.empty', Q.icon('search', 34), h('p', 'Diese Seite gibt es nicht.'), h('a.btn.primary', { href: '#/', style: { marginTop: '14px' } }, 'Zur Startseite'))), title: 'Nicht gefunden' });
+})();

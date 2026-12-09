@@ -1,0 +1,461 @@
+/* Lernen: Übersicht, Wiederholung (Karteikarten), Hifz-Trainer, Quiz, Lernliste */
+(function () {
+  'use strict';
+  const Q = window.Q, h = Q.h, D = Q.Data, S = Q.Store, ui = Q.ui;
+  const V = (Q.Views = Q.Views || {});
+  const num = (v, d = 0) => (Number.isFinite(+v) && v !== '' && v != null ? +v : d);
+  const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+
+  /* Arabischer Vers mit ausblendbaren Wörtern (Stufe 0 = alles sichtbar, 3 = alles verborgen) */
+  const THRESH = [0, 0.34, 0.67, 1.01];
+  function maskedArabic(i, level, cls = 'ar-text') {
+    const p = h('p.' + cls, { lang: 'ar', dir: 'rtl' });
+    D.words(i).forEach((w, k) => {
+      const hid = level > 0 && Q.rng(i * 7919 + k * 104729)() < THRESH[level];
+      const sp = h('span.w' + (hid ? '.hid' : ''), w);
+      if (hid) sp.addEventListener('click', () => sp.classList.remove('hid'));
+      p.append(sp, ' ');
+    });
+    p.appendChild(h('span.end', '۝' + Q.toAI(D.ref(i).a)));
+    return p;
+  }
+  const surahOptions = () => D.S.map((s) => h('option', { value: s.n }, s.n + '. ' + s.tr + ' (' + s.v + ')'));
+  const rangeIdx = (s, from, to) => { const out = []; for (let a = from; a <= to; a++) out.push(D.idx(s, a)); return out; };
+
+  /* Zusammenfassung von Indizes als "2:255–257, 2:260" */
+  function summarize(idxs) {
+    const sorted = idxs.slice().sort((a, b) => a - b); const parts = []; let st = null, prev = null;
+    const flush = () => { if (st == null) return; const a = D.ref(st), b = D.ref(prev); parts.push(a.s + ':' + a.a + (prev !== st ? '–' + b.a : '')); };
+    for (const i of sorted) { if (st != null && i === prev + 1 && D.sOf[i] === D.sOf[prev]) { prev = i; continue; } flush(); st = prev = i; }
+    flush(); return parts.join(', ');
+  }
+
+  /* ====================================================================
+     ÜBERSICHT
+     ==================================================================== */
+  V.learn = () => {
+    const root = h('div');
+    root.appendChild(ui.topbar({ title: 'Lernen', sub: 'Karteikarten · Hifz · Quiz' }));
+    const wrap = h('div.stack');
+    root.appendChild(wrap);
+    const draw = () => {
+      const st = S.learnStats();
+      wrap.replaceChildren();
+      wrap.appendChild(h('div.card',
+        h('div.stat-row', { style: { marginTop: 0 } },
+          h('div.stat', h('b', S.streak()), h('small', 'Tage in Folge')),
+          h('div.stat', h('b', st.total), h('small', 'in der Lernliste')),
+          h('div.stat', h('b', st.solid), h('small', 'gefestigt')))));
+      wrap.appendChild(h('div.learn-cards',
+        h('a.lcard', { href: '#/learn/review' }, h('div.ico', Q.icon('layers', 24)), h('div', h('b', 'Wiederholen'), h('small', st.total ? (st.due ? 'Karteikarten mit Wiederholungsplan – jetzt dran:' : 'Heute ist nichts fällig. Gut gemacht!') : 'Füge Verse zur Lernliste hinzu, dann plant die App deine Wiederholungen.'), st.due ? h('span.pill', st.due + ' fällig') : null)),
+        h('a.lcard', { href: '#/learn/hifz' }, h('div.ico', Q.icon('target', 24)), h('div', h('b', 'Hifz-Trainer'), h('small', 'Verse anhören, wiederholen lassen und nach und nach ausblenden – zum Auswendiglernen.'))),
+        h('a.lcard', { href: '#/learn/quiz' }, h('div.ico', Q.icon('help', 24)), h('div', h('b', 'Quiz'), h('small', 'Wort ergänzen, nächster Vers, Übersetzung zuordnen, Sure erkennen, Hörquiz.'))),
+        h('a.lcard', { href: '#/learn/list' }, h('div.ico', Q.icon('list', 24)), h('div', h('b', 'Meine Lernliste'), h('small', st.total + ' ' + Q.plural(st.total, 'Vers', 'Verse') + ' · hinzufügen, ansehen, entfernen')))));
+
+      /* Starter */
+      wrap.appendChild(ui.sec('Schnell zur Lernliste hinzufügen'));
+      const mk = (label, idxs) => h('button.chip', { type: 'button', onclick: () => { const n = S.addToLearn(idxs); Q.toast(n ? n + ' ' + Q.plural(n, 'Vers', 'Verse') + ' hinzugefügt.' : 'Schon in der Lernliste.'); } }, Q.icon('plus', 14), label);
+      const sur = (n) => { const [a, b] = D.surahRange(n); const o = []; for (let i = a; i < b; i++) o.push(i); return o; };
+      wrap.appendChild(h('div.chips',
+        mk('Al-Fatiha', sur(1)), mk('Ayat al-Kursi', [D.idx(2, 255)]), mk('Al-Ikhlas', sur(112)), mk('Al-Falaq', sur(113)), mk('An-Nas', sur(114)),
+        mk('Al-Kawthar', sur(108)), mk('Al-Kafirun', sur(109)), mk('An-Nasr', sur(110)), mk('Al-Asr', sur(103))));
+
+      wrap.appendChild(h('div.card', { style: { marginTop: '18px' } },
+        h('h2', 'So funktioniert die Wiederholung'),
+        h('p.muted', { style: { fontSize: '14.5px', marginTop: '4px' } }, 'Jede Karte zeigt dir den vorherigen Vers und die Übersetzung – du sprichst den Vers aus dem Gedächtnis, deckst auf und bewertest dich. Je besser du ihn kannst, desto später kommt er wieder: ' + Q.INTERVALS.slice(1, 7).join(', ') + ' Tage …')));
+    };
+    draw();
+    const off = Q.bus.on('srs', draw);
+    return { el: root, title: 'Lernen – Koran', destroy: off };
+  };
+
+  /* ====================================================================
+     WIEDERHOLUNG (Karteikarten)
+     ==================================================================== */
+  V.review = () => {
+    const root = h('div');
+    root.appendChild(ui.topbar({ title: 'Wiederholen', back: '/learn' }));
+    const area = h('div');
+    root.appendChild(area);
+
+    const due = S.dueList();
+    if (!due.length) {
+      const st = S.learnStats();
+      area.appendChild(h('div.empty', Q.icon('check', 36), h('p', st.total ? 'Heute ist nichts fällig – für heute bist du fertig. 🎉' : 'Deine Lernliste ist noch leer.'),
+        h('a.btn.primary', { href: st.total ? '#/learn' : '#/learn/list', style: { marginTop: '14px' } }, st.total ? 'Zurück' : 'Verse hinzufügen')));
+      return { el: root, title: 'Wiederholen – Koran' };
+    }
+    const MAX = 30;
+    let queue = due.slice(0, MAX).map((i) => ({ i, lapsed: false }));
+    const total = queue.length; let done = 0, good = 0, hard = 0, again = 0, revealed = false;
+
+    const nextLabel = (i, q, lapsed) => {
+      const e = S.srs[i] || [0]; let box = e[0];
+      if (q === 0) return 'gleich wieder';
+      if (q === 1) box = Math.max(1, box); else if (q === 2) box = lapsed ? 1 : Math.min(8, box + 1); else box = lapsed ? 1 : Math.min(8, box + 2);
+      let d = Q.INTERVALS[box]; if (q === 1) d = Math.max(1, Math.round(d / 2));
+      return d === 1 ? 'in 1 Tag' : 'in ' + d + ' Tagen';
+    };
+
+    const finish = () => {
+      Q.Player.stop();
+      S.bump('r', total);
+      const left = S.dueList().length;
+      area.replaceChildren(h('div.card', { style: { textAlign: 'center' } },
+        h('div.big-num', total), h('p.muted', Q.plural(total, 'Karte', 'Karten') + ' wiederholt'),
+        h('div.stat-row', h('div.stat', h('b', good), h('small', 'gewusst')), h('div.stat', h('b', hard), h('small', 'schwer')), h('div.stat', h('b', again), h('small', 'nochmal'))),
+        h('div.row.gap-s', { style: { marginTop: '16px' } }, left ? h('a.btn.primary.grow', { href: '#/learn/review' }, 'Weiter (' + left + ' fällig)') : null, h('a.btn.grow', { href: '#/learn' }, 'Fertig'))));
+    };
+
+    const draw = () => {
+      if (!queue.length) return finish();
+      const card = queue[0], i = card.i, r = D.ref(i), s = D.S[r.s - 1];
+      revealed = false;
+      const head = h('div.session-head', ui.bar(done / total), h('small', done + ' / ' + total));
+      const front = h('div.card.fc');
+      front.appendChild(h('div.ref', 'Sure ' + s.n + ' · ' + s.tr + ' · Vers ' + r.a));
+      if (r.a > 1) front.appendChild(h('p.ar-big.ctx', { lang: 'ar', dir: 'rtl' }, D.ar[i - 1]));
+      else front.appendChild(h('p.hint', r.s === 1 ? 'Beginn der Sure' : 'Beginn der Sure – nach der Basmala'));
+      front.appendChild(h('p.hint', '„' + D.de[i] + '“'));
+      const reveal = h('button.btn.primary.block', { type: 'button', onclick: () => show() }, Q.icon('eye', 18), 'Aufdecken');
+      const hintBtn = h('button.btn.ghost.block', { type: 'button', onclick: () => { hintBtn.replaceWith(h('p.ar-big.ctx', { lang: 'ar', dir: 'rtl', style: { textAlign: 'center' } }, D.words(i).slice(0, 2).join(' ') + ' …')); } }, 'Hinweis: Anfang zeigen');
+      const act = h('div.stack', { style: { marginTop: '12px' } }, reveal, hintBtn);
+      area.replaceChildren(head, front, act);
+
+      function show() {
+        revealed = true;
+        front.replaceChildren(
+          h('div.ref', 'Sure ' + s.n + ' · ' + s.tr + ' · Vers ' + r.a),
+          h('p.ar-big', { lang: 'ar', dir: 'rtl' }, D.ar[i] + ' ', h('span.end', { style: { color: 'var(--accent-text)', fontSize: '.78em' } }, '۝' + Q.toAI(r.a))),
+          h('p.hint', D.de[i]),
+          h('div.row.gap-s', { style: { justifyContent: 'center' } }, h('button.btn.small', { type: 'button', onclick: () => play() }, Q.icon('play', 16), 'Anhören'), h('a.btn.small.ghost', { href: '#/read/' + r.s + '/' + r.a }, 'In der Sure')));
+        const g = (q, label, cls) => h('button.' + cls, { type: 'button', onclick: () => grade(q) }, label, h('small', nextLabel(i, q, card.lapsed)));
+        act.replaceChildren(h('div.grade', g(0, 'Nochmal', 'g0'), g(1, 'Schwer', 'g1'), g(2, 'Gut', 'g2'), g(3, 'Leicht', 'g3')));
+        play();
+      }
+      function play() { Q.Player.play(Q.Player.items(i, i + 1, { bsmFirst: false }), { single: true, repeatVerse: 1, ctx: 'review' }); }
+      function grade(q) {
+        S.grade(i, q, card.lapsed);
+        queue.shift();
+        if (q === 0) { card.lapsed = true; again++; queue.splice(Math.min(queue.length, 3), 0, card); }
+        else { done++; if (q === 1) hard++; else good++; }
+        draw();
+      }
+    };
+    draw();
+    return { el: root, title: 'Wiederholen – Koran', destroy: () => { if (Q.Player.opts.ctx === 'review') Q.Player.stop(); } };
+  };
+
+  /* ====================================================================
+     HIFZ-TRAINER
+     ==================================================================== */
+  V.hifz = (q) => {
+    const root = h('div');
+    root.appendChild(ui.topbar({ title: 'Hifz-Trainer', sub: 'Auswendig lernen', back: '/learn' }));
+    const area = h('div');
+    root.appendChild(area);
+    const lastS = S.last != null ? D.sOf[S.last] : 1;
+    const cfg = {
+      s: clamp(num(q.get('s'), lastS || 1), 1, 114), from: num(q.get('from'), 1), to: num(q.get('to'), 5),
+      rv: 3, rb: 2, level: 0, showDe: true
+    };
+    let offs = [];
+
+    const setup = () => {
+      offs.forEach((f) => f()); offs = [];
+      const sSel = h('select.field', surahOptions()); sSel.value = cfg.s;
+      const from = h('input.field', { type: 'number', min: 1, inputmode: 'numeric' }); from.value = cfg.from;
+      const to = h('input.field', { type: 'number', min: 1, inputmode: 'numeric' }); to.value = cfg.to;
+      const sel = (opts, cur) => { const e = h('select.field', opts.map((v) => h('option', { value: v }, v + '×'))); e.value = cur; return e; };
+      const rv = sel([1, 2, 3, 5, 7, 10, 20], cfg.rv), rb = sel([1, 2, 3, 5, 10], cfg.rb);
+      const lvl = h('select.field', ['Alles sichtbar', 'Ein Drittel der Wörter verbergen', 'Zwei Drittel der Wörter verbergen', 'Alles verbergen (nur Hören)'].map((t, k) => h('option', { value: k }, t))); lvl.value = cfg.level;
+      const sync = () => { const n = D.S[+sSel.value - 1].v; from.max = to.max = n; if (+to.value > n) to.value = n; if (+from.value > n) from.value = 1; };
+      sSel.addEventListener('change', () => { from.value = 1; to.value = Math.min(5, D.S[+sSel.value - 1].v); sync(); });
+      sync();
+      const go = () => {
+        const n = D.S[+sSel.value - 1].v;
+        cfg.s = +sSel.value; cfg.from = clamp(num(from.value, 1), 1, n); cfg.to = clamp(num(to.value, cfg.from), cfg.from, n);
+        cfg.rv = +rv.value; cfg.rb = +rb.value; cfg.level = +lvl.value;
+        if (cfg.to - cfg.from > 79) { Q.toast('Bitte höchstens 80 Verse auf einmal wählen.'); return; }
+        session();
+      };
+      area.replaceChildren(
+        h('div.card',
+          h('p.muted', { style: { marginBottom: '12px', fontSize: '14.5px' } }, 'Wähle einen Abschnitt. Die App spielt jeden Vers mehrmals vor, dann den ganzen Block – du sprichst mit. Blende dabei nach und nach mehr Text aus.'),
+          h('div.form-grid',
+            h('div.full', h('label', 'Sure'), sSel),
+            h('div', h('label', 'von Vers'), from), h('div', h('label', 'bis Vers'), to),
+            h('div', h('label', 'Jeder Vers'), rv), h('div', h('label', 'Ganzer Abschnitt'), rb),
+            h('div.full', h('label', 'Text'), lvl),
+            h('div.full', h('label', 'Rezitator'), ui.reciterSelect(S.settings.reciter, (v) => S.setSetting('reciter', v))))),
+        h('div.row.gap-s', { style: { marginTop: '14px' } },
+          h('button.btn.primary.grow', { type: 'button', onclick: go }, Q.icon('play', 18), 'Training starten')),
+        h('p.muted', { style: { fontSize: '13px', marginTop: '10px', textAlign: 'center' } }, 'Tipp: Der Rezitator „Al-Husary (Lehrmodus)“ spricht langsam und wiederholt – ideal zum Lernen.'));
+    };
+
+    const session = () => {
+      const { s, from, to } = cfg;
+      const a = D.idx(s, from), b = D.idx(s, to) + 1;
+      const idxs = []; for (let i = a; i < b; i++) idxs.push(i);
+      const els = {};
+      const list = h('div.verses');
+      const stat = h('div.hifz-status');
+      let level = cfg.level, showDe = cfg.showDe;
+      const buildVerse = (i) => {
+        const r = D.ref(i);
+        const el = h('article.verse', { id: 'h' + i },
+          h('div.v-head', h('span.v-num', String(r.a)), h('div.v-actions', Q.iconBtn('play', 'Nur diesen Vers', () => Q.Player.play(Q.Player.items(i, i + 1, { bsmFirst: false }), { single: true, repeatVerse: 1, ctx: 'hifz-one' })))),
+          maskedArabic(i, level), h('p.de-text', D.de[i]));
+        els[i] = el; return el;
+      };
+      const drawList = () => { list.replaceChildren(...idxs.map(buildVerse)); list.classList.toggle('hide-de', !showDe); sync(); };
+      const LV = ['Alles sichtbar', '1/3 verborgen', '2/3 verborgen', 'Alles verborgen'];
+      const lvlLabel = h('b', LV[level]);
+      const setLevel = (l) => { level = clamp(l, 0, 3); lvlLabel.textContent = LV[level]; drawList(); };
+
+      const ppBtn = h('button.icon-btn.primary.big', { type: 'button', 'aria-label': 'Play/Pause', onclick: () => { if (Q.Player.active && Q.Player.opts.ctx === 'hifz') Q.Player.toggle(); else start(); } });
+      const start = () => Q.Player.play(idxs.map((i) => ({ i })), { repeatVerse: cfg.rv, repeatRange: cfg.rb, ctx: 'hifz' });
+      let hl = null;
+      function sync() {
+        const P = Q.Player, mine = P.active && P.opts.ctx === 'hifz';
+        const playing = mine && (P.state === 'playing' || P.state === 'loading');
+        ppBtn.replaceChildren(Q.icon(playing ? 'pause' : 'play', 28));
+        if (hl) { hl.classList.remove('playing'); hl = null; }
+        if (!mine || !P.item) { stat.textContent = 'Bereit: ' + idxs.length + ' ' + Q.plural(idxs.length, 'Vers', 'Verse') + ' · jeder ' + cfg.rv + '× · Abschnitt ' + cfg.rb + '×'; return; }
+        const i = P.item.i; hl = els[i]; if (hl) hl.classList.add('playing');
+        stat.replaceChildren(h('span', 'Vers ' + D.ref(i).a + ' (' + (P.pos + 1) + '/' + P.length + ')'), h('span', 'Wiederholung ' + (P.rep + 1) + '/' + cfg.rv), h('span', 'Abschnitt ' + (P.blk + 1) + '/' + cfg.rb));
+      }
+      offs.push(Q.bus.on('player', sync));
+      offs.push(Q.bus.on('player:item', ({ item }) => { sync(); if (item && els[item.i] && Q.Player.opts.ctx === 'hifz' && S.settings.autoScroll) els[item.i].scrollIntoView({ block: 'center', behavior: 'smooth' }); }));
+      offs.push(Q.bus.on('player:done', () => {
+        if (Q.Player.opts.ctx !== 'hifz') return;
+        S.bump('h', idxs.length);
+        const n = idxs.filter((i) => !S.inLearn(i)).length;
+        const sh = Q.sheet({
+          title: 'Abschnitt geschafft 🎉', cls: 'small',
+          body: h('p.confirm-text', 'Du hast ' + cfg.s + ':' + cfg.from + '–' + cfg.to + ' ' + cfg.rb + '× komplett durchgehört. ' + (n ? 'Soll die App ihn jetzt in deine Lernliste aufnehmen und dich daran erinnern?' : 'Er ist bereits in deiner Lernliste.')),
+          footer: [h('button.btn.ghost', { type: 'button', onclick: () => sh.close() }, 'Später'), n ? h('button.btn.primary', { type: 'button', onclick: () => { S.addToLearn(idxs); sh.close(); Q.toast(n + ' ' + Q.plural(n, 'Vers', 'Verse') + ' zur Lernliste hinzugefügt.'); } }, 'Zur Lernliste') : null]
+        });
+      }));
+
+      area.replaceChildren(
+        h('div.card',
+          h('div.row.between', h('div', h('b', D.S[s - 1].tr + ' · Vers ' + from + (to > from ? '–' + to : '')), h('div.muted', { style: { fontSize: '13px' } }, D.S[s - 1].de)),
+            h('button.btn.small', { type: 'button', onclick: () => { Q.Player.stop(); setup(); } }, 'Ändern')),
+          stat,
+          h('div.ctrl',
+            Q.iconBtn('prev', 'Vorheriger Vers', () => Q.Player.prev()), ppBtn, Q.iconBtn('next', 'Nächster Vers', () => Q.Player.next())),
+          h('div.row.gap-s', { style: { marginTop: '14px', alignItems: 'center' } },
+            h('button.btn.small', { type: 'button', 'aria-label': 'Weniger verbergen', onclick: () => setLevel(level - 1) }, Q.icon('eye', 16), 'Weniger'),
+            h('div.grow', { style: { textAlign: 'center', fontSize: '14px' } }, lvlLabel),
+            h('button.btn.small', { type: 'button', 'aria-label': 'Mehr verbergen', onclick: () => setLevel(level + 1) }, Q.icon('eye-off', 16), 'Mehr')),
+          h('label.setrow', { style: { borderBottom: 0, paddingBottom: 0 } }, h('div.lbl', 'Übersetzung zeigen'), (() => { const i = h('input.switch', { type: 'checkbox', checked: showDe }); i.addEventListener('change', () => { showDe = i.checked; cfg.showDe = showDe; list.classList.toggle('hide-de', !showDe); }); return i; })()),
+          h('p.muted', { style: { fontSize: '12.5px' } }, 'Tippe auf ein unscharfes Wort, um es kurz aufzudecken.')),
+        h('div', { style: { height: '10px' } }), list);
+      drawList();
+    };
+    setup();
+    if (q.get('go') === '1') session();
+    return { el: root, title: 'Hifz-Trainer – Koran', destroy: () => { offs.forEach((f) => f()); if (/^hifz/.test(Q.Player.opts.ctx)) Q.Player.stop(); } };
+  };
+
+  /* ====================================================================
+     QUIZ
+     ==================================================================== */
+  function poolFor(scope, from, to) {
+    let idxs = [];
+    if (scope === 'list') idxs = Object.keys(S.srs).map(Number);
+    else {
+      let a = 1, b = 114;
+      if (scope === 'amma') a = 78; else if (scope === 'short') a = 100; else if (scope === 'custom') { a = from; b = Math.max(from, to); }
+      for (let s = a; s <= b; s++) { const [x, y] = D.surahRange(s); for (let i = x; i < y; i++) idxs.push(i); }
+    }
+    return idxs;
+  }
+  function nearest(correct, pool, n, keyFn, exclude = []) {
+    const base = keyFn(correct);
+    const ex = new Set([correct, ...exclude]);
+    let c = pool.filter((i) => !ex.has(i));
+    if (c.length < n + 3) c = c.concat(Q.shuffle(Array.from({ length: 6236 }, (_, k) => k)).slice(0, 80).filter((i) => !ex.has(i) && !c.includes(i)));
+    c.sort((x, y) => Math.abs(keyFn(x) - base) - Math.abs(keyFn(y) - base) || 0);
+    const top = Q.shuffle(c.slice(0, Math.max(n * 4, 12)));
+    const out = [], seen = new Set();
+    for (const i of top) { const f = D.ar[i]; if (seen.has(f)) continue; seen.add(f); out.push(i); if (out.length === n) break; }
+    return out;
+  }
+
+  function makeQuestion(kind, pool) {
+    const short = pool.filter((i) => D.ar[i].length <= 170);
+    const P = short.length >= 8 ? short : pool;
+    const pickI = (filter) => { const c = filter ? P.filter(filter) : P; return Q.pick(c.length ? c : P); };
+    if (kind === 'cloze') {
+      const i = pickI((x) => D.words(x).length >= 4 && D.words(x).length <= 22);
+      const words = D.words(i); const cand = words.map((w, k) => k).filter((k) => D.foldAr(words[k]).length >= 3);
+      const k = Q.pick(cand.length ? cand : words.map((w, kk) => kk));
+      const answer = words[k], fa = D.foldAr(answer);
+      const bag = []; for (const x of Q.shuffle(P).slice(0, 60)) for (const w of D.words(x)) { const f = D.foldAr(w); if (f !== fa && f.length >= 2 && Math.abs(f.length - fa.length) <= 2) bag.push(w); }
+      const opts = [answer], seen = new Set([fa]);
+      for (const w of Q.shuffle(bag)) { const f = D.foldAr(w); if (seen.has(f)) continue; seen.add(f); opts.push(w); if (opts.length === 4) break; }
+      while (opts.length < 4) opts.push(Q.pick(D.words(Q.pick(P))));
+      return { kind, i, words, k, options: Q.shuffle(opts), correct: answer, ar: true };
+    }
+    if (kind === 'next') {
+      const i = pickI((x) => { const r = D.ref(x); return r.a < D.S[r.s - 1].v && D.ar[x + 1].length <= 190; });
+      const opts = [i + 1, ...nearest(i + 1, P, 3, (x) => D.ar[x].length, [i])];
+      return { kind, i, options: Q.shuffle(opts), correct: i + 1, ar: true, idxOpts: true };
+    }
+    if (kind === 'trans') {
+      const i = pickI((x) => D.de[x].length < 240);
+      const opts = [i, ...nearest(i, P, 3, (x) => D.ar[x].length)];
+      return { kind, i, options: Q.shuffle(opts), correct: i, ar: true, idxOpts: true };
+    }
+    // Sure erkennen / Hörquiz
+    const i = pickI((x) => D.ref(x).a > 1 || D.S[D.sOf[x] - 1].v < 8);
+    const s = D.sOf[i];
+    let sPool = Array.from(new Set(P.map((x) => D.sOf[x])));
+    if (sPool.length < 4) sPool = sPool.concat(Q.shuffle(Array.from({ length: 114 }, (_, k) => k + 1)).slice(0, 8));
+    const opts = [s]; for (const x of Q.shuffle(sPool)) { if (!opts.includes(x)) opts.push(x); if (opts.length === 4) break; }
+    return { kind, i, options: Q.shuffle(opts), correct: s, surahOpts: true };
+  }
+
+  V.quiz = () => {
+    const root = h('div');
+    root.appendChild(ui.topbar({ title: 'Quiz', sub: 'Teste dein Wissen', back: '/learn' }));
+    const area = h('div');
+    root.appendChild(area);
+    const cfg = { scope: 'amma', from: 1, to: 114, mode: 'mixed', count: 10 };
+
+    const setup = () => {
+      const scope = h('select.field', [['amma', 'Juz Amma (Sure 78–114)'], ['short', 'Kurze Suren (100–114)'], ['list', 'Meine Lernliste'], ['all', 'Ganzer Koran'], ['custom', 'Eigene Auswahl …']].map(([v, t]) => h('option', { value: v }, t)));
+      scope.value = cfg.scope;
+      const from = h('select.field', surahOptions()), to = h('select.field', surahOptions());
+      from.value = cfg.from; to.value = cfg.to;
+      const customBox = h('div.form-grid', h('div', h('label', 'von Sure'), from), h('div', h('label', 'bis Sure'), to));
+      customBox.style.display = cfg.scope === 'custom' ? '' : 'none';
+      scope.addEventListener('change', () => { customBox.style.display = scope.value === 'custom' ? '' : 'none'; });
+      const mode = h('select.field', [['mixed', 'Gemischt'], ['cloze', 'Wort ergänzen'], ['next', 'Welcher Vers folgt?'], ['trans', 'Übersetzung zuordnen'], ['surah', 'Sure erkennen'], ['listen', 'Hörquiz (braucht Ton)']].map(([v, t]) => h('option', { value: v }, t)));
+      mode.value = cfg.mode;
+      const cnt = h('select.field', [5, 10, 20].map((v) => h('option', { value: v }, v + ' Fragen'))); cnt.value = cfg.count;
+      const go = () => {
+        cfg.scope = scope.value; cfg.from = +from.value; cfg.to = +to.value; cfg.mode = mode.value; cfg.count = +cnt.value;
+        const pool = poolFor(cfg.scope, cfg.from, cfg.to);
+        if (pool.length < 4) { Q.toast(cfg.scope === 'list' ? 'Deine Lernliste hat zu wenige Verse – füge erst welche hinzu.' : 'Bitte einen größeren Bereich wählen.'); return; }
+        play(pool);
+      };
+      area.replaceChildren(
+        h('div.card', h('div.form-grid',
+          h('div.full', h('label', 'Bereich'), scope), h('div.full', customBox),
+          h('div', h('label', 'Fragenart'), mode), h('div', h('label', 'Anzahl'), cnt))),
+        h('div.row.gap-s', { style: { marginTop: '14px' } }, h('button.btn.primary.grow', { type: 'button', onclick: go }, Q.icon('play', 18), 'Quiz starten')),
+        S.state.quiz.played ? h('p.muted', { style: { textAlign: 'center', fontSize: '13px', marginTop: '12px' } }, S.state.quiz.played + ' Quizze gespielt · Bestleistung ' + S.state.quiz.best + ' % · Trefferquote ' + Math.round((100 * S.state.quiz.correct) / Math.max(1, S.state.quiz.total)) + ' %') : null);
+    };
+
+    const play = (pool) => {
+      const kinds = cfg.mode === 'mixed' ? ['cloze', 'next', 'trans', 'surah'] : [cfg.mode === 'listen' ? 'listen' : cfg.mode];
+      let n = 0, score = 0; const wrong = [];
+      const order = Q.shuffle(kinds.map((_, k) => k)).concat(Q.shuffle(kinds.map((_, k) => k)), Q.shuffle(kinds.map((_, k) => k)), Q.shuffle(kinds.map((_, k) => k)), Q.shuffle(kinds.map((_, k) => k)));
+      const nextQ = () => {
+        if (n >= cfg.count) return result();
+        const kind = kinds[order[n % order.length]];
+        const qn = makeQuestion(kind === 'listen' ? 'surah' : kind, pool); qn.kind = kind;
+        n++; show(qn);
+      };
+      const show = (qn) => {
+        const i = qn.i, r = D.ref(i), s = D.S[r.s - 1];
+        const head = h('div.session-head', ui.bar((n - 1) / cfg.count), h('small', n + ' / ' + cfg.count));
+        let prompt;
+        if (qn.kind === 'cloze') {
+          prompt = h('div.q-prompt', h('small', 'Welches Wort fehlt?'), h('p.ar-big', { lang: 'ar', dir: 'rtl' }, qn.words.map((w, k) => (k === qn.k ? h('span.gap', w) : w)).flatMap((x) => [x, ' '])));
+        } else if (qn.kind === 'next') {
+          prompt = h('div.q-prompt', h('small', 'Welcher Vers folgt auf diesen?'), h('p.ar-big', { lang: 'ar', dir: 'rtl' }, D.ar[i]));
+        } else if (qn.kind === 'trans') {
+          prompt = h('div.q-prompt', h('small', 'Welcher Vers hat diese Bedeutung?'), h('p', { style: { fontSize: '19px', lineHeight: 1.5, marginTop: '8px' } }, '„' + D.de[i] + '“'));
+        } else if (qn.kind === 'surah') {
+          prompt = h('div.q-prompt', h('small', 'Aus welcher Sure stammt dieser Vers?'), h('p.ar-big', { lang: 'ar', dir: 'rtl' }, D.ar[i]));
+        } else {
+          prompt = h('div.q-prompt', h('small', 'Hör zu – aus welcher Sure stammt dieser Vers?'),
+            h('div.ctrl', h('button.btn.primary', { type: 'button', onclick: () => Q.Player.play([{ i }], { single: true, repeatVerse: 1, ctx: 'quiz' }) }, Q.icon('play', 18), 'Abspielen')));
+          setTimeout(() => Q.Player.play([{ i }], { single: true, repeatVerse: 1, ctx: 'quiz' }), 150);
+        }
+        const opts = h('div.opts');
+        const fb = h('div');
+        qn.options.forEach((o) => {
+          const label = qn.surahOpts ? D.S[o - 1].n + '. ' + D.S[o - 1].tr + ' · ' + D.S[o - 1].de : qn.idxOpts ? D.ar[o] : o;
+          const b = h('button.opt' + (qn.ar && !qn.surahOpts ? '.ar-opt' : ''), { type: 'button', lang: qn.ar && !qn.surahOpts ? 'ar' : undefined, dataset: { v: o } }, label);
+          b.addEventListener('click', () => {
+            const ok = o === qn.correct; if (ok) score++; else wrong.push(i);
+            Q.Player.opts.ctx === 'quiz' && Q.Player.stop();
+            S.bump('q', 1);
+            opts.querySelectorAll('.opt').forEach((x) => { x.disabled = true; if (+x.dataset.v === qn.correct || x.dataset.v === qn.correct) x.classList.add('ok'); });
+            if (!ok) b.classList.add('bad');
+            fb.replaceChildren(
+              h('div.notice' + (ok ? '' : '.warn'), { style: { marginTop: '12px' } }, h('b', ok ? 'Richtig! ' : 'Leider nicht. '), qn.kind === 'cloze' ? 'Vers ' : '', h('a', { href: '#/read/' + r.s + '/' + r.a, style: { textDecoration: 'underline' } }, s.tr + ' ' + r.s + ':' + r.a), qn.kind === 'trans' || qn.kind === 'next' ? '' : ' – „' + D.shortText(i, 80) + '“'),
+              h('button.btn.primary.block', { type: 'button', style: { marginTop: '12px' }, onclick: nextQ }, n >= cfg.count ? 'Ergebnis ansehen' : 'Weiter', Q.icon('right', 18)));
+            fb.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+          });
+          opts.appendChild(b);
+        });
+        area.replaceChildren(head, h('div.card', prompt, opts), fb);
+      };
+      const result = () => {
+        S.recordQuiz(score, cfg.count);
+        const pct = Math.round((100 * score) / cfg.count);
+        const uniq = Array.from(new Set(wrong));
+        area.replaceChildren(h('div.card', { style: { textAlign: 'center' } },
+          h('div.score-ring', { style: { '--p': pct } }, h('div', pct + '%')),
+          h('h2', score + ' von ' + cfg.count + ' richtig'),
+          h('p.muted', pct >= 90 ? 'Ausgezeichnet! Māshā’Allāh.' : pct >= 60 ? 'Gut gemacht – weiter so!' : 'Übung macht den Meister – probier es gleich nochmal.')),
+        h('div.stack', { style: { marginTop: '12px' } },
+          uniq.length ? h('button.btn.block', { type: 'button', onclick: () => { const k = S.addToLearn(uniq); Q.toast(k ? k + ' Verse zur Lernliste hinzugefügt.' : 'Schon in der Lernliste.'); } }, Q.icon('layers', 18), 'Falsche Verse zur Lernliste (' + uniq.length + ')') : null,
+          h('button.btn.primary.block', { type: 'button', onclick: () => play(pool) }, Q.icon('refresh', 18), 'Nochmal spielen'),
+          h('button.btn.block.ghost', { type: 'button', onclick: setup }, 'Einstellungen ändern')));
+      };
+      nextQ();
+    };
+    setup();
+    return { el: root, title: 'Quiz – Koran', destroy: () => { if (Q.Player.opts.ctx === 'quiz') Q.Player.stop(); } };
+  };
+
+  /* ====================================================================
+     LERNLISTE
+     ==================================================================== */
+  V.learnList = () => {
+    const root = h('div');
+    root.appendChild(ui.topbar({ title: 'Meine Lernliste', back: '/learn' }));
+    const addBox = h('div'), listBox = h('div');
+    root.append(addBox, listBox);
+
+    const drawAdd = () => {
+      const sSel = h('select.field', surahOptions()), from = h('input.field', { type: 'number', min: 1, inputmode: 'numeric', value: 1 }), to = h('input.field', { type: 'number', min: 1, inputmode: 'numeric', value: 7 });
+      sSel.value = 1;
+      sSel.addEventListener('change', () => { from.value = 1; to.value = D.S[+sSel.value - 1].v; });
+      const add = () => {
+        const s = +sSel.value, n = D.S[s - 1].v, a = clamp(num(from.value, 1), 1, n), b = clamp(num(to.value, n), a, n);
+        const k = S.addToLearn(rangeIdx(s, a, b)); Q.toast(k ? k + ' ' + Q.plural(k, 'Vers', 'Verse') + ' hinzugefügt.' : 'Diese Verse sind schon in der Liste.');
+      };
+      addBox.replaceChildren(h('div.card', h('h2', 'Verse hinzufügen'), h('div.form-grid', { style: { marginTop: '10px' } }, h('div.full', sSel), h('div', h('label', 'von Vers'), from), h('div', h('label', 'bis Vers'), to)), h('button.btn.primary.block', { type: 'button', style: { marginTop: '12px' }, onclick: add }, Q.icon('plus', 18), 'Zur Lernliste')));
+    };
+    const draw = () => {
+      const keys = Object.keys(S.srs).map(Number).sort((a, b) => a - b);
+      listBox.replaceChildren(ui.sec('Deine Verse (' + keys.length + ')'));
+      if (!keys.length) { listBox.appendChild(ui.empty('Noch nichts in der Lernliste. Füge oben Verse hinzu oder nutze im Leser das Menü eines Verses.', 'layers')); return; }
+      const groups = new Map();
+      for (const i of keys) { const s = D.sOf[i]; if (!groups.has(s)) groups.set(s, []); groups.get(s).push(i); }
+      const card = h('div.card');
+      for (const [s, idxs] of groups) {
+        const su = D.S[s - 1];
+        const solid = idxs.filter((i) => S.srs[i][0] >= 4).length, due = idxs.filter((i) => S.srs[i][1] <= Q.dayNum()).length;
+        card.appendChild(h('div.learn-group',
+          h('div.row.between', h('div', h('b', su.n + '. ' + su.tr), h('div.muted', { style: { fontSize: '13px' } }, summarize(idxs) + ' · ' + idxs.length + ' ' + Q.plural(idxs.length, 'Vers', 'Verse') + (due ? ' · ' + due + ' fällig' : ''))),
+            h('div.row.gap-s',
+              h('a.btn.small', { href: '#/learn/hifz?s=' + s + '&from=' + D.ref(idxs[0]).a + '&to=' + Math.min(D.ref(idxs[0]).a + 6, D.ref(idxs[idxs.length - 1]).a) }, 'Üben'),
+              Q.iconBtn('trash', 'Aus der Liste entfernen', async () => { if (await Q.confirm(su.tr + ': ' + idxs.length + ' ' + Q.plural(idxs.length, 'Vers', 'Verse') + ' aus der Lernliste entfernen? Der Lernfortschritt dazu geht verloren.', { ok: 'Entfernen', danger: true })) S.removeFromLearn(idxs); }))),
+          ui.bar(solid / idxs.length)));
+      }
+      listBox.appendChild(card);
+    };
+    drawAdd(); draw();
+    const off = Q.bus.on('srs', draw);
+    return { el: root, title: 'Lernliste – Koran', destroy: off };
+  };
+})();

@@ -1,0 +1,450 @@
+/* Suche, Mehr-Menü, Lesezeichen & Notizen, Offline-Audio, Einstellungen, Über die App */
+(function () {
+  'use strict';
+  const Q = window.Q, h = Q.h, D = Q.Data, S = Q.Store, ui = Q.ui, O = Q.Offline;
+  const V = (Q.Views = Q.Views || {});
+  Q.VERSION = '1.0.0'; // bei Änderungen zusammen mit VERSION in sw.js erhöhen
+
+  const pad3 = (n) => String(n).padStart(3, '0');
+  const rangeOf = (n) => { const [a, b] = D.surahRange(n); const o = []; for (let i = a; i < b; i++) o.push(i); return o; };
+  const verseHref = (i) => { const r = D.ref(i); return '#/read/' + r.s + '/' + r.a; };
+  const everyName = (i) => { const r = D.ref(i); return pad3(r.s) + pad3(r.a) + '.mp3'; };
+  const surahItem = (s) => h('a.item', { href: '#/read/' + s.n }, ui.rosette(s.n),
+    h('div.tx', h('b', s.tr), h('small', s.de + ' · ' + s.v + ' ' + Q.plural(s.v, 'Vers', 'Verse') + ' · ' + (s.rev === 'M' ? 'mekkanisch' : 'medinensisch'))),
+    h('span.arn', { lang: 'ar' }, s.ar));
+  const rerender = () => window.dispatchEvent(new HashChangeEvent('hashchange'));
+  const playOne = (i, ctx) => Q.Player.play([{ i }], { single: true, repeatVerse: 1, ctx });
+
+  /* ====================================================================
+     SUCHE
+     ==================================================================== */
+  let lastSearch = { q: '', scope: 'all' };
+
+  V.search = (qs) => {
+    const root = h('div');
+    root.appendChild(ui.topbar({ title: 'Suche', sub: 'Arabisch · Deutsch · Umschrift · 2:255' }));
+    const inp = h('input.field', { type: 'search', placeholder: 'Wort, Sure oder Vers (z. B. 2:255) …', autocomplete: 'off', autocapitalize: 'off', spellcheck: 'false', 'aria-label': 'Suche', enterkeyhint: 'search' });
+    inp.value = qs.get('q') != null ? qs.get('q') : lastSearch.q;
+    let scope = lastSearch.scope, shown = 40, token = 0;
+    const out = h('div');
+    const seg = ui.seg([{ v: 'all', t: 'Alles' }, { v: 'ar', t: 'Arabisch' }, { v: 'de', t: 'Deutsch' }, { v: 'tr', t: 'Umschrift' }], scope, (v) => { scope = lastSearch.scope = v; shown = 40; run(); });
+    root.append(h('div.search-box', Q.icon('search', 18), inp), h('div', { style: { height: '10px' } }), seg, h('div', { style: { height: '4px' } }), out);
+
+    const hint = () => {
+      const tryIt = (t) => h('button.chip', { type: 'button', onclick: () => { inp.value = t; run(); } }, t);
+      out.replaceChildren(
+        h('div.card', { style: { marginTop: '10px' } },
+          h('h2', 'Was du suchen kannst'),
+          h('ul.muted', { style: { margin: '8px 0 0', paddingLeft: '18px', fontSize: '14.5px', lineHeight: 1.7 } },
+            h('li', 'Ein Wort auf Deutsch, z. B. „Barmherzigkeit“'),
+            h('li', 'Ein arabisches Wort – Vokalzeichen sind egal'),
+            h('li', 'Die Lautschrift, z. B. „rahman“'),
+            h('li', 'Eine Sure beim Namen („Maryam“) oder Nummer'),
+            h('li', 'Einen Vers direkt: „2:255“'))),
+        ui.sec('Zum Ausprobieren'),
+        h('div.chips', ['Barmherzigkeit', 'Geduld', 'Paradies', 'الرحمن', '2:255', 'Maryam', 'Josef', 'rahman'].map(tryIt)));
+    };
+
+    const render = (res, text) => {
+      out.replaceChildren();
+      const jump = res.jump;
+      if (jump) {
+        const s = D.S[jump.s - 1];
+        out.appendChild(h('div.list', h('a.item.cur', { href: '#/read/' + jump.s + (jump.a ? '/' + jump.a : '') }, ui.rosette(jump.s),
+          h('div.tx', h('b', jump.a ? 'Gehe zu ' + s.tr + ' ' + jump.s + ':' + jump.a : 'Gehe zu Sure ' + jump.s + ': ' + s.tr), h('small', s.de)), Q.icon('right', 18))));
+      }
+      if (res.surahs.length) {
+        out.appendChild(ui.sec(res.surahs.length === 1 ? 'Sure' : 'Suren'));
+        out.appendChild(h('div.list', res.surahs.map(surahItem)));
+      }
+      if (res.hits.length) {
+        const cap = res.total > res.hits.length;
+        out.appendChild(ui.sec(res.total + ' ' + Q.plural(res.total, 'Treffer', 'Treffer') + ' in Versen' + (cap ? ' – die ersten ' + res.hits.length + ' werden angezeigt' : '')));
+        const list = h('div.list');
+        const mk = (hit) => {
+          const i = hit.i, r = D.ref(i), s = D.S[r.s - 1], words = D.words(i);
+          const arPart = hit.f === 'ar' ? D.highlight(D.ar[i], res.tokens, 'ar') : words.slice(0, 9).join(' ') + (words.length > 9 ? ' …' : '');
+          return h('a.result', { href: verseHref(i) },
+            h('div.rh', h('span', s.tr + ' ' + r.s + ':' + r.a), S.isBookmarked(i) ? Q.icon('bookmark-f', 14) : null),
+            h('p.ar-line', { lang: 'ar', dir: 'rtl' }, arPart),
+            h('p.tx-line', hit.f === 'de' ? D.highlight(D.de[i], res.tokens, 'de') : D.de[i]),
+            hit.f === 'tr' && D.tr ? h('p.tr-line', D.highlight(D.tr[i], res.ttr || [], 'tr')) : null);
+        };
+        res.hits.slice(0, shown).forEach((x) => list.appendChild(mk(x)));
+        out.appendChild(list);
+        if (res.hits.length > shown) out.appendChild(h('button.btn.block', { type: 'button', style: { marginTop: '12px' }, onclick: () => { shown += 40; render(res, text); } }, 'Mehr anzeigen (' + (res.hits.length - shown) + ' weitere)'));
+      } else if (!jump && !res.surahs.length) {
+        out.appendChild(ui.empty('Nichts gefunden für „' + text.trim() + '“. Probiere ein kürzeres Wort oder einen anderen Suchbereich.', 'search'));
+      }
+    };
+
+    const run = async () => {
+      const text = inp.value; lastSearch.q = text; const my = ++token;
+      if (!text.trim()) { hint(); return; }
+      if ((scope === 'all' || scope === 'tr') && !/[؀-ۿ]/.test(text) && !D.tr) {
+        try { await D.loadTr(); } catch (e) { if (scope === 'tr') Q.toast('Umschrift konnte nicht geladen werden.'); }
+        if (my !== token) return;
+      }
+      render(D.search(text, scope), text);
+    };
+    const runLater = Q.debounce(() => { shown = 40; run(); }, 220);
+    inp.addEventListener('input', runLater);
+    inp.addEventListener('keydown', (e) => { if (e.key === 'Enter') { inp.blur(); } });
+    run();
+    return {
+      el: root, title: 'Suche – Koran',
+      mounted() { if (!inp.value && window.matchMedia && matchMedia('(hover: hover)').matches) inp.focus(); },
+      destroy() { token++; }
+    };
+  };
+
+  /* ====================================================================
+     MEHR
+     ==================================================================== */
+  V.more = () => {
+    const root = h('div');
+    root.appendChild(ui.topbar({ title: 'Mehr' }));
+    const body = h('div.stack');
+    root.appendChild(body);
+    const draw = () => {
+      const t = S.totals(), st = S.learnStats();
+      body.replaceChildren();
+      body.appendChild(h('div.card',
+        h('div.stat-row', { style: { marginTop: 0 } },
+          h('div.stat', h('b', S.streak()), h('small', Q.plural(S.streak(), 'Tag', 'Tage') + ' in Folge')),
+          h('div.stat', h('b', Math.round((t.l || 0) / 60)), h('small', 'Minuten gehört')),
+          h('div.stat', h('b', st.solid), h('small', 'Verse gefestigt')))));
+      if (Q.canInstall()) body.appendChild(h('div.card.row', h('div.grow', h('b', 'Als App installieren'), h('p.muted', { style: { fontSize: '14px' } }, 'Startet wie eine normale App und funktioniert offline.')), h('button.btn.primary', { type: 'button', onclick: () => Q.install() }, Q.icon('download', 18), 'Installieren')));
+      else if (Q.isIOS() && !Q.isStandalone()) body.appendChild(h('div.notice', Q.icon('info', 16), ' iPhone/iPad: Teilen-Symbol antippen → „Zum Home-Bildschirm“. Dann läuft die App wie eine normale App – auch ohne Internet.'));
+      const nB = S.state.bookmarks.length, nN = Object.keys(S.notes).length;
+      const stored = O.totalBytes();
+      const item = (href, icon, title, sub) => h('a', { href }, Q.icon(icon, 22), h('div', title, sub ? h('small', sub) : null));
+      body.appendChild(h('div.card', h('div.menu-list',
+        item('#/bookmarks', 'bookmark', 'Lesezeichen & Notizen', nB + ' ' + Q.plural(nB, 'Lesezeichen', 'Lesezeichen') + ' · ' + nN + ' ' + Q.plural(nN, 'Notiz', 'Notizen')),
+        item('#/offline', 'cloud', 'Offline-Audio', stored ? Q.fmtBytes(stored) + ' gespeichert' : 'Rezitationen für unterwegs speichern'),
+        item('#/settings', 'sliders', 'Einstellungen', 'Darstellung, Wiedergabe, Sicherung'),
+        item('#/about', 'info', 'Über die App & Quellen', 'Version ' + Q.VERSION))));
+      body.appendChild(h('p.muted', { style: { textAlign: 'center', fontSize: '13px', marginTop: '6px' } }, 'Tastenkürzel: Leertaste = Pause · ← → = Vers wechseln · / = Suche'));
+    };
+    draw();
+    const offs = [Q.bus.on('install', draw), Q.bus.on('bookmarks', draw), Q.bus.on('notes', draw), Q.bus.on('srs', draw), Q.bus.on('offline', draw)];
+    return { el: root, title: 'Mehr – Koran', destroy: () => offs.forEach((f) => f()) };
+  };
+
+  /* ====================================================================
+     LESEZEICHEN & NOTIZEN
+     ==================================================================== */
+  V.bookmarks = () => {
+    const root = h('div');
+    root.appendChild(ui.topbar({ title: 'Lesezeichen & Notizen', back: '/more' }));
+    let tab = 'bm';
+    const list = h('div');
+    const seg = ui.seg([{ v: 'bm', t: 'Lesezeichen' }, { v: 'notes', t: 'Notizen' }], tab, (v) => { tab = v; draw(); });
+    root.append(seg, h('div', { style: { height: '8px' } }), list);
+
+    const row = (i) => {
+      const words = D.words(i), note = S.getNote(i);
+      const bmBtn = Q.iconBtn(S.isBookmarked(i) ? 'bookmark-f' : 'bookmark', S.isBookmarked(i) ? 'Lesezeichen entfernen' : 'Lesezeichen setzen', () => S.toggleBookmark(i));
+      return h('div.result',
+        h('div.rh', h('a', { href: verseHref(i), style: { flex: 1 } }, D.label(i)),
+          Q.iconBtn('play', 'Vers anhören', () => playOne(i, 'bm')),
+          Q.iconBtn('edit', note ? 'Notiz bearbeiten' : 'Notiz hinzufügen', () => ui.noteSheet(i)),
+          tab === 'bm' ? bmBtn : null),
+        h('a', { href: verseHref(i), style: { display: 'block' } },
+          h('p.ar-line', { lang: 'ar', dir: 'rtl' }, words.slice(0, 12).join(' ') + (words.length > 12 ? ' …' : '')),
+          h('p.tx-line', D.shortText(i, 170))),
+        note ? h('div.notice', { style: { marginTop: '6px', whiteSpace: 'pre-wrap' } }, note) : null);
+    };
+    const draw = () => {
+      list.replaceChildren();
+      if (tab === 'bm') {
+        const arr = S.state.bookmarks;
+        if (!arr.length) { list.appendChild(ui.empty('Noch keine Lesezeichen. Tippe im Leser auf das Lesezeichen-Symbol neben einem Vers.', 'bookmark')); return; }
+        list.appendChild(h('div.list', arr.map(row)));
+      } else {
+        const keys = Object.keys(S.notes).map(Number).sort((a, b) => a - b);
+        if (!keys.length) { list.appendChild(ui.empty('Noch keine Notizen. Öffne im Leser das Menü eines Verses und wähle „Notiz hinzufügen“.', 'edit')); return; }
+        list.appendChild(h('div.list', keys.map(row)));
+      }
+    };
+    draw();
+    const offs = [Q.bus.on('bookmarks', draw), Q.bus.on('notes', draw)];
+    return { el: root, title: 'Lesezeichen – Koran', destroy: () => { offs.forEach((f) => f()); if (Q.Player.opts.ctx === 'bm') Q.Player.stop(); } };
+  };
+
+  /* ====================================================================
+     OFFLINE-AUDIO
+     ==================================================================== */
+  /* Der Download läuft unabhängig von der Ansicht weiter */
+  const DL = { running: false, ctrl: null, folder: '', cur: 0, curDone: 0, curTotal: 0, doneSurahs: 0, totalSurahs: 0, label: '' };
+  let dlEmit = null;
+  const emitDl = () => { if (!dlEmit) dlEmit = setTimeout(() => { dlEmit = null; Q.bus.emit('dl'); }, 150); };
+
+  async function runDownloads(folder, surahs, label) {
+    if (DL.running) { Q.toast('Es läuft schon ein Download.'); return; }
+    if (!O.available) { Q.toast('Der Browser erlaubt hier kein Speichern (privater Modus?).', { ms: 5000 }); return; }
+    Object.assign(DL, { running: true, ctrl: new AbortController(), folder, cur: 0, curDone: 0, curTotal: 0, doneSurahs: 0, totalSurahs: surahs.length, label });
+    O.persist();
+    let failed = 0, blocked = false, offline = false, aborted = false;
+    emitDl();
+    for (const n of surahs) {
+      if (DL.ctrl.signal.aborted) { aborted = true; break; }
+      DL.cur = n; DL.curDone = 0; DL.curTotal = D.S[n - 1].v; emitDl();
+      let res;
+      // Die Basmala (Al-Fatiha 1:1) wird vor den meisten Suren mitgespielt – deshalb mit speichern
+      const idxs = rangeOf(n); if (n !== 1 && n !== 9 && S.settings.basmala) idxs.unshift(0);
+      try { res = await O.download(folder, idxs, { signal: DL.ctrl.signal, onProgress: (p) => { DL.curDone = p.done; DL.curTotal = p.total; emitDl(); } }); }
+      catch (e) { Q.toast('Download fehlgeschlagen: ' + (e && e.message ? e.message : e), { ms: 5000 }); break; }
+      if (res.aborted) { aborted = true; break; }
+      failed += res.failed;
+      if (res.blocked) { blocked = true; break; }
+      if (res.error && res.error.code === 'offline') { offline = true; break; }
+      DL.doneSurahs++;
+    }
+    const finished = DL.doneSurahs;
+    Object.assign(DL, { running: false, ctrl: null, cur: 0 });
+    Q.bus.emit('dl'); Q.bus.emit('offline');
+    if (blocked) Q.toast('Speichern nicht möglich – siehe Hinweis auf der Seite.', { ms: 7000 });
+    else if (offline) Q.toast('Du bist offline – Download pausiert. Er setzt beim nächsten Start dort fort, wo er aufgehört hat.', { ms: 6000 });
+    else if (aborted) Q.toast('Download abgebrochen. Bereits geladene Verse bleiben gespeichert.');
+    else if (failed) Q.toast(finished + ' von ' + surahs.length + ' Suren fertig, ' + failed + ' Verse fehlgeschlagen – einfach nochmal starten.', { ms: 6000 });
+    else Q.toast(label + ' ist jetzt offline verfügbar.');
+  }
+
+  V.offline = () => {
+    const root = h('div');
+    root.appendChild(ui.topbar({ title: 'Offline-Audio', sub: 'Rezitationen auf dem Gerät speichern', back: '/more' }));
+    const top = h('div'), rows = h('div'), lower = h('div');
+    root.append(top, rows, lower);
+    let filter = '';
+    const folder = () => S.settings.reciter;
+
+    /* ---- Kopf: App-Status, Rezitator, Speicher, Sammel-Aktionen ---- */
+    const appStatus = () => {
+      const sw = 'serviceWorker' in navigator && /^https?:$/.test(location.protocol);
+      if (sw && navigator.serviceWorker.controller) return h('div.notice', Q.icon('check', 16), ' App, Text, Übersetzung und Schrift sind auf diesem Gerät gespeichert – das alles funktioniert ohne Internet.');
+      if (sw) return h('div.notice', Q.icon('info', 16), ' Die App bereitet sich gerade für Offline-Betrieb vor. Lade die Seite einmal neu, dann ist alles gespeichert.');
+      return h('div.notice.warn', Q.icon('info', 16), ' Offline-Betrieb braucht eine Internetadresse (https://…), z. B. über GitHub Pages. Beim Öffnen der Datei direkt von der Festplatte ist er nicht möglich.');
+    };
+    const meterBox = h('div');
+    const fillMeter = async () => {
+      const est = await O.estimate();
+      if (!est || !est.quota) { meterBox.replaceChildren(); return; }
+      meterBox.replaceChildren(h('div.meter', h('i', { style: { width: Math.max(1, Math.min(100, (est.usage / est.quota) * 100)) + '%' } })),
+        h('small.muted', 'Browser-Speicher: ' + Q.fmtBytes(est.usage) + ' belegt von ca. ' + Q.fmtBytes(est.quota)));
+    };
+
+    const drawTop = () => {
+      const f = folder(), rec = Q.reciter(f);
+      const mine = O.totalBytes(f);
+      let have = 0, all = 0; for (let n = 1; n <= 114; n++) { have += O.surahCount(f, n); all += D.S[n - 1].v; }
+      const amma = []; for (let n = 78; n <= 114; n++) amma.push(n);
+      const allS = []; for (let n = 1; n <= 114; n++) allS.push(n);
+      const est = (list) => list.reduce((a, n) => a + Math.max(0, O.estimateBytes(f, n) - O.surahBytes(f, n)), 0);
+      const sel = ui.reciterSelect(f, (v) => { S.setSetting('reciter', v); });
+      const busy = DL.running;
+      const prog = busy ? h('div', { style: { marginTop: '12px' } },
+        h('div.row.between', h('b', DL.label), h('small.muted', DL.doneSurahs + ' / ' + DL.totalSurahs + ' Suren')),
+        ui.bar(DL.totalSurahs ? (DL.doneSurahs + (DL.curTotal ? DL.curDone / DL.curTotal : 0)) / DL.totalSurahs : 0),
+        h('div.row.between', { style: { marginTop: '8px' } }, h('small.muted', DL.cur ? D.S[DL.cur - 1].tr + ': ' + DL.curDone + ' / ' + DL.curTotal + ' Verse' : 'Starte …'),
+          h('button.btn.small', { type: 'button', onclick: () => DL.ctrl && DL.ctrl.abort() }, Q.icon('x', 16), 'Abbrechen'))) : null;
+      const blockedNote = O.blocked ? h('div.notice.warn', { style: { marginTop: '12px' } }, Q.icon('info', 16),
+        ' Die Aufnahmen konnten nicht direkt von everyayah.com gespeichert werden – meist wegen einer technischen Sperre („CORS“) des Servers, manchmal auch wegen des Netzwerks. Anhören online funktioniert weiterhin. Aufnahmen, die du selbst von der Seite heruntergeladen hast, kannst du unten importieren.') : null;
+      top.replaceChildren(
+        h('div.stack', appStatus(),
+          h('div.card',
+            h('label', { style: { fontWeight: 600, fontSize: '14px' } }, 'Rezitator (gilt auch fürs Abspielen)'), sel,
+            h('p.muted', { style: { fontSize: '13px', margin: '8px 0 0' } }, rec.name + (rec.note ? ' · ' + rec.note : '') + ' – ' + have + ' von ' + all + ' Versen gespeichert (' + Q.fmtBytes(mine) + ')'),
+            meterBox,
+            prog,
+            blockedNote,
+            busy ? null : h('div.row.gap-s', { style: { marginTop: '14px', flexWrap: 'wrap' } },
+              h('button.btn.primary.grow', { type: 'button', onclick: () => runDownloads(f, amma, 'Juz Amma') }, Q.icon('download', 18), 'Juz Amma (ca. ' + Q.fmtBytes(est(amma)) + ')'),
+              h('button.btn.grow', { type: 'button', onclick: async () => { if (await Q.confirm('Der ganze Koran braucht mit diesem Rezitator ungefähr ' + Q.fmtBytes(est(allS)) + ' Speicherplatz und ein stabiles WLAN. Fortfahren?', { ok: 'Alles laden', title: 'Ganzen Koran laden?' })) runDownloads(f, allS, 'Der ganze Koran'); } }, 'Alles (ca. ' + Q.fmtBytes(est(allS)) + ')')))));
+      fillMeter();
+    };
+
+    /* ---- Suren-Liste (Kopf mit Suchfeld bleibt stehen, nur die Liste wird ersetzt) ---- */
+    const listHolder = h('div');
+    const filterIn = h('input.field', { type: 'search', placeholder: 'Sure suchen …', 'aria-label': 'Sure filtern', autocomplete: 'off' });
+    filterIn.addEventListener('input', () => { filter = filterIn.value; drawRows(); });
+    rows.append(ui.sec('Suren'), h('div.search-box', Q.icon('search', 18), filterIn), h('div', { style: { height: '8px' } }), listHolder);
+    const drawRows = () => {
+      const f = folder(), q = filter.trim(), fq = D.foldLa(q), aq = D.foldAr(q);
+      const list = h('div.card', { style: { padding: '4px 14px' } });
+      let shownN = 0;
+      for (const s of D.S) {
+        if (q) {
+          const ok = (fq && (D.foldLa(s.tr).includes(fq) || D.foldLa(s.de).includes(fq))) || String(s.n) === q || (aq && D.foldAr(s.ar).includes(aq));
+          if (!ok) continue;
+        }
+        shownN++;
+        const have = O.surahCount(f, s.n), full = have === s.v, active = DL.running && DL.cur === s.n;
+        const bytes = O.surahBytes(f, s.n);
+        const sub = full ? s.v + ' Verse · ' + Q.fmtBytes(bytes) : have ? have + ' / ' + s.v + ' Verse · ' + Q.fmtBytes(bytes) : s.v + ' Verse · ca. ' + Q.fmtBytes(O.estimateBytes(f, s.n));
+        list.appendChild(h('div.dl-row',
+          h('div.tx', h('b', s.n + '. ' + s.tr), h('small', sub), active ? ui.bar(DL.curTotal ? DL.curDone / DL.curTotal : 0) : (have && !full ? ui.bar(have / s.v) : null)),
+          h('div.acts',
+            full ? h('span.done-ic', { 'aria-label': 'Gespeichert', style: { display: 'grid', placeItems: 'center', width: '40px' } }, Q.icon('check', 20)) : null,
+            active ? Q.iconBtn('x', 'Abbrechen', () => DL.ctrl && DL.ctrl.abort())
+              : (!full ? Q.iconBtn('download', 'Sure ' + s.tr + ' laden', () => runDownloads(f, [s.n], s.tr)) : null),
+            have && !active ? Q.iconBtn('trash', 'Gespeicherte Verse löschen', async () => {
+              if (await Q.confirm(s.tr + ': ' + have + ' gespeicherte Verse von diesem Rezitator löschen?', { ok: 'Löschen', danger: true })) { await O.del(rangeOf(s.n).map((i) => f + '/' + i)); Q.toast('Gelöscht.'); }
+            }) : null)));
+      }
+      if (!shownN) list.appendChild(h('p.muted', { style: { padding: '14px 0', textAlign: 'center' } }, 'Keine Sure gefunden.'));
+      listHolder.replaceChildren(list);
+    };
+
+    /* ---- Unten: ZIP, Import (statisch) und gespeicherte Rezitatoren (wird aktualisiert) ---- */
+    const perHolder = h('div');
+    const buildLower = () => {
+      const zipSel = h('select.field', D.S.map((s) => h('option', { value: s.n }, s.n + '. ' + s.tr)));
+      const zipBtn = h('button.btn.block', { type: 'button', style: { marginTop: '10px' }, onclick: async () => {
+        const f = folder(), n = +zipSel.value, s = D.S[n - 1], idxs = rangeOf(n), ctrl = new AbortController();
+        const bar = ui.bar(0), txt = h('p.muted', { style: { marginTop: '8px', fontSize: '14px' } }, 'Starte …');
+        const sh = Q.sheet({ title: 'ZIP wird erstellt', cls: 'small', body: [h('p', s.tr + ' (' + idxs.length + ' Dateien)'), bar, txt], footer: h('button.btn.ghost', { type: 'button', onclick: () => { ctrl.abort(); sh.close(); } }, 'Abbrechen') });
+        try {
+          const blob = await O.zip(f, idxs, everyName, { signal: ctrl.signal, onProgress: (p) => { bar.firstChild.style.width = Math.round((p.done / p.total) * 100) + '%'; txt.textContent = p.done + ' / ' + p.total; } });
+          if (blob) { Q.saveBlob(blob, pad3(n) + '-' + s.tr.replace(/[^\w-]+/g, '') + '-' + f.split('_')[0] + '.zip'); Q.toast('ZIP gespeichert (' + Q.fmtBytes(blob.size) + ').'); }
+        } catch (e) {
+          if (!e || e.code !== 'abort') Q.toast(e && e.code === 'net' ? 'Der Server erlaubt keinen direkten Download in die App.' : 'ZIP konnte nicht erstellt werden.', { ms: 5000 });
+        }
+        sh.close();
+      } }, Q.icon('download', 18), 'Als ZIP-Datei speichern');
+
+      const doImport = async (files) => {
+        const f = folder(); let ok = 0, skipped = 0;
+        for (const file of Array.from(files)) {
+          const m = file.name.match(/(\d{3})(\d{3})\.mp3$/i);
+          const s = m && +m[1], a = m && +m[2];
+          if (!m || s < 1 || s > 114 || a < 1 || a > D.S[s - 1].v) { skipped++; continue; }
+          try { await O.put(f + '/' + D.idx(s, a), new Blob([file], { type: 'audio/mpeg' })); ok++; } catch (e) { skipped++; }
+        }
+        Q.toast(ok ? ok + ' ' + Q.plural(ok, 'Datei', 'Dateien') + ' für „' + Q.reciter(f).name + '“ importiert.' + (skipped ? ' ' + skipped + ' übersprungen.' : '') : 'Keine passenden Dateien gefunden. Erwartet werden Namen wie 002255.mp3.', { ms: 5000 });
+      };
+      const fileIn = h('input', { type: 'file', multiple: true, accept: '.mp3,audio/mpeg', style: { display: 'none' } });
+      const dirIn = h('input', { type: 'file', multiple: true, webkitdirectory: true, style: { display: 'none' } });
+      for (const el of [fileIn, dirIn]) el.addEventListener('change', (e) => { doImport(e.target.files); e.target.value = ''; });
+
+      lower.replaceChildren(
+        ui.sec('Als ZIP-Datei sichern'),
+        h('div.card', h('p.muted', { style: { fontSize: '14px', marginBottom: '10px' } }, 'Eine Sure als Datei herunterladen, z. B. zum Weitergeben. Die Dateien heißen wie bei everyayah.com (002255.mp3).'), zipSel, zipBtn),
+        ui.sec('Eigene Aufnahmen importieren'),
+        h('div.card', h('p.muted', { style: { fontSize: '14px', marginBottom: '10px' } }, 'Hast du MP3-Dateien von everyayah.com selbst heruntergeladen? Wähle sie aus (Dateinamen wie 002255.mp3) – sie werden für den oben gewählten Rezitator gespeichert.'),
+          h('div.row.gap-s', h('button.btn.grow', { type: 'button', onclick: () => fileIn.click() }, Q.icon('upload', 18), 'Dateien wählen'), h('button.btn.grow', { type: 'button', onclick: () => dirIn.click() }, 'Ordner wählen')), fileIn, dirIn),
+        perHolder);
+    };
+    const drawPer = () => {
+      const per = O.reciterBytes(), others = Object.keys(per).filter((k) => per[k] > 0);
+      if (!others.length) { perHolder.replaceChildren(); return; }
+      perHolder.replaceChildren(
+        ui.sec('Gespeichert nach Rezitator'),
+        h('div.card', { style: { padding: '4px 14px' } }, others.map((k) => h('div.dl-row',
+          h('div.tx', h('b', Q.reciter(k).name), h('small', (Q.reciter(k).note ? Q.reciter(k).note + ' · ' : '') + Q.fmtBytes(per[k]))),
+          h('div.acts', Q.iconBtn('trash', 'Alles von diesem Rezitator löschen', async () => {
+            if (await Q.confirm('Alle gespeicherten Aufnahmen von ' + Q.reciter(k).name + ' löschen (' + Q.fmtBytes(per[k]) + ')?', { ok: 'Alles löschen', danger: true })) {
+              const keys = []; for (let i = 0; i < 6236; i++) if (O.has(k + '/' + i)) keys.push(k + '/' + i);
+              await O.del(keys); Q.toast('Gelöscht.');
+            }
+          }))))));
+    };
+
+    buildLower();
+    drawTop(); drawRows(); drawPer();
+    let pending = null;
+    const later = () => { if (!pending) pending = setTimeout(() => { pending = null; drawTop(); drawRows(); drawPer(); }, 200); };
+    const offs = [Q.bus.on('offline', later), Q.bus.on('dl', later), Q.bus.on('settings', (k) => { if (k === 'reciter' || k === '*') later(); })];
+    return { el: root, title: 'Offline-Audio – Koran', destroy: () => { offs.forEach((f) => f()); clearTimeout(pending); } };
+  };
+
+  /* ====================================================================
+     EINSTELLUNGEN
+     ==================================================================== */
+  V.settings = () => {
+    const root = h('div');
+    root.appendChild(ui.topbar({ title: 'Einstellungen', back: '/more' }));
+    const st = S.settings;
+    const themeSeg = ui.seg([{ v: 'auto', t: 'Auto' }, { v: 'light', t: 'Hell' }, { v: 'sepia', t: 'Sepia' }, { v: 'dark', t: 'Dunkel' }], st.theme, (v) => S.setSetting('theme', v));
+    const preview = h('div.card', { style: { textAlign: 'center' } },
+      h('p', { lang: 'ar', dir: 'rtl', style: { fontFamily: 'var(--ar-font)', fontSize: 'var(--ar-size)', lineHeight: 2, margin: 0 } }, D.ar[D.idx(1, 2)]),
+      h('p.muted', { style: { margin: '2px 0 0', fontSize: 'var(--de-size)' } }, D.de[D.idx(1, 2)]));
+
+    const sec = (title, ...rows) => [ui.sec(title), h('div.card', { style: { padding: '2px 14px' } }, rows)];
+    const fileIn = h('input', { type: 'file', accept: 'application/json,.json', style: { display: 'none' }, onchange: async (e) => {
+      const f = e.target.files[0]; e.target.value = ''; if (!f) return;
+      if (!(await Q.confirm('Die aktuellen Daten (Lesezeichen, Notizen, Lernfortschritt, Einstellungen) werden durch die Sicherung ersetzt.', { ok: 'Einspielen', title: 'Sicherung einspielen?' }))) return;
+      try { S.importJSON(await f.text()); Q.toast('Sicherung eingespielt.'); rerender(); } catch (err) { Q.toast(err && err.message ? err.message : 'Die Datei konnte nicht gelesen werden.', { ms: 5000 }); }
+    } });
+    const upd = h('button.btn.small', { type: 'button' }, 'Nach Updates suchen');
+    upd.addEventListener('click', async () => {
+      upd.disabled = true; const r = await Q.checkUpdate(); upd.disabled = false;
+      if (r === 'available') Q.toast('Neue Version gefunden.', { action: { label: 'Aktualisieren', fn: () => Q.applyUpdate() }, ms: 10000 });
+      else if (r === 'current') Q.toast('Du hast die neueste Version.');
+      else if (r === 'unsupported') Q.toast('Updates werden hier beim Neuladen der Seite geholt.');
+      else Q.toast('Prüfung nicht möglich – bist du online?');
+    });
+
+    root.append(
+      h('div.stack',
+        preview,
+        ...sec('Darstellung',
+          h('div.setrow', { style: { gap: '12px', flexWrap: 'wrap' } }, h('div.lbl', 'Farbschema'), themeSeg),
+          ui.rangeRow('Arabische Schrift', 'arSize', 22, 60, 1, (v) => v + ' px'),
+          ui.rangeRow('Übersetzung', 'deSize', 13, 24, 1, (v) => v + ' px'),
+          ui.switchRow('Deutsche Übersetzung zeigen', 'Bubenheim & Elyas', 'showDe'),
+          ui.switchRow('Umschrift zeigen', 'Arabisch in lateinischen Buchstaben', 'showTr', async (on) => { if (on) { try { await D.loadTr(); } catch (e) { Q.toast('Umschrift konnte nicht geladen werden.'); } Q.bus.emit('settings', 'tr-loaded'); } })),
+        ...sec('Wiedergabe',
+          h('div.setrow', h('div.lbl', 'Rezitator'), ui.reciterSelect(st.reciter, (v) => S.setSetting('reciter', v))),
+          ui.selectRow('Geschwindigkeit', null, 'speed', [0.6, 0.75, 0.9, 1, 1.1, 1.25, 1.5, 2].map((v) => ({ v, t: String(v).replace('.', ',') + '×' })), (v) => Q.Player.setSpeed(+v)),
+          ui.selectRow('Jeden Vers wiederholen', null, 'repeatVerse', [1, 2, 3, 5, 10].map((v) => ({ v, t: v + '×' }))),
+          ui.switchRow('Basmala vor jeder Sure', 'Spielt Al-Fatiha 1:1 davor ab (außer bei Sure 9)', 'basmala'),
+          ui.switchRow('Danach nächste Sure abspielen', null, 'nextSurah'),
+          ui.switchRow('Nach einem Vers stoppen', 'Statt fortlaufend abzuspielen', 'single'),
+          ui.switchRow('Beim Hören mitscrollen', null, 'autoScroll'),
+          ui.switchRow('Bildschirm anlassen', 'Solange etwas abgespielt wird', 'wake')),
+        ...sec('Deine Daten',
+          h('div.setrow', h('div.lbl', 'Sicherung herunterladen', h('small', 'Lesezeichen, Notizen, Lernfortschritt, Einstellungen als Datei')),
+            h('button.btn.small', { type: 'button', onclick: () => { Q.saveBlob(new Blob([S.exportJSON()], { type: 'application/json' }), 'koran-sicherung-' + new Date().toISOString().slice(0, 10) + '.json'); Q.toast('Sicherung gespeichert.'); } }, Q.icon('download', 16), 'Sichern')),
+          h('div.setrow', h('div.lbl', 'Sicherung einspielen', h('small', 'Auch zum Umzug auf ein anderes Gerät')), h('button.btn.small', { type: 'button', onclick: () => fileIn.click() }, Q.icon('upload', 16), 'Datei wählen')),
+          h('div.setrow', h('div.lbl', 'Alles zurücksetzen', h('small', 'Löscht Lesezeichen, Notizen, Lernfortschritt und Einstellungen. Offline-Audio bleibt.')),
+            h('button.btn.small.danger', { type: 'button', onclick: async () => { if (await Q.confirm('Wirklich alles zurücksetzen? Das lässt sich nicht rückgängig machen. Tipp: Lade vorher eine Sicherung herunter.', { ok: 'Zurücksetzen', danger: true })) { S.reset(); Q.toast('Zurückgesetzt.'); rerender(); } } }, 'Zurücksetzen')),
+          fileIn),
+        ...sec('App',
+          h('div.setrow', h('div.lbl', 'Version ' + Q.VERSION, h('small', Q.isStandalone() ? 'Läuft als installierte App' : 'Läuft im Browser')), upd),
+          Q.canInstall() ? h('div.setrow', h('div.lbl', 'Als App installieren'), h('button.btn.small.primary', { type: 'button', onclick: () => Q.install() }, 'Installieren')) : null)));
+    return { el: root, title: 'Einstellungen – Koran' };
+  };
+
+  /* ====================================================================
+     ÜBER DIE APP
+     ==================================================================== */
+  V.about = () => {
+    const root = h('div');
+    root.appendChild(ui.topbar({ title: 'Über die App', sub: 'Version ' + Q.VERSION, back: '/more' }));
+    const ext = (href, text) => h('a', { href, target: '_blank', rel: 'noopener noreferrer', style: { textDecoration: 'underline', color: 'var(--primary)' } }, text);
+    root.appendChild(h('div.stack',
+      h('div.card', { style: { textAlign: 'center' } },
+        h('div.ar', { lang: 'ar', style: { fontFamily: 'var(--ar-font)', fontSize: '44px', color: 'var(--primary)', lineHeight: 1.6 } }, 'القرآن الكريم'),
+        h('h2', 'Koran – Lesen, Hören, Lernen'),
+        h('p.muted', { style: { fontSize: '14.5px', marginTop: '6px' } }, 'Arabischer Text mit deutscher Übersetzung und Umschrift, Rezitationen Vers für Vers, Karteikarten, Hifz-Trainer und Quiz. Läuft ohne Installation im Browser und nach dem ersten Laden auch ohne Internet.')),
+      ui.sec('Was drin ist'),
+      h('div.card', h('ul', { style: { margin: 0, paddingLeft: '18px', lineHeight: 1.75, fontSize: '15px' } },
+        h('li', 'Alle 114 Suren – nach Sure, Juz und Seite lesbar'),
+        h('li', 'Rezitation Vers für Vers mit über 30 Rezitatoren, Wiederholung, Schlaf-Timer, Sperrbildschirm-Steuerung'),
+        h('li', 'Offline-Audio: Suren auf dem Gerät speichern'),
+        h('li', 'Lernen: Wiederholungsplan, Hifz-Trainer mit Ausblenden, Quiz'),
+        h('li', 'Suche in Arabisch, Deutsch und Lautschrift'),
+        h('li', 'Lesezeichen, Notizen, Sicherung als Datei'))),
+      ui.sec('Quellen & Lizenzen'),
+      h('div.card', { style: { fontSize: '14.5px', lineHeight: 1.65 } },
+        h('p', { style: { margin: '0 0 10px' } }, h('b', 'Arabischer Text: '), 'Hafs-Text des King-Fahd-Komplexes, über das Projekt ', ext('https://github.com/fawazahmed0/quran-api', 'quran-api'), ' bezogen.'),
+        h('p', { style: { margin: '0 0 10px' } }, h('b', 'Übersetzung & Umschrift: '), 'Bubenheim & Elyas sowie Lautschrift, bereitgestellt von ', ext('https://tanzil.net', 'Tanzil.net'), '.'),
+        h('p', { style: { margin: '0 0 10px' } }, h('b', 'Rezitationen: '), 'Die Aufnahmen werden von ', ext('https://everyayah.com', 'everyayah.com'), ' abgespielt. Sie gehören den jeweiligen Rezitatoren bzw. dem Anbieter und liegen nicht in dieser App.'),
+        h('p', { style: { margin: '0 0 10px' } }, h('b', 'Schrift: '), 'Amiri Quran (SIL Open Font License 1.1), ', ext('https://github.com/aliftype/amiri-quran', 'aliftype/amiri-quran'), '.'),
+        h('p.muted', { style: { margin: 0, fontSize: '13px' } }, 'Für Texte und Aufnahmen gelten die Bedingungen der jeweiligen Anbieter. Bitte dort nachlesen, bevor du etwas davon weiterverbreitest.')),
+      ui.sec('Hinweis'),
+      h('div.notice', Q.icon('info', 16), ' Diese App ist eine Lernhilfe. Die Aussprache und die Regeln der Rezitation (Tadschwid) lernt man am besten bei einer qualifizierten Lehrerin oder einem Lehrer. Die deutsche Übersetzung gibt die Bedeutung nur annähernd wieder.')));
+    return { el: root, title: 'Über – Koran' };
+  };
+})();
