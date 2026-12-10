@@ -189,8 +189,24 @@
     }
 
     const els = {};      // Index -> Vers-Element
-    const bsmEls = {};   // Surennr -> Basmala-Element
     const root = h('div');
+
+    /* Wischen: nach rechts = vorherige, nach links = nächste Sure (bzw. Juz/Seite) */
+    {
+      let x0 = 0, y0 = 0, t0 = 0, ok = false;
+      root.addEventListener('touchstart', (e) => {
+        ok = e.touches.length === 1 && !e.target.closest('input, textarea, select, button, [role=slider]');
+        if (ok) { x0 = e.touches[0].clientX; y0 = e.touches[0].clientY; t0 = Date.now(); }
+      }, { passive: true });
+      root.addEventListener('touchend', (e) => {
+        if (!ok) return; ok = false;
+        const t = e.changedTouches[0], dx = t.clientX - x0, dy = t.clientY - y0;
+        if (Math.abs(dx) < 80 || Math.abs(dy) > Math.abs(dx) * 0.5 || Date.now() - t0 > 700) return;
+        const href = dx > 0 ? prevHref : nextHref;
+        if (href) { window.scrollTo(0, 0); Q.go(href.slice(1)); }
+      }, { passive: true });
+    }
+    const bsmEls = {};   // Surennr -> Basmala-Element
 
     /* Wiedergabe */
     const startFrom = (i, bsmFirst) => {
