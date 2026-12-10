@@ -333,7 +333,7 @@
     root.appendChild(area);
     const cfg = { mode: 'mixed', count: 10 };
     let ranges = Array.isArray(S.state.quizSel) && S.state.quizSel.length ? S.state.quizSel : [{ t: 's', a: 78, b: 114 }];
-    const draft = { type: 's', a: 1, b: 1, surah: 1, va: 1, vb: 1 };
+    const draft = { type: 'v', a: 1, b: 1, surah: 2, va: 1, vb: 5 };
     const keep = () => { S.state.quizSel = ranges; S.flush(); };
     const lists = () => (S.state.quizLists = S.state.quizLists || []);
     const numOpts = (max, pre) => Array.from({ length: max }, (_, k) => h('option', { value: k + 1 }, (pre || '') + (k + 1)));
@@ -347,7 +347,7 @@
 
       const quick = (label, r) => h('button.btn.small', { type: 'button', onclick: () => { ranges.push(r); keep(); setup(); } }, '+ ' + label);
 
-      const type = h('select.field', [['s', 'Suren (von – bis)'], ['j', 'Juz (von – bis)'], ['v', 'Verse einer Sure']].map(([v, t]) => h('option', { value: v }, t))); type.value = draft.type;
+      const type = h('select.field', [['v', 'Teil einer Sure (von Vers – bis Vers)'], ['s', 'Ganze Suren (von – bis)'], ['j', 'Ganze Juz (von – bis)']].map(([v, t]) => h('option', { value: v }, t))); type.value = draft.type;
       type.addEventListener('change', () => { draft.type = type.value; setup(); });
       const mk = (opts, key) => { const e = h('select.field', opts); e.value = draft[key]; e.addEventListener('change', () => { draft[key] = +e.value; if (draft.type !== 'v') { if (draft.b < draft.a && key === 'a') draft.b = draft.a; if (draft.b < draft.a && key === 'b') draft.a = draft.b; } if (key === 'surah') { draft.va = 1; draft.vb = D.S[draft.surah - 1].v; } setup(); }); return e; };
       let form;
