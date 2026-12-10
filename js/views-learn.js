@@ -430,13 +430,18 @@
         n++; show(qn);
       };
       /* Vers/Verse im Quiz anhören (bei Bedarf) */
-      const listen = (idxs, label) => h('button.btn.small', { type: 'button', style: { marginTop: '10px' },
-        onclick: () => Q.Player.play(idxs.map((i) => ({ i })), { single: idxs.length === 1, repeatVerse: 1, ctx: 'quiz' }) }, Q.icon('headphones', 16), label || 'Anhören');
+      // zweites Antippen beendet das Abspielen wieder
+      const playToggle = (idxs) => {
+        const P = Q.Player;
+        if (P.active && P.opts.ctx === 'quiz' && P.item && P.item.i === idxs[0] && !P.item.bsm) { P.stop(); return; }
+        P.play(idxs.map((i) => ({ i })), { single: idxs.length === 1, repeatVerse: 1, ctx: 'quiz' });
+      };
+      const listen = (idxs, label) => h('button.btn.small', { type: 'button', style: { marginTop: '10px' }, onclick: () => playToggle(idxs) }, Q.icon('headphones', 16), label || 'Anhören');
       const showOrder = (qn) => {
         const ids = qn.ids, r = D.ref(qn.i), su = D.S[r.s - 1];
         let mistakes = 0, done = false;
         const head = h('div.session-head', ui.bar((n - 1) / cfg.count), h('small', n + ' / ' + cfg.count));
-        const prompt = h('div.q-prompt', h('small', 'Bringe die Verse in die richtige Reihenfolge: Ziehe sie am Griff ⠿ nach oben oder unten (oder nutze die Pfeile) und tippe dann auf „Prüfen“.'),
+        const prompt = h('div.q-prompt', h('small', 'Bringe die Verse in die richtige Reihenfolge: Ziehe sie mit dem Finger nach oben oder unten und tippe dann auf „Prüfen“.'),
           h('p.muted', { style: { fontSize: '13px', margin: '4px 0 0' } }, 'Aus ' + su.tr + ' (' + su.n + ')'));
         const list = h('div.opts'), fb = h('div'), actions = h('div');
         const items = () => Array.from(list.children);
@@ -444,27 +449,27 @@
         const move = (el, dir) => { clearMarks(); const sib = dir < 0 ? el.previousElementSibling : el.nextElementSibling; if (!sib) return; if (dir < 0) list.insertBefore(el, sib); else list.insertBefore(sib, el); };
 
         qn.options.forEach((o) => {
-          const handle = h('button', { type: 'button', 'aria-label': 'Vers verschieben', style: { touchAction: 'none', cursor: 'grab', fontSize: '24px', lineHeight: 1, padding: '8px 4px', background: 'none', border: 0, color: 'var(--muted, #888)', flex: '0 0 auto' } }, '⠿');
           const up = h('button', { type: 'button', 'aria-label': 'Nach oben', style: { background: 'none', border: 0, padding: '6px 8px', fontSize: '14px', color: 'var(--muted, #888)' }, onclick: () => move(row, -1) }, '▲');
           const down = h('button', { type: 'button', 'aria-label': 'Nach unten', style: { background: 'none', border: 0, padding: '6px 8px', fontSize: '14px', color: 'var(--muted, #888)' }, onclick: () => move(row, 1) }, '▼');
-          const hear = h('button', { type: 'button', 'aria-label': 'Vers anhören', style: { background: 'none', border: 0, padding: '8px 6px', color: 'var(--primary)', flex: '0 0 auto', display: 'grid', placeItems: 'center' }, onclick: () => Q.Player.play([{ i: o }], { single: true, repeatVerse: 1, ctx: 'quiz' }) }, Q.icon('headphones', 20));
-          const row = h('div.opt.ar-opt', { dataset: { v: o }, style: { cursor: 'default', direction: 'ltr', justifyContent: 'space-between', gap: '6px', padding: '8px 10px' } },
-            handle, hear, h('span', { lang: 'ar', dir: 'rtl', style: { flex: '1 1 auto', textAlign: 'right' } }, D.ar[o]), h('span', { style: { display: 'flex', flexDirection: 'column', flex: '0 0 auto' } }, up, down));
-          handle.addEventListener('pointerdown', (e) => {
-            if (done) return;
+          const hear = h('button', { type: 'button', 'aria-label': 'Vers anhören', style: { background: 'none', border: 0, padding: '8px 6px', color: 'var(--primary)', flex: '0 0 auto', display: 'grid', placeItems: 'center' }, onclick: () => playToggle([o]) }, Q.icon('headphones', 20));
+          const row = h('div.opt.ar-opt', { dataset: { v: o }, style: { cursor: 'grab', touchAction: 'none', userSelect: 'none', direction: 'ltr', justifyContent: 'space-between', gap: '6px', padding: '8px 10px' } },
+            hear, h('span', { lang: 'ar', dir: 'rtl', style: { flex: '1 1 auto', textAlign: 'right' } }, D.ar[o]), h('span', { style: { display: 'flex', flexDirection: 'column', flex: '0 0 auto' } }, up, down));
+          row.addEventListener('pointerdown', (e) => {
+            if (done || e.button > 0 || e.target.closest('button')) return;
             e.preventDefault(); clearMarks();
-            handle.setPointerCapture(e.pointerId);
-            row.style.boxShadow = '0 8px 22px rgba(0,0,0,.25)'; row.style.borderColor = 'var(--primary)'; row.style.position = 'relative'; row.style.zIndex = 2;
+            list.setPointerCapture(e.pointerId); // die Liste bleibt stehen, auch wenn der Vers im Dokument verschoben wird
+            row.style.boxShadow = '0 8px 22px rgba(0,0,0,.25)'; row.style.borderColor = 'var(--primary)'; row.style.position = 'relative'; row.style.zIndex = 2; row.style.cursor = 'grabbing';
             const onMove = (ev) => {
               const y = ev.clientY;
               for (const sib of items()) {
                 if (sib === row) continue;
-                const b = sib.getBoundingClientRect();
-                if (y > b.top && y < b.bottom) { if (items().indexOf(sib) < items().indexOf(row)) list.insertBefore(row, sib); else list.insertBefore(row, sib.nextSibling); break; }
+                const b = sib.getBoundingClientRect(), mid = b.top + b.height / 2, all = items();
+                if (all.indexOf(row) < all.indexOf(sib) && y > mid) list.insertBefore(row, sib.nextSibling);
+                else if (all.indexOf(row) > all.indexOf(sib) && y < mid) list.insertBefore(row, sib);
               }
             };
-            const end = () => { handle.removeEventListener('pointermove', onMove); handle.removeEventListener('pointerup', end); handle.removeEventListener('pointercancel', end); row.style.boxShadow = ''; row.style.borderColor = ''; row.style.position = ''; row.style.zIndex = ''; };
-            handle.addEventListener('pointermove', onMove); handle.addEventListener('pointerup', end); handle.addEventListener('pointercancel', end);
+            const end = () => { list.removeEventListener('pointermove', onMove); list.removeEventListener('pointerup', end); list.removeEventListener('pointercancel', end); row.style.boxShadow = ''; row.style.borderColor = ''; row.style.position = ''; row.style.zIndex = ''; row.style.cursor = 'grab'; };
+            list.addEventListener('pointermove', onMove); list.addEventListener('pointerup', end); list.addEventListener('pointercancel', end);
           });
           list.appendChild(row);
         });
