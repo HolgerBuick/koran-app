@@ -480,14 +480,29 @@
     root.append(addBox, listBox);
 
     const drawAdd = () => {
-      const sSel = h('select.field', surahOptions()), from = h('input.field', { type: 'number', min: 1, inputmode: 'numeric', value: 1 }), to = h('input.field', { type: 'number', min: 1, inputmode: 'numeric', value: 7 });
-      sSel.value = 1;
+      const type = h('select.field', [['v', 'Verse einer Sure'], ['s', 'Ganze Suren (von – bis)'], ['j', 'Juz (von – bis)']].map(([v, t]) => h('option', { value: v }, t)));
+      const fields = h('div', { style: { marginTop: '10px' } });
+      const sSel = h('select.field', surahOptions()), s2 = h('select.field', surahOptions());
+      const from = h('input.field', { type: 'number', min: 1, inputmode: 'numeric', value: 1 }), to = h('input.field', { type: 'number', min: 1, inputmode: 'numeric', value: 7 });
+      const j1 = h('select.field', Array.from({ length: 30 }, (_, k) => h('option', { value: k + 1 }, 'Juz ' + (k + 1)))), j2 = h('select.field', Array.from({ length: 30 }, (_, k) => h('option', { value: k + 1 }, 'Juz ' + (k + 1))));
+      sSel.value = 1; s2.value = 1; j1.value = 30; j2.value = 30;
       sSel.addEventListener('change', () => { from.value = 1; to.value = D.S[+sSel.value - 1].v; });
-      const add = () => {
-        const s = +sSel.value, n = D.S[s - 1].v, a = clamp(num(from.value, 1), 1, n), b = clamp(num(to.value, n), a, n);
-        const k = S.addToLearn(rangeIdx(s, a, b)); Q.toast(k ? k + ' ' + Q.plural(k, 'Vers', 'Verse') + ' hinzugefügt.' : 'Diese Verse sind schon in der Liste.');
+      const show = () => {
+        const t = type.value;
+        fields.replaceChildren(t === 'v' ? h('div.form-grid', h('div.full', h('label', 'Sure'), sSel), h('div', h('label', 'von Vers'), from), h('div', h('label', 'bis Vers'), to))
+          : t === 's' ? h('div.form-grid', h('div', h('label', 'von Sure'), sSel), h('div', h('label', 'bis Sure'), s2))
+          : h('div.form-grid', h('div', h('label', 'von Juz'), j1), h('div', h('label', 'bis Juz'), j2)));
       };
-      addBox.replaceChildren(h('div.card', h('h2', 'Verse hinzufügen'), h('div.form-grid', { style: { marginTop: '10px' } }, h('div.full', sSel), h('div', h('label', 'von Vers'), from), h('div', h('label', 'bis Vers'), to)), h('button.btn.primary.block', { type: 'button', style: { marginTop: '12px' }, onclick: add }, Q.icon('plus', 18), 'Zur Lernliste')));
+      type.addEventListener('change', show); show();
+      const add = () => {
+        const t = type.value; let idxs = [];
+        if (t === 'v') { const s = +sSel.value, n = D.S[s - 1].v, a = clamp(num(from.value, 1), 1, n), b = clamp(num(to.value, n), a, n); idxs = rangeIdx(s, a, b); }
+        else if (t === 's') { const a = Math.min(+sSel.value, +s2.value), b = Math.max(+sSel.value, +s2.value); for (let n = a; n <= b; n++) { const [x, y] = D.surahRange(n); for (let i = x; i < y; i++) idxs.push(i); } }
+        else { const a = Math.min(+j1.value, +j2.value), b = Math.max(+j1.value, +j2.value); for (let n = a; n <= b; n++) { const [x, y] = D.juzRange(n); for (let i = x; i < y; i++) idxs.push(i); } }
+        const k = S.addToLearn(idxs); Q.toast(k ? k + ' ' + Q.plural(k, 'Vers', 'Verse') + ' hinzugefügt.' : 'Diese Verse sind schon in der Liste.');
+      };
+      addBox.replaceChildren(h('div.card', h('h2', 'Verse hinzufügen'), h('p.muted', { style: { fontSize: '13px', margin: '4px 0 10px' } }, 'Wähle aus, was du lernen willst. Du kannst beliebig oft etwas dazunehmen – einzelne Verse (auch aus dem Leser über das Menü eines Verses), ganze Suren oder ganze Juz.'), type, fields,
+        h('button.btn.primary.block', { type: 'button', style: { marginTop: '12px' }, onclick: add }, Q.icon('plus', 18), 'Zur Lernliste')));
     };
     const draw = () => {
       const keys = Object.keys(S.srs).map(Number).sort((a, b) => a - b);
