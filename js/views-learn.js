@@ -295,10 +295,10 @@
   function makeQuestion(kind, pool) {
     const short = pool.filter((i) => D.ar[i].length <= 170);
     const P = short.length >= 8 ? short : pool;
-    const pickI = (filter) => { const c = filter ? P.filter(filter) : P; return Q.pick(c.length ? c : P); };
+    const pickI = (filter, all) => { const c = filter ? (all ? pool : P).filter(filter) : P; return Q.pick(c.length ? c : P); };
     if (kind === 'words') {
-      const i = pickI((x) => { const w = D.words(x); return w.length >= 4 && w.length <= 9; });
-      const words = D.words(i); if (words.length < 3 || words.length > 12) return makeQuestion('order', pool);
+      const i = pickI((x) => D.words(x).length >= 3, true); // keine Obergrenze für die Länge des Verses
+      const words = D.words(i); if (words.length < 3) return makeQuestion('order', pool);
       let sh = Q.shuffle(words.map((w, k) => k)); for (let t = 0; t < 10 && sh.every((x, j) => words[x] === words[j]); t++) sh = Q.shuffle(words.map((w, k) => k));
       return { kind, i, words, options: sh };
     }
@@ -351,7 +351,7 @@
     const area = h('div');
     root.appendChild(area);
     const KINDS = [['cloze', 'Wort ergänzen'], ['next', 'Welcher Vers folgt?'], ['trans', 'Übersetzung zuordnen'], ['surah', 'Sure erkennen'], ['order', 'Verse in Reihenfolge bringen'], ['words', 'Wörter eines Verses sortieren'], ['listen', 'Hörquiz (braucht Ton)']];
-    const cfg = { modes: (Array.isArray(S.state.quizModes) && S.state.quizModes.length ? S.state.quizModes : ['cloze', 'next', 'trans', 'surah', 'order', 'words']).filter((m) => KINDS.some((k) => k[0] === m)), count: 10 };
+    const cfg = { modes: (Array.isArray(S.state.quizModes) && S.state.quizModes.length ? S.state.quizModes : ['cloze', 'next', 'trans', 'surah', 'order', 'words']).filter((m) => KINDS.some((k) => k[0] === m)), count: 10, hint: S.state.quizHint !== false };
     let ranges = Array.isArray(S.state.quizSel) && S.state.quizSel.length ? S.state.quizSel : [{ t: 's', a: 78, b: 114 }];
     const draft = { type: 'v', a: 1, b: 1, surah: 2, va: 1, vb: 5 };
     const keep = () => { S.state.quizSel = ranges; S.flush(); };
@@ -401,11 +401,12 @@
           Q.iconBtn('trash', 'Quizliste löschen', async () => { if (await Q.confirm('Quizliste „' + l.name + '“ löschen?', { ok: 'Löschen', danger: true })) { lists().splice(k, 1); S.flush(); setup(); } })))))] : [];
 
       const modeBoxes = KINDS.map(([v, t]) => { const c = h('input.switch', { type: 'checkbox', checked: cfg.modes.includes(v) }); c.addEventListener('change', () => { cfg.modes = KINDS.map((k) => k[0]).filter((m) => (m === v ? c.checked : cfg.modes.includes(m))); S.state.quizModes = cfg.modes; S.flush(); }); return h('label.setrow', h('div.lbl', t), c); });
+      const hintBox = (() => { const c = h('input.switch', { type: 'checkbox', checked: cfg.hint }); c.addEventListener('change', () => { cfg.hint = c.checked; S.state.quizHint = c.checked; S.flush(); }); return h('label.setrow', h('div.lbl', 'Übersetzung als Hilfe', h('small', 'bei „Wörter eines Verses sortieren“')), c); })();
       const cnt = h('select.field', [5, 10, 20, 30, 50].map((v) => h('option', { value: v }, v + ' Fragen'))); cnt.value = cfg.count;
       const go = () => {
         cfg.count = +cnt.value;
         const pool = poolFor(ranges);
-        if (pool.length < 4) { Q.toast(ranges.some((r) => r.t === 'l') && pool.length ? 'Zu wenige Verse – wähle einen größeren Bereich.' : 'Bitte wähle einen Bereich mit mehr Versen.'); return; }
+        if (pool.length < (cfg.modes.length && cfg.modes.every((m) => m === 'words') ? 1 : 4)) { Q.toast(ranges.some((r) => r.t === 'l') && pool.length ? 'Zu wenige Verse – wähle einen größeren Bereich.' : 'Bitte wähle einen Bereich mit mehr Versen.'); return; }
         if (!cfg.modes.length) { Q.toast('Wähle mindestens eine Fragenart aus.'); return; }
         if (new Set(pool.map((x) => D.sOf[x])).size === 1 && !cfg.modes.some((m) => m !== 'surah' && m !== 'listen')) { Q.toast('Dein Bereich liegt nur in einer Sure – „Sure erkennen“ ergibt hier keinen Sinn. Wähle eine andere Fragenart oder mehr Suren.', { ms: 6000 }); return; }
         play(pool);
@@ -420,7 +421,7 @@
           h('button.btn.block.ghost', { type: 'button', style: { marginTop: '8px' }, onclick: saveList }, Q.icon('layers', 18), 'Auswahl als Quizliste speichern')),
         ...savedBox,
         ui.sec('Quiz'),
-        h('div.card', h('b', { style: { fontSize: '15px' } }, 'Fragenarten'), h('p.muted', { style: { fontSize: '13px', margin: '2px 0 4px' } }, 'Wähle eine oder mehrere – sie werden gemischt.'), ...modeBoxes, h('div.form-grid', { style: { marginTop: '12px' } }, h('div', h('label', 'Anzahl'), cnt))),
+        h('div.card', h('b', { style: { fontSize: '15px' } }, 'Fragenarten'), h('p.muted', { style: { fontSize: '13px', margin: '2px 0 4px' } }, 'Wähle eine oder mehrere – sie werden gemischt.'), ...modeBoxes, hintBox, h('div.form-grid', { style: { marginTop: '12px' } }, h('div', h('label', 'Anzahl'), cnt))),
         h('div.row.gap-s', { style: { marginTop: '14px' } }, h('button.btn.primary.grow', { type: 'button', onclick: go }, Q.icon('play', 18), 'Quiz starten')),
         S.state.quiz.played ? h('p.muted', { style: { textAlign: 'center', fontSize: '13px', marginTop: '12px' } }, S.state.quiz.played + ' Quizze gespielt · Bestleistung ' + S.state.quiz.best + ' % · Trefferquote ' + Math.round((100 * S.state.quiz.correct) / Math.max(1, S.state.quiz.total)) + ' %') : null);
     };
@@ -452,38 +453,45 @@
         let mistakes = 0, done = false;
         const head = h('div.session-head', ui.bar((n - 1) / cfg.count), h('small', n + ' / ' + cfg.count));
         const prompt = h('div.q-prompt', h('small', isWords ? 'Bringe die Wörter dieses Verses in die richtige Reihenfolge: Ziehe sie mit dem Finger nach oben oder unten und tippe dann auf „Prüfen“.' : 'Bringe die Verse in die richtige Reihenfolge: Ziehe sie mit dem Finger nach oben oder unten und tippe dann auf „Prüfen“.'),
-          h('p.muted', { style: { fontSize: '13px', margin: '4px 0 0' } }, isWords ? 'Aus ' + su.tr + ' (' + su.n + '), Vers ' + r.a : 'Aus ' + su.tr + ' (' + su.n + ')'), isWords ? h('p', { style: { fontSize: '15px', margin: '8px 0 0' } }, '„' + D.de[qn.i] + '“') : null);
-        const list = h('div.opts'), fb = h('div'), actions = h('div');
+          h('p.muted', { style: { fontSize: '13px', margin: '4px 0 0' } }, isWords ? 'Aus ' + su.tr + ' (' + su.n + '), Vers ' + r.a : 'Aus ' + su.tr + ' (' + su.n + ')'), isWords && cfg.hint ? h('p', { style: { fontSize: '15px', margin: '8px 0 0' } }, '„' + D.de[qn.i] + '“') : null);
+        const list = h('div.opts', isWords ? { style: { display: 'flex', flexWrap: 'wrap', direction: 'rtl', gap: '10px', alignItems: 'stretch' } } : null), fb = h('div'), actions = h('div');
         const items = () => Array.from(list.children);
         const clearMarks = () => items().forEach((e) => e.classList.remove('ok', 'bad'));
         
         qn.options.forEach((o) => {
           const hear = h('button', { type: 'button', 'aria-label': 'Vers anhören', style: { background: 'none', border: 0, padding: '8px 6px', color: 'var(--primary)', flex: '0 0 auto', display: 'grid', placeItems: 'center' }, onclick: () => playToggle([o]) }, Q.icon('headphones', 20));
-          const row = h('div.opt.ar-opt', { dataset: { v: o }, style: { cursor: 'grab', touchAction: 'none', userSelect: 'none', direction: 'ltr', justifyContent: isWords ? 'center' : 'space-between', gap: '8px', padding: isWords ? '4px 14px' : '12px 14px', lineHeight: 2.1 } },
+          const row = h('div.opt.ar-opt', { dataset: { v: o }, style: { cursor: 'grab', touchAction: 'none', userSelect: 'none', direction: 'ltr', justifyContent: isWords ? 'center' : 'space-between', gap: '8px', padding: isWords ? '2px 16px' : '12px 14px', lineHeight: 2.1, flex: isWords ? '0 0 auto' : undefined } },
             isWords ? null : hear, h('span', { lang: 'ar', dir: 'rtl', style: { flex: isWords ? '0 1 auto' : '1 1 0', minWidth: 0, textAlign: isWords ? 'center' : 'right', overflowWrap: 'anywhere' } }, textOf(o)));
           row.addEventListener('pointerdown', (e) => {
             if (done || e.button > 0 || e.target.closest('button')) return;
             e.preventDefault(); clearMarks();
             list.setPointerCapture(e.pointerId); // die Liste bleibt stehen, auch wenn der Vers im Dokument verschoben wird
-            const grab = e.clientY - row.getBoundingClientRect().top; // wo der Finger auf der Zeile liegt
-            let lastY = e.clientY, raf = 0;
+            const rb0 = row.getBoundingClientRect(), grab = e.clientY - rb0.top, gx = e.clientX - rb0.left; // wo der Finger auf der Zeile liegt
+            let lastY = e.clientY, lastX = e.clientX, raf = 0, swapAt = null;
             row.style.boxShadow = '0 8px 22px rgba(0,0,0,.25)'; row.style.borderColor = 'var(--primary)'; row.style.position = 'relative'; row.style.zIndex = 2; row.style.cursor = 'grabbing';
             const place = () => { // Zeile folgt dem Finger stufenlos
               row.style.transform = '';
-              row.style.transform = 'translateY(' + (lastY - grab - row.getBoundingClientRect().top) + 'px)';
+              const b = row.getBoundingClientRect();
+              row.style.transform = 'translate(' + (isWords ? lastX - gx - b.left : 0) + 'px,' + (lastY - grab - b.top) + 'px)';
             };
             const reorder = () => { // Platz tauschen, wenn die Mitte der gezogenen Zeile über die Mitte der Nachbarzeile geht
-              const center = lastY - grab + row.offsetHeight / 2;
-              const all = items(), tops = new Map(all.filter((x) => x !== row).map((x) => [x, x.getBoundingClientRect().top]));
+              const center = lastY - grab + row.offsetHeight / 2, cx = lastX - gx + row.offsetWidth / 2;
+              const all = items(), tops = new Map(all.filter((x) => x !== row).map((x) => [x, x.getBoundingClientRect()]));
               let changed = false;
               for (const sib of all) {
                 if (sib === row) continue;
                 const b = sib.getBoundingClientRect(), mid = b.top + b.height / 2, cur = items();
-                if (cur.indexOf(row) < cur.indexOf(sib) && center > mid) { list.insertBefore(row, sib.nextSibling); changed = true; }
+                if (isWords) { // nebeneinander (nach einem Tausch erst wieder, wenn der Finger ein Stück weitergewandert ist – verhindert Hin-und-her-Springen):
+                  if (swapAt && Math.hypot(lastX - swapAt[0], lastY - swapAt[1]) < 28) continue;
+                  if (cx > b.left && cx < b.right && center > b.top && center < b.bottom) {
+                    if (cur.indexOf(row) < cur.indexOf(sib)) list.insertBefore(row, sib.nextSibling); else list.insertBefore(row, sib);
+                    changed = true; swapAt = [lastX, lastY]; break;
+                  }
+                } else if (cur.indexOf(row) < cur.indexOf(sib) && center > mid) { list.insertBefore(row, sib.nextSibling); changed = true; }
                 else if (cur.indexOf(row) > cur.indexOf(sib) && center < mid) { list.insertBefore(row, sib); changed = true; }
               }
               if (changed) { // die anderen Zeilen gleiten an ihren neuen Platz
-                for (const sib of all) { if (sib === row) continue; const d = tops.get(sib) - sib.getBoundingClientRect().top; if (d) sib.animate([{ transform: 'translateY(' + d + 'px)' }, { transform: 'none' }], { duration: 180, easing: 'ease' }); }
+                for (const sib of all) { if (sib === row) continue; const o = tops.get(sib), n2 = sib.getBoundingClientRect(), dx = o.left - n2.left, dy = o.top - n2.top; if (dx || dy) sib.animate([{ transform: 'translate(' + dx + 'px,' + dy + 'px)' }, { transform: 'none' }], { duration: 180, easing: 'ease' }); }
               }
               return changed;
             };
@@ -495,7 +503,7 @@
               if (v) { const before = window.scrollY; window.scrollBy(0, v); if (window.scrollY !== before) update(); }
               raf = requestAnimationFrame(edge);
             };
-            const onMove = (ev) => { lastY = ev.clientY; update(); };
+            const onMove = (ev) => { lastY = ev.clientY; lastX = ev.clientX; update(); };
             const end = () => {
               cancelAnimationFrame(raf);
               list.removeEventListener('pointermove', onMove); list.removeEventListener('pointerup', end); list.removeEventListener('pointercancel', end);
