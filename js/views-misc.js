@@ -3,7 +3,7 @@
   'use strict';
   const Q = window.Q, h = Q.h, D = Q.Data, S = Q.Store, ui = Q.ui, O = Q.Offline;
   const V = (Q.Views = Q.Views || {});
-  Q.VERSION = '1.8.0'; // bei Änderungen zusammen mit VERSION in sw.js erhöhen
+  Q.VERSION = '1.9.0'; // bei Änderungen zusammen mit VERSION in sw.js erhöhen
 
   const pad3 = (n) => String(n).padStart(3, '0');
   const rangeOf = (n) => { const [a, b] = D.surahRange(n); const o = []; for (let i = a; i < b; i++) o.push(i); return o; };
