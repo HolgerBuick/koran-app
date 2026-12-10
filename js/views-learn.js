@@ -262,15 +262,23 @@
   /* ====================================================================
      QUIZ
      ==================================================================== */
-  function poolFor(scope, from, to) {
-    let idxs = [];
-    if (scope === 'list') idxs = Object.keys(S.srs).map(Number);
-    else {
-      let a = 1, b = 114;
-      if (scope === 'amma') a = 78; else if (scope === 'short') a = 100; else if (scope === 'custom') { a = from; b = Math.max(from, to); }
-      for (let s = a; s <= b; s++) { const [x, y] = D.surahRange(s); for (let i = x; i < y; i++) idxs.push(i); }
+  /* Bereiche: {t:'s',a,b} Suren a–b · {t:'j',a,b} Juz a–b · {t:'v',s,a,b} Verse a–b einer Sure · {t:'l'} Lernliste */
+  function poolFor(ranges) {
+    const set = new Set();
+    const add = (x, y) => { for (let i = x; i < y; i++) set.add(i); };
+    for (const r of ranges) {
+      if (r.t === 'l') Object.keys(S.srs).forEach((k) => set.add(+k));
+      else if (r.t === 's') { for (let n = r.a; n <= r.b; n++) add(...D.surahRange(n)); }
+      else if (r.t === 'j') { for (let n = r.a; n <= r.b; n++) add(...D.juzRange(n)); }
+      else if (r.t === 'v') { const st = D.S[r.s - 1].start; add(st + r.a - 1, st + r.b); }
     }
-    return idxs;
+    return Array.from(set);
+  }
+  function rangeLabel(r) {
+    if (r.t === 'l') return 'Meine Lernliste';
+    if (r.t === 's') return r.a === r.b ? 'Sure ' + r.a + ' ' + D.S[r.a - 1].tr : 'Sure ' + r.a + '–' + r.b;
+    if (r.t === 'j') return r.a === r.b ? 'Juz ' + r.a : 'Juz ' + r.a + '–' + r.b;
+    return D.S[r.s - 1].tr + ' ' + r.s + ':' + r.a + (r.b > r.a ? '–' + r.b : '');
   }
   function nearest(correct, pool, n, keyFn, exclude = []) {
     const base = keyFn(correct);
@@ -323,29 +331,75 @@
     root.appendChild(ui.topbar({ title: 'Quiz', sub: 'Teste dein Wissen', back: '/learn' }));
     const area = h('div');
     root.appendChild(area);
-    const cfg = { scope: 'amma', from: 1, to: 114, mode: 'mixed', count: 10 };
+    const cfg = { mode: 'mixed', count: 10 };
+    let ranges = Array.isArray(S.state.quizSel) && S.state.quizSel.length ? S.state.quizSel : [{ t: 's', a: 78, b: 114 }];
+    const draft = { type: 's', a: 1, b: 1, surah: 1, va: 1, vb: 1 };
+    const keep = () => { S.state.quizSel = ranges; S.flush(); };
+    const lists = () => (S.state.quizLists = S.state.quizLists || []);
+    const numOpts = (max, pre) => Array.from({ length: max }, (_, k) => h('option', { value: k + 1 }, (pre || '') + (k + 1)));
 
     const setup = () => {
-      const scope = h('select.field', [['amma', 'Juz Amma (Sure 78–114)'], ['short', 'Kurze Suren (100–114)'], ['list', 'Meine Lernliste'], ['all', 'Ganzer Koran'], ['custom', 'Eigene Auswahl …']].map(([v, t]) => h('option', { value: v }, t)));
-      scope.value = cfg.scope;
-      const from = h('select.field', surahOptions()), to = h('select.field', surahOptions());
-      from.value = cfg.from; to.value = cfg.to;
-      const customBox = h('div.form-grid', h('div', h('label', 'von Sure'), from), h('div', h('label', 'bis Sure'), to));
-      customBox.style.display = cfg.scope === 'custom' ? '' : 'none';
-      scope.addEventListener('change', () => { customBox.style.display = scope.value === 'custom' ? '' : 'none'; });
+      const chips = h('div', { style: { display: 'flex', flexWrap: 'wrap', gap: '8px', margin: '4px 0 12px' } },
+        ranges.length ? ranges.map((r, k) => h('span.chip', { style: { display: 'inline-flex', alignItems: 'center', gap: '4px', padding: '6px 6px 6px 12px', borderRadius: '999px', background: 'var(--surface-2, rgba(128,128,128,.15))', fontSize: '14px' } },
+          rangeLabel(r), h('button.icon-btn', { type: 'button', 'aria-label': rangeLabel(r) + ' entfernen', style: { width: '28px', height: '28px' }, onclick: () => { ranges.splice(k, 1); keep(); setup(); } }, Q.icon('x', 14))))
+          : h('span.muted', { style: { fontSize: '14px' } }, 'Noch nichts ausgewählt.'));
+      const poolSize = poolFor(ranges).length;
+
+      const quick = (label, r) => h('button.btn.small', { type: 'button', onclick: () => { ranges.push(r); keep(); setup(); } }, '+ ' + label);
+
+      const type = h('select.field', [['s', 'Suren (von – bis)'], ['j', 'Juz (von – bis)'], ['v', 'Verse einer Sure']].map(([v, t]) => h('option', { value: v }, t))); type.value = draft.type;
+      type.addEventListener('change', () => { draft.type = type.value; setup(); });
+      const mk = (opts, key) => { const e = h('select.field', opts); e.value = draft[key]; e.addEventListener('change', () => { draft[key] = +e.value; if (draft.type !== 'v') { if (draft.b < draft.a && key === 'a') draft.b = draft.a; if (draft.b < draft.a && key === 'b') draft.a = draft.b; } if (key === 'surah') { draft.va = 1; draft.vb = D.S[draft.surah - 1].v; } setup(); }); return e; };
+      let form;
+      if (draft.type === 's') form = h('div.form-grid', h('div', h('label', 'von Sure'), mk(surahOptions(), 'a')), h('div', h('label', 'bis Sure'), mk(surahOptions(), 'b')));
+      else if (draft.type === 'j') form = h('div.form-grid', h('div', h('label', 'von Juz'), mk(numOpts(30), 'a')), h('div', h('label', 'bis Juz'), mk(numOpts(30), 'b')));
+      else {
+        const v = D.S[draft.surah - 1].v; draft.vb = Math.min(draft.vb, v); draft.va = Math.min(draft.va, v);
+        form = h('div.form-grid', h('div.full', h('label', 'Sure'), mk(surahOptions(), 'surah')), h('div', h('label', 'von Vers'), mk(numOpts(v), 'va')), h('div', h('label', 'bis Vers'), mk(numOpts(v), 'vb')));
+      }
+      const addBtn = h('button.btn.block', { type: 'button', style: { marginTop: '10px' }, onclick: () => {
+        if (draft.type === 'v') { const a = Math.min(draft.va, draft.vb), b = Math.max(draft.va, draft.vb); ranges.push({ t: 'v', s: draft.surah, a, b }); }
+        else ranges.push({ t: draft.type, a: Math.min(draft.a, draft.b), b: Math.max(draft.a, draft.b) });
+        keep(); setup();
+      } }, Q.icon('plus', 18), 'Zur Auswahl hinzufügen');
+
+      const saveList = () => {
+        if (!ranges.length) { Q.toast('Wähle zuerst etwas aus.'); return; }
+        const inp = h('input.field', { type: 'text', placeholder: 'z. B. Meine Prüfung', maxlength: 40, 'aria-label': 'Name der Quizliste' });
+        const sh = Q.sheet({ title: 'Quizliste speichern', cls: 'small', body: [h('p', 'Wie soll die Liste heißen?'), inp],
+          footer: [h('button.btn.ghost', { type: 'button', onclick: () => sh.close() }, 'Abbrechen'), h('button.btn.primary', { type: 'button', onclick: () => {
+            const name = inp.value.trim(); if (!name) { inp.focus(); return; }
+            const l = lists(), ex = l.find((x) => x.name === name), copy = JSON.parse(JSON.stringify(ranges));
+            if (ex) ex.ranges = copy; else l.push({ name, ranges: copy });
+            S.flush(); sh.close(); Q.toast('Quizliste „' + name + '“ gespeichert.'); setup();
+          } }, 'Speichern')] });
+        setTimeout(() => inp.focus(), 100);
+      };
+      const savedBox = lists().length ? [ui.sec('Meine Quizlisten'), h('div.card', { style: { padding: '4px 14px' } }, lists().map((l, k) => h('div.dl-row',
+        h('div.tx', h('b', l.name), h('small', l.ranges.map(rangeLabel).join(' · '))),
+        h('div.acts', h('button.btn.small', { type: 'button', onclick: () => { ranges = JSON.parse(JSON.stringify(l.ranges)); keep(); setup(); window.scrollTo(0, 0); } }, 'Laden'),
+          Q.iconBtn('trash', 'Quizliste löschen', async () => { if (await Q.confirm('Quizliste „' + l.name + '“ löschen?', { ok: 'Löschen', danger: true })) { lists().splice(k, 1); S.flush(); setup(); } })))))] : [];
+
       const mode = h('select.field', [['mixed', 'Gemischt'], ['cloze', 'Wort ergänzen'], ['next', 'Welcher Vers folgt?'], ['trans', 'Übersetzung zuordnen'], ['surah', 'Sure erkennen'], ['listen', 'Hörquiz (braucht Ton)']].map(([v, t]) => h('option', { value: v }, t)));
       mode.value = cfg.mode;
-      const cnt = h('select.field', [5, 10, 20].map((v) => h('option', { value: v }, v + ' Fragen'))); cnt.value = cfg.count;
+      const cnt = h('select.field', [5, 10, 20, 30, 50].map((v) => h('option', { value: v }, v + ' Fragen'))); cnt.value = cfg.count;
       const go = () => {
-        cfg.scope = scope.value; cfg.from = +from.value; cfg.to = +to.value; cfg.mode = mode.value; cfg.count = +cnt.value;
-        const pool = poolFor(cfg.scope, cfg.from, cfg.to);
-        if (pool.length < 4) { Q.toast(cfg.scope === 'list' ? 'Deine Lernliste hat zu wenige Verse – füge erst welche hinzu.' : 'Bitte einen größeren Bereich wählen.'); return; }
+        cfg.mode = mode.value; cfg.count = +cnt.value;
+        const pool = poolFor(ranges);
+        if (pool.length < 4) { Q.toast(ranges.some((r) => r.t === 'l') && pool.length ? 'Zu wenige Verse – wähle einen größeren Bereich.' : 'Bitte wähle einen Bereich mit mehr Versen.'); return; }
         play(pool);
       };
       area.replaceChildren(
-        h('div.card', h('div.form-grid',
-          h('div.full', h('label', 'Bereich'), scope), h('div.full', customBox),
-          h('div', h('label', 'Fragenart'), mode), h('div', h('label', 'Anzahl'), cnt))),
+        h('div.card', h('b', { style: { fontSize: '15px' } }, 'Dein Quiz-Bereich'), h('p.muted', { style: { fontSize: '13px', margin: '2px 0 8px' } }, 'Stelle dir beliebig viele Bereiche zusammen.'), chips,
+          h('small.muted', poolSize + ' Verse in der Auswahl'),
+          h('div.row.gap-s', { style: { flexWrap: 'wrap', margin: '10px 0' } }, quick('Juz Amma', { t: 's', a: 78, b: 114 }), quick('Kurze Suren', { t: 's', a: 100, b: 114 }), quick('Lernliste', { t: 'l' }), quick('Ganzer Koran', { t: 's', a: 1, b: 114 }),
+            ranges.length ? h('button.btn.small.ghost', { type: 'button', onclick: () => { ranges = []; keep(); setup(); } }, 'Leeren') : null)),
+        ui.sec('Bereich hinzufügen'),
+        h('div.card', h('div.form-grid', h('div.full', h('label', 'Art'), type), h('div.full', form)), addBtn,
+          h('button.btn.block.ghost', { type: 'button', style: { marginTop: '8px' }, onclick: saveList }, Q.icon('layers', 18), 'Auswahl als Quizliste speichern')),
+        ...savedBox,
+        ui.sec('Quiz'),
+        h('div.card', h('div.form-grid', h('div', h('label', 'Fragenart'), mode), h('div', h('label', 'Anzahl'), cnt))),
         h('div.row.gap-s', { style: { marginTop: '14px' } }, h('button.btn.primary.grow', { type: 'button', onclick: go }, Q.icon('play', 18), 'Quiz starten')),
         S.state.quiz.played ? h('p.muted', { style: { textAlign: 'center', fontSize: '13px', marginTop: '12px' } }, S.state.quiz.played + ' Quizze gespielt · Bestleistung ' + S.state.quiz.best + ' % · Trefferquote ' + Math.round((100 * S.state.quiz.correct) / Math.max(1, S.state.quiz.total)) + ' %') : null);
     };
