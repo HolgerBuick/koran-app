@@ -296,6 +296,12 @@
     const short = pool.filter((i) => D.ar[i].length <= 170);
     const P = short.length >= 8 ? short : pool;
     const pickI = (filter) => { const c = filter ? P.filter(filter) : P; return Q.pick(c.length ? c : P); };
+    if (kind === 'words') {
+      const i = pickI((x) => { const w = D.words(x); return w.length >= 4 && w.length <= 9; });
+      const words = D.words(i); if (words.length < 3 || words.length > 12) return makeQuestion('order', pool);
+      let sh = Q.shuffle(words.map((w, k) => k)); for (let t = 0; t < 10 && sh.every((x, j) => words[x] === words[j]); t++) sh = Q.shuffle(words.map((w, k) => k));
+      return { kind, i, words, options: sh };
+    }
     if (kind === 'order') {
       // 4 (bei kurzen Suren 3) Verse, die direkt aufeinander folgen und alle im Bereich liegen
       const inPool = new Set(pool);
@@ -344,7 +350,8 @@
     root.appendChild(ui.topbar({ title: 'Quiz', sub: 'Teste dein Wissen', back: '/learn' }));
     const area = h('div');
     root.appendChild(area);
-    const cfg = { mode: 'mixed', count: 10 };
+    const KINDS = [['cloze', 'Wort ergänzen'], ['next', 'Welcher Vers folgt?'], ['trans', 'Übersetzung zuordnen'], ['surah', 'Sure erkennen'], ['order', 'Verse in Reihenfolge bringen'], ['words', 'Wörter eines Verses sortieren'], ['listen', 'Hörquiz (braucht Ton)']];
+    const cfg = { modes: (Array.isArray(S.state.quizModes) && S.state.quizModes.length ? S.state.quizModes : ['cloze', 'next', 'trans', 'surah', 'order', 'words']).filter((m) => KINDS.some((k) => k[0] === m)), count: 10 };
     let ranges = Array.isArray(S.state.quizSel) && S.state.quizSel.length ? S.state.quizSel : [{ t: 's', a: 78, b: 114 }];
     const draft = { type: 'v', a: 1, b: 1, surah: 2, va: 1, vb: 5 };
     const keep = () => { S.state.quizSel = ranges; S.flush(); };
@@ -393,14 +400,14 @@
         h('div.acts', h('button.btn.small', { type: 'button', onclick: () => { ranges = JSON.parse(JSON.stringify(l.ranges)); keep(); setup(); window.scrollTo(0, 0); } }, 'Laden'),
           Q.iconBtn('trash', 'Quizliste löschen', async () => { if (await Q.confirm('Quizliste „' + l.name + '“ löschen?', { ok: 'Löschen', danger: true })) { lists().splice(k, 1); S.flush(); setup(); } })))))] : [];
 
-      const mode = h('select.field', [['mixed', 'Gemischt'], ['order', 'Verse in Reihenfolge bringen'], ['cloze', 'Wort ergänzen'], ['next', 'Welcher Vers folgt?'], ['trans', 'Übersetzung zuordnen'], ['surah', 'Sure erkennen'], ['listen', 'Hörquiz (braucht Ton)']].map(([v, t]) => h('option', { value: v }, t)));
-      mode.value = cfg.mode;
+      const modeBoxes = KINDS.map(([v, t]) => { const c = h('input.switch', { type: 'checkbox', checked: cfg.modes.includes(v) }); c.addEventListener('change', () => { cfg.modes = KINDS.map((k) => k[0]).filter((m) => (m === v ? c.checked : cfg.modes.includes(m))); S.state.quizModes = cfg.modes; S.flush(); }); return h('label.setrow', h('div.lbl', t), c); });
       const cnt = h('select.field', [5, 10, 20, 30, 50].map((v) => h('option', { value: v }, v + ' Fragen'))); cnt.value = cfg.count;
       const go = () => {
-        cfg.mode = mode.value; cfg.count = +cnt.value;
+        cfg.count = +cnt.value;
         const pool = poolFor(ranges);
         if (pool.length < 4) { Q.toast(ranges.some((r) => r.t === 'l') && pool.length ? 'Zu wenige Verse – wähle einen größeren Bereich.' : 'Bitte wähle einen Bereich mit mehr Versen.'); return; }
-        if (new Set(pool.map((x) => D.sOf[x])).size === 1 && (cfg.mode === 'surah' || cfg.mode === 'listen')) { Q.toast('Dein Bereich liegt nur in einer Sure – „Sure erkennen“ ergibt hier keinen Sinn. Wähle eine andere Fragenart oder mehr Suren.', { ms: 6000 }); return; }
+        if (!cfg.modes.length) { Q.toast('Wähle mindestens eine Fragenart aus.'); return; }
+        if (new Set(pool.map((x) => D.sOf[x])).size === 1 && !cfg.modes.some((m) => m !== 'surah' && m !== 'listen')) { Q.toast('Dein Bereich liegt nur in einer Sure – „Sure erkennen“ ergibt hier keinen Sinn. Wähle eine andere Fragenart oder mehr Suren.', { ms: 6000 }); return; }
         play(pool);
       };
       area.replaceChildren(
@@ -413,14 +420,14 @@
           h('button.btn.block.ghost', { type: 'button', style: { marginTop: '8px' }, onclick: saveList }, Q.icon('layers', 18), 'Auswahl als Quizliste speichern')),
         ...savedBox,
         ui.sec('Quiz'),
-        h('div.card', h('div.form-grid', h('div', h('label', 'Fragenart'), mode), h('div', h('label', 'Anzahl'), cnt))),
+        h('div.card', h('b', { style: { fontSize: '15px' } }, 'Fragenarten'), h('p.muted', { style: { fontSize: '13px', margin: '2px 0 4px' } }, 'Wähle eine oder mehrere – sie werden gemischt.'), ...modeBoxes, h('div.form-grid', { style: { marginTop: '12px' } }, h('div', h('label', 'Anzahl'), cnt))),
         h('div.row.gap-s', { style: { marginTop: '14px' } }, h('button.btn.primary.grow', { type: 'button', onclick: go }, Q.icon('play', 18), 'Quiz starten')),
         S.state.quiz.played ? h('p.muted', { style: { textAlign: 'center', fontSize: '13px', marginTop: '12px' } }, S.state.quiz.played + ' Quizze gespielt · Bestleistung ' + S.state.quiz.best + ' % · Trefferquote ' + Math.round((100 * S.state.quiz.correct) / Math.max(1, S.state.quiz.total)) + ' %') : null);
     };
 
     const play = (pool) => {
       const oneSurah = new Set(pool.map((x) => D.sOf[x])).size === 1; // bei nur einer Sure wäre „Sure erkennen“ sinnlos
-      const kinds = cfg.mode === 'mixed' ? ['cloze', 'next', 'trans', 'order'].concat(oneSurah ? [] : ['surah']) : [cfg.mode === 'listen' ? 'listen' : cfg.mode];
+      const kinds = cfg.modes.filter((m) => !(oneSurah && (m === 'surah' || m === 'listen')));
       let n = 0, score = 0; const wrong = [];
       const order = Q.shuffle(kinds.map((_, k) => k)).concat(Q.shuffle(kinds.map((_, k) => k)), Q.shuffle(kinds.map((_, k) => k)), Q.shuffle(kinds.map((_, k) => k)), Q.shuffle(kinds.map((_, k) => k)));
       const nextQ = () => {
@@ -438,19 +445,22 @@
       };
       const listen = (idxs, label) => h('button.btn.small', { type: 'button', style: { marginTop: '10px' }, onclick: () => playToggle(idxs) }, Q.icon('headphones', 16), label || 'Anhören');
       const showOrder = (qn) => {
-        const ids = qn.ids, r = D.ref(qn.i), su = D.S[r.s - 1];
+        const isWords = qn.kind === 'words';
+        const ids = isWords ? qn.words.map((w, k) => k) : qn.ids, r = D.ref(qn.i), su = D.S[r.s - 1];
+        const textOf = (key) => (isWords ? qn.words[key] : D.ar[key]);
+        const right = (key, k) => textOf(key) === textOf(ids[k]); // gleiche Wörter dürfen vertauscht stehen
         let mistakes = 0, done = false;
         const head = h('div.session-head', ui.bar((n - 1) / cfg.count), h('small', n + ' / ' + cfg.count));
-        const prompt = h('div.q-prompt', h('small', 'Bringe die Verse in die richtige Reihenfolge: Ziehe sie mit dem Finger nach oben oder unten und tippe dann auf „Prüfen“.'),
-          h('p.muted', { style: { fontSize: '13px', margin: '4px 0 0' } }, 'Aus ' + su.tr + ' (' + su.n + ')'));
+        const prompt = h('div.q-prompt', h('small', isWords ? 'Bringe die Wörter dieses Verses in die richtige Reihenfolge: Ziehe sie mit dem Finger nach oben oder unten und tippe dann auf „Prüfen“.' : 'Bringe die Verse in die richtige Reihenfolge: Ziehe sie mit dem Finger nach oben oder unten und tippe dann auf „Prüfen“.'),
+          h('p.muted', { style: { fontSize: '13px', margin: '4px 0 0' } }, isWords ? 'Aus ' + su.tr + ' (' + su.n + '), Vers ' + r.a : 'Aus ' + su.tr + ' (' + su.n + ')'), isWords ? h('p', { style: { fontSize: '15px', margin: '8px 0 0' } }, '„' + D.de[qn.i] + '“') : null);
         const list = h('div.opts'), fb = h('div'), actions = h('div');
         const items = () => Array.from(list.children);
         const clearMarks = () => items().forEach((e) => e.classList.remove('ok', 'bad'));
         
         qn.options.forEach((o) => {
           const hear = h('button', { type: 'button', 'aria-label': 'Vers anhören', style: { background: 'none', border: 0, padding: '8px 6px', color: 'var(--primary)', flex: '0 0 auto', display: 'grid', placeItems: 'center' }, onclick: () => playToggle([o]) }, Q.icon('headphones', 20));
-          const row = h('div.opt.ar-opt', { dataset: { v: o }, style: { cursor: 'grab', touchAction: 'none', userSelect: 'none', direction: 'ltr', justifyContent: 'space-between', gap: '8px', padding: '12px 14px', lineHeight: 2.1 } },
-            hear, h('span', { lang: 'ar', dir: 'rtl', style: { flex: '1 1 0', minWidth: 0, textAlign: 'right', overflowWrap: 'anywhere' } }, D.ar[o]));
+          const row = h('div.opt.ar-opt', { dataset: { v: o }, style: { cursor: 'grab', touchAction: 'none', userSelect: 'none', direction: 'ltr', justifyContent: isWords ? 'center' : 'space-between', gap: '8px', padding: isWords ? '4px 14px' : '12px 14px', lineHeight: 2.1 } },
+            isWords ? null : hear, h('span', { lang: 'ar', dir: 'rtl', style: { flex: isWords ? '0 1 auto' : '1 1 0', minWidth: 0, textAlign: isWords ? 'center' : 'right', overflowWrap: 'anywhere' } }, textOf(o)));
           row.addEventListener('pointerdown', (e) => {
             if (done || e.button > 0 || e.target.closest('button')) return;
             e.preventDefault(); clearMarks();
@@ -501,24 +511,24 @@
 
         const finish = (solved) => {
           done = true;
-          if (solved && !mistakes) score++; else wrong.push(...ids);
+          if (solved && !mistakes) score++; else wrong.push(...(isWords ? [qn.i] : ids));
           S.bump('q', 1);
           items().forEach((e) => { e.querySelectorAll('button').forEach((b) => { b.disabled = true; }); });
           actions.replaceChildren();
           fb.replaceChildren(
             h('div.notice' + (solved && !mistakes ? '' : '.warn'), { style: { marginTop: '12px' } },
-              h('b', !solved ? 'Hier die richtige Reihenfolge. ' : mistakes ? 'Geschafft – mit ' + mistakes + ' ' + Q.plural(mistakes, 'Fehlversuch', 'Fehlversuchen') + '. ' : 'Richtig! '),
-              h('a', { href: '#/read/' + r.s + '/' + r.a, style: { textDecoration: 'underline' } }, su.tr + ' ' + r.s + ':' + r.a + '–' + (r.a + ids.length - 1))),
-            listen(ids, 'Alle Verse anhören'),
+              h('b', !solved ? (isWords ? 'So lautet der Vers. ' : 'Hier die richtige Reihenfolge. ') : mistakes ? 'Geschafft – mit ' + mistakes + ' ' + Q.plural(mistakes, 'Fehlversuch', 'Fehlversuchen') + '. ' : 'Richtig! '),
+              h('a', { href: '#/read/' + r.s + '/' + r.a, style: { textDecoration: 'underline' } }, su.tr + ' ' + r.s + ':' + r.a + (isWords ? '' : '–' + (r.a + ids.length - 1)))),
+            isWords ? listen([qn.i], 'Vers anhören') : listen(ids, 'Alle Verse anhören'),
             h('button.btn.primary.block', { type: 'button', style: { marginTop: '12px' }, onclick: nextQ }, n >= cfg.count ? 'Ergebnis ansehen' : 'Weiter', Q.icon('right', 18)));
           fb.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
         };
         const check = () => {
           const cur = items().map((e) => +e.dataset.v);
-          items().forEach((e, k) => e.classList.add(+e.dataset.v === ids[k] ? 'ok' : 'bad'));
-          if (cur.every((x, k) => x === ids[k])) return finish(true);
+          items().forEach((e, k) => e.classList.add(right(+e.dataset.v, k) ? 'ok' : 'bad'));
+          if (cur.every((x, k) => right(x, k))) return finish(true);
           mistakes++;
-          fb.replaceChildren(h('div.notice.warn', { style: { marginTop: '12px' } }, 'Noch nicht ganz – die roten Verse stehen an der falschen Stelle. Verschiebe sie und prüfe nochmal.'));
+          fb.replaceChildren(h('div.notice.warn', { style: { marginTop: '12px' } }, 'Noch nicht ganz – die roten Zeilen stehen an der falschen Stelle. Verschiebe sie und prüfe nochmal.'));
           if (mistakes >= 2 && !actions.querySelector('.show-sol')) actions.appendChild(h('button.btn.block.ghost.show-sol', { type: 'button', style: { marginTop: '8px' }, onclick: () => {
             ids.forEach((id) => list.appendChild(items().find((e) => +e.dataset.v === id)));
             items().forEach((e) => e.classList.add('ok')); finish(false);
@@ -528,7 +538,7 @@
         area.replaceChildren(head, h('div.card', prompt, list), actions, fb);
       };
       const show = (qn) => {
-        if (qn.kind === 'order') return showOrder(qn);
+        if (qn.kind === 'order' || qn.kind === 'words') return showOrder(qn);
         const i = qn.i, r = D.ref(i), s = D.S[r.s - 1];
         const head = h('div.session-head', ui.bar((n - 1) / cfg.count), h('small', n + ' / ' + cfg.count));
         let prompt;
