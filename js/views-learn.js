@@ -400,6 +400,7 @@
         cfg.mode = mode.value; cfg.count = +cnt.value;
         const pool = poolFor(ranges);
         if (pool.length < 4) { Q.toast(ranges.some((r) => r.t === 'l') && pool.length ? 'Zu wenige Verse – wähle einen größeren Bereich.' : 'Bitte wähle einen Bereich mit mehr Versen.'); return; }
+        if (new Set(pool.map((x) => D.sOf[x])).size === 1 && (cfg.mode === 'surah' || cfg.mode === 'listen')) { Q.toast('Dein Bereich liegt nur in einer Sure – „Sure erkennen“ ergibt hier keinen Sinn. Wähle eine andere Fragenart oder mehr Suren.', { ms: 6000 }); return; }
         play(pool);
       };
       area.replaceChildren(
@@ -418,7 +419,8 @@
     };
 
     const play = (pool) => {
-      const kinds = cfg.mode === 'mixed' ? ['cloze', 'next', 'trans', 'surah', 'order'] : [cfg.mode === 'listen' ? 'listen' : cfg.mode];
+      const oneSurah = new Set(pool.map((x) => D.sOf[x])).size === 1; // bei nur einer Sure wäre „Sure erkennen“ sinnlos
+      const kinds = cfg.mode === 'mixed' ? ['cloze', 'next', 'trans', 'order'].concat(oneSurah ? [] : ['surah']) : [cfg.mode === 'listen' ? 'listen' : cfg.mode];
       let n = 0, score = 0; const wrong = [];
       const order = Q.shuffle(kinds.map((_, k) => k)).concat(Q.shuffle(kinds.map((_, k) => k)), Q.shuffle(kinds.map((_, k) => k)), Q.shuffle(kinds.map((_, k) => k)), Q.shuffle(kinds.map((_, k) => k)));
       const nextQ = () => {
