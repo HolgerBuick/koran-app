@@ -429,6 +429,9 @@
         const qn = makeQuestion(kind === 'listen' ? 'surah' : kind, pool); if (kind === 'listen') qn.kind = 'listen';
         n++; show(qn);
       };
+      /* Vers/Verse im Quiz anhören (bei Bedarf) */
+      const listen = (idxs, label) => h('button.btn.small', { type: 'button', style: { marginTop: '10px' },
+        onclick: () => Q.Player.play(idxs.map((i) => ({ i })), { single: idxs.length === 1, repeatVerse: 1, ctx: 'quiz' }) }, Q.icon('headphones', 16), label || 'Anhören');
       const showOrder = (qn) => {
         const ids = qn.ids, r = D.ref(qn.i), su = D.S[r.s - 1];
         let mistakes = 0, done = false;
@@ -444,8 +447,9 @@
           const handle = h('button', { type: 'button', 'aria-label': 'Vers verschieben', style: { touchAction: 'none', cursor: 'grab', fontSize: '24px', lineHeight: 1, padding: '8px 4px', background: 'none', border: 0, color: 'var(--muted, #888)', flex: '0 0 auto' } }, '⠿');
           const up = h('button', { type: 'button', 'aria-label': 'Nach oben', style: { background: 'none', border: 0, padding: '6px 8px', fontSize: '14px', color: 'var(--muted, #888)' }, onclick: () => move(row, -1) }, '▲');
           const down = h('button', { type: 'button', 'aria-label': 'Nach unten', style: { background: 'none', border: 0, padding: '6px 8px', fontSize: '14px', color: 'var(--muted, #888)' }, onclick: () => move(row, 1) }, '▼');
+          const hear = h('button', { type: 'button', 'aria-label': 'Vers anhören', style: { background: 'none', border: 0, padding: '8px 6px', color: 'var(--primary)', flex: '0 0 auto', display: 'grid', placeItems: 'center' }, onclick: () => Q.Player.play([{ i: o }], { single: true, repeatVerse: 1, ctx: 'quiz' }) }, Q.icon('headphones', 20));
           const row = h('div.opt.ar-opt', { dataset: { v: o }, style: { cursor: 'default', direction: 'ltr', justifyContent: 'space-between', gap: '6px', padding: '8px 10px' } },
-            handle, h('span', { lang: 'ar', dir: 'rtl', style: { flex: '1 1 auto', textAlign: 'right' } }, D.ar[o]), h('span', { style: { display: 'flex', flexDirection: 'column', flex: '0 0 auto' } }, up, down));
+            handle, hear, h('span', { lang: 'ar', dir: 'rtl', style: { flex: '1 1 auto', textAlign: 'right' } }, D.ar[o]), h('span', { style: { display: 'flex', flexDirection: 'column', flex: '0 0 auto' } }, up, down));
           handle.addEventListener('pointerdown', (e) => {
             if (done) return;
             e.preventDefault(); clearMarks();
@@ -475,6 +479,7 @@
             h('div.notice' + (solved && !mistakes ? '' : '.warn'), { style: { marginTop: '12px' } },
               h('b', !solved ? 'Hier die richtige Reihenfolge. ' : mistakes ? 'Geschafft – mit ' + mistakes + ' ' + Q.plural(mistakes, 'Fehlversuch', 'Fehlversuchen') + '. ' : 'Richtig! '),
               h('a', { href: '#/read/' + r.s + '/' + r.a, style: { textDecoration: 'underline' } }, su.tr + ' ' + r.s + ':' + r.a + '–' + (r.a + ids.length - 1))),
+            listen(ids, 'Alle Verse anhören'),
             h('button.btn.primary.block', { type: 'button', style: { marginTop: '12px' }, onclick: nextQ }, n >= cfg.count ? 'Ergebnis ansehen' : 'Weiter', Q.icon('right', 18)));
           fb.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
         };
@@ -510,6 +515,7 @@
             h('div.ctrl', h('button.btn.primary', { type: 'button', onclick: () => Q.Player.play([{ i }], { single: true, repeatVerse: 1, ctx: 'quiz' }) }, Q.icon('play', 18), 'Abspielen')));
           setTimeout(() => Q.Player.play([{ i }], { single: true, repeatVerse: 1, ctx: 'quiz' }), 150);
         }
+        if (qn.kind === 'cloze' || qn.kind === 'next' || qn.kind === 'surah') prompt.appendChild(listen([i]));
         const opts = h('div.opts');
         const fb = h('div');
         qn.options.forEach((o) => {
@@ -523,6 +529,7 @@
             if (!ok) b.classList.add('bad');
             fb.replaceChildren(
               h('div.notice' + (ok ? '' : '.warn'), { style: { marginTop: '12px' } }, h('b', ok ? 'Richtig! ' : 'Leider nicht. '), qn.kind === 'cloze' ? 'Vers ' : '', h('a', { href: '#/read/' + r.s + '/' + r.a, style: { textDecoration: 'underline' } }, s.tr + ' ' + r.s + ':' + r.a), qn.kind === 'trans' || qn.kind === 'next' ? '' : ' – „' + D.shortText(i, 80) + '“'),
+              listen(qn.kind === 'next' ? [i, i + 1] : [i], qn.kind === 'next' ? 'Beide Verse anhören' : 'Vers anhören'),
               h('button.btn.primary.block', { type: 'button', style: { marginTop: '12px' }, onclick: nextQ }, n >= cfg.count ? 'Ergebnis ansehen' : 'Weiter', Q.icon('right', 18)));
             fb.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
           });
