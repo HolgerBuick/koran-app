@@ -455,18 +455,46 @@
             if (done || e.button > 0 || e.target.closest('button')) return;
             e.preventDefault(); clearMarks();
             list.setPointerCapture(e.pointerId); // die Liste bleibt stehen, auch wenn der Vers im Dokument verschoben wird
+            const grab = e.clientY - row.getBoundingClientRect().top; // wo der Finger auf der Zeile liegt
+            let lastY = e.clientY, raf = 0;
             row.style.boxShadow = '0 8px 22px rgba(0,0,0,.25)'; row.style.borderColor = 'var(--primary)'; row.style.position = 'relative'; row.style.zIndex = 2; row.style.cursor = 'grabbing';
-            const onMove = (ev) => {
-              const y = ev.clientY;
-              for (const sib of items()) {
-                if (sib === row) continue;
-                const b = sib.getBoundingClientRect(), mid = b.top + b.height / 2, all = items();
-                if (all.indexOf(row) < all.indexOf(sib) && y > mid) list.insertBefore(row, sib.nextSibling);
-                else if (all.indexOf(row) > all.indexOf(sib) && y < mid) list.insertBefore(row, sib);
-              }
+            const place = () => { // Zeile folgt dem Finger stufenlos
+              row.style.transform = '';
+              row.style.transform = 'translateY(' + (lastY - grab - row.getBoundingClientRect().top) + 'px)';
             };
-            const end = () => { list.removeEventListener('pointermove', onMove); list.removeEventListener('pointerup', end); list.removeEventListener('pointercancel', end); row.style.boxShadow = ''; row.style.borderColor = ''; row.style.position = ''; row.style.zIndex = ''; row.style.cursor = 'grab'; };
+            const reorder = () => { // Platz tauschen, wenn die Mitte der gezogenen Zeile über die Mitte der Nachbarzeile geht
+              const center = lastY - grab + row.offsetHeight / 2;
+              const all = items(), tops = new Map(all.filter((x) => x !== row).map((x) => [x, x.getBoundingClientRect().top]));
+              let changed = false;
+              for (const sib of all) {
+                if (sib === row) continue;
+                const b = sib.getBoundingClientRect(), mid = b.top + b.height / 2, cur = items();
+                if (cur.indexOf(row) < cur.indexOf(sib) && center > mid) { list.insertBefore(row, sib.nextSibling); changed = true; }
+                else if (cur.indexOf(row) > cur.indexOf(sib) && center < mid) { list.insertBefore(row, sib); changed = true; }
+              }
+              if (changed) { // die anderen Zeilen gleiten an ihren neuen Platz
+                for (const sib of all) { if (sib === row) continue; const d = tops.get(sib) - sib.getBoundingClientRect().top; if (d) sib.animate([{ transform: 'translateY(' + d + 'px)' }, { transform: 'none' }], { duration: 180, easing: 'ease' }); }
+              }
+              return changed;
+            };
+            const update = () => { place(); if (reorder()) place(); };
+            const edge = () => { // am Bildschirmrand: Seite mitscrollen
+              const zone = 110, top = zone, bottom = window.innerHeight - zone;
+              let v = 0;
+              if (lastY < top) v = -Math.min(22, (top - lastY) / 4 + 2); else if (lastY > bottom) v = Math.min(22, (lastY - bottom) / 4 + 2);
+              if (v) { const before = window.scrollY; window.scrollBy(0, v); if (window.scrollY !== before) update(); }
+              raf = requestAnimationFrame(edge);
+            };
+            const onMove = (ev) => { lastY = ev.clientY; update(); };
+            const end = () => {
+              cancelAnimationFrame(raf);
+              list.removeEventListener('pointermove', onMove); list.removeEventListener('pointerup', end); list.removeEventListener('pointercancel', end);
+              const t = row.style.transform; row.style.transform = '';
+              if (t) row.animate([{ transform: t }, { transform: 'none' }], { duration: 160, easing: 'ease-out' });
+              row.style.boxShadow = ''; row.style.borderColor = ''; row.style.position = ''; row.style.zIndex = ''; row.style.cursor = 'grab';
+            };
             list.addEventListener('pointermove', onMove); list.addEventListener('pointerup', end); list.addEventListener('pointercancel', end);
+            raf = requestAnimationFrame(edge);
           });
           list.appendChild(row);
         });
