@@ -431,34 +431,66 @@
       };
       const showOrder = (qn) => {
         const ids = qn.ids, r = D.ref(qn.i), su = D.S[r.s - 1];
-        let pos = 0, mistakes = 0;
+        let mistakes = 0, done = false;
         const head = h('div.session-head', ui.bar((n - 1) / cfg.count), h('small', n + ' / ' + cfg.count));
-        const prompt = h('div.q-prompt', h('small', 'Bringe die Verse in die richtige Reihenfolge: Tippe sie nacheinander an, beginnend mit dem ersten.'),
+        const prompt = h('div.q-prompt', h('small', 'Bringe die Verse in die richtige Reihenfolge: Ziehe sie am Griff ⠿ nach oben oder unten (oder nutze die Pfeile) und tippe dann auf „Prüfen“.'),
           h('p.muted', { style: { fontSize: '13px', margin: '4px 0 0' } }, 'Aus ' + su.tr + ' (' + su.n + ')'));
-        const opts = h('div.opts'), fb = h('div');
+        const list = h('div.opts'), fb = h('div'), actions = h('div');
+        const items = () => Array.from(list.children);
+        const clearMarks = () => items().forEach((e) => e.classList.remove('ok', 'bad'));
+        const move = (el, dir) => { clearMarks(); const sib = dir < 0 ? el.previousElementSibling : el.nextElementSibling; if (!sib) return; if (dir < 0) list.insertBefore(el, sib); else list.insertBefore(sib, el); };
+
         qn.options.forEach((o) => {
-          const b = h('button.opt.ar-opt', { type: 'button', lang: 'ar' }, D.ar[o]);
-          b.addEventListener('click', () => {
-            if (b.disabled) return;
-            if (o === ids[pos]) {
-              b.disabled = true; b.classList.add('ok'); pos++;
-              b.prepend(h('span', { lang: 'de', dir: 'ltr', style: { display: 'inline-block', minWidth: '1.6em', fontWeight: 700, fontFamily: 'inherit', fontSize: '15px' } }, pos + '.'));
-              if (pos === ids.length) {
-                if (!mistakes) score++; else wrong.push(...ids);
-                S.bump('q', 1);
-                fb.replaceChildren(
-                  h('div.notice' + (mistakes ? '.warn' : ''), { style: { marginTop: '12px' } }, h('b', mistakes ? 'Geschafft – mit ' + mistakes + ' ' + Q.plural(mistakes, 'Fehlversuch', 'Fehlversuchen') + '. ' : 'Richtig! '),
-                    h('a', { href: '#/read/' + r.s + '/' + r.a, style: { textDecoration: 'underline' } }, su.tr + ' ' + r.s + ':' + r.a + '–' + (r.a + ids.length - 1))),
-                  h('button.btn.primary.block', { type: 'button', style: { marginTop: '12px' }, onclick: nextQ }, n >= cfg.count ? 'Ergebnis ansehen' : 'Weiter', Q.icon('right', 18)));
-                fb.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+          const handle = h('button', { type: 'button', 'aria-label': 'Vers verschieben', style: { touchAction: 'none', cursor: 'grab', fontSize: '24px', lineHeight: 1, padding: '8px 4px', background: 'none', border: 0, color: 'var(--muted, #888)', flex: '0 0 auto' } }, '⠿');
+          const up = h('button', { type: 'button', 'aria-label': 'Nach oben', style: { background: 'none', border: 0, padding: '6px 8px', fontSize: '14px', color: 'var(--muted, #888)' }, onclick: () => move(row, -1) }, '▲');
+          const down = h('button', { type: 'button', 'aria-label': 'Nach unten', style: { background: 'none', border: 0, padding: '6px 8px', fontSize: '14px', color: 'var(--muted, #888)' }, onclick: () => move(row, 1) }, '▼');
+          const row = h('div.opt.ar-opt', { dataset: { v: o }, style: { cursor: 'default', direction: 'ltr', justifyContent: 'space-between', gap: '6px', padding: '8px 10px' } },
+            handle, h('span', { lang: 'ar', dir: 'rtl', style: { flex: '1 1 auto', textAlign: 'right' } }, D.ar[o]), h('span', { style: { display: 'flex', flexDirection: 'column', flex: '0 0 auto' } }, up, down));
+          handle.addEventListener('pointerdown', (e) => {
+            if (done) return;
+            e.preventDefault(); clearMarks();
+            handle.setPointerCapture(e.pointerId);
+            row.style.boxShadow = '0 8px 22px rgba(0,0,0,.25)'; row.style.borderColor = 'var(--primary)'; row.style.position = 'relative'; row.style.zIndex = 2;
+            const onMove = (ev) => {
+              const y = ev.clientY;
+              for (const sib of items()) {
+                if (sib === row) continue;
+                const b = sib.getBoundingClientRect();
+                if (y > b.top && y < b.bottom) { if (items().indexOf(sib) < items().indexOf(row)) list.insertBefore(row, sib); else list.insertBefore(row, sib.nextSibling); break; }
               }
-            } else {
-              mistakes++; b.classList.add('bad'); setTimeout(() => b.classList.remove('bad'), 700);
-            }
+            };
+            const end = () => { handle.removeEventListener('pointermove', onMove); handle.removeEventListener('pointerup', end); handle.removeEventListener('pointercancel', end); row.style.boxShadow = ''; row.style.borderColor = ''; row.style.position = ''; row.style.zIndex = ''; };
+            handle.addEventListener('pointermove', onMove); handle.addEventListener('pointerup', end); handle.addEventListener('pointercancel', end);
           });
-          opts.appendChild(b);
+          list.appendChild(row);
         });
-        area.replaceChildren(head, h('div.card', prompt, opts), fb);
+
+        const finish = (solved) => {
+          done = true;
+          if (solved && !mistakes) score++; else wrong.push(...ids);
+          S.bump('q', 1);
+          items().forEach((e) => { e.querySelectorAll('button').forEach((b) => { b.disabled = true; }); });
+          actions.replaceChildren();
+          fb.replaceChildren(
+            h('div.notice' + (solved && !mistakes ? '' : '.warn'), { style: { marginTop: '12px' } },
+              h('b', !solved ? 'Hier die richtige Reihenfolge. ' : mistakes ? 'Geschafft – mit ' + mistakes + ' ' + Q.plural(mistakes, 'Fehlversuch', 'Fehlversuchen') + '. ' : 'Richtig! '),
+              h('a', { href: '#/read/' + r.s + '/' + r.a, style: { textDecoration: 'underline' } }, su.tr + ' ' + r.s + ':' + r.a + '–' + (r.a + ids.length - 1))),
+            h('button.btn.primary.block', { type: 'button', style: { marginTop: '12px' }, onclick: nextQ }, n >= cfg.count ? 'Ergebnis ansehen' : 'Weiter', Q.icon('right', 18)));
+          fb.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+        };
+        const check = () => {
+          const cur = items().map((e) => +e.dataset.v);
+          items().forEach((e, k) => e.classList.add(+e.dataset.v === ids[k] ? 'ok' : 'bad'));
+          if (cur.every((x, k) => x === ids[k])) return finish(true);
+          mistakes++;
+          fb.replaceChildren(h('div.notice.warn', { style: { marginTop: '12px' } }, 'Noch nicht ganz – die roten Verse stehen an der falschen Stelle. Verschiebe sie und prüfe nochmal.'));
+          if (mistakes >= 2 && !actions.querySelector('.show-sol')) actions.appendChild(h('button.btn.block.ghost.show-sol', { type: 'button', style: { marginTop: '8px' }, onclick: () => {
+            ids.forEach((id) => list.appendChild(items().find((e) => +e.dataset.v === id)));
+            items().forEach((e) => e.classList.add('ok')); finish(false);
+          } }, 'Lösung zeigen'));
+        };
+        actions.appendChild(h('button.btn.primary.block', { type: 'button', style: { marginTop: '12px' }, onclick: check }, Q.icon('check', 18), 'Prüfen'));
+        area.replaceChildren(head, h('div.card', prompt, list), actions, fb);
       };
       const show = (qn) => {
         if (qn.kind === 'order') return showOrder(qn);
