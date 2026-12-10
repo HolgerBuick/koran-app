@@ -446,14 +446,11 @@
         const list = h('div.opts'), fb = h('div'), actions = h('div');
         const items = () => Array.from(list.children);
         const clearMarks = () => items().forEach((e) => e.classList.remove('ok', 'bad'));
-        const move = (el, dir) => { clearMarks(); const sib = dir < 0 ? el.previousElementSibling : el.nextElementSibling; if (!sib) return; if (dir < 0) list.insertBefore(el, sib); else list.insertBefore(sib, el); };
-
+        
         qn.options.forEach((o) => {
-          const up = h('button', { type: 'button', 'aria-label': 'Nach oben', style: { background: 'none', border: 0, padding: '6px 8px', fontSize: '14px', color: 'var(--muted, #888)' }, onclick: () => move(row, -1) }, '▲');
-          const down = h('button', { type: 'button', 'aria-label': 'Nach unten', style: { background: 'none', border: 0, padding: '6px 8px', fontSize: '14px', color: 'var(--muted, #888)' }, onclick: () => move(row, 1) }, '▼');
           const hear = h('button', { type: 'button', 'aria-label': 'Vers anhören', style: { background: 'none', border: 0, padding: '8px 6px', color: 'var(--primary)', flex: '0 0 auto', display: 'grid', placeItems: 'center' }, onclick: () => playToggle([o]) }, Q.icon('headphones', 20));
-          const row = h('div.opt.ar-opt', { dataset: { v: o }, style: { cursor: 'grab', touchAction: 'none', userSelect: 'none', direction: 'ltr', justifyContent: 'space-between', gap: '6px', padding: '8px 10px' } },
-            hear, h('span', { lang: 'ar', dir: 'rtl', style: { flex: '1 1 auto', textAlign: 'right' } }, D.ar[o]), h('span', { style: { display: 'flex', flexDirection: 'column', flex: '0 0 auto' } }, up, down));
+          const row = h('div.opt.ar-opt', { dataset: { v: o }, style: { cursor: 'grab', touchAction: 'none', userSelect: 'none', direction: 'ltr', justifyContent: 'space-between', gap: '8px', padding: '12px 14px', lineHeight: 2.1 } },
+            hear, h('span', { lang: 'ar', dir: 'rtl', style: { flex: '1 1 0', minWidth: 0, textAlign: 'right', overflowWrap: 'anywhere' } }, D.ar[o]));
           row.addEventListener('pointerdown', (e) => {
             if (done || e.button > 0 || e.target.closest('button')) return;
             e.preventDefault(); clearMarks();
