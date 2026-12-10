@@ -296,6 +296,19 @@
     const short = pool.filter((i) => D.ar[i].length <= 170);
     const P = short.length >= 8 ? short : pool;
     const pickI = (filter) => { const c = filter ? P.filter(filter) : P; return Q.pick(c.length ? c : P); };
+    if (kind === 'order') {
+      // 4 (bei kurzen Suren 3) Verse, die direkt aufeinander folgen und alle im Bereich liegen
+      const inPool = new Set(pool);
+      const ok = (st, k, maxLen) => { for (let j = 0; j < k; j++) { const x = st + j; if (!inPool.has(x) || D.sOf[x] !== D.sOf[st] || D.ar[x].length > maxLen) return false; } return true; };
+      for (const [k, maxLen] of [[4, 110], [4, 200], [3, 200], [3, 400]]) {
+        const starts = pool.filter((x) => ok(x, k, maxLen) && new Set(Array.from({ length: k }, (_, j) => D.foldAr(D.ar[x + j]))).size === k); // keine gleich lautenden Verse
+        if (!starts.length) continue;
+        const st = Q.pick(starts), ids = Array.from({ length: k }, (_, j) => st + j);
+        let sh = Q.shuffle(ids.slice()); for (let t = 0; t < 10 && sh.every((x, j) => x === ids[j]); t++) sh = Q.shuffle(ids.slice());
+        return { kind, i: st, ids, options: sh };
+      }
+      return makeQuestion('trans', pool); // Bereich zu klein für diese Frageart
+    }
     if (kind === 'cloze') {
       const i = pickI((x) => D.words(x).length >= 4 && D.words(x).length <= 22);
       const words = D.words(i); const cand = words.map((w, k) => k).filter((k) => D.foldAr(words[k]).length >= 3);
@@ -380,7 +393,7 @@
         h('div.acts', h('button.btn.small', { type: 'button', onclick: () => { ranges = JSON.parse(JSON.stringify(l.ranges)); keep(); setup(); window.scrollTo(0, 0); } }, 'Laden'),
           Q.iconBtn('trash', 'Quizliste löschen', async () => { if (await Q.confirm('Quizliste „' + l.name + '“ löschen?', { ok: 'Löschen', danger: true })) { lists().splice(k, 1); S.flush(); setup(); } })))))] : [];
 
-      const mode = h('select.field', [['mixed', 'Gemischt'], ['cloze', 'Wort ergänzen'], ['next', 'Welcher Vers folgt?'], ['trans', 'Übersetzung zuordnen'], ['surah', 'Sure erkennen'], ['listen', 'Hörquiz (braucht Ton)']].map(([v, t]) => h('option', { value: v }, t)));
+      const mode = h('select.field', [['mixed', 'Gemischt'], ['order', 'Verse in Reihenfolge bringen'], ['cloze', 'Wort ergänzen'], ['next', 'Welcher Vers folgt?'], ['trans', 'Übersetzung zuordnen'], ['surah', 'Sure erkennen'], ['listen', 'Hörquiz (braucht Ton)']].map(([v, t]) => h('option', { value: v }, t)));
       mode.value = cfg.mode;
       const cnt = h('select.field', [5, 10, 20, 30, 50].map((v) => h('option', { value: v }, v + ' Fragen'))); cnt.value = cfg.count;
       const go = () => {
@@ -405,16 +418,48 @@
     };
 
     const play = (pool) => {
-      const kinds = cfg.mode === 'mixed' ? ['cloze', 'next', 'trans', 'surah'] : [cfg.mode === 'listen' ? 'listen' : cfg.mode];
+      const kinds = cfg.mode === 'mixed' ? ['cloze', 'next', 'trans', 'surah', 'order'] : [cfg.mode === 'listen' ? 'listen' : cfg.mode];
       let n = 0, score = 0; const wrong = [];
       const order = Q.shuffle(kinds.map((_, k) => k)).concat(Q.shuffle(kinds.map((_, k) => k)), Q.shuffle(kinds.map((_, k) => k)), Q.shuffle(kinds.map((_, k) => k)), Q.shuffle(kinds.map((_, k) => k)));
       const nextQ = () => {
         if (n >= cfg.count) return result();
         const kind = kinds[order[n % order.length]];
-        const qn = makeQuestion(kind === 'listen' ? 'surah' : kind, pool); qn.kind = kind;
+        const qn = makeQuestion(kind === 'listen' ? 'surah' : kind, pool); if (kind === 'listen') qn.kind = 'listen';
         n++; show(qn);
       };
+      const showOrder = (qn) => {
+        const ids = qn.ids, r = D.ref(qn.i), su = D.S[r.s - 1];
+        let pos = 0, mistakes = 0;
+        const head = h('div.session-head', ui.bar((n - 1) / cfg.count), h('small', n + ' / ' + cfg.count));
+        const prompt = h('div.q-prompt', h('small', 'Bringe die Verse in die richtige Reihenfolge: Tippe sie nacheinander an, beginnend mit dem ersten.'),
+          h('p.muted', { style: { fontSize: '13px', margin: '4px 0 0' } }, 'Aus ' + su.tr + ' (' + su.n + ')'));
+        const opts = h('div.opts'), fb = h('div');
+        qn.options.forEach((o) => {
+          const b = h('button.opt.ar-opt', { type: 'button', lang: 'ar' }, D.ar[o]);
+          b.addEventListener('click', () => {
+            if (b.disabled) return;
+            if (o === ids[pos]) {
+              b.disabled = true; b.classList.add('ok'); pos++;
+              b.prepend(h('span', { lang: 'de', dir: 'ltr', style: { display: 'inline-block', minWidth: '1.6em', fontWeight: 700, fontFamily: 'inherit', fontSize: '15px' } }, pos + '.'));
+              if (pos === ids.length) {
+                if (!mistakes) score++; else wrong.push(...ids);
+                S.bump('q', 1);
+                fb.replaceChildren(
+                  h('div.notice' + (mistakes ? '.warn' : ''), { style: { marginTop: '12px' } }, h('b', mistakes ? 'Geschafft – mit ' + mistakes + ' ' + Q.plural(mistakes, 'Fehlversuch', 'Fehlversuchen') + '. ' : 'Richtig! '),
+                    h('a', { href: '#/read/' + r.s + '/' + r.a, style: { textDecoration: 'underline' } }, su.tr + ' ' + r.s + ':' + r.a + '–' + (r.a + ids.length - 1))),
+                  h('button.btn.primary.block', { type: 'button', style: { marginTop: '12px' }, onclick: nextQ }, n >= cfg.count ? 'Ergebnis ansehen' : 'Weiter', Q.icon('right', 18)));
+                fb.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+              }
+            } else {
+              mistakes++; b.classList.add('bad'); setTimeout(() => b.classList.remove('bad'), 700);
+            }
+          });
+          opts.appendChild(b);
+        });
+        area.replaceChildren(head, h('div.card', prompt, opts), fb);
+      };
       const show = (qn) => {
+        if (qn.kind === 'order') return showOrder(qn);
         const i = qn.i, r = D.ref(i), s = D.S[r.s - 1];
         const head = h('div.session-head', ui.bar((n - 1) / cfg.count), h('small', n + ' / ' + cfg.count));
         let prompt;
