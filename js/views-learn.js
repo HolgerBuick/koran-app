@@ -477,7 +477,6 @@
           row.addEventListener('pointerdown', (e) => {
             if (done || e.button > 0 || e.target.closest('button')) return;
             e.preventDefault(); clearMarks();
-            cursor.style.display = 'none';
             list.setPointerCapture(e.pointerId); // die Liste bleibt stehen, auch wenn das Element im Dokument verschoben wird
             const rb0 = row.getBoundingClientRect(), grab = e.clientY - rb0.top, gx = e.clientX - rb0.left; // wo der Finger auf der Karte liegt
             let lastY = e.clientY, lastX = e.clientX, raf = 0, drop = null;
