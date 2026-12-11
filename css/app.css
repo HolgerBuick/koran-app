@@ -431,3 +431,9 @@ input[type=range] { accent-color: var(--primary); width: 160px; }
 .rec-tools .btn { white-space: nowrap; padding-left: 8px; padding-right: 8px; }
 @keyframes rec-pulse { 50% { opacity: .3; } }
 @media (prefers-reduced-motion: reduce) { .rec-dot { animation: none; } }
+
+/* ---------- Über die App: Was ist neu ---------- */
+.news { margin: 0; font-size: 14.5px; line-height: 1.55; }
+.news dt { font-weight: 650; }
+.news dd { margin: 2px 0 12px; color: var(--muted); }
+.news dd:last-child { margin-bottom: 0; }

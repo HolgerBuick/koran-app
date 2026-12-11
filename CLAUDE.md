@@ -1,6 +1,6 @@
 # Koran-App – Projektnotizen und Übergabe für Claude Code
 
-Stand: 11. Dezember 2026 · Version 1.24.0 · Branch `main`
+Stand: 11. Dezember 2026 · Version 1.24.1 · Branch `main`
 
 ## 1. Worum es geht
 
@@ -81,6 +81,8 @@ mit Rückgängig möglich.
 - **Jede Änderung an App-Dateien:** in `sw.js` `VERSION` erhöhen **und** `Q.VERSION` in `js/views-misc.js`. Neue Dateien in `FILES` in `sw.js`
   und als `<script>` in `index.html` eintragen, sonst fehlen sie offline (und `cache.addAll` bricht ab, wenn eine Datei nicht existiert).
 - Vor jeder Veröffentlichung `node tests/run.js` – alle Tests müssen grün sein. Neue Funktionen bekommen einen eigenen Test.
+- Neue Funktionen in einem Satz unter „Was ist neu“ auf der Seite *Über die App* eintragen (`V.about` in `js/views-misc.js`, neueste oben, ältere
+  Einträge nach etwa fünf Versionen entfernen).
 - Nach Änderungen die Ein-Datei-Version neu bauen, falls Holger sie braucht (`python3 tools/build_single.py`); das Skript liest die Skripte aus `index.html`.
 - Neue Texte auf Deutsch, kurz und ohne Fachwörter.
 - Farben: Graue Nebentexte (`--muted`) und Knöpfe müssen den Kontrast 4,5 : 1 einhalten – der axe-Test prüft das in allen drei Farbschemata.
