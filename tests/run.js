@@ -8,7 +8,8 @@
    außerdem darf nirgends „null“, „undefined“ oder „NaN“ zu sehen sein und keine Seite seitlich überstehen.
    Die Aufnahmen von everyayah.com werden durch eine kurze stille WAV-Datei ersetzt – Internet ist nicht nötig.
 
-   Voraussetzung: Node.js und Playwright (npm install playwright && npx playwright install chromium). */
+   Voraussetzung: Node.js und Playwright (npm install playwright && npx playwright install chromium).
+   Für die Prüfung der Barrierefreiheit zusätzlich axe-core (npm install axe-core) – fehlt es, wird dieser Test übersprungen. */
 'use strict';
 const http = require('http');
 const fs = require('fs');
@@ -422,6 +423,28 @@ test('Vers als Bild: Vorschau, Farben, Speichern', async () => {
   await btn(pg, 'Speichern').click();
   assert((await dl).suggestedFilename() === 'Koran-2-255.png', 'Dateiname des Bildes stimmt nicht');
   await sanity(pg, 'Vers als Bild');
+  await ctx.close();
+});
+
+/* Barrierefreiheit mit axe-core: Kontraste, Beschriftungen, Rollen … auf allen Seiten und in allen Farbschemata */
+let AXE = null;
+try { AXE = fs.readFileSync(require.resolve('axe-core/axe.min.js'), 'utf8'); } catch (e) { /* nicht installiert */ }
+test('Barrierefreiheit (axe): alle Seiten in Hell, Dunkel und Sepia', async () => {
+  if (!AXE) { console.log('      (übersprungen: axe-core ist nicht installiert)'); return; }
+  const { ctx, pg } = await openApp('/');
+  const found = [];
+  for (const theme of ['light', 'dark', 'sepia']) {
+    await setState(pg, (Q, t) => Q.Store.setSetting('theme', t), theme);
+    for (const r of ROUTES) {
+      await go(pg, r);
+      await pg.waitForTimeout(80);
+      if (!(await pg.evaluate(() => !!window.axe))) await pg.addScriptTag({ content: AXE });
+      const v = await pg.evaluate(async () => (await axe.run(document, { runOnly: { type: 'tag', values: ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa'] } }))
+        .violations.map((x) => x.id + ': ' + x.nodes.slice(0, 2).map((n) => n.target.join(' ')).join(', ')));
+      for (const x of v) found.push(theme + ' ' + r + ' → ' + x);
+    }
+  }
+  assert(!found.length, found.length + ' Probleme: ' + found.slice(0, 12).join(' | '));
   await ctx.close();
 });
 

@@ -196,6 +196,8 @@
     }
     buildNav();
     buildMini();
+    // Beschriftungen von Formularen nach jeder Änderung mit ihren Feldern verbinden
+    if (window.MutationObserver) new MutationObserver(Q.debounce(() => Q.linkLabels(), 60)).observe(document.body, { childList: true, subtree: true });
     window.addEventListener('hashchange', run);
     await run();
     splash.classList.add('hide');

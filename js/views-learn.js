@@ -831,7 +831,7 @@
     };
     const quick = (label, idxs) => h('button.chip', { type: 'button', onclick: () => { const k = S.addToLearn(idxs); Q.toast(k ? k + ' ' + Q.plural(k, 'Vers', 'Verse') + ' hinzugefügt.' : 'Schon in den Karteikarten.'); } }, Q.icon('plus', 14), label);
     const drawAdd = () => {
-      const type = h('select.field', [['v', 'Verse einer Sure'], ['s', 'Ganze Suren (von – bis)'], ['j', 'Juz (von – bis)']].map(([v, t]) => h('option', { value: v }, t)));
+      const type = h('select.field', { 'aria-label': 'Was hinzufügen?' }, [['v', 'Verse einer Sure'], ['s', 'Ganze Suren (von – bis)'], ['j', 'Juz (von – bis)']].map(([v, t]) => h('option', { value: v }, t)));
       const fields = h('div', { style: { marginTop: '10px' } });
       const sSel = h('select.field', surahOptions()), s2 = h('select.field', surahOptions());
       const from = h('input.field', { type: 'number', min: 1, inputmode: 'numeric', value: 1 }), to = h('input.field', { type: 'number', min: 1, inputmode: 'numeric', value: 7 });

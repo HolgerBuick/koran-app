@@ -3,7 +3,7 @@
   'use strict';
   const Q = window.Q, h = Q.h, D = Q.Data, S = Q.Store, ui = Q.ui, O = Q.Offline;
   const V = (Q.Views = Q.Views || {});
-  Q.VERSION = '1.23.0'; // bei Änderungen zusammen mit VERSION in sw.js erhöhen
+  Q.VERSION = '1.23.1'; // bei Änderungen zusammen mit VERSION in sw.js erhöhen
 
   const pad3 = (n) => String(n).padStart(3, '0');
   const rangeOf = (n) => { const [a, b] = D.surahRange(n); const o = []; for (let i = a; i < b; i++) o.push(i); return o; };
@@ -329,7 +329,7 @@
     /* ---- Unten: ZIP, Import (statisch) und gespeicherte Rezitatoren (wird aktualisiert) ---- */
     const perHolder = h('div');
     const buildLower = () => {
-      const zipSel = h('select.field', D.S.map((s) => h('option', { value: s.n }, s.n + '. ' + s.tr)));
+      const zipSel = h('select.field', { 'aria-label': 'Sure für die ZIP-Datei' }, D.S.map((s) => h('option', { value: s.n }, s.n + '. ' + s.tr)));
       const zipBtn = h('button.btn.block', { type: 'button', style: { marginTop: '10px' }, onclick: async () => {
         const f = folder(), n = +zipSel.value, s = D.S[n - 1], idxs = rangeOf(n), ctrl = new AbortController();
         const bar = ui.bar(0), txt = h('p.muted', { style: { marginTop: '8px', fontSize: '14px' } }, 'Starte …');
