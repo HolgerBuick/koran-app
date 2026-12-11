@@ -451,7 +451,7 @@
         const right = (key, k) => textOf(key) === textOf(ids[k]); // gleiche Wörter dürfen vertauscht stehen
         let mistakes = 0, done = false, hintShown = false;
         let lastDropped = null; // zuletzt eingefügtes Wort (dahinter steht ein schwacher Strich: hier geht es weiter)
-        const cursor = h('div', { 'aria-hidden': 'true', style: { position: 'absolute', width: '5px', borderRadius: '3px', background: 'var(--primary)', boxShadow: '0 0 0 2px color-mix(in srgb, var(--primary) 25%, transparent)', pointerEvents: 'none', display: 'none' } }); // gleiches Aussehen wie der Strich beim Ziehen
+        const cursor = h('div', { 'aria-hidden': 'true', style: { position: 'absolute', width: '5px', borderRadius: '3px', background: 'var(--primary)', boxShadow: '0 0 0 2px color-mix(in srgb, var(--primary) 25%, transparent)', pointerEvents: 'none', display: 'none', opacity: '.4' } }); // gleiche Form wie der Strich beim Ziehen, aber schwächer gefärbt
         const placeCursor = () => {
           if (!lastDropped || !lastDropped.isConnected) { cursor.style.display = 'none'; return; }
           const b = lastDropped.getBoundingClientRect(), lr = list.getBoundingClientRect();
