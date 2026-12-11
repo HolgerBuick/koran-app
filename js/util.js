@@ -88,6 +88,7 @@
     external: '<path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/>',
     shield: '<path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>',
     jump: '<polyline points="7 13 12 18 17 13"/><polyline points="7 6 12 11 17 6"/>',
+    calendar: '<rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/>',
     chart: '<line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/>'
   };
   const FILLED = new Set(['play', 'pause', 'bookmark-f', 'star']);
@@ -172,7 +173,7 @@
 
   /* ---------- Bottom-Sheet / Dialog ---------- */
   const openSheets = []; // übereinanderliegende Fenster: nur das oberste reagiert auf Tasten
-  Q.sheet = function sheet({ title, body, footer, onClose, cls = '' }) {
+  Q.sheet = function sheet({ title, body, footer, onClose, cls = '', focus = null }) {
     const prevFocus = document.activeElement;
     const bodyEl = h('div.sheet-body', body);
     const closeBtn = h('button.icon-btn', { type: 'button', 'aria-label': 'Schließen', onclick: () => api.close() }, Q.icon('x'));
@@ -208,7 +209,8 @@
       }
     };
     openSheets.push(api);
-    setTimeout(() => { const f = el.querySelector('input,select,textarea,button.primary') || closeBtn; f && f.focus && f.focus({ preventScroll: true }); }, 60);
+    // erstes Feld bekommt den Fokus (oder das ausdrücklich genannte, z. B. damit auf dem Handy nicht gleich die Tastatur aufgeht)
+    setTimeout(() => { const f = focus || el.querySelector('input,select,textarea,button.primary') || closeBtn; f && f.focus && f.focus({ preventScroll: true }); }, 60);
     return api;
   };
 

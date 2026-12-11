@@ -166,7 +166,8 @@
   Q.route(/^\/quran(?:\/(juz|page))?$/, 'quran', (m) => V.library(m[1] || 'surah'));
   Q.route(/^\/read\/(\d+)(?:\/(\d+))?$/, 'quran', (m) => V.reader({ kind: 'surah', n: +m[1], ayah: +m[2] || 0 }));
   Q.route(/^\/juz\/(\d+)$/, 'quran', (m) => V.reader({ kind: 'juz', n: +m[1] }));
-  Q.route(/^\/page\/(\d+)$/, 'quran', (m) => V.reader({ kind: 'page', n: +m[1] }));
+  Q.route(/^\/page\/(\d+)(?:\/(\d+))?$/, 'quran', (m) => V.reader({ kind: 'page', n: +m[1], ayah: +m[2] || 0 })); // 2. Zahl: Vers auf der Seite
+  Q.route(/^\/plan$/, 'quran', () => V.plan());
   Q.route(/^\/learn$/, 'learn', () => V.learn());
   Q.route(/^\/learn\/review$/, 'learn', () => V.review());
   Q.route(/^\/learn\/hifz$/, 'learn', (m, q) => V.hifz(q));
