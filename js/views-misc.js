@@ -3,7 +3,7 @@
   'use strict';
   const Q = window.Q, h = Q.h, D = Q.Data, S = Q.Store, ui = Q.ui, O = Q.Offline;
   const V = (Q.Views = Q.Views || {});
-  Q.VERSION = '1.20.0'; // bei Änderungen zusammen mit VERSION in sw.js erhöhen
+  Q.VERSION = '1.21.0'; // bei Änderungen zusammen mit VERSION in sw.js erhöhen
 
   const pad3 = (n) => String(n).padStart(3, '0');
   const rangeOf = (n) => { const [a, b] = D.surahRange(n); const o = []; for (let i = a; i < b; i++) o.push(i); return o; };
@@ -109,9 +109,11 @@
     const draw = () => {
       const t = S.totals(), st = S.learnStats();
       body.replaceChildren();
-      body.appendChild(h('div.card',
-        h('div.stat-row', { style: { marginTop: 0 } },
-          h('div.stat', h('b', S.streak()), h('small', Q.plural(S.streak(), 'Tag', 'Tage') + ' in Folge')),
+      const rd = S.readCount();
+      body.appendChild(h('a.card', { href: '#/stats', style: { display: 'block' } },
+        h('div.row.between', h('h2', 'Deine Statistik'), Q.icon('right', 20)),
+        h('div.stat-row',
+          h('div.stat', h('b', rd ? Math.max(1, Math.round((100 * rd) / 6236)) + ' %' : '0 %'), h('small', 'vom Koran gelesen')),
           h('div.stat', h('b', Math.round((t.l || 0) / 60)), h('small', 'Minuten gehört')),
           h('div.stat', h('b', st.solid), h('small', 'Verse gefestigt')))));
       if (Q.canInstall()) body.appendChild(h('div.card.row', h('div.grow', h('b', 'Als App installieren'), h('p.muted', { style: { fontSize: '14px' } }, 'Startet wie eine normale App und funktioniert offline.')), h('button.btn.primary', { type: 'button', onclick: () => Q.install() }, Q.icon('download', 18), 'Installieren')));

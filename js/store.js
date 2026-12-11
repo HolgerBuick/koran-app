@@ -26,7 +26,7 @@
   let S;
 
   function fresh() {
-    return { v: 1, settings: { ...DEFAULT_SETTINGS }, bookmarks: [], notes: {}, last: null, srs: {}, act: {}, quiz: { played: 0, best: 0, correct: 0, total: 0 }, seen: {} };
+    return { v: 1, settings: { ...DEFAULT_SETTINGS }, bookmarks: [], notes: {}, last: null, srs: {}, act: {}, quiz: { played: 0, best: 0, correct: 0, total: 0 }, quizKinds: {}, read: '' };
   }
   function load() {
     const base = fresh();
@@ -38,6 +38,18 @@
     } catch (e) { return mem || base; }
   }
   S = load();
+
+  /* Gelesene Verse: eine Bit-Liste für alle 6236 Verse, platzsparend als Text gespeichert (gut 1 KB) */
+  const NV = 6236, NB = Math.ceil(NV / 8);
+  const POP = new Uint8Array(256); for (let k = 1; k < 256; k++) POP[k] = POP[k >> 1] + (k & 1);
+  const unpackBits = (str) => {
+    const u = new Uint8Array(NB);
+    if (typeof str === 'string' && str) { try { const b = atob(str); for (let k = 0; k < Math.min(b.length, NB); k++) u[k] = b.charCodeAt(k); } catch (e) { /* unlesbar: leer beginnen */ } }
+    return u;
+  };
+  const packBits = (u) => { let str = ''; for (let k = 0; k < u.length; k++) str += String.fromCharCode(u[k]); return btoa(str); };
+  let readBits = unpackBits(S.read);
+  const derive = () => { readBits = unpackBits(S.read); };
 
   let timer = null;
   function flush() {
@@ -140,7 +152,31 @@
       return o;
     },
 
+    /* ----- Gelesen ----- */
+    isRead(i) { return !!(readBits[i >> 3] & (1 << (i & 7))); },
+    /* Vers als gelesen merken; true, wenn er neu dazukam */
+    markRead(i) {
+      if (!(i >= 0 && i < NV) || this.isRead(i)) return false;
+      readBits[i >> 3] |= 1 << (i & 7);
+      S.read = packBits(readBits);
+      save(); Q.bus.emit('read', i);
+      return true;
+    },
+    readCount(a = 0, b = NV) {
+      let n = 0;
+      if (a === 0 && b === NV) { for (let k = 0; k < NB; k++) n += POP[readBits[k]]; return n; }
+      for (let i = a; i < b; i++) if (readBits[i >> 3] & (1 << (i & 7))) n++;
+      return n;
+    },
+
     /* ----- Quiz ----- */
+    /* eine beantwortete Frage zählen (je Fragenart und je Tag) */
+    recordAnswer(kind, ok) {
+      const z = S.quizKinds || (S.quizKinds = {});
+      const e = z[kind] || (z[kind] = [0, 0]);
+      e[1]++; if (ok) e[0]++;
+      this.bump('q', 1); if (ok) this.bump('c', 1);
+    },
     recordQuiz(correct, total) {
       const z = S.quiz; z.played++; z.correct += correct; z.total += total;
       z.best = Math.max(z.best, Math.round((100 * correct) / Math.max(1, total)));
@@ -154,9 +190,9 @@
       if (!o || o.app !== 'koran-app' || !o.data) throw new Error('Keine gültige Sicherungsdatei.');
       const b = fresh();
       S = Object.assign(b, o.data, { settings: { ...DEFAULT_SETTINGS, ...(o.data.settings || {}) } });
-      flush(); Q.bus.emit('settings', '*'); Q.bus.emit('bookmarks'); Q.bus.emit('srs'); Q.bus.emit('notes');
+      derive(); flush(); Q.bus.emit('settings', '*'); Q.bus.emit('bookmarks'); Q.bus.emit('srs'); Q.bus.emit('notes');
     },
-    reset() { S = fresh(); flush(); Q.bus.emit('settings', '*'); Q.bus.emit('bookmarks'); Q.bus.emit('srs'); Q.bus.emit('notes'); }
+    reset() { S = fresh(); derive(); flush(); Q.bus.emit('settings', '*'); Q.bus.emit('bookmarks'); Q.bus.emit('srs'); Q.bus.emit('notes'); }
   });
   Q.INTERVALS = INTERVALS;
 })();

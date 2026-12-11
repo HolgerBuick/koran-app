@@ -46,7 +46,8 @@
           h('small', st.total ? st.total + ' ' + Q.plural(st.total, 'Karte', 'Karten') + ' · Verse hinzufügen, verwalten und nach Plan wiederholen' : 'Verse sammeln und nach Plan wiederholen – hier geht es los.'),
           st.due ? h('span.pill', st.due + ' fällig') : null)),
         h('a.lcard', { href: '#/learn/hifz' }, h('div.ico', Q.icon('target', 24)), h('div', h('b', 'Hifz-Trainer'), h('small', 'Verse anhören, wiederholen lassen und nach und nach ausblenden – zum Auswendiglernen.'))),
-        h('a.lcard', { href: '#/learn/quiz' }, h('div.ico', Q.icon('help', 24)), h('div', h('b', 'Quiz'), h('small', 'Wörter und Verse ordnen, Wort ergänzen, Übersetzung zuordnen, Sure erkennen, Hörquiz.')))));
+        h('a.lcard', { href: '#/learn/quiz' }, h('div.ico', Q.icon('help', 24)), h('div', h('b', 'Quiz'), h('small', 'Wörter und Verse ordnen, Wort ergänzen, Übersetzung zuordnen, Sure erkennen, Hörquiz.'))),
+        h('a.lcard', { href: '#/stats' }, h('div.ico', Q.icon('chart', 24)), h('div', h('b', 'Statistik'), h('small', 'Wie viel vom Koran du gelesen hast, deine Aktivität, Karteikarten und Quiz-Ergebnisse.')))));
     };
     draw();
     const off = Q.bus.on('srs', draw);
@@ -596,7 +597,7 @@
           if (!replay) { if (solved && !mistakes) score++; else wrong.push(...(isWords ? [qn.i] : ids)); if (bonusNow) bonus++; }
           cur = { qn, view: { keys: items().map((e) => +e.dataset.v), solved, mistakes, hintShown } }; save();
           if (isWords) hintBox.replaceChildren(h('p', { style: { fontSize: '15px', margin: '0' } }, '„' + D.de[qn.i] + '“'));
-          if (!replay) S.bump('q', 1);
+          if (!replay) S.recordAnswer(qn.kind, solved && !mistakes);
           actions.replaceChildren();
           fb.replaceChildren(
             h('div.notice' + (solved && !mistakes ? '' : '.warn'), { style: { marginTop: '12px' } },
@@ -655,7 +656,7 @@
           const b = h('button.opt' + (qn.ar && !qn.surahOpts ? '.ar-opt' : ''), { type: 'button', lang: qn.ar && !qn.surahOpts ? 'ar' : undefined, dataset: { v: o } }, label);
           const answer = (replay) => {
             const ok = o === qn.correct;
-            if (!replay) { if (ok) score++; else wrong.push(i); S.bump('q', 1); }
+            if (!replay) { if (ok) score++; else wrong.push(i); S.recordAnswer(qn.kind, ok); }
             cur = { qn, view: { chosen: o } }; save();
             Q.Player.opts.ctx === 'quiz' && Q.Player.stop();
             const pBtn = prompt.querySelector('button'); if (pBtn) pBtn.remove(); // nur ein Abspielknopf: unten bei der Antwort

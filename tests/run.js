@@ -119,7 +119,7 @@ async function setState(pg, fn, arg) {
    ===================================================================== */
 const ROUTES = ['/', '/quran', '/quran/juz', '/quran/page', '/read/1', '/read/2/255', '/read/9', '/read/114', '/juz/30', '/page/1', '/page/604',
   '/learn', '/learn/list', '/learn/review', '/learn/hifz', '/learn/hifz?s=1&from=1&to=7&go=1', '/learn/quiz',
-  '/search', '/search?q=Geduld', '/search?q=2:255', '/more', '/bookmarks', '/offline', '/settings', '/about', '/gibt-es-nicht'];
+  '/search', '/search?q=Geduld', '/search?q=2:255', '/more', '/bookmarks', '/offline', '/settings', '/about', '/stats', '/gibt-es-nicht'];
 
 test('Alle Seiten öffnen (Handy)', async () => {
   const { ctx, pg } = await openApp('/');
@@ -286,6 +286,42 @@ test('Dialoge: Tab-Taste bleibt im Fenster, Escape schließt', async () => {
   assert(await pg.evaluate(() => !!document.activeElement.closest('.sheet')), 'Fokus hat das Fenster verlassen (rückwärts)');
   await pg.keyboard.press('Escape'); await pg.waitForTimeout(300);
   assert(await pg.locator('.sheet').count() === 0, 'Escape schließt das Fenster nicht');
+  await ctx.close();
+});
+
+test('Statistik: gelesene Verse, Quiz je Fragenart, Kalender', async () => {
+  const st = { quizModes: ['trans'] };
+  const { ctx, pg } = await openApp('/stats', { init: `if (!localStorage.getItem('quran-app/v1')) localStorage.setItem('quran-app/v1', ${JSON.stringify(JSON.stringify(st))})` });
+  await sanity(pg, 'Statistik leer');
+  // Sure 112 lesen: oben zwei Verse, nach dem Blättern ans Ende die übrigen – jeder zählt nach gut 1,5 Sekunden
+  await go(pg, '/read/112');
+  await pg.waitForTimeout(1900);
+  await pg.evaluate(() => scrollTo(0, 1e5));
+  await pg.waitForFunction(() => Q.Store.readCount(Q.Data.idx(112, 1), Q.Data.idx(112, 4) + 1) === 4, null, { timeout: 6000 });
+  // ein kurzes Quiz
+  await go(pg, '/learn/quiz');
+  await pg.locator('#view select').first().selectOption('5');
+  await btn(pg, 'Quiz starten').click();
+  for (let k = 0; k < 5; k++) await answerQuiz(pg);
+  assert(await pg.evaluate(() => Q.Store.state.quizKinds.trans[1]) === 5, 'Quizfragen je Fragenart werden nicht gezählt');
+  await go(pg, '/stats');
+  await sanity(pg, 'Statistik');
+  const kpi = await pg.locator('.kpi').first().innerText();
+  assert(/unter 1 %/.test(kpi) && /4 von 6\.236/.test(kpi), 'Kennzahl „Koran gelesen“ stimmt nicht: ' + kpi);
+  // Sure 112 im Mosaik ist ganz gelesen und lässt sich antippen
+  const cell = pg.locator('.mosaic .hc').nth(111);
+  assert(/\bl4\b/.test(await cell.getAttribute('class')), 'Sure 112 ist im Mosaik nicht als ganz gelesen markiert');
+  await cell.click();
+  assert(/112\. Al-Ikhlas.*4 von 4/.test(await pg.locator('.mosaic + .viz-legend + .viz-readout').innerText()), 'Anzeige zur Sure fehlt');
+  await pg.locator('#view .seg button', { hasText: 'Juz' }).click();
+  assert(await pg.locator('.mosaic .hc').count() === 30, 'Juz-Ansicht sollte 30 Felder haben');
+  // Kalender: heute ist aktiv, Pfeiltasten wählen andere Tage
+  assert(!/\bl0\b/.test(await pg.locator('.heat .hc.today').getAttribute('class')), 'heutiger Tag ist im Kalender nicht als aktiv markiert');
+  const heatOut = pg.locator('.heat + .viz-legend + .viz-readout');
+  assert(/^Heute: .*Quizfragen/.test(await heatOut.innerText()), 'Tagesanzeige im Kalender fehlt');
+  await pg.locator('.heat').focus(); await pg.keyboard.press('ArrowLeft');
+  assert(!/^Heute/.test(await heatOut.innerText()), 'Pfeiltaste wählt keinen anderen Tag');
+  assert(await pg.locator('.hbars .lb', { hasText: 'Übersetzung zuordnen' }).count() === 1, 'Quiz-Balken für die Fragenart fehlt');
   await ctx.close();
 });
 

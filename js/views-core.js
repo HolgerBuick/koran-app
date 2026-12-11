@@ -51,7 +51,7 @@
     /* heute */
     const mins = Math.round((today.l || 0) / 60);
     const learnCard = h('div.card',
-      h('div.row.between', h('h2', 'Heute'), S.streak() ? h('span.chip.on', Q.icon('flame', 16), S.streak() + ' ' + Q.plural(S.streak(), 'Tag', 'Tage') + ' in Folge') : h('span.muted', { style: { fontSize: '13px' } }, 'Starte deine Serie')),
+      h('div.row.between', h('h2', 'Heute'), h('a.chip', { href: '#/stats' }, Q.icon('chart', 16), 'Statistik')),
       h('div.stat-row',
         h('div.stat', h('b', mins), h('small', 'Min. gehört')),
         h('div.stat', h('b', st.due), h('small', 'Karten fällig')),
@@ -360,6 +360,15 @@
       if (S.last !== i) { S.setLast(i); S.bump('v', 1); }
     }, 1500);
 
+    /* Gelesen: ein Vers zählt, wenn er gut 1,5 Sekunden lang (größtenteils) auf dem Bildschirm zu sehen war */
+    const onScreen = new Map(); // Index -> seit wann sichtbar
+    let readIo = null, readT = null;
+    const tickRead = () => {
+      if (document.hidden) return;
+      const now = Date.now();
+      for (const [i, t0] of onScreen) if (now - t0 >= 1500) { S.markRead(i); onScreen.delete(i); }
+    };
+
     const mounted = () => {
       if (ayah) scrollToVerse(a + ayah - 1, true); else window.scrollTo(0, 0);
       io = new IntersectionObserver((es) => {
@@ -367,9 +376,18 @@
         saveLast();
       }, { rootMargin: '-90px 0px -55% 0px' });
       for (let i = a; i < b; i++) io.observe(els[i]);
+      readIo = new IntersectionObserver((es) => {
+        for (const e of es) {
+          const i = +e.target.dataset.i;
+          const seen = e.isIntersecting && (e.intersectionRatio >= 0.6 || e.intersectionRect.height >= innerHeight * 0.35); // lange Verse passen nie ganz auf den Bildschirm
+          if (seen) { if (!onScreen.has(i) && !S.isRead(i)) onScreen.set(i, Date.now()); } else onScreen.delete(i);
+        }
+      }, { rootMargin: '-60px 0px -70px 0px', threshold: [0, 0.2, 0.4, 0.6, 0.8, 1] });
+      for (let i = a; i < b; i++) readIo.observe(els[i]);
+      readT = setInterval(tickRead, 500);
       sync(false);
     };
-    return { el: root, title: title + ' – Koran', mounted, noScrollReset: true, destroy: () => { offs.forEach((f) => f()); io && io.disconnect(); } };
+    return { el: root, title: title + ' – Koran', mounted, noScrollReset: true, destroy: () => { offs.forEach((f) => f()); io && io.disconnect(); readIo && readIo.disconnect(); clearInterval(readT); } };
   };
 
   V.notFound = () => ({ el: h('div', ui.topbar({ title: 'Nicht gefunden', back: '/' }), h('div.empty', Q.icon('search', 34), h('p', 'Diese Seite gibt es nicht.'), h('a.btn.primary', { href: '#/', style: { marginTop: '14px' } }, 'Zur Startseite'))), title: 'Nicht gefunden' });
