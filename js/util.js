@@ -170,6 +170,7 @@
   };
 
   /* ---------- Bottom-Sheet / Dialog ---------- */
+  const openSheets = []; // übereinanderliegende Fenster: nur das oberste reagiert auf Tasten
   Q.sheet = function sheet({ title, body, footer, onClose, cls = '' }) {
     const prevFocus = document.activeElement;
     const bodyEl = h('div.sheet-body', body);
@@ -177,7 +178,17 @@
     const el = h('div.sheet' + (cls ? '.' + cls : ''), { role: 'dialog', 'aria-modal': 'true', 'aria-label': title || 'Dialog' },
       h('div.sheet-head', h('h2', title || ''), closeBtn), bodyEl, footer ? h('div.sheet-foot', footer) : null);
     const back = h('div.sheet-back', { onclick: (e) => { if (e.target === back) api.close(); } }, el);
-    const onKey = (e) => { if (e.key === 'Escape') { e.stopPropagation(); api.close(); } };
+    const onKey = (e) => {
+      if (openSheets[openSheets.length - 1] !== api) return;
+      if (e.key === 'Escape') { e.stopPropagation(); api.close(); return; }
+      if (e.key !== 'Tab') return;
+      // Tab-Taste bleibt im Fenster (Bedienung mit der Tastatur)
+      const f = Q.$$('button, [href], input, select, textarea, [tabindex]:not([tabindex="-1"])', el).filter((x) => !x.disabled && x.getClientRects().length);
+      if (!f.length) return;
+      const first = f[0], last = f[f.length - 1], a = document.activeElement;
+      if (e.shiftKey && (a === first || !el.contains(a))) { e.preventDefault(); last.focus(); }
+      else if (!e.shiftKey && (a === last || !el.contains(a))) { e.preventDefault(); first.focus(); }
+    };
     document.addEventListener('keydown', onKey, true);
     document.body.appendChild(back);
     document.body.classList.add('modal-open');
@@ -187,6 +198,7 @@
       el, body: bodyEl,
       close(result) {
         if (closed) return; closed = true;
+        const k = openSheets.indexOf(api); if (k >= 0) openSheets.splice(k, 1);
         document.removeEventListener('keydown', onKey, true);
         back.classList.remove('open');
         setTimeout(() => { back.remove(); if (!Q.$('.sheet-back')) document.body.classList.remove('modal-open'); }, 220);
@@ -194,7 +206,8 @@
         onClose && onClose(result);
       }
     };
-    setTimeout(() => { const f = el.querySelector('input,select,textarea,button.primary'); f && f.focus && f.focus({ preventScroll: true }); }, 60);
+    openSheets.push(api);
+    setTimeout(() => { const f = el.querySelector('input,select,textarea,button.primary') || closeBtn; f && f.focus && f.focus({ preventScroll: true }); }, 60);
     return api;
   };
 

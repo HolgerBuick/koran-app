@@ -1,0 +1,339 @@
+/* Automatische Tests der Koran-App (Playwright mit Chromium)
+
+   Aufruf im Projektordner:   node tests/run.js
+   Nur bestimmte Tests:       node tests/run.js quiz        (alle Tests, deren Name „quiz“ enthält)
+
+   Das Skript startet einen kleinen Webserver für diesen Ordner, öffnet die App in Handy-Größe und prüft
+   die Ansichten und die wichtigsten Abläufe. Bei jedem Schritt werden Fehler in der Konsole gesammelt;
+   außerdem darf nirgends „null“, „undefined“ oder „NaN“ zu sehen sein und keine Seite seitlich überstehen.
+   Die Aufnahmen von everyayah.com werden durch eine kurze stille WAV-Datei ersetzt – Internet ist nicht nötig.
+
+   Voraussetzung: Node.js und Playwright (npm install playwright && npx playwright install chromium). */
+'use strict';
+const http = require('http');
+const fs = require('fs');
+const path = require('path');
+const { chromium } = require('playwright');
+
+const ROOT = path.resolve(__dirname, '..');
+const TYPES = {
+  '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.css': 'text/css; charset=utf-8',
+  '.json': 'application/json', '.webmanifest': 'application/manifest+json', '.svg': 'image/svg+xml',
+  '.png': 'image/png', '.woff2': 'font/woff2'
+};
+
+/* ---------- kleiner Webserver für den Projektordner ---------- */
+function serve() {
+  return new Promise((resolve) => {
+    const srv = http.createServer((req, res) => {
+      let p = decodeURIComponent(new URL(req.url, 'http://x').pathname);
+      if (p.endsWith('/')) p += 'index.html';
+      const file = path.join(ROOT, p);
+      if (!file.startsWith(ROOT) || !fs.existsSync(file) || fs.statSync(file).isDirectory()) { res.writeHead(404); res.end('Nicht gefunden'); return; }
+      res.writeHead(200, { 'Content-Type': TYPES[path.extname(file)] || 'application/octet-stream', 'Cache-Control': 'no-store' });
+      fs.createReadStream(file).pipe(res);
+    });
+    srv.listen(0, '127.0.0.1', () => resolve(srv));
+  });
+}
+
+/* stille WAV-Datei als Ersatz für die Rezitationen */
+function silentWav(sec = 0.25, rate = 8000) {
+  const n = Math.round(sec * rate), b = Buffer.alloc(44 + n);
+  b.write('RIFF', 0); b.writeUInt32LE(36 + n, 4); b.write('WAVE', 8); b.write('fmt ', 12);
+  b.writeUInt32LE(16, 16); b.writeUInt16LE(1, 20); b.writeUInt16LE(1, 22); b.writeUInt32LE(rate, 24);
+  b.writeUInt32LE(rate, 28); b.writeUInt16LE(1, 32); b.writeUInt16LE(8, 34); b.write('data', 36); b.writeUInt32LE(n, 40);
+  b.fill(128, 44);
+  return b;
+}
+const WAV = silentWav();
+
+/* ---------- Hilfen ---------- */
+const tests = [];
+const test = (name, fn) => tests.push({ name, fn });
+const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+function assert(cond, msg) { if (!cond) throw new Error(msg); }
+
+let BASE = '';
+let browser = null;
+
+async function openApp(hash = '', o = {}) {
+  const ctx = await browser.newContext({
+    viewport: o.viewport || { width: 390, height: 844 }, hasTouch: !o.desktop, isMobile: false,
+    serviceWorkers: o.sw ? 'allow' : 'block', locale: 'de-DE'
+  });
+  const pg = await ctx.newPage();
+  pg.setDefaultTimeout(8000);
+  pg.errors = [];
+  pg.on('pageerror', (e) => pg.errors.push('Seitenfehler: ' + e.message));
+  pg.on('console', (m) => { if (m.type() === 'error' && !/Failed to load resource/.test(m.text())) pg.errors.push('Konsole: ' + m.text()); });
+  await ctx.route('https://everyayah.com/**', (r) => r.fulfill({ status: 200, contentType: 'audio/wav', headers: { 'access-control-allow-origin': '*' }, body: WAV }));
+  if (o.init) await ctx.addInitScript(o.init);
+  await pg.goto(BASE + '/' + (hash ? '#' + hash.replace(/^#/, '') : ''));
+  await ready(pg);
+  return { ctx, pg };
+}
+async function ready(pg) {
+  await pg.waitForFunction(() => window.Q && Q.Data && Q.Data.ready && document.querySelector('#nav a') && document.querySelector('#view').childElementCount > 0, null, { timeout: 15000 });
+}
+/* zu einer Adresse der App wechseln und warten, bis sie gezeichnet ist */
+async function go(pg, hash) {
+  await pg.evaluate((hh) => { location.hash = hh; }, hash);
+  await pg.waitForTimeout(120);
+  await pg.waitForFunction(() => document.querySelector('#view').childElementCount > 0);
+}
+/* nichts Kaputtes auf dem Bildschirm? */
+async function sanity(pg, where) {
+  const r = await pg.evaluate(() => {
+    const t = document.querySelector('#view').innerText + ' ' + (document.querySelector('.sheet') ? document.querySelector('.sheet').innerText : '');
+    const bad = t.match(/\b(null|undefined|NaN)\b|\[object Object\]/);
+    return { bad: bad && bad[0], over: document.documentElement.scrollWidth - innerWidth, title: document.title };
+  });
+  assert(!r.bad, where + ': sichtbarer Text „' + r.bad + '“');
+  assert(r.over <= 1, where + ': Seite steht ' + r.over + ' px seitlich über');
+  assert(r.title, where + ': kein Seitentitel');
+  assert(!pg.errors.length, where + ': ' + pg.errors.join(' | '));
+}
+const btn = (pg, text) => pg.locator('#view button, #view a.btn, .sheet button').filter({ hasText: text });
+
+/* eine Quizfrage beantworten (erste Antwort bzw. Prüfen → Lösung zeigen) und weiter */
+async function answerQuiz(pg) {
+  const opts = pg.locator('#view .opts > button.opt');
+  if (await opts.count()) await opts.first().click();
+  else {
+    for (let k = 0; k < 4; k++) {
+      if (await btn(pg, /^(Weiter|Ergebnis ansehen)/).count()) break;
+      const sol = btn(pg, 'Lösung zeigen');
+      if (await sol.count()) { await sol.click(); break; }
+      await btn(pg, 'Prüfen').click();
+    }
+  }
+  await btn(pg, /^(Weiter|Ergebnis ansehen)/).click();
+}
+async function setState(pg, fn, arg) {
+  await pg.evaluate(([src, a]) => { (0, eval)('(' + src + ')')(window.Q, a); Q.Store.flush(); }, [fn.toString(), arg]);
+}
+
+/* =====================================================================
+   TESTS
+   ===================================================================== */
+const ROUTES = ['/', '/quran', '/quran/juz', '/quran/page', '/read/1', '/read/2/255', '/read/9', '/read/114', '/juz/30', '/page/1', '/page/604',
+  '/learn', '/learn/list', '/learn/review', '/learn/hifz', '/learn/hifz?s=1&from=1&to=7&go=1', '/learn/quiz',
+  '/search', '/search?q=Geduld', '/search?q=2:255', '/more', '/bookmarks', '/offline', '/settings', '/about', '/gibt-es-nicht'];
+
+test('Alle Seiten öffnen (Handy)', async () => {
+  const { ctx, pg } = await openApp('/');
+  for (const r of ROUTES) { await go(pg, r); await sanity(pg, r); }
+  await ctx.close();
+});
+
+test('Alle Seiten öffnen (Computer, dunkel)', async () => {
+  const { ctx, pg } = await openApp('/', { viewport: { width: 1280, height: 800 }, desktop: true });
+  await setState(pg, (Q) => Q.Store.setSetting('theme', 'dark'));
+  for (const r of ROUTES) { await go(pg, r); await sanity(pg, r); }
+  assert(await pg.evaluate(() => document.documentElement.dataset.theme) === 'dark', 'dunkles Farbschema nicht aktiv');
+  await ctx.close();
+});
+
+test('Leser: Verse, Wischen zur nächsten Sure, Lesezeichen und Notiz', async () => {
+  const { ctx, pg } = await openApp('/read/2');
+  assert(await pg.locator('article.verse').count() === 286, 'Sure 2 sollte 286 Verse haben');
+  await go(pg, '/read/1');
+  const swipe = (dx) => pg.evaluate((d) => {
+    const el = document.querySelector('.verses'), t = (x) => new Touch({ identifier: 1, target: el, clientX: x, clientY: 400 });
+    el.dispatchEvent(new TouchEvent('touchstart', { touches: [t(200)], changedTouches: [t(200)], bubbles: true }));
+    el.dispatchEvent(new TouchEvent('touchend', { touches: [], changedTouches: [t(200 + d)], bubbles: true }));
+  }, dx);
+  await swipe(-150); await pg.waitForTimeout(250);
+  assert(await pg.evaluate(() => location.hash) === '#/read/2', 'Wischen nach links sollte Sure 2 öffnen');
+  await swipe(150); await pg.waitForTimeout(250);
+  assert(await pg.evaluate(() => location.hash) === '#/read/1', 'Wischen nach rechts sollte zurück zu Sure 1 führen');
+  // Lesezeichen
+  await pg.locator('#v0 button.bm').click();
+  assert(await pg.evaluate(() => Q.Store.isBookmarked(0)), 'Lesezeichen wurde nicht gesetzt');
+  // Notiz über das Vers-Menü
+  await pg.locator('#v1 button[aria-label="Mehr"]').click();
+  await btn(pg, 'Notiz hinzufügen').click();
+  await pg.locator('.sheet textarea').fill('Test-Notiz');
+  await btn(pg, 'Speichern').click();
+  await pg.waitForTimeout(300);
+  assert(await pg.locator('#v1 .note').innerText() === 'Test-Notiz', 'Notiz erscheint nicht am Vers');
+  await go(pg, '/bookmarks');
+  assert(await pg.locator('#view .result').count() === 1, 'Lesezeichen fehlt in der Liste');
+  await sanity(pg, 'Lesezeichen');
+  await ctx.close();
+});
+
+test('Player im Leser und Mini-Player', async () => {
+  const { ctx, pg } = await openApp('/read/112');
+  await pg.locator('article.verse').first().locator('button.pbtn').click();
+  await pg.waitForFunction(() => document.querySelector('#mini .mini'));
+  assert((await pg.locator('#mini').innerText()).includes('Al-Ikhlas'), 'Mini-Player zeigt die Sure nicht');
+  await pg.waitForFunction(() => Q.Player.item && Q.Player.item.i >= Q.Data.idx(112, 2), null, { timeout: 8000 });
+  await pg.locator('#mini button[aria-label="Player schließen"]').click();
+  assert(await pg.locator('#mini .mini').count() === 0, 'Mini-Player bleibt nach dem Schließen sichtbar');
+  await sanity(pg, 'Player');
+  await ctx.close();
+});
+
+test('Suche: Vers-Sprung, Deutsch und Arabisch', async () => {
+  const { ctx, pg } = await openApp('/search?q=2:255');
+  assert(await pg.locator('#view a.item.cur').count() === 1, 'Sprung zu 2:255 fehlt');
+  await go(pg, '/search?q=Barmherzigkeit');
+  assert(await pg.locator('#view a.result').count() > 5, 'zu wenige Treffer für „Barmherzigkeit“');
+  await go(pg, '/search?q=' + encodeURIComponent('الرحمن'));
+  assert(await pg.locator('#view a.result mark').count() > 0, 'arabische Treffer werden nicht markiert');
+  await sanity(pg, 'Suche');
+  await ctx.close();
+});
+
+test('Karteikarten: hinzufügen und wiederholen', async () => {
+  const { ctx, pg } = await openApp('/learn/list');
+  await btn(pg, 'Al-Fatiha').click();
+  assert(await pg.evaluate(() => Q.Store.learnStats().total) === 7, 'Al-Fatiha sollte 7 Karten ergeben');
+  await go(pg, '/learn/review');
+  for (let k = 0; k < 7; k++) {
+    await btn(pg, 'Aufdecken').click();
+    await pg.locator('.grade button.g2').click();
+  }
+  assert((await pg.locator('#view').innerText()).includes('wiederholt'), 'Abschluss der Wiederholung fehlt');
+  assert(await pg.evaluate(() => Q.Store.learnStats().due) === 0, 'nach dem Wiederholen ist noch etwas fällig');
+  await sanity(pg, 'Wiederholen');
+  await ctx.close();
+});
+
+for (const kind of ['cloze', 'next', 'trans', 'surah', 'order', 'words', 'listen']) {
+  test('Quiz: Fragenart ' + kind, async () => {
+    const { ctx, pg } = await openApp('/learn', { init: `localStorage.setItem('quran-app/v1', JSON.stringify({ quizModes: ['${kind}'] }))` });
+    await go(pg, '/learn/quiz');
+    await pg.locator('#view select').first().selectOption('5');
+    await btn(pg, 'Quiz starten').click();
+    for (let k = 0; k < 5; k++) { await answerQuiz(pg); await sanity(pg, kind + ' Frage ' + (k + 1)); }
+    assert((await pg.locator('#view').innerText()).includes('von 5 richtig'), 'Ergebnis fehlt');
+    await ctx.close();
+  });
+}
+
+test('Quiz: sehr kleiner Bereich (nur letzte Verse von Suren)', async () => {
+  const ranges = [{ t: 'v', s: 114, a: 6, b: 6 }, { t: 'v', s: 113, a: 5, b: 5 }, { t: 'v', s: 112, a: 4, b: 4 }, { t: 'v', s: 111, a: 5, b: 5 }];
+  for (const kind of ['next', 'cloze', 'order', 'words']) {
+    const st = { quizModes: [kind], quizLists: [{ id: 'x', name: 'Klein', ranges }], quizActive: 'x' };
+    const { ctx, pg } = await openApp('/learn', { init: `localStorage.setItem('quran-app/v1', ${JSON.stringify(JSON.stringify(st))})` });
+    await go(pg, '/learn/quiz');
+    await pg.locator('#view select').first().selectOption('5');
+    await btn(pg, 'Quiz starten').click();
+    for (let k = 0; k < 5; k++) { await answerQuiz(pg); await sanity(pg, 'klein/' + kind + ' Frage ' + (k + 1)); }
+    await ctx.close();
+  }
+});
+
+test('Quiz: keine mehrdeutigen Fragen (Kehrvers in Sure 55)', async () => {
+  for (const kind of ['next', 'trans']) {
+    const st = { quizModes: [kind], quizLists: [{ id: 'x', name: 'Rahman', ranges: [{ t: 's', a: 55, b: 55 }] }], quizActive: 'x' };
+    const { ctx, pg } = await openApp('/learn', { init: `localStorage.setItem('quran-app/v1', ${JSON.stringify(JSON.stringify(st))})` });
+    await go(pg, '/learn/quiz');
+    await pg.locator('#view select').first().selectOption('20');
+    await btn(pg, 'Quiz starten').click();
+    const refrain = await pg.evaluate(() => Q.Data.ar[Q.Data.idx(55, 13)]);
+    for (let k = 0; k < 20; k++) {
+      const r = await pg.evaluate(() => {
+        const prompt = document.querySelector('.q-prompt .ar-big'), opts = [...document.querySelectorAll('.opts > .opt')].map((o) => o.innerText.trim());
+        return { prompt: prompt ? prompt.innerText.trim() : '', opts };
+      });
+      assert(new Set(r.opts).size === r.opts.length, kind + ': zwei Antworten mit gleichem Wortlaut');
+      if (kind === 'next') assert(r.prompt !== refrain, 'next: der Kehrvers ist als Frage mehrdeutig');
+      await answerQuiz(pg);
+    }
+    await ctx.close();
+  }
+});
+
+test('Quiz: Stand bleibt erhalten (Wechsel und Neustart der App)', async () => {
+  const { ctx, pg } = await openApp('/learn/quiz');
+  await btn(pg, 'Quiz starten').click();
+  await answerQuiz(pg); await answerQuiz(pg);
+  const at = () => pg.locator('#view .session-head small').innerText();
+  assert(await at() === '3 / 10', 'Zähler sollte 3 / 10 zeigen');
+  await go(pg, '/'); await go(pg, '/learn/quiz');
+  assert(await at() === '3 / 10', 'nach dem Wechsel der Ansicht ist der Quiz-Stand weg');
+  await pg.reload(); await ready(pg);
+  assert(await at() === '3 / 10', 'nach dem Neuladen der App ist der Quiz-Stand weg');
+  await btn(pg, 'Quiz beenden').click();
+  await pg.locator('.sheet button', { hasText: /^Neu beginnen$/ }).click();
+  await pg.waitForTimeout(300);
+  assert(await btn(pg, 'Quiz starten').count() === 1, 'Neu beginnen führt nicht zur Quiz-Auswahl');
+  await sanity(pg, 'Quiz-Stand');
+  await ctx.close();
+});
+
+test('Hifz-Trainer: abspielen und Wörter verbergen', async () => {
+  const { ctx, pg } = await openApp('/learn/hifz?s=1&from=1&to=3&go=1');
+  await pg.locator('#view button[aria-label="Play/Pause"]').click();
+  await pg.waitForFunction(() => Q.Player.opts.ctx === 'hifz' && document.querySelector('#view .verse.playing'), null, { timeout: 8000 });
+  await btn(pg, 'Mehr').click(); await btn(pg, 'Mehr').click();
+  assert(await pg.locator('#view .w.hid').count() > 3, 'Wörter werden nicht verborgen');
+  await sanity(pg, 'Hifz');
+  await ctx.close();
+});
+
+test('Dialoge: Tab-Taste bleibt im Fenster, Escape schließt', async () => {
+  const { ctx, pg } = await openApp('/read/1', { viewport: { width: 1280, height: 800 }, desktop: true });
+  await pg.locator('#v0 button[aria-label="Mehr"]').click();
+  await pg.waitForSelector('.sheet');
+  for (let k = 0; k < 15; k++) await pg.keyboard.press('Tab');
+  assert(await pg.evaluate(() => !!document.activeElement.closest('.sheet')), 'Fokus hat das Fenster verlassen');
+  await pg.keyboard.press('Shift+Tab');
+  assert(await pg.evaluate(() => !!document.activeElement.closest('.sheet')), 'Fokus hat das Fenster verlassen (rückwärts)');
+  await pg.keyboard.press('Escape'); await pg.waitForTimeout(300);
+  assert(await pg.locator('.sheet').count() === 0, 'Escape schließt das Fenster nicht');
+  await ctx.close();
+});
+
+test('Einstellungen und Sicherung', async () => {
+  const { ctx, pg } = await openApp('/settings');
+  await pg.locator('#view .seg button', { hasText: 'Sepia' }).click();
+  assert(await pg.evaluate(() => document.documentElement.dataset.theme) === 'sepia', 'Sepia wird nicht übernommen');
+  const ok = await pg.evaluate(() => {
+    Q.Store.toggleBookmark(5); const dump = Q.Store.exportJSON(); Q.Store.reset();
+    const empty = Q.Store.bookmarks.length === 0; Q.Store.importJSON(dump);
+    return empty && Q.Store.isBookmarked(5) && Q.Store.settings.theme === 'sepia';
+  });
+  assert(ok, 'Sichern/Zurücksetzen/Einspielen funktioniert nicht');
+  await sanity(pg, 'Einstellungen');
+  await ctx.close();
+});
+
+test('Offline-Start über den Service Worker', async () => {
+  const { ctx, pg } = await openApp('/', { sw: true });
+  await pg.waitForFunction(() => navigator.serviceWorker && navigator.serviceWorker.controller, null, { timeout: 20000 }).catch(() => {});
+  if (!(await pg.evaluate(() => !!navigator.serviceWorker.controller))) { await pg.reload(); await ready(pg); }
+  await pg.waitForFunction(() => navigator.serviceWorker.controller, null, { timeout: 20000 });
+  await ctx.setOffline(true);
+  await pg.reload(); await ready(pg);
+  await go(pg, '/read/36');
+  assert(await pg.locator('article.verse').count() === 83, 'Sure 36 lädt offline nicht');
+  await sanity(pg, 'offline');
+  await ctx.close();
+});
+
+/* =====================================================================
+   Ablauf
+   ===================================================================== */
+(async () => {
+  const filter = (process.argv[2] || '').toLowerCase();
+  const srv = await serve();
+  BASE = 'http://127.0.0.1:' + srv.address().port;
+  browser = await chromium.launch({ args: ['--autoplay-policy=no-user-gesture-required'] });
+  let failed = 0, ran = 0;
+  const t0 = Date.now();
+  for (const t of tests) {
+    if (filter && !t.name.toLowerCase().includes(filter)) continue;
+    ran++;
+    const s = Date.now();
+    try { await t.fn(); console.log('  ✓ ' + t.name + '  (' + ((Date.now() - s) / 1000).toFixed(1) + ' s)'); }
+    catch (e) { failed++; console.log('  ✗ ' + t.name + '\n      ' + String(e && e.message || e).split('\n')[0]); }
+  }
+  await browser.close(); srv.close();
+  console.log('\n' + (failed ? failed + ' von ' + ran + ' Tests fehlgeschlagen' : 'Alle ' + ran + ' Tests bestanden') + ' (' + ((Date.now() - t0) / 1000).toFixed(0) + ' s)');
+  process.exit(failed ? 1 : 0);
+})();

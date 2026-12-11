@@ -30,7 +30,7 @@
   Q.back = (fallback = '/') => { if (history.length > 1 && navCount > 1) history.back(); else Q.go(fallback); };
 
   function setNav(id) {
-    Q.$$('#nav a').forEach((a) => a.classList.toggle('on', a.dataset.id === id));
+    Q.$$('#nav a').forEach((a) => { const on = a.dataset.id === id; a.classList.toggle('on', on); if (on) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current'); });
   }
   async function run() {
     const view = Q.$('#view');
@@ -55,6 +55,9 @@
     document.title = res.title ? res.title : 'Koran – Lesen, Hören, Lernen';
     setNav(route ? route.nav : '');
     if (!res.noScrollReset) window.scrollTo(0, 0);
+    // Vorlese-Programme (Bildschirmleser) springen nach einem Seitenwechsel zur neuen Überschrift
+    const h1 = navCount > 1 && view.querySelector('h1');
+    if (h1 && !view.contains(document.activeElement)) { h1.tabIndex = -1; h1.focus({ preventScroll: true }); }
     res.mounted && res.mounted();
   }
 

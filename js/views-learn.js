@@ -258,6 +258,14 @@
     }
     return Array.from(set);
   }
+  /* Vers-Auswahl platzsparend speichern: [[Start, Anzahl], …] */
+  const packPool = (pool) => {
+    const out = [];
+    for (const i of pool.slice().sort((a, b) => a - b)) { const l = out[out.length - 1]; if (l && l[0] + l[1] === i) l[1]++; else if (!l || l[0] + l[1] < i) out.push([i, 1]); }
+    return out;
+  };
+  const unpackPool = (runs) => { const o = []; for (const [a, k] of runs) for (let j = 0; j < k; j++) if (a + j >= 0 && a + j < 6236) o.push(a + j); return o; };
+  const dropRun = () => { if (S.state.quizRun) { delete S.state.quizRun; S.touch(); } };
   function rangeLabel(r) {
     if (r.t === 'l') return 'Meine Karteikarten';
     if (r.t === 's') return r.a === r.b ? 'Sure ' + r.a + ' ' + D.S[r.a - 1].tr : 'Sure ' + r.a + '–' + r.b;
@@ -271,18 +279,31 @@
     if (c.length < n + 3) c = c.concat(Q.shuffle(Array.from({ length: 6236 }, (_, k) => k)).slice(0, 80).filter((i) => !ex.has(i) && !c.includes(i)));
     c.sort((x, y) => Math.abs(keyFn(x) - base) - Math.abs(keyFn(y) - base) || 0);
     const top = Q.shuffle(c.slice(0, Math.max(n * 4, 12)));
-    const out = [], seen = new Set();
+    const out = [], seen = new Set([D.ar[correct]]); // kein falscher Vorschlag mit genau demselben Wortlaut wie die richtige Antwort
     for (const i of top) { const f = D.ar[i]; if (seen.has(f)) continue; seen.add(f); out.push(i); if (out.length === n) break; }
     return out;
   }
+  /* Verse, deren Wortlaut im Koran mehrfach vorkommt (z. B. „فبأي آلاء ربكما تكذبان“), wären bei manchen Fragen mehrdeutig */
+  let textCount = null, textSurahs = null;
+  const countTexts = () => {
+    textCount = new Map(); textSurahs = new Map();
+    D.ar.forEach((t, i) => { textCount.set(t, (textCount.get(t) || 0) + 1); if (!textSurahs.has(t)) textSurahs.set(t, new Set()); textSurahs.get(t).add(D.sOf[i]); });
+  };
+  const unique = (i) => { if (!textCount) countTexts(); return textCount.get(D.ar[i]) === 1; };
+  const inOneSurah = (i) => { if (!textSurahs) countTexts(); return textSurahs.get(D.ar[i]).size === 1; }; // Wortlaut steht nur in einer Sure
 
   function makeQuestion(kind, pool) {
     const short = pool.filter((i) => D.ar[i].length <= 170);
     const P = short.length >= 8 ? short : pool;
-    const pickI = (filter, all) => { const c = filter ? (all ? pool : P).filter(filter) : P; return Q.pick(c.length ? c : P); };
+    // Vers für die Frage wählen: erst unter den kürzeren, dann im ganzen Bereich – null, wenn keiner passt
+    const pickI = (filter, all) => {
+      for (const src of all ? [pool] : [P, pool]) { const c = filter ? src.filter(filter) : src; if (c.length) return Q.pick(c); }
+      return null;
+    };
     if (kind === 'words') {
       const i = pickI((x) => D.words(x).length >= 3, true); // keine Obergrenze für die Länge des Verses
-      const words = D.words(i); if (words.length < 3) return makeQuestion('order', pool);
+      if (i == null) return makeQuestion('trans', pool);
+      const words = D.words(i);
       let sh = Q.shuffle(words.map((w, k) => k)); for (let t = 0; t < 10 && sh.every((x, j) => words[x] === words[j]); t++) sh = Q.shuffle(words.map((w, k) => k));
       return { kind, i, words, options: sh };
     }
@@ -301,6 +322,7 @@
     }
     if (kind === 'cloze') {
       const i = pickI((x) => D.words(x).length >= 4 && D.words(x).length <= 22);
+      if (i == null) return makeQuestion('trans', pool); // nur ganz kurze Verse im Bereich
       const words = D.words(i); const cand = words.map((w, k) => k).filter((k) => D.foldAr(words[k]).length >= 3);
       const k = Q.pick(cand.length ? cand : words.map((w, kk) => kk));
       const answer = words[k], fa = D.foldAr(answer);
@@ -311,17 +333,20 @@
       return { kind, i, words, k, options: Q.shuffle(opts), correct: answer, ar: true };
     }
     if (kind === 'next') {
-      const i = pickI((x) => { const r = D.ref(x); return r.a < D.S[r.s - 1].v && D.ar[x + 1].length <= 190; });
+      // nicht der letzte Vers einer Sure, und kein Vers, der wortgleich noch anderswo steht (sonst wäre die Antwort mehrdeutig)
+      const hasNext = (x) => { const r = D.ref(x); return r.a < D.S[r.s - 1].v; };
+      const i = pickI((x) => hasNext(x) && unique(x) && D.ar[x + 1].length <= 190) ?? pickI((x) => hasNext(x) && unique(x)) ?? pickI(hasNext);
+      if (i == null) return makeQuestion('trans', pool); // Bereich enthält nur Schlussverse
       const opts = [i + 1, ...nearest(i + 1, P, 3, (x) => D.ar[x].length, [i])];
       return { kind, i, options: Q.shuffle(opts), correct: i + 1, ar: true, idxOpts: true };
     }
     if (kind === 'trans') {
-      const i = pickI((x) => D.de[x].length < 240);
+      const i = pickI((x) => D.de[x].length < 240) ?? pickI(null);
       const opts = [i, ...nearest(i, P, 3, (x) => D.ar[x].length)];
       return { kind, i, options: Q.shuffle(opts), correct: i, ar: true, idxOpts: true };
     }
     // Sure erkennen / Hörquiz
-    const i = pickI((x) => D.ref(x).a > 1 || D.S[D.sOf[x] - 1].v < 8);
+    const i = pickI((x) => (D.ref(x).a > 1 || D.S[D.sOf[x] - 1].v < 8) && inOneSurah(x)) ?? pickI(null);
     const s = D.sOf[i];
     let sPool = Array.from(new Set(P.map((x) => D.sOf[x])));
     if (sPool.length < 4) sPool = sPool.concat(Q.shuffle(Array.from({ length: 114 }, (_, k) => k + 1)).slice(0, 8));
@@ -439,15 +464,17 @@
         if ((P.state === 'playing' || P.state === 'loading') && P.opts.ctx === 'quiz' && P.item && P.item.i === idxs[0] && !P.item.bsm) { P.stop(); return; } // nur während des Abspielens beendet das Antippen
         P.play(idxs.map((i) => ({ i })), { single: idxs.length === 1, repeatVerse: 1, ctx: 'quiz' });
       };
-      // Stand merken: beim Wiederöffnen des Quiz (auch über das Menü unten) geht es genau hier weiter
+      // Stand merken: beim Wiederöffnen des Quiz (über das Menü unten, Zurück oder nach einem Neustart der App) geht es genau hier weiter
+      const packed = packPool(pool);
       const save = () => {
         if (!cur) return;
-        Q.quizResume = { pool, count: cfg.count, kinds, order, n, score, bonus, wrong: wrong.slice(), qn: cur.qn, view: cur.view };
+        S.state.quizRun = { v: 1, pool: packed, count: cfg.count, kinds, order, n, score, bonus, wrong: wrong.slice(), qn: cur.qn, view: cur.view };
+        S.touch();
       };
       const restartBtn = () => h('div', { style: { textAlign: 'center', marginTop: '16px' } },
         h('button.btn.small.ghost', { type: 'button', onclick: async () => {
           if (!(await Q.confirm('Das laufende Quiz beenden und neu beginnen? Dein bisheriger Stand geht verloren.', { ok: 'Neu beginnen', title: 'Quiz neu beginnen?' }))) return;
-          Q.quizResume = null; if (Q.Player.opts.ctx === 'quiz') Q.Player.stop(); setup();
+          dropRun(); if (Q.Player.opts.ctx === 'quiz') Q.Player.stop(); setup();
         } }, Q.icon('refresh', 16), 'Quiz beenden / neu beginnen'));
       const refLink = (idxs, text) => h('a', { href: '#/read/' + D.ref(idxs[0]).s + '/' + D.ref(idxs[0]).a, style: { textDecoration: 'underline' }, onclick: save }, text);
       // Verse, die man nicht gut kann, gleich in die Karteikarten übernehmen (nochmal tippen = wieder entfernen)
@@ -617,7 +644,7 @@
         } else {
           prompt = h('div.q-prompt', h('small', 'Hör zu – aus welcher Sure stammt dieser Vers?'),
             h('div.ctrl', h('button.btn.primary', { type: 'button', onclick: () => Q.Player.play([{ i }], { single: true, repeatVerse: 1, ctx: 'quiz' }) }, Q.icon('play', 18), 'Abspielen')));
-          if (!view) setTimeout(() => Q.Player.play([{ i }], { single: true, repeatVerse: 1, ctx: 'quiz' }), 150);
+          if (!view) Q.Player.play([{ i }], { single: true, repeatVerse: 1, ctx: 'quiz' }); // direkt im Antippen starten – so erlaubt es auch das iPhone
         }
         if (qn.kind === 'cloze' || qn.kind === 'next' || qn.kind === 'surah') prompt.appendChild(listen([i]));
         const opts = h('div.opts');
@@ -648,7 +675,7 @@
         if (replayAnswer) replayAnswer();
       };
       const result = () => {
-        Q.quizResume = null; cur = null;
+        dropRun(); cur = null;
         S.recordQuiz(score, cfg.count);
         const pct = Math.round((100 * score) / cfg.count);
         const uniq = Array.from(new Set(wrong));
@@ -664,8 +691,14 @@
       };
       if (rs) show(rs.qn, rs.view); else nextQ();
     };
-    const back = Q.quizResume; // ein angefangenes Quiz wird immer fortgesetzt (Menü, Zurück, später wieder öffnen)
-    if (back) { cfg.count = back.count; play(back.pool, back); Q.toast('Dein Quiz geht hier weiter.'); } else setup();
+    // ein angefangenes Quiz wird immer fortgesetzt (Menü, Zurück, später wieder öffnen – auch nach einem Neustart der App)
+    const back = S.state.quizRun;
+    let resumed = false;
+    if (back && back.v === 1 && Array.isArray(back.pool) && Array.isArray(back.order) && Array.isArray(back.kinds) && back.kinds.length && back.qn) {
+      try { cfg.count = back.count; play(unpackPool(back.pool), back); resumed = true; Q.toast('Dein Quiz geht hier weiter.'); }
+      catch (e) { console.warn('Quiz-Stand nicht lesbar', e); }
+    }
+    if (!resumed) { dropRun(); setup(); }
     return { el: root, title: 'Quiz – Koran', destroy: () => { if (Q.Player.opts.ctx === 'quiz') Q.Player.stop(); } };
   };
 

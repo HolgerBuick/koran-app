@@ -381,10 +381,8 @@
       const it = cur();
       if (failCount++ < 1 && it) { setTimeout(() => { if (cur() === it) load(); }, 600); return; }
       failCount = 0;
-      const folder = settings().reciter;
       const hint = navigator.onLine === false ? 'Du bist offline und diese Aufnahme ist nicht gespeichert.' : 'Die Aufnahme konnte nicht geladen werden.';
       Q.toast(hint + ' ' + (Offline.available ? 'Lade Suren unter „Mehr → Offline-Audio“ herunter.' : ''), { ms: 5000 });
-      void folder;
       pause();
     }
     el.addEventListener('error', () => { if (state !== 'idle' && el.src && !el.src.startsWith('data:')) fail(); });
