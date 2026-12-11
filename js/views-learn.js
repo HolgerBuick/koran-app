@@ -451,6 +451,17 @@
           Q.quizResume = null; if (Q.Player.opts.ctx === 'quiz') Q.Player.stop(); setup();
         } }, Q.icon('refresh', 16), 'Quiz beenden / neu beginnen'));
       const refLink = (idxs, text) => h('a', { href: '#/read/' + D.ref(idxs[0]).s + '/' + D.ref(idxs[0]).a, style: { textDecoration: 'underline' }, onclick: save }, text);
+      // Verse, die man nicht gut kann, gleich in die Karteikarten übernehmen (nochmal tippen = wieder entfernen)
+      const cardBtn = (idxs) => {
+        const b = h('button.btn.small', { type: 'button', style: { marginTop: '10px' } });
+        const draw = () => { const all = idxs.every((x) => S.inLearn(x)); b.replaceChildren(Q.icon(all ? 'check' : 'layers', 16), all ? 'In den Karteikarten' : 'Zu den Karteikarten'); b.classList.toggle('primary', all); };
+        b.addEventListener('click', () => {
+          if (idxs.every((x) => S.inLearn(x))) { S.removeFromLearn(idxs); Q.toast('Aus den Karteikarten entfernt.'); }
+          else { const k = S.addToLearn(idxs); Q.toast(k + ' ' + Q.plural(k, 'Vers', 'Verse') + ' zu den Karteikarten hinzugefügt.'); }
+          draw();
+        });
+        draw(); return b;
+      };
       const listen = (idxs, label) => h('button.btn.small', { type: 'button', style: { marginTop: '10px' }, onclick: () => playToggle(idxs) }, Q.icon('headphones', 16), label || 'Anhören');
       const showOrder = (qn, rs2) => {
         const isWords = qn.kind === 'words';
@@ -557,7 +568,7 @@
               bonusNow ? h('b', '⭐ Bonuspunkt – ohne Übersetzung gelöst! ') : null,
               h('b', !solved ? (isWords ? 'So lautet der Vers. ' : 'Hier die richtige Reihenfolge. ') : mistakes ? 'Geschafft – mit ' + mistakes + ' ' + Q.plural(mistakes, 'Fehlversuch', 'Fehlversuchen') + '. ' : 'Richtig! '),
               refLink(isWords ? [qn.i] : ids, su.tr + ' ' + r.s + ':' + r.a + (isWords ? '' : '–' + (r.a + ids.length - 1)))),
-            isWords ? listen([qn.i], 'Vers anhören') : listen(ids, 'Alle Verse anhören'),
+            h('div.row.gap-s', { style: { flexWrap: 'wrap' } }, isWords ? listen([qn.i], 'Vers anhören') : listen(ids, 'Alle Verse anhören'), cardBtn(isWords ? [qn.i] : ids)),
             h('button.btn.primary.block', { type: 'button', style: { marginTop: '12px' }, onclick: nextQ }, n >= cfg.count ? 'Ergebnis ansehen' : 'Weiter', Q.icon('right', 18)));
           if (!replay) fb.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
         };
@@ -617,7 +628,7 @@
             if (!ok) b.classList.add('bad');
             fb.replaceChildren(
               h('div.notice' + (ok ? '' : '.warn'), { style: { marginTop: '12px' } }, h('b', ok ? 'Richtig! ' : 'Leider nicht. '), qn.kind === 'cloze' ? 'Vers ' : '', refLink([i], s.tr + ' ' + r.s + ':' + r.a), qn.kind === 'trans' || qn.kind === 'next' ? '' : ' – „' + D.shortText(i, 80) + '“'),
-              listen(qn.kind === 'next' ? [i, i + 1] : [i], qn.kind === 'next' ? 'Beide Verse anhören' : 'Vers anhören'),
+              h('div.row.gap-s', { style: { flexWrap: 'wrap' } }, listen(qn.kind === 'next' ? [i, i + 1] : [i], qn.kind === 'next' ? 'Beide Verse anhören' : 'Vers anhören'), cardBtn(qn.kind === 'next' ? [i, i + 1] : [i])),
               h('button.btn.primary.block', { type: 'button', style: { marginTop: '12px' }, onclick: nextQ }, n >= cfg.count ? 'Ergebnis ansehen' : 'Weiter', Q.icon('right', 18)));
             if (!replay) fb.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
           };
