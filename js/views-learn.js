@@ -464,9 +464,9 @@
         const clearMarks = () => items().forEach((e) => e.classList.remove('ok', 'bad'));
         
         qn.options.forEach((o) => {
-          const hear = h('button', { type: 'button', 'aria-label': 'Vers anhören', style: { background: 'none', border: 0, padding: '8px 6px', color: 'var(--primary)', flex: '0 0 auto', display: 'grid', placeItems: 'center' }, onclick: () => playToggle([o]) }, Q.icon('headphones', 20));
+          const hear = h('button', { type: 'button', 'aria-label': 'Vers anhören', style: { background: 'none', border: 0, padding: '2px 4px', margin: '0 0 0 4px', color: 'var(--primary)', display: 'inline-flex', verticalAlign: 'middle' }, onclick: () => playToggle([o]) }, Q.icon('headphones', 20));
           const row = h('div.opt.ar-opt', { dataset: { v: o }, style: { cursor: 'grab', touchAction: 'none', userSelect: 'none', direction: 'ltr', justifyContent: isWords ? 'center' : 'space-between', gap: '8px', padding: isWords ? '2px 16px' : '12px 14px', lineHeight: 2.1, flex: isWords ? '0 0 auto' : undefined } },
-            isWords ? null : hear, h('span', { lang: 'ar', dir: 'rtl', style: { flex: isWords ? '0 1 auto' : '1 1 0', minWidth: 0, textAlign: isWords ? 'center' : 'right', overflowWrap: 'anywhere' } }, textOf(o)));
+            h('span', { lang: 'ar', dir: 'rtl', style: { flex: isWords ? '0 1 auto' : '1 1 0', minWidth: 0, textAlign: isWords ? 'center' : 'right', overflowWrap: 'anywhere' } }, textOf(o), isWords ? null : hear)); // Kopfhörer direkt hinter dem letzten Wort
           row.addEventListener('pointerdown', (e) => {
             if (done || e.button > 0 || e.target.closest('button')) return;
             e.preventDefault(); clearMarks();
