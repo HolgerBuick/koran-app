@@ -451,11 +451,11 @@
         const right = (key, k) => textOf(key) === textOf(ids[k]); // gleiche Wörter dürfen vertauscht stehen
         let mistakes = 0, done = false, hintShown = false;
         let lastDropped = null; // zuletzt eingefügtes Wort (dahinter steht ein schwacher Strich: hier geht es weiter)
-        const cursor = h('div', { 'aria-hidden': 'true', style: { position: 'absolute', width: '3px', borderRadius: '2px', background: 'var(--primary)', opacity: '.35', pointerEvents: 'none', display: 'none' } });
+        const cursor = h('div', { 'aria-hidden': 'true', style: { position: 'absolute', width: '5px', borderRadius: '3px', background: 'var(--primary)', boxShadow: '0 0 0 2px color-mix(in srgb, var(--primary) 25%, transparent)', pointerEvents: 'none', display: 'none' } }); // gleiches Aussehen wie der Strich beim Ziehen
         const placeCursor = () => {
           if (!lastDropped || !lastDropped.isConnected) { cursor.style.display = 'none'; return; }
           const b = lastDropped.getBoundingClientRect(), lr = list.getBoundingClientRect();
-          Object.assign(cursor.style, { display: '', left: b.left - lr.left - 6 + 'px', top: b.top - lr.top + 'px', height: b.height + 'px' }); // Wörter laufen nach links weiter
+          Object.assign(cursor.style, { display: '', left: b.left - lr.left - 2.5 + 'px', top: b.top - lr.top + 'px', height: b.height + 'px' }); // Wörter laufen nach links weiter
         };
         const hintBox = h('div', { style: { marginTop: '8px' } });
         if (isWords) {
@@ -477,7 +477,6 @@
           row.addEventListener('pointerdown', (e) => {
             if (done || e.button > 0 || e.target.closest('button')) return;
             e.preventDefault(); clearMarks();
-            if (lastDropped === row) lastDropped = null;
             cursor.style.display = 'none';
             list.setPointerCapture(e.pointerId); // die Liste bleibt stehen, auch wenn das Element im Dokument verschoben wird
             const rb0 = row.getBoundingClientRect(), grab = e.clientY - rb0.top, gx = e.clientX - rb0.left; // wo der Finger auf der Karte liegt
@@ -521,8 +520,9 @@
               // jetzt fällt die Karte an die markierte Stelle, die übrigen rücken gleitend nach
               const sibs = items().filter((x) => x !== row), old = new Map(sibs.map((x) => [x, x.getBoundingClientRect()]));
               const from = row.getBoundingClientRect(); row.style.transform = '';
-              if (isWords && drop) lastDropped = row; // dahinter zeigt ein schwacher Strich: hier geht es weiter
+              const order0 = items();
               if (drop) list.insertBefore(row, drop.before ? drop.sib : drop.sib.nextElementSibling);
+              if (isWords && items().some((x, k) => x !== order0[k])) lastDropped = row; // Strich nur, wenn das Wort wirklich verschoben wurde
               mark.remove(); if (!isWords) list.style.position = '';
               if (isWords) placeCursor();
               const glide = (el, o) => { const n2 = el.getBoundingClientRect(), dx = o.left - n2.left, dy = o.top - n2.top; if (dx || dy) el.animate([{ transform: 'translate(' + dx + 'px,' + dy + 'px)' }, { transform: 'none' }], { duration: 220, easing: 'ease-out' }); };
