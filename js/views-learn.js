@@ -425,16 +425,17 @@
         S.state.quiz.played ? h('p.muted', { style: { textAlign: 'center', fontSize: '13px', marginTop: '12px' } }, S.state.quiz.played + ' Quizze gespielt · Bestleistung ' + S.state.quiz.best + ' % · Trefferquote ' + Math.round((100 * S.state.quiz.correct) / Math.max(1, S.state.quiz.total)) + ' %') : null);
     };
 
-    const play = (pool) => {
+    const play = (pool, rs) => { // rs: gemerkter Stand, wenn man aus dem Leser zum Quiz zurückkommt
       const oneSurah = new Set(pool.map((x) => D.sOf[x])).size === 1; // bei nur einer Sure wäre „Sure erkennen“ sinnlos
-      const kinds = cfg.modes.filter((m) => !(oneSurah && (m === 'surah' || m === 'listen')));
-      let n = 0, score = 0, bonus = 0; const wrong = [];
-      const order = Q.shuffle(kinds.map((_, k) => k)).concat(Q.shuffle(kinds.map((_, k) => k)), Q.shuffle(kinds.map((_, k) => k)), Q.shuffle(kinds.map((_, k) => k)), Q.shuffle(kinds.map((_, k) => k)));
+      const kinds = rs ? rs.kinds : cfg.modes.filter((m) => !(oneSurah && (m === 'surah' || m === 'listen')));
+      let n = rs ? rs.n : 0, score = rs ? rs.score : 0, bonus = rs ? rs.bonus : 0; const wrong = rs ? rs.wrong.slice() : [];
+      let cur = null; // aktuelle Frage samt Antwort – für „Zurück aus dem Leser“
+      const order = rs ? rs.order : Q.shuffle(kinds.map((_, k) => k)).concat(Q.shuffle(kinds.map((_, k) => k)), Q.shuffle(kinds.map((_, k) => k)), Q.shuffle(kinds.map((_, k) => k)), Q.shuffle(kinds.map((_, k) => k)));
       const nextQ = () => {
         if (n >= cfg.count) return result();
         const kind = kinds[order[n % order.length]];
         const qn = makeQuestion(kind === 'listen' ? 'surah' : kind, pool); if (kind === 'listen') qn.kind = 'listen';
-        n++; show(qn);
+        n++; cur = null; show(qn);
       };
       /* Vers/Verse im Quiz anhören (bei Bedarf) */
       // zweites Antippen beendet das Abspielen wieder
@@ -443,8 +444,15 @@
         if ((P.state === 'playing' || P.state === 'loading') && P.opts.ctx === 'quiz' && P.item && P.item.i === idxs[0] && !P.item.bsm) { P.stop(); return; } // nur während des Abspielens beendet das Antippen
         P.play(idxs.map((i) => ({ i })), { single: idxs.length === 1, repeatVerse: 1, ctx: 'quiz' });
       };
+      // Link zur Stelle im Leser: vorher Stand merken, damit der Zurück-Button wieder ins Rätsel führt
+      const keepForBack = () => {
+        if (!cur) return;
+        Q.quizResume = { pool, count: cfg.count, kinds, order, n, score, bonus, wrong: wrong.slice(), qn: cur.qn, view: cur.view };
+        try { history.replaceState({ quizResume: true }, '', location.href); } catch (e) { /* ignorieren */ }
+      };
+      const refLink = (idxs, text) => h('a', { href: '#/read/' + D.ref(idxs[0]).s + '/' + D.ref(idxs[0]).a, style: { textDecoration: 'underline' }, onclick: keepForBack }, text);
       const listen = (idxs, label) => h('button.btn.small', { type: 'button', style: { marginTop: '10px' }, onclick: () => playToggle(idxs) }, Q.icon('headphones', 16), label || 'Anhören');
-      const showOrder = (qn) => {
+      const showOrder = (qn, rs2) => {
         const isWords = qn.kind === 'words';
         const ids = isWords ? qn.words.map((w, k) => k) : qn.ids, r = D.ref(qn.i), su = D.S[r.s - 1];
         const textOf = (key) => (isWords ? qn.words[key] : D.ar[key]);
@@ -535,23 +543,23 @@
           list.appendChild(row);
         });
 
-        const finish = (solved) => {
+        const finish = (solved, replay) => {
           done = true; lastDropped = null; cursor.style.display = 'none';
           items().forEach((e) => { e.style.touchAction = 'auto'; e.style.cursor = 'default'; }); // gelöst: nichts bewegt sich mehr, also darf die Seite überall scrollen
           const bonusNow = isWords && solved && !mistakes && !hintShown;
-          if (solved && !mistakes) score++; else wrong.push(...(isWords ? [qn.i] : ids));
-          if (bonusNow) bonus++;
+          if (!replay) { if (solved && !mistakes) score++; else wrong.push(...(isWords ? [qn.i] : ids)); if (bonusNow) bonus++; }
+          cur = { qn, view: { keys: items().map((e) => +e.dataset.v), solved, mistakes, hintShown } };
           if (isWords) hintBox.replaceChildren(h('p', { style: { fontSize: '15px', margin: '0' } }, '„' + D.de[qn.i] + '“'));
-          S.bump('q', 1);
+          if (!replay) S.bump('q', 1);
           actions.replaceChildren();
           fb.replaceChildren(
             h('div.notice' + (solved && !mistakes ? '' : '.warn'), { style: { marginTop: '12px' } },
               bonusNow ? h('b', '⭐ Bonuspunkt – ohne Übersetzung gelöst! ') : null,
               h('b', !solved ? (isWords ? 'So lautet der Vers. ' : 'Hier die richtige Reihenfolge. ') : mistakes ? 'Geschafft – mit ' + mistakes + ' ' + Q.plural(mistakes, 'Fehlversuch', 'Fehlversuchen') + '. ' : 'Richtig! '),
-              h('a', { href: '#/read/' + r.s + '/' + r.a, style: { textDecoration: 'underline' } }, su.tr + ' ' + r.s + ':' + r.a + (isWords ? '' : '–' + (r.a + ids.length - 1)))),
+              refLink(isWords ? [qn.i] : ids, su.tr + ' ' + r.s + ':' + r.a + (isWords ? '' : '–' + (r.a + ids.length - 1)))),
             isWords ? listen([qn.i], 'Vers anhören') : listen(ids, 'Alle Verse anhören'),
             h('button.btn.primary.block', { type: 'button', style: { marginTop: '12px' }, onclick: nextQ }, n >= cfg.count ? 'Ergebnis ansehen' : 'Weiter', Q.icon('right', 18)));
-          fb.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+          if (!replay) fb.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
         };
         const check = () => {
           const cur = items().map((e) => +e.dataset.v);
@@ -566,9 +574,15 @@
         };
         actions.appendChild(h('button.btn.primary.block', { type: 'button', style: { marginTop: '12px' }, onclick: check }, Q.icon('check', 18), 'Prüfen'));
         area.replaceChildren(head, h('div.card', prompt, list), actions, fb);
+        if (rs2) { // Rückkehr aus dem Leser: gelösten Zustand wiederherstellen (ohne erneut zu werten)
+          rs2.keys.forEach((k) => list.appendChild(items().find((e) => +e.dataset.v === k)));
+          mistakes = rs2.mistakes; hintShown = rs2.hintShown;
+          items().forEach((e, k) => e.classList.add(right(+e.dataset.v, k) ? 'ok' : 'bad'));
+          finish(rs2.solved, true);
+        }
       };
-      const show = (qn) => {
-        if (qn.kind === 'order' || qn.kind === 'words') return showOrder(qn);
+      const show = (qn, view) => {
+        if (qn.kind === 'order' || qn.kind === 'words') return showOrder(qn, view);
         const i = qn.i, r = D.ref(i), s = D.S[r.s - 1];
         const head = h('div.session-head', ui.bar((n - 1) / cfg.count), h('small', n + ' / ' + cfg.count));
         let prompt;
@@ -583,29 +597,35 @@
         } else {
           prompt = h('div.q-prompt', h('small', 'Hör zu – aus welcher Sure stammt dieser Vers?'),
             h('div.ctrl', h('button.btn.primary', { type: 'button', onclick: () => Q.Player.play([{ i }], { single: true, repeatVerse: 1, ctx: 'quiz' }) }, Q.icon('play', 18), 'Abspielen')));
-          setTimeout(() => Q.Player.play([{ i }], { single: true, repeatVerse: 1, ctx: 'quiz' }), 150);
+          if (!view) setTimeout(() => Q.Player.play([{ i }], { single: true, repeatVerse: 1, ctx: 'quiz' }), 150);
         }
         if (qn.kind === 'cloze' || qn.kind === 'next' || qn.kind === 'surah') prompt.appendChild(listen([i]));
         const opts = h('div.opts');
         const fb = h('div');
+        let replayAnswer = null;
         qn.options.forEach((o) => {
           const label = qn.surahOpts ? D.S[o - 1].n + '. ' + D.S[o - 1].tr + ' · ' + D.S[o - 1].de : qn.idxOpts ? D.ar[o] : o;
           const b = h('button.opt' + (qn.ar && !qn.surahOpts ? '.ar-opt' : ''), { type: 'button', lang: qn.ar && !qn.surahOpts ? 'ar' : undefined, dataset: { v: o } }, label);
-          b.addEventListener('click', () => {
-            const ok = o === qn.correct; if (ok) score++; else wrong.push(i);
+          const answer = (replay) => {
+            const ok = o === qn.correct;
+            if (!replay) { if (ok) score++; else wrong.push(i); S.bump('q', 1); }
+            cur = { qn, view: { chosen: o } };
             Q.Player.opts.ctx === 'quiz' && Q.Player.stop();
-            S.bump('q', 1);
+            const pBtn = prompt.querySelector('button'); if (pBtn) pBtn.remove(); // nur ein Abspielknopf: unten bei der Antwort
             opts.querySelectorAll('.opt').forEach((x) => { x.disabled = true; if (+x.dataset.v === qn.correct || x.dataset.v === qn.correct) x.classList.add('ok'); });
             if (!ok) b.classList.add('bad');
             fb.replaceChildren(
-              h('div.notice' + (ok ? '' : '.warn'), { style: { marginTop: '12px' } }, h('b', ok ? 'Richtig! ' : 'Leider nicht. '), qn.kind === 'cloze' ? 'Vers ' : '', h('a', { href: '#/read/' + r.s + '/' + r.a, style: { textDecoration: 'underline' } }, s.tr + ' ' + r.s + ':' + r.a), qn.kind === 'trans' || qn.kind === 'next' ? '' : ' – „' + D.shortText(i, 80) + '“'),
+              h('div.notice' + (ok ? '' : '.warn'), { style: { marginTop: '12px' } }, h('b', ok ? 'Richtig! ' : 'Leider nicht. '), qn.kind === 'cloze' ? 'Vers ' : '', refLink([i], s.tr + ' ' + r.s + ':' + r.a), qn.kind === 'trans' || qn.kind === 'next' ? '' : ' – „' + D.shortText(i, 80) + '“'),
               listen(qn.kind === 'next' ? [i, i + 1] : [i], qn.kind === 'next' ? 'Beide Verse anhören' : 'Vers anhören'),
               h('button.btn.primary.block', { type: 'button', style: { marginTop: '12px' }, onclick: nextQ }, n >= cfg.count ? 'Ergebnis ansehen' : 'Weiter', Q.icon('right', 18)));
-            fb.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
-          });
+            if (!replay) fb.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+          };
+          b.addEventListener('click', () => answer(false));
+          if (view && view.chosen === o) replayAnswer = () => answer(true);
           opts.appendChild(b);
         });
         area.replaceChildren(head, h('div.card', prompt, opts), fb);
+        if (replayAnswer) replayAnswer();
       };
       const result = () => {
         S.recordQuiz(score, cfg.count);
@@ -621,9 +641,10 @@
           h('button.btn.primary.block', { type: 'button', onclick: () => play(pool) }, Q.icon('refresh', 18), 'Nochmal spielen'),
           h('button.btn.block.ghost', { type: 'button', onclick: setup }, 'Einstellungen ändern')));
       };
-      nextQ();
+      if (rs) show(rs.qn, rs.view); else nextQ();
     };
-    setup();
+    const back = history.state && history.state.quizResume && Q.quizResume;
+    if (back) { cfg.count = back.count; play(back.pool, back); } else setup();
     return { el: root, title: 'Quiz – Koran', destroy: () => { if (Q.Player.opts.ctx === 'quiz') Q.Player.stop(); } };
   };
 
