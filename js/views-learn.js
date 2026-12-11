@@ -420,7 +420,7 @@
         if (n >= cfg.count) return result();
         const kind = kinds[order[n % order.length]];
         const qn = makeQuestion(kind === 'listen' ? 'surah' : kind, pool); if (kind === 'listen') qn.kind = 'listen';
-        n++; cur = null; show(qn);
+        n++; show(qn);
       };
       /* Vers/Verse im Quiz anhören (bei Bedarf) */
       // zweites Antippen beendet das Abspielen wieder
@@ -429,13 +429,17 @@
         if ((P.state === 'playing' || P.state === 'loading') && P.opts.ctx === 'quiz' && P.item && P.item.i === idxs[0] && !P.item.bsm) { P.stop(); return; } // nur während des Abspielens beendet das Antippen
         P.play(idxs.map((i) => ({ i })), { single: idxs.length === 1, repeatVerse: 1, ctx: 'quiz' });
       };
-      // Link zur Stelle im Leser: vorher Stand merken, damit der Zurück-Button wieder ins Rätsel führt
-      const keepForBack = () => {
+      // Stand merken: beim Wiederöffnen des Quiz (auch über das Menü unten) geht es genau hier weiter
+      const save = () => {
         if (!cur) return;
         Q.quizResume = { pool, count: cfg.count, kinds, order, n, score, bonus, wrong: wrong.slice(), qn: cur.qn, view: cur.view };
-        try { history.replaceState({ quizResume: true }, '', location.href); } catch (e) { /* ignorieren */ }
       };
-      const refLink = (idxs, text) => h('a', { href: '#/read/' + D.ref(idxs[0]).s + '/' + D.ref(idxs[0]).a, style: { textDecoration: 'underline' }, onclick: keepForBack }, text);
+      const restartBtn = () => h('div', { style: { textAlign: 'center', marginTop: '16px' } },
+        h('button.btn.small.ghost', { type: 'button', onclick: async () => {
+          if (!(await Q.confirm('Das laufende Quiz beenden und neu beginnen? Dein bisheriger Stand geht verloren.', { ok: 'Neu beginnen', title: 'Quiz neu beginnen?' }))) return;
+          Q.quizResume = null; if (Q.Player.opts.ctx === 'quiz') Q.Player.stop(); setup();
+        } }, Q.icon('refresh', 16), 'Quiz beenden / neu beginnen'));
+      const refLink = (idxs, text) => h('a', { href: '#/read/' + D.ref(idxs[0]).s + '/' + D.ref(idxs[0]).a, style: { textDecoration: 'underline' }, onclick: save }, text);
       const listen = (idxs, label) => h('button.btn.small', { type: 'button', style: { marginTop: '10px' }, onclick: () => playToggle(idxs) }, Q.icon('headphones', 16), label || 'Anhören');
       const showOrder = (qn, rs2) => {
         const isWords = qn.kind === 'words';
@@ -533,7 +537,7 @@
           items().forEach((e) => { e.style.touchAction = 'auto'; e.style.cursor = 'default'; }); // gelöst: nichts bewegt sich mehr, also darf die Seite überall scrollen
           const bonusNow = isWords && solved && !mistakes && !hintShown;
           if (!replay) { if (solved && !mistakes) score++; else wrong.push(...(isWords ? [qn.i] : ids)); if (bonusNow) bonus++; }
-          cur = { qn, view: { keys: items().map((e) => +e.dataset.v), solved, mistakes, hintShown } };
+          cur = { qn, view: { keys: items().map((e) => +e.dataset.v), solved, mistakes, hintShown } }; save();
           if (isWords) hintBox.replaceChildren(h('p', { style: { fontSize: '15px', margin: '0' } }, '„' + D.de[qn.i] + '“'));
           if (!replay) S.bump('q', 1);
           actions.replaceChildren();
@@ -558,7 +562,7 @@
           } }, 'Lösung zeigen'));
         };
         actions.appendChild(h('button.btn.primary.block', { type: 'button', style: { marginTop: '12px' }, onclick: check }, Q.icon('check', 18), 'Prüfen'));
-        area.replaceChildren(head, h('div.card', prompt, list), actions, fb);
+        area.replaceChildren(head, h('div.card', prompt, list), actions, fb, restartBtn());
         if (rs2) { // Rückkehr aus dem Leser: gelösten Zustand wiederherstellen (ohne erneut zu werten)
           rs2.keys.forEach((k) => list.appendChild(items().find((e) => +e.dataset.v === k)));
           mistakes = rs2.mistakes; hintShown = rs2.hintShown;
@@ -567,6 +571,7 @@
         }
       };
       const show = (qn, view) => {
+        if (!view || view.chosen === undefined) cur = { qn, view: null }; save();
         if (qn.kind === 'order' || qn.kind === 'words') return showOrder(qn, view);
         const i = qn.i, r = D.ref(i), s = D.S[r.s - 1];
         const head = h('div.session-head', ui.bar((n - 1) / cfg.count), h('small', n + ' / ' + cfg.count));
@@ -594,7 +599,7 @@
           const answer = (replay) => {
             const ok = o === qn.correct;
             if (!replay) { if (ok) score++; else wrong.push(i); S.bump('q', 1); }
-            cur = { qn, view: { chosen: o } };
+            cur = { qn, view: { chosen: o } }; save();
             Q.Player.opts.ctx === 'quiz' && Q.Player.stop();
             const pBtn = prompt.querySelector('button'); if (pBtn) pBtn.remove(); // nur ein Abspielknopf: unten bei der Antwort
             opts.querySelectorAll('.opt').forEach((x) => { x.disabled = true; if (+x.dataset.v === qn.correct || x.dataset.v === qn.correct) x.classList.add('ok'); });
@@ -609,10 +614,11 @@
           if (view && view.chosen === o) replayAnswer = () => answer(true);
           opts.appendChild(b);
         });
-        area.replaceChildren(head, h('div.card', prompt, opts), fb);
+        area.replaceChildren(head, h('div.card', prompt, opts), fb, restartBtn());
         if (replayAnswer) replayAnswer();
       };
       const result = () => {
+        Q.quizResume = null; cur = null;
         S.recordQuiz(score, cfg.count);
         const pct = Math.round((100 * score) / cfg.count);
         const uniq = Array.from(new Set(wrong));
@@ -628,8 +634,8 @@
       };
       if (rs) show(rs.qn, rs.view); else nextQ();
     };
-    const back = history.state && history.state.quizResume && Q.quizResume;
-    if (back) { cfg.count = back.count; play(back.pool, back); } else setup();
+    const back = Q.quizResume; // ein angefangenes Quiz wird immer fortgesetzt (Menü, Zurück, später wieder öffnen)
+    if (back) { cfg.count = back.count; play(back.pool, back); Q.toast('Dein Quiz geht hier weiter.'); } else setup();
     return { el: root, title: 'Quiz – Koran', destroy: () => { if (Q.Player.opts.ctx === 'quiz') Q.Player.stop(); } };
   };
 
