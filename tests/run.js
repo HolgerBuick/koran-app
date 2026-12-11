@@ -155,7 +155,7 @@ test('Leser: Verse, Wischen zur nächsten Sure, Lesezeichen und Notiz', async ()
   await pg.locator('#v1 button[aria-label="Mehr"]').click();
   await btn(pg, 'Notiz hinzufügen').click();
   await pg.locator('.sheet textarea').fill('Test-Notiz');
-  await btn(pg, 'Speichern').click();
+  await btn(pg, /^Speichern$/).click();
   await pg.waitForTimeout(300);
   assert(await pg.locator('#v1 .note').innerText() === 'Test-Notiz', 'Notiz erscheint nicht am Vers');
   await go(pg, '/bookmarks');
@@ -276,6 +276,27 @@ test('Hifz-Trainer: abspielen und Wörter verbergen', async () => {
   await ctx.close();
 });
 
+test('Hifz-Trainer: selbst aufnehmen, anhören, vergleichen', async () => {
+  const { ctx, pg } = await openApp('/learn/hifz?s=112&from=1&to=4&go=1');
+  await btn(pg, 'Aufnahme starten').click();
+  await pg.waitForSelector('.rec-live');
+  await pg.waitForTimeout(1300);
+  await btn(pg, 'Stopp').click();
+  await btn(pg, 'Vergleichen').waitFor();
+  assert(/Deine Aufnahme · 0:0[1-9]/.test(await pg.locator('.rec-info').innerText()), 'Länge der Aufnahme fehlt');
+  await btn(pg, 'Vergleichen').click();
+  await pg.waitForFunction(() => Q.Player.opts.ctx === 'hifz-cmp' && Q.Player.active);
+  // nach dem Rezitator läuft automatisch die eigene Aufnahme
+  await pg.waitForFunction(() => !Q.Player.active && /Pause/.test(document.querySelector('.rec-card').innerText), null, { timeout: 15000 });
+  const dl = pg.waitForEvent('download');
+  await btn(pg, 'Speichern').click();
+  assert(/^Meine-Rezitation-112-1-4\.(webm|m4a|ogg)$/.test((await dl).suggestedFilename()), 'Dateiname der Aufnahme stimmt nicht');
+  await pg.locator('.rec-card button[aria-label="Aufnahme löschen"]').click();
+  await btn(pg, 'Aufnahme starten').waitFor();
+  await sanity(pg, 'Hifz-Aufnahme');
+  await ctx.close();
+});
+
 test('Dialoge: Tab-Taste bleibt im Fenster, Escape schließt', async () => {
   const { ctx, pg } = await openApp('/read/1', { viewport: { width: 1280, height: 800 }, desktop: true });
   await pg.locator('#v0 button[aria-label="Mehr"]').click();
@@ -381,6 +402,29 @@ test('Leseplan: starten, lesen, abhaken, Rückstand, Dauer ändern, geschafft', 
   await ctx.close();
 });
 
+test('Vers als Bild: Vorschau, Farben, Speichern', async () => {
+  const { ctx, pg } = await openApp('/read/2/255');
+  await pg.locator('#v261 .v-actions button[aria-label="Mehr"]').click();
+  await btn(pg, 'Als Bild teilen').click();
+  const ok = () => pg.waitForFunction(() => {
+    const c = document.querySelector('.sheet canvas.verse-img');
+    if (!c || c.width !== 1080 || c.height < 1080) return false;
+    const d = c.getContext('2d').getImageData(0, 0, c.width, c.height).data;
+    let ink = 0; for (let k = 0; k < d.length; k += 4 * 97) if (Math.abs(d[k] - d[0]) + Math.abs(d[k + 1] - d[1]) + Math.abs(d[k + 2] - d[2]) > 120) ink++;
+    return ink > 200; // Schrift ist zu sehen
+  });
+  await ok();
+  await pg.locator('.sheet .seg button', { hasText: 'Nacht' }).click();
+  await pg.locator('.sheet input.switch').click();
+  await ok();
+  assert(await pg.evaluate(() => Q.Store.settings.imgTheme === 'night' && Q.Store.settings.imgDe === false), 'Auswahl wird nicht gemerkt');
+  const dl = pg.waitForEvent('download');
+  await btn(pg, 'Speichern').click();
+  assert((await dl).suggestedFilename() === 'Koran-2-255.png', 'Dateiname des Bildes stimmt nicht');
+  await sanity(pg, 'Vers als Bild');
+  await ctx.close();
+});
+
 test('Einstellungen und Sicherung', async () => {
   const { ctx, pg } = await openApp('/settings');
   await pg.locator('#view .seg button', { hasText: 'Sepia' }).click();
@@ -415,7 +459,7 @@ test('Offline-Start über den Service Worker', async () => {
   const filter = (process.argv[2] || '').toLowerCase();
   const srv = await serve();
   BASE = 'http://127.0.0.1:' + srv.address().port;
-  browser = await chromium.launch({ args: ['--autoplay-policy=no-user-gesture-required'] });
+  browser = await chromium.launch({ args: ['--autoplay-policy=no-user-gesture-required', '--use-fake-ui-for-media-stream', '--use-fake-device-for-media-stream'] }); // Mikrofon wird simuliert
   let failed = 0, ran = 0;
   const t0 = Date.now();
   for (const t of tests) {
