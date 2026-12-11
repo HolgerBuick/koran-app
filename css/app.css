@@ -415,3 +415,18 @@ input[type=range] { accent-color: var(--primary); width: 160px; }
 .plan-bar > .ic { color: var(--primary); flex: none; }
 .plan-bar small { display: block; color: var(--muted); font-size: 13px; }
 .link-btn { background: none; border: 0; padding: 0; font: inherit; cursor: pointer; }
+
+/* ---------- Vers als Bild ---------- */
+.verse-img-wrap { max-width: 420px; margin: 0 auto 8px; }
+.verse-img { display: block; width: 100%; height: auto; max-height: 56vh; object-fit: contain; border-radius: 12px; }
+
+/* ---------- Hifz: selbst aufsagen ---------- */
+.rec-live { display: flex; align-items: center; gap: 10px; font-weight: 600; }
+.rec-live .btn { margin-left: auto; }
+.rec-dot { flex: none; width: 12px; height: 12px; border-radius: 50%; background: var(--danger); animation: rec-pulse 1.2s ease-in-out infinite; }
+.rec-time { font-variant-numeric: tabular-nums; }
+.rec-info { display: flex; align-items: center; gap: 6px; font-size: 14px; font-weight: 600; margin: -6px 0 6px; color: var(--muted); }
+.rec-info > .ic { color: var(--primary); }
+.rec-tools .btn { white-space: nowrap; padding-left: 8px; padding-right: 8px; }
+@keyframes rec-pulse { 50% { opacity: .3; } }
+@media (prefers-reduced-motion: reduce) { .rec-dot { animation: none; } }

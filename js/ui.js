@@ -93,6 +93,7 @@
     const add = (icon, text, sub, fn) => items.push(h('button', { type: 'button', onclick: () => { s.close(); fn(); } }, Q.icon(icon, 22), h('div', text, sub ? h('small', sub) : null)));
     add('copy', 'Vers kopieren', 'Arabisch, Übersetzung und Quelle', async () => { await Q.copyText(Q.Data.plain(i)); Q.toast('Kopiert.'); });
     add('share', 'Vers teilen', 'Text und Link zu dieser Stelle', () => Q.share({ sheetTitle: 'Vers teilen', title: Q.Data.label(i), text: Q.Data.plain(i), url: Q.appUrl() + '#/read/' + r.s + '/' + r.a }));
+    add('image', 'Als Bild teilen', 'Schön gestaltet – für WhatsApp & Co.', () => ui.verseImage(i));
     add('edit', Q.Store.getNote(i) ? 'Notiz bearbeiten' : 'Notiz hinzufügen', null, () => ui.noteSheet(i));
     const inL = Q.Store.inLearn(i);
     add('layers', inL ? 'Aus den Karteikarten entfernen' : 'Als Karteikarte hinzufügen', inL ? null : 'Wird mit Wiederholungsplan abgefragt', () => {

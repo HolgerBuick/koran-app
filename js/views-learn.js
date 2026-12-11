@@ -134,6 +134,103 @@
   /* ====================================================================
      HIFZ-TRAINER
      ==================================================================== */
+  /* Selbst aufsagen: eigene Rezitation aufnehmen, anhören und mit dem Rezitator vergleichen.
+     Die Aufnahme bleibt nur im Speicher dieser Seite (nichts wird hochgeladen oder dauerhaft gespeichert). */
+  function recorderCard(idxs, label) {
+    const box = h('div.card.rec-card', h('b', 'Selbst aufsagen'),
+      h('p.muted', { style: { fontSize: '13.5px', margin: '2px 0 12px' } }, 'Sprich den Abschnitt aus dem Gedächtnis und vergleiche dich danach mit dem Rezitator.'));
+    if (!(navigator.mediaDevices && navigator.mediaDevices.getUserMedia && window.MediaRecorder)) {
+      box.appendChild(h('p.muted', { style: { fontSize: '13.5px', margin: 0 } }, 'Dieser Browser kann leider keine Aufnahmen machen.'));
+      return { el: box, destroy() {} };
+    }
+    const body = h('div');
+    box.append(body, h('p.muted', { style: { fontSize: '12.5px', margin: '10px 0 0' } }, 'Die Aufnahme bleibt nur auf diesem Gerät und ist weg, sobald du den Trainer verlässt.'));
+    const mime = ['audio/webm;codecs=opus', 'audio/mp4', 'audio/webm', 'audio/ogg;codecs=opus'].find((m) => MediaRecorder.isTypeSupported && MediaRecorder.isTypeSupported(m)) || '';
+    const fmt = (sec) => Math.floor(sec / 60) + ':' + String(Math.floor(sec % 60)).padStart(2, '0');
+    let rec = null, stream = null, chunks = [], url = null, blob = null, audio = null, dur = 0, t0 = 0, timer = null, cmp = false, dead = false;
+    const releaseMic = () => { if (stream) stream.getTracks().forEach((t) => t.stop()); stream = null; };
+    const stopMine = () => { if (audio && !audio.paused) audio.pause(); };
+    const playMine = (fromStart) => {
+      if (!audio) return;
+      if (Q.Player.active && Q.Player.state === 'playing') Q.Player.pause();
+      if (fromStart || audio.ended) audio.currentTime = 0;
+      audio.play().catch(() => Q.toast('Die Aufnahme lässt sich nicht abspielen.'));
+    };
+    const start = async () => {
+      if (Q.Player.active) Q.Player.stop();
+      stopMine(); cmp = false;
+      try { stream = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true } }); }
+      catch (e) { Q.toast(e && e.name === 'NotFoundError' ? 'Kein Mikrofon gefunden.' : 'Kein Zugriff auf das Mikrofon – bitte in den Einstellungen des Browsers erlauben.'); return; }
+      if (dead) { releaseMic(); return; }
+      chunks = [];
+      try { rec = new MediaRecorder(stream, mime ? { mimeType: mime } : undefined); }
+      catch (e) { releaseMic(); Q.toast('Aufnehmen ist hier leider nicht möglich.'); return; }
+      rec.ondataavailable = (e) => { if (e.data && e.data.size) chunks.push(e.data); };
+      rec.onstop = () => {
+        releaseMic(); clearInterval(timer);
+        const type = (rec && rec.mimeType) || mime || 'audio/webm';
+        rec = null;
+        if (dead) return;
+        if (chunks.length) {
+          if (url) URL.revokeObjectURL(url);
+          dur = (Date.now() - t0) / 1000;
+          blob = new Blob(chunks, { type }); url = URL.createObjectURL(blob);
+          if (audio) audio.pause();
+          audio = new Audio(url);
+          audio.onplay = audio.onpause = draw;
+          audio.onended = () => { cmp = false; draw(); };
+        } else Q.toast('Die Aufnahme ist leer geblieben.');
+        draw();
+      };
+      rec.start(250); t0 = Date.now();
+      timer = setInterval(() => {
+        const l = box.querySelector('.rec-time'); if (l) l.textContent = fmt((Date.now() - t0) / 1000);
+        if (Date.now() - t0 > 20 * 60 * 1000) stop(); // höchstens 20 Minuten
+      }, 250);
+      draw();
+    };
+    const stop = () => { if (rec && rec.state !== 'inactive') rec.stop(); };
+    // erst der Rezitator (jeder Vers einmal), danach automatisch die eigene Aufnahme
+    const compare = () => { stopMine(); cmp = true; Q.Player.play(idxs.map((i) => ({ i })), { repeatVerse: 1, repeatRange: 1, ctx: 'hifz-cmp' }); };
+    const save = () => { if (blob) Q.saveBlob(blob, 'Meine-Rezitation-' + label + '.' + (/mp4/.test(blob.type) ? 'm4a' : /ogg/.test(blob.type) ? 'ogg' : 'webm')); };
+    const del = () => { stopMine(); if (url) URL.revokeObjectURL(url); audio = blob = url = null; cmp = false; draw(); };
+    function draw() {
+      if (rec) {
+        body.replaceChildren(h('div.rec-live', h('span.rec-dot', { 'aria-hidden': 'true' }), h('span', 'Aufnahme läuft · ', h('span.rec-time', fmt((Date.now() - t0) / 1000))),
+          h('button.btn.danger', { type: 'button', onclick: stop }, Q.icon('stop', 18), 'Stopp')));
+        return;
+      }
+      if (!audio) { body.replaceChildren(h('button.btn.block', { type: 'button', onclick: start }, Q.icon('mic', 18), 'Aufnahme starten')); return; }
+      const playing = !audio.paused;
+      body.replaceChildren(
+        h('div.rec-info', Q.icon('mic', 16), h('span.grow', 'Deine Aufnahme · ' + fmt(dur)),
+          h('button.icon-btn', { type: 'button', onclick: del, 'aria-label': 'Aufnahme löschen', title: 'Aufnahme löschen' }, Q.icon('trash', 18))),
+        h('div.row.gap-s',
+          h('button.btn.grow', { type: 'button', onclick: () => (playing ? stopMine() : playMine()) }, Q.icon(playing ? 'pause' : 'play', 18), playing ? 'Pause' : 'Anhören'),
+          h('button.btn.primary.grow', { type: 'button', onclick: compare }, Q.icon('repeat', 18), 'Vergleichen')),
+        h('p.muted', { style: { fontSize: '12.5px', margin: '8px 0 0' } }, cmp ? 'Erst spricht der Rezitator, danach hörst du deine Aufnahme …' : 'Vergleichen: erst der Rezitator, danach deine Aufnahme.'),
+        h('div.row.gap-s.rec-tools', { style: { marginTop: '8px' } },
+          h('button.btn.small.ghost.grow', { type: 'button', onclick: start }, Q.icon('mic', 16), 'Neu aufnehmen'),
+          h('button.btn.small.ghost.grow', { type: 'button', onclick: save }, Q.icon('download', 16), 'Speichern')));
+    }
+    draw();
+    const offs = [
+      Q.bus.on('player:done', () => { if (cmp && Q.Player.opts.ctx === 'hifz-cmp') playMine(true); }),
+      Q.bus.on('player', () => {
+        if (Q.Player.opts.ctx !== 'hifz-cmp' && cmp && Q.Player.state === 'playing') { cmp = false; draw(); } // etwas anderes wird abgespielt
+        if (Q.Player.state === 'playing' && audio && !audio.paused) audio.pause();
+      })
+    ];
+    return {
+      el: box,
+      destroy() {
+        dead = true; offs.forEach((f) => f());
+        clearInterval(timer); stop(); releaseMic(); stopMine();
+        if (url) URL.revokeObjectURL(url);
+      }
+    };
+  }
+
   V.hifz = (q) => {
     const root = h('div');
     root.appendChild(ui.topbar({ title: 'Hifz-Trainer', sub: 'Auswendig lernen', back: '/learn' }));
@@ -206,12 +303,17 @@
         const playing = mine && (P.state === 'playing' || P.state === 'loading');
         ppBtn.replaceChildren(Q.icon(playing ? 'pause' : 'play', 28));
         if (hl) { hl.classList.remove('playing'); hl = null; }
+        if (P.active && P.opts.ctx === 'hifz-cmp' && P.item) { // Vergleich mit der eigenen Aufnahme
+          hl = els[P.item.i]; if (hl) hl.classList.add('playing');
+          stat.textContent = 'Vergleich: Vers ' + D.ref(P.item.i).a + ' vom Rezitator – danach deine Aufnahme';
+          return;
+        }
         if (!mine || !P.item) { stat.textContent = 'Bereit: ' + idxs.length + ' ' + Q.plural(idxs.length, 'Vers', 'Verse') + ' · jeder ' + cfg.rv + '× · Abschnitt ' + cfg.rb + '×'; return; }
         const i = P.item.i; hl = els[i]; if (hl) hl.classList.add('playing');
         stat.replaceChildren(h('span', 'Vers ' + D.ref(i).a + ' (' + (P.pos + 1) + '/' + P.length + ')'), h('span', 'Wiederholung ' + (P.rep + 1) + '/' + cfg.rv), h('span', 'Abschnitt ' + (P.blk + 1) + '/' + cfg.rb));
       }
       offs.push(Q.bus.on('player', sync));
-      offs.push(Q.bus.on('player:item', ({ item }) => { sync(); if (item && els[item.i] && Q.Player.opts.ctx === 'hifz' && S.settings.autoScroll) els[item.i].scrollIntoView({ block: 'center', behavior: 'smooth' }); }));
+      offs.push(Q.bus.on('player:item', ({ item }) => { sync(); if (item && els[item.i] && /^hifz(-cmp)?$/.test(Q.Player.opts.ctx) && S.settings.autoScroll) els[item.i].scrollIntoView({ block: 'center', behavior: 'smooth' }); }));
       offs.push(Q.bus.on('player:done', () => {
         if (Q.Player.opts.ctx !== 'hifz') return;
         S.bump('h', idxs.length);
@@ -223,6 +325,8 @@
         });
       }));
 
+      const recCard = recorderCard(idxs, s + '-' + from + (to > from ? '-' + to : ''));
+      offs.push(() => recCard.destroy());
       area.replaceChildren(
         h('div.card',
           h('div.row.between', h('div', h('b', D.S[s - 1].tr + ' · Vers ' + from + (to > from ? '–' + to : '')), h('div.muted', { style: { fontSize: '13px' } }, D.S[s - 1].de)),
@@ -236,6 +340,7 @@
             h('button.btn.small', { type: 'button', 'aria-label': 'Mehr verbergen', onclick: () => setLevel(level + 1) }, Q.icon('eye-off', 16), 'Mehr')),
           h('label.setrow', { style: { borderBottom: 0, paddingBottom: 0 } }, h('div.lbl', 'Übersetzung zeigen'), (() => { const i = h('input.switch', { type: 'checkbox', checked: showDe }); i.addEventListener('change', () => { showDe = i.checked; cfg.showDe = showDe; list.classList.toggle('hide-de', !showDe); }); return i; })()),
           h('p.muted', { style: { fontSize: '12.5px' } }, 'Tippe auf ein unscharfes Wort, um es kurz aufzudecken.')),
+        h('div', { style: { height: '10px' } }), recCard.el,
         h('div', { style: { height: '10px' } }), list);
       drawList();
     };

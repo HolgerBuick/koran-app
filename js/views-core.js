@@ -73,7 +73,8 @@
       h('div.row.gap-s', { style: { marginTop: '12px' } },
         h('button.btn.small', { type: 'button', onclick: () => Q.Player.play(Q.Player.items(vi, vi + 1, { bsmFirst: false }), { single: true, ctx: 'votd' }) }, Q.icon('play', 16), 'Anhören'),
         h('a.btn.small', { href: '#/read/' + vr.s + '/' + vr.a }, 'In der Sure lesen'),
-        h('button.btn.small.ghost', { type: 'button', onclick: async () => { await Q.copyText(D.plain(vi)); Q.toast('Kopiert.'); } }, Q.icon('copy', 16))));
+        h('button.btn.small.ghost', { type: 'button', 'aria-label': 'Als Bild teilen', title: 'Als Bild teilen', onclick: () => ui.verseImage(vi) }, Q.icon('image', 16)),
+        h('button.btn.small.ghost', { type: 'button', 'aria-label': 'Kopieren', title: 'Kopieren', onclick: async () => { await Q.copyText(D.plain(vi)); Q.toast('Kopiert.'); } }, Q.icon('copy', 16))));
     stack.appendChild(votd);
 
     /* Schnellzugriff */
