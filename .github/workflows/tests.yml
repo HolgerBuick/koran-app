@@ -1,0 +1,20 @@
+# Führt bei jeder Änderung die automatischen Tests aus (tests/run.js).
+# Das Ergebnis steht auf GitHub unter „Actions“ und als Haken (✓) oder Kreuz (✗) neben jeder Änderung.
+name: Tests
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm install --no-save --no-package-lock playwright@1.63.0
+      - run: npx playwright install --with-deps chromium
+      - run: node tests/run.js

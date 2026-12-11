@@ -54,6 +54,7 @@
     setSetting(k, v) { S.settings[k] = v; save(); Q.bus.emit('settings', k); },
     get state() { return S; },
     flush,
+    touch: save, // geänderten Stand bald speichern (gebündelt)
 
     /* ----- Lesezeichen ----- */
     isBookmarked(i) { return S.bookmarks.includes(i); },
