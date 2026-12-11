@@ -41,7 +41,6 @@
     const draw = () => {
       const st = S.learnStats();
       wrap.replaceChildren();
-      if (S.streak() > 0) wrap.appendChild(h('div.card', h('div.stat-row', { style: { marginTop: 0 } }, h('div.stat', h('b', S.streak()), h('small', 'Tage in Folge gelernt')))));
       wrap.appendChild(h('div.learn-cards',
         h('a.lcard', { href: '#/learn/list' }, h('div.ico', Q.icon('layers', 24)), h('div', h('b', 'Karteikarten'),
           h('small', st.total ? st.total + ' ' + Q.plural(st.total, 'Karte', 'Karten') + ' · Verse hinzufügen, verwalten und nach Plan wiederholen' : 'Verse sammeln und nach Plan wiederholen – hier geht es los.'),
