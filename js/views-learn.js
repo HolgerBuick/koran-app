@@ -440,7 +440,7 @@
       // zweites Antippen beendet das Abspielen wieder
       const playToggle = (idxs) => {
         const P = Q.Player;
-        if (P.active && P.opts.ctx === 'quiz' && P.item && P.item.i === idxs[0] && !P.item.bsm) { P.stop(); return; }
+        if ((P.state === 'playing' || P.state === 'loading') && P.opts.ctx === 'quiz' && P.item && P.item.i === idxs[0] && !P.item.bsm) { P.stop(); return; } // nur während des Abspielens beendet das Antippen
         P.play(idxs.map((i) => ({ i })), { single: idxs.length === 1, repeatVerse: 1, ctx: 'quiz' });
       };
       const listen = (idxs, label) => h('button.btn.small', { type: 'button', style: { marginTop: '10px' }, onclick: () => playToggle(idxs) }, Q.icon('headphones', 16), label || 'Anhören');
@@ -472,7 +472,7 @@
         const clearMarks = () => items().forEach((e) => e.classList.remove('ok', 'bad'));
         
         qn.options.forEach((o) => {
-          const hear = h('button', { type: 'button', 'aria-label': 'Vers anhören', style: { background: 'none', border: 0, padding: '2px 4px', margin: '0 0 0 4px', color: 'var(--primary)', display: 'inline-flex', verticalAlign: 'middle' }, onclick: () => playToggle([o]) }, Q.icon('headphones', 20));
+          const hear = h('button', { type: 'button', 'aria-label': 'Vers anhören', style: { background: 'none', border: 0, padding: '12px 14px', margin: '-12px -6px -12px 0', color: 'var(--primary)', display: 'inline-flex', verticalAlign: 'middle' }, onclick: () => playToggle([o]) }, Q.icon('headphones', 20));
           const row = h('div.opt.ar-opt', { dataset: { v: o }, style: { cursor: 'grab', touchAction: 'none', userSelect: 'none', direction: 'ltr', justifyContent: isWords ? 'center' : 'space-between', gap: '8px', padding: isWords ? '2px 16px' : '12px 14px', lineHeight: 2.1, flex: isWords ? '0 0 auto' : undefined } },
             h('span', { lang: 'ar', dir: 'rtl', style: { flex: isWords ? '0 1 auto' : '1 1 0', minWidth: 0, textAlign: isWords ? 'center' : 'right', overflowWrap: 'anywhere' } }, textOf(o), isWords ? null : hear)); // Kopfhörer direkt hinter dem letzten Wort
           row.addEventListener('pointerdown', (e) => {
@@ -537,12 +537,12 @@
 
         const finish = (solved) => {
           done = true; lastDropped = null; cursor.style.display = 'none';
+          items().forEach((e) => { e.style.touchAction = 'auto'; e.style.cursor = 'default'; }); // gelöst: nichts bewegt sich mehr, also darf die Seite überall scrollen
           const bonusNow = isWords && solved && !mistakes && !hintShown;
           if (solved && !mistakes) score++; else wrong.push(...(isWords ? [qn.i] : ids));
           if (bonusNow) bonus++;
           if (isWords) hintBox.replaceChildren(h('p', { style: { fontSize: '15px', margin: '0' } }, '„' + D.de[qn.i] + '“'));
           S.bump('q', 1);
-          items().forEach((e) => { e.querySelectorAll('button').forEach((b) => { b.disabled = true; }); });
           actions.replaceChildren();
           fb.replaceChildren(
             h('div.notice' + (solved && !mistakes ? '' : '.warn'), { style: { marginTop: '12px' } },
