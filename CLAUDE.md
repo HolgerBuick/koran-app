@@ -1,12 +1,13 @@
 # Koran-App – Projektnotizen und Übergabe für Claude Code
 
-Stand: 9. Dezember 2026 · Version 1.0.2 · letzter Commit `507edb1` auf `main`
+Stand: 11. Dezember 2026 · Version 1.24.0 · Branch `main`
 
 ## 1. Worum es geht
 
 Holger (Deutsch, **kein Programmierer**) wollte eine schöne Koran-Web-App in HTML und JavaScript mit
 Everyayah.com als Grundlage für die gesprochenen Verse: lesen, hören, lernen, auch zum Herunterladen
-und offline nutzbar. Danach kam eine Teilen-Funktion (Link, QR-Code, Teilen-Menü).
+und offline nutzbar. Danach kamen Teilen (Link, QR-Code), ein ausgebautes Quiz, Karteikarten, Statistik,
+Leseplan und mehr dazu.
 
 - Repository (öffentlich): <https://github.com/HolgerBuick/koran-app>
 - Live (GitHub Pages, von Holger selbst eingeschaltet): <https://holgerbuick.github.io/koran-app/>
@@ -15,8 +16,11 @@ und offline nutzbar. Danach kam eine Teilen-Funktion (Link, QR-Code, Teilen-Men�
 **Zusammenarbeit mit Holger:** Antworten auf Deutsch, ohne Fachjargon. Er will fertige, vollständige Lösungen
 statt Bruchstücke und genaue Anweisungen, wo er etwas anklicken oder einfügen muss. Architektur und
 Programmierung übernimmst du, und du schlägst sinnvolle nächste Schritte von dir aus vor.
-Änderungen an Repository-Einstellungen (Pages, öffentlich/privat) hat er bisher selbst gemacht, weil sie
-in der Cloud-Umgebung gesperrt waren; in Claude Code auf seinem Rechner kann das anders sein.
+
+**Veröffentlichen ohne Rückfrage (seine Anweisung: „Tu das, immer ohne zu fragen“):** Jede fertige Änderung
+kommt ohne Nachfrage auf `main`: eigener Branch → Push → Pull Request per `gh api repos/HolgerBuick/koran-app/pulls`
+→ kurz warten → Squash-Merge per `gh api -X PUT repos/HolgerBuick/koran-app/pulls/<n>/merge -f merge_method=squash`.
+Vorher immer die Tests laufen lassen (Abschnitt 4).
 
 ## 2. Technik in Kürze
 
@@ -25,50 +29,86 @@ Navigation per Hash (`#/read/2/255`). Alles Sichtbare ist deutsch.
 
 ```
 index.html            lädt css/app.css und die Skripte in dieser Reihenfolge:
-js/util.js            Q.h (DOM-Helfer), Symbole (Q.icon/iconBtn), Formatierer, bus, toast, sheet, confirm, saveBlob
+js/util.js            Q.h (DOM-Helfer), Symbole (Q.icon/iconBtn), Formatierer, bus, toast, sheet (Fokus-Falle, Escape,
+                      Option focus), confirm, saveBlob, linkLabels (verbindet <label> mit dem folgenden Feld)
 js/vendor/qrcode.js   qrcode-generator (MIT) – nur fürs Teilen
-js/store.js           Q.Store: Einstellungen, Lesezeichen, Notizen, Lernstand (localStorage, Schlüssel "quran-app/v1")
+js/store.js           Q.Store: Einstellungen, Lesezeichen, Notizen, Lernstand, gelesene Verse, Leseplan (localStorage "quran-app/v1")
 js/data.js            Q.Data: Koran-Daten laden, Suche (Falten von Arabisch/Umschrift/Deutsch), Hervorhebung
 js/audio.js           Q.RECITERS, Q.Player, Q.Offline (IndexedDB "koran-offline"), ZIP-Export
 js/ui.js              Q.ui: topbar, seg, Einstellungszeilen, Vers-Menü, Player-Sheet, Teilen (Q.share, ui.shareSheet)
-js/views-core.js      Q.Views: home, library, reader
-js/views-learn.js     review (Karteikarten), hifz, quiz, learnList, learn (Übersicht)
-js/views-misc.js      search, more, bookmarks, offline (Download-Verwaltung), settings, about
+js/views-core.js      Q.Views: home, library, reader (inkl. Lese-Erfassung und Leseplan-Hinweis)
+js/views-learn.js     review (Karteikarten abfragen), hifz (mit „Selbst aufsagen“), quiz, learnList (Karteikarten-Bereich), learn (Übersicht)
+js/views-misc.js      search (mit „Zuletzt gesucht“), more, bookmarks, offline (Download-Verwaltung), settings, about
+js/views-stats.js     stats (Statistik); stellt Q.viz bereit (Diagramm-Helfer, auch vom Leseplan genutzt)
+js/views-plan.js      Q.Plan (Rechnen) und Views.plan (Leseplan); Q.Plan.homeCard() für die Startseite
+js/verse-image.js     ui.verseImage(i): Vers als Bild (Canvas → PNG), drei Farben
 js/app.js             Router, Navigation, Mini-Player, Installieren/Update-Ablauf, Tastenkürzel, Start
 sw.js                 Service Worker: Cache-first, Liste FILES, Version "koran-vX.Y.Z"
 data/                 meta.json, ar.json, de.json, tr.json (6236 Verse, Index 0..6235) – erzeugt mit tools/build_data.py
 tools/build_single.py Ein-Datei-Version nach dist/koran-offline.html (dist/ ist in .gitignore)
+tests/run.js          automatische Tests (Playwright), siehe Abschnitt 4
+.github/workflows/tests.yml  führt die Tests bei jedem Push/PR auf GitHub aus
 ```
 
-**Routen:** `/`, `/quran[/juz|/page]`, `/read/<sure>[/<vers>]`, `/juz/<n>`, `/page/<n>`, `/learn`, `/learn/review`,
-`/learn/hifz?s=&from=&to=&go=1`, `/learn/quiz`, `/learn/list`, `/search?q=`, `/more`, `/bookmarks`, `/offline`, `/settings`, `/about`.
-Jede Ansicht ist eine Funktion `Q.Views.x()` und gibt `{el, title, mounted?, destroy?}` zurück.
+**Routen:** `/`, `/quran[/juz|/page]`, `/read/<sure>[/<vers>]`, `/juz/<n>`, `/page/<n>[/<k>]` (k = k-ter Vers der Seite),
+`/learn`, `/learn/review`, `/learn/hifz?s=&from=&to=&go=1`, `/learn/quiz`, `/learn/list`, `/stats`, `/plan`,
+`/search?q=`, `/more`, `/bookmarks`, `/offline`, `/settings`, `/about`.
+Jede Ansicht ist eine Funktion `Q.Views.x()` und gibt `{el, title, mounted?, destroy?, noScrollReset?}` zurück.
+
+**Gespeicherter Zustand (`Q.Store.state`)** – alles lokal, kommt mit in die Sicherung:
+`settings` (dazu `imgTheme`, `imgDe` fürs Vers-Bild), `bookmarks`, `notes`, `last`, `srs` (Karteikarten), `act` (Aktivität je Tag:
+l=Sekunden gehört, v, r, q, c, h), `quiz` (gespielt/Bestwert), `quizKinds` ({Art: [richtig, gesamt]}), `quizModes`, `quizLists`, `quizSel`,
+`quizActive`, `quizRun` (angefangenes Quiz), `read` (gelesene Verse als Bit-Liste, base64), `plan` ({start, days, from, bits, done}),
+`recent` (zuletzt gesucht).
+Gelesen: Ein Vers zählt, wenn er im Leser ~1,5 s größtenteils sichtbar war (`S.markRead`, erst ab Version 1.21 erfasst).
 
 **Audio:** Streaming per `<audio>` von `https://everyayah.com/data/<ordner>/<SSS><AAA>.mp3`. Offline-Speicher: `fetch` → Blob in IndexedDB,
 Schlüssel `"<ordner>/<globalerVersIndex>"`. Der Player spielt Elemente `{i, bsm?}`; die Basmala ist ein eigenes Element mit der Aufnahme von
-Al-Fatiha 1:1 (Index 0). Player-Kontexte (`opts.ctx`): `read`, `hifz`, `hifz-one`, `review`, `quiz`, `bm`, `votd`. In `hifz`, `review`, `quiz`
-wird der Mini-Player ausgeblendet.
+Al-Fatiha 1:1 (Index 0). Player-Kontexte (`opts.ctx`): `read`, `hifz`, `hifz-one`, `hifz-cmp` (Vergleich mit eigener Aufnahme), `review`,
+`quiz`, `bm`, `votd`. Bei Kontexten, die mit `hifz`, `review`, `quiz` beginnen, wird der Mini-Player ausgeblendet.
 
 **Lernen:** Leitner-Wiederholung, Stufen 0–8, Abstände `[0,1,3,7,14,30,60,120,240]` Tage; Hifz blendet Wörter deterministisch aus.
+Quiz-Arten: `cloze` (Wort ergänzen), `next` (nächster Vers), `trans` (Übersetzung), `surah` (Sure erkennen), `order` (Verse ordnen),
+`words` (Wörter ordnen), `listen` (Hörquiz). Fragen werden so gewählt, dass sie eindeutig sind (gleich lautende Verse werden vermieden);
+in sehr kleinen Bereichen fällt eine Frageart auf „Übersetzung“ zurück.
+
+**Leseplan:** 604 Seiten (ab Seite `from`) gleichmäßig auf `days` Tage verteilt, Tag k = Seiten `from+floor(n·(k-1)/d)` bis `from+floor(n·k/d)-1`.
+Eine Seite gilt als geschafft, wenn alle ihre Verse seit Planstart gelesen wurden (eigene Bit-Liste `plan.bits`). Abhaken (`S.markRange`) ist
+mit Rückgängig möglich.
 
 ## 3. Regeln beim Weiterarbeiten
 
-- **Jede Änderung an App-Dateien:** in `sw.js` `VERSION` erhöhen **und** `Q.VERSION` in `js/views-misc.js`. Neue Dateien in `FILES` in `sw.js` eintragen,
-  sonst fehlen sie offline (und `cache.addAll` bricht ab, wenn eine Datei nicht existiert).
-- Nach Änderungen die Ein-Datei-Version neu bauen, falls Holger sie braucht (`python3 tools/build_single.py`); bei neuen Skripten prüft das Skript die Anzahl selbst.
+- **Jede Änderung an App-Dateien:** in `sw.js` `VERSION` erhöhen **und** `Q.VERSION` in `js/views-misc.js`. Neue Dateien in `FILES` in `sw.js`
+  und als `<script>` in `index.html` eintragen, sonst fehlen sie offline (und `cache.addAll` bricht ab, wenn eine Datei nicht existiert).
+- Vor jeder Veröffentlichung `node tests/run.js` – alle Tests müssen grün sein. Neue Funktionen bekommen einen eigenen Test.
+- Nach Änderungen die Ein-Datei-Version neu bauen, falls Holger sie braucht (`python3 tools/build_single.py`); das Skript liest die Skripte aus `index.html`.
 - Neue Texte auf Deutsch, kurz und ohne Fachwörter.
+- Farben: Graue Nebentexte (`--muted`) und Knöpfe müssen den Kontrast 4,5 : 1 einhalten – der axe-Test prüft das in allen drei Farbschemata.
 - Stolperstellen: `Q.replace('/x')` auf dieselbe Adresse löst keine Neuzeichnung aus (stattdessen `hashchange` auslösen, siehe `rerender` in `views-misc.js`).
-  `Q.h(tag, attrs, …kinder)` lässt `null`/`false` als Kind weg, `0` bleibt erhalten.
+  `Q.h(tag, attrs, …kinder)` lässt `null`/`false` als Kind weg, `0` bleibt erhalten; natives `append/replaceChildren` schreibt `null` dagegen als Text.
 - Wenn die Aufnahmen-Ordner/Rezitatoren erweitert werden: Ordnernamen stammen aus der Liste von Everyayah (`Q.RECITERS` in `js/audio.js`).
 
-## 4. Was getestet ist – und was nicht
+**Wünsche von Holger, die weiter gelten (aus früheren Rückmeldungen):**
+- Keine unnötigen Zwischenschritte/Zwischenfenster. Aus dem Quiz in den Leser und zurück geht über die normalen Zurück-Knöpfe; ein
+  angefangenes Quiz läuft immer weiter (auch nach Neustart), Neubeginn nur über „Quiz beenden / neu beginnen“.
+- Keine „Tage in Folge“-Anzeige (wurde auf seinen Wunsch entfernt); stattdessen gibt es die ausführliche Statistik.
+- Sortieren (Verse/Wörter ordnen) per **Ziehen** (ohne Griff-Symbol): Elemente gleiten statt zu springen; verschoben wird erst beim Loslassen.
+  Zwei unabhängige Striche: der Strich beim Ziehen zeigt die Zielstelle; der schwächer gefärbte Ablegestrich markiert, wo zuletzt ein Wort
+  abgelegt wurde (nur nach echtem Verschieben, bleibt beim nächsten Ziehen sichtbar und exakt an seiner Stelle). Auf ein anderes Wort ziehen
+  tauscht beide (sichtbar markiert). Bei „Verse ordnen“ steht das Kopfhörer-Symbol am Ende des letzten Wortes. Ist alles richtig, scrollt der
+  ganze Bildschirm normal mit dem Finger. Einzelheiten im Code (`views-learn.js`, Sortier-Fragen).
+- Bei den Sortier-Fragen lässt sich die Übersetzung je Frage einblenden; wer ohne sie löst, bekommt einen Bonuspunkt.
 
-Mit Playwright (Chrome, Handy- und Desktop-Größe) geprüft, alles ohne Konsolenfehler: alle Ansichten, Suche, Karteikarten, alle Quiz-Arten
-(Antworten gegen die Daten verglichen), Hifz-Trainer, Player, Offline-Start über den Service Worker ohne Netz, Audio-Speichern, ZIP-Export,
-Import, Sicherung/Wiederherstellung/Zurücksetzen, Teilen (mit und ohne `navigator.share`, QR-Code wurde ausgelesen). Live-Seite: nur Dateien und Version geprüft.
+## 4. Tests
 
-Die Test-Skripte lagen in der Cloud-Umgebung (`/home/claude/work/test`) und sind **nicht im Repository**. Der Aufbau war: kleiner statischer
-Server, Playwright mit Chrome, `route`-Mocks für Everyayah (kurze Stille-WAV), Konsolenfehler einsammeln. Es lohnt sich, daraus einen Ordner `tests/` zu machen.
+`node tests/run.js` (oder `node tests/run.js leseplan` für einzelne Tests). Das Skript startet einen eigenen kleinen Webserver, öffnet die App mit
+Playwright/Chromium (Handy- und Desktop-Größe), ersetzt everyayah.com durch eine stille WAV-Datei und simuliert das Mikrofon. Geprüft werden u. a.:
+alle Seiten (hell und dunkel, keine Fehler, kein „undefined/NaN“, nichts steht seitlich über), Leser (Wischen, Lesezeichen, Notiz), Player,
+Suche (mit Verlauf), Karteikarten, jede Quiz-Art, sehr kleine Bereiche, eindeutige Fragen, Quiz-Fortsetzung nach Neustart, Hifz (auch Aufnahme),
+Dialoge (Tab/Escape), Statistik, Leseplan, Vers als Bild, Offline-Audio (Speichern, Abspielen, ZIP, Löschen), Sicherung, Offline-Start,
+**Barrierefreiheit mit axe-core** (alle Seiten × 3 Farbschemata;
+lokal nur, wenn `npm install axe-core` gemacht wurde – `node_modules/` ist in `.gitignore`).
+Auf GitHub laufen die Tests bei jedem Push/PR (Reiter „Actions“).
 
 **Offen, weil Everyayah in der Cloud-Umgebung nicht erreichbar war (bitte am echten Gerät prüfen):**
 
@@ -76,20 +116,22 @@ Server, Playwright mit Chrome, `route`-Mocks für Everyayah (kurze Stille-WAV), 
 2. Ob die Basmala als Aufnahme von 1:1 vor jeder Sure passt (Einstellung „Basmala vor jeder Sure“ lässt sich abschalten).
 3. Die Größenangaben im Offline-Bereich sind eine grobe Schätzung (0,25 s je Buchstabe + 1 s je Vers × Bitrate) und noch nicht gegen echte Dateien geprüft.
 4. Die Rezitatoren-Ordnernamen stammen aus der Everyayah-Liste, einzelne Ordner wurden nicht live abgerufen.
+5. Neu: „Vers als Bild → Teilen“ (Dateien teilen) und „Selbst aufsagen“ (Mikrofon) wurden nur im Test-Browser geprüft – bitte auf Android und iPhone ausprobieren.
 
 ## 5. Daten und Lizenz
 
 - Arabisch (Hafs): King-Fahd-Komplex über fawazahmed0/quran-api; Deutsch (Bubenheim & Elyas) und Umschrift von Tanzil.net;
   Schrift Amiri Quran (SIL OFL 1.1, im Repository); QR-Code: qrcode-generator (MIT). Programmcode: MIT.
-- **Das Repository ist jetzt öffentlich.** Für Text, Übersetzung und Aufnahmen gelten die Bedingungen der Anbieter; sie wurden im README erwähnt,
+- **Das Repository ist öffentlich.** Für Text, Übersetzung und Aufnahmen gelten die Bedingungen der Anbieter; sie wurden im README erwähnt,
   aber **nicht im Einzelnen geprüft** (besonders Tanzil-Übersetzung und Weitergabe der Daten). Das sollte vor einer breiteren Verbreitung nachgeholt werden.
+  Das Vers-Bild nennt Quelle und Übersetzung (Bubenheim & Elyas) unten im Bild.
 - Ein Teil der Pflege: `python3 tools/build_data.py` erzeugt `data/*.json` neu (benötigt Internet; Quellen-Cache in `tools/.cache/`).
 
 ## 6. Ideen für nächste Schritte (Vorschläge, nichts davon ist beschlossen)
 
 - Auf dem Handy die offenen Punkte aus Abschnitt 4 prüfen und danach Fehler beheben.
-- `tests/` mit den Playwright-Skripten ins Repository und eine kleine GitHub-Action, die sie bei jedem Push ausführt.
 - Weitere Übersetzungen (Englisch, Arabisch-Tafsir), Sprache der Oberfläche umschaltbar.
-- Mushaf-Seitenansicht (604 Seiten) mit Sprung zu Seite/Juz, Tadschwid-Farben.
-- Erinnerung an fällige Karteikarten (Benachrichtigung), Wochen-Statistik.
-- Lighthouse-/Barrierefreiheits-Prüfung, Tastaturbedienung der Dialoge.
+- Mushaf-Seitenansicht (604 Seiten im Druckbild) mit Tadschwid-Farben.
+- Erinnerung an fällige Karteikarten oder den Leseplan (Benachrichtigung; im Web nur eingeschränkt möglich).
+- Lesezeichen in Ordnern/Farben; Notizen durchsuchen.
+- Wort-für-Wort-Übersetzung (bräuchte zusätzliche Daten).

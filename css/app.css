@@ -123,6 +123,7 @@ body.has-mini { --mini-h: 76px; }
 .chip { display: inline-flex; align-items: center; gap: 6px; padding: 7px 13px; border-radius: 999px; background: var(--surface); border: 1px solid var(--border); font-size: 14px; font-weight: 500; }
 .chip:hover { background: var(--surface2); }
 .chip.on { background: var(--primary); border-color: var(--primary); color: var(--on-primary); }
+.chip.ghost-chip { background: transparent; border-style: dashed; color: var(--muted); }
 .seg { display: flex; gap: 2px; padding: 3px; border-radius: 12px; background: var(--surface2); }
 .seg button { flex: 1; border: 0; background: transparent; padding: 8px 10px; border-radius: 9px; font-weight: 600; font-size: 14px; color: var(--muted); }
 .seg button.on { background: var(--surface); color: var(--text); box-shadow: 0 1px 3px rgba(0, 0, 0, .12); }
