@@ -459,7 +459,7 @@
         const prompt = h('div.q-prompt', h('small', isWords ? 'Bringe die Wörter dieses Verses in die richtige Reihenfolge: Ziehe sie mit dem Finger nach oben oder unten und tippe dann auf „Prüfen“.' : 'Bringe die Verse in die richtige Reihenfolge: Ziehe sie mit dem Finger nach oben oder unten und tippe dann auf „Prüfen“.'),
           h('p.muted', { style: { fontSize: '13px', margin: '4px 0 0' } }, isWords ? 'Aus ' + su.tr + ' (' + su.n + '), Vers ' + r.a : 'Aus ' + su.tr + ' (' + su.n + ')'), isWords ? hintBox : null);
         const list = h('div.opts', isWords ? { style: { display: 'flex', flexWrap: 'wrap', direction: 'rtl', gap: '0', alignItems: 'stretch' } } : null), fb = h('div'), actions = h('div');
-        const items = () => Array.from(list.children);
+        const items = () => Array.from(list.children).filter((x) => x.dataset && x.dataset.v !== undefined);
         const clearMarks = () => items().forEach((e) => e.classList.remove('ok', 'bad'));
         
         qn.options.forEach((o) => {
@@ -471,16 +471,34 @@
             e.preventDefault(); clearMarks();
             list.setPointerCapture(e.pointerId); // die Liste bleibt stehen, auch wenn der Vers im Dokument verschoben wird
             const rb0 = row.getBoundingClientRect(), grab = e.clientY - rb0.top, gx = e.clientX - rb0.left; // wo der Finger auf der Zeile liegt
-            let lastY = e.clientY, lastX = e.clientX, raf = 0, swapAt = null;
-            row.style.boxShadow = '0 8px 22px rgba(0,0,0,.25)'; row.style.borderColor = 'var(--primary)'; row.style.position = 'relative'; row.style.zIndex = 2; row.style.cursor = 'grabbing';
+            let lastY = e.clientY, lastX = e.clientX, raf = 0, swapAt = null, drop = null;
+            // Wörter: Die anderen bleiben beim Ziehen ruhig stehen; ein Strich zeigt, wohin das Wort fällt
+            const mark = isWords ? h('div', { 'aria-hidden': 'true', style: { position: 'absolute', width: '5px', borderRadius: '3px', background: 'var(--primary)', boxShadow: '0 0 0 2px color-mix(in srgb, var(--primary) 25%, transparent)', pointerEvents: 'none', zIndex: 3, transition: 'left .08s, top .08s, height .08s' } }) : null;
+            if (isWords) { list.style.position = 'relative'; list.appendChild(mark); }
+            const wordsTarget = () => {
+              const cx = lastX - gx + row.offsetWidth / 2, cy = lastY - grab + row.offsetHeight / 2;
+              let best = null, bd = Infinity;
+              for (const sib of items()) {
+                if (sib === row || sib === mark) continue;
+                const b = sib.getBoundingClientRect(), d = Math.hypot(cx - (b.left + b.right) / 2, (cy - (b.top + b.bottom) / 2) * 2.5);
+                if (d < bd) { bd = d; best = sib; }
+              }
+              if (!best) { drop = null; return false; }
+              const b = best.getBoundingClientRect(), lr = list.getBoundingClientRect(), before = cx > (b.left + b.right) / 2; // rechts nach links: „davor“ = rechts vom Nachbarn
+              drop = { sib: best, before };
+              mark.style.left = (before ? b.right : b.left) - lr.left - 2.5 + 'px'; mark.style.top = b.top - lr.top + 'px'; mark.style.height = b.height + 'px';
+              return false;
+            };
+            row.style.boxShadow = '0 8px 22px rgba(0,0,0,.25)'; row.style.borderColor = 'var(--primary)'; row.style.position = 'relative'; row.style.zIndex = 2; row.style.cursor = 'grabbing'; if (isWords) row.style.opacity = '.82';
             const place = () => { // Zeile folgt dem Finger stufenlos
               row.style.transform = '';
               const b = row.getBoundingClientRect();
               row.style.transform = 'translate(' + (isWords ? lastX - gx - b.left : 0) + 'px,' + (lastY - grab - b.top) + 'px)';
             };
             const reorder = () => { // Platz tauschen, wenn die Mitte der gezogenen Zeile über die Mitte der Nachbarzeile geht
+              if (isWords) return wordsTarget();
               const center = lastY - grab + row.offsetHeight / 2, cx = lastX - gx + row.offsetWidth / 2;
-              const all = items(), tops = new Map(all.filter((x) => x !== row).map((x) => [x, x.getBoundingClientRect()]));
+              const all = items().filter((x) => x !== mark), tops = new Map(all.filter((x) => x !== row).map((x) => [x, x.getBoundingClientRect()]));
               let changed = false;
               for (const sib of all) {
                 if (sib === row) continue;
@@ -511,9 +529,18 @@
             const end = () => {
               cancelAnimationFrame(raf);
               list.removeEventListener('pointermove', onMove); list.removeEventListener('pointerup', end); list.removeEventListener('pointercancel', end);
-              const t = row.style.transform; row.style.transform = '';
-              if (t) row.animate([{ transform: t }, { transform: 'none' }], { duration: 160, easing: 'ease-out' });
-              row.style.boxShadow = ''; row.style.borderColor = ''; row.style.position = ''; row.style.zIndex = ''; row.style.cursor = 'grab';
+              if (isWords) { // jetzt fällt das Wort an die markierte Stelle, die übrigen rücken gleitend nach
+                const sibs = items().filter((x) => x !== mark && x !== row), old = new Map(sibs.map((x) => [x, x.getBoundingClientRect()]));
+                const from = row.getBoundingClientRect(); row.style.transform = '';
+                if (drop) list.insertBefore(row, drop.before ? drop.sib : drop.sib.nextElementSibling === mark ? mark : drop.sib.nextElementSibling);
+                mark.remove(); list.style.position = '';
+                const glide = (el, o) => { const n2 = el.getBoundingClientRect(), dx = o.left - n2.left, dy = o.top - n2.top; if (dx || dy) el.animate([{ transform: 'translate(' + dx + 'px,' + dy + 'px)' }, { transform: 'none' }], { duration: 220, easing: 'ease-out' }); };
+                sibs.forEach((x) => glide(x, old.get(x))); glide(row, from);
+              } else {
+                const t = row.style.transform; row.style.transform = '';
+                if (t) row.animate([{ transform: t }, { transform: 'none' }], { duration: 160, easing: 'ease-out' });
+              }
+              row.style.boxShadow = ''; row.style.borderColor = ''; row.style.position = ''; row.style.zIndex = ''; row.style.cursor = 'grab'; row.style.opacity = '';
             };
             list.addEventListener('pointermove', onMove); list.addEventListener('pointerup', end); list.addEventListener('pointercancel', end);
             raf = requestAnimationFrame(edge);
