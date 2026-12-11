@@ -41,28 +41,13 @@
     const draw = () => {
       const st = S.learnStats();
       wrap.replaceChildren();
-      wrap.appendChild(h('div.card',
-        h('div.stat-row', { style: { marginTop: 0 } },
-          h('div.stat', h('b', S.streak()), h('small', 'Tage in Folge')),
-          h('div.stat', h('b', st.total), h('small', 'in der Lernliste')),
-          h('div.stat', h('b', st.solid), h('small', 'gefestigt')))));
+      if (S.streak() > 0) wrap.appendChild(h('div.card', h('div.stat-row', { style: { marginTop: 0 } }, h('div.stat', h('b', S.streak()), h('small', 'Tage in Folge gelernt')))));
       wrap.appendChild(h('div.learn-cards',
-        h('a.lcard', { href: '#/learn/review' }, h('div.ico', Q.icon('layers', 24)), h('div', h('b', 'Wiederholen'), h('small', st.total ? (st.due ? 'Karteikarten mit Wiederholungsplan – jetzt dran:' : 'Heute ist nichts fällig. Gut gemacht!') : 'Füge Verse zur Lernliste hinzu, dann plant die App deine Wiederholungen.'), st.due ? h('span.pill', st.due + ' fällig') : null)),
+        h('a.lcard', { href: '#/learn/list' }, h('div.ico', Q.icon('layers', 24)), h('div', h('b', 'Karteikarten'),
+          h('small', st.total ? st.total + ' ' + Q.plural(st.total, 'Karte', 'Karten') + ' · Verse hinzufügen, verwalten und nach Plan wiederholen' : 'Verse sammeln und nach Plan wiederholen – hier geht es los.'),
+          st.due ? h('span.pill', st.due + ' fällig') : null)),
         h('a.lcard', { href: '#/learn/hifz' }, h('div.ico', Q.icon('target', 24)), h('div', h('b', 'Hifz-Trainer'), h('small', 'Verse anhören, wiederholen lassen und nach und nach ausblenden – zum Auswendiglernen.'))),
-        h('a.lcard', { href: '#/learn/quiz' }, h('div.ico', Q.icon('help', 24)), h('div', h('b', 'Quiz'), h('small', 'Wort ergänzen, nächster Vers, Übersetzung zuordnen, Sure erkennen, Hörquiz.'))),
-        h('a.lcard', { href: '#/learn/list' }, h('div.ico', Q.icon('list', 24)), h('div', h('b', 'Meine Lernliste'), h('small', st.total + ' ' + Q.plural(st.total, 'Vers', 'Verse') + ' · hinzufügen, ansehen, entfernen')))));
-
-      /* Starter */
-      wrap.appendChild(ui.sec('Schnell zur Lernliste hinzufügen'));
-      const mk = (label, idxs) => h('button.chip', { type: 'button', onclick: () => { const n = S.addToLearn(idxs); Q.toast(n ? n + ' ' + Q.plural(n, 'Vers', 'Verse') + ' hinzugefügt.' : 'Schon in der Lernliste.'); } }, Q.icon('plus', 14), label);
-      const sur = (n) => { const [a, b] = D.surahRange(n); const o = []; for (let i = a; i < b; i++) o.push(i); return o; };
-      wrap.appendChild(h('div.chips',
-        mk('Al-Fatiha', sur(1)), mk('Ayat al-Kursi', [D.idx(2, 255)]), mk('Al-Ikhlas', sur(112)), mk('Al-Falaq', sur(113)), mk('An-Nas', sur(114)),
-        mk('Al-Kawthar', sur(108)), mk('Al-Kafirun', sur(109)), mk('An-Nasr', sur(110)), mk('Al-Asr', sur(103))));
-
-      wrap.appendChild(h('div.card', { style: { marginTop: '18px' } },
-        h('h2', 'So funktioniert die Wiederholung'),
-        h('p.muted', { style: { fontSize: '14.5px', marginTop: '4px' } }, 'Jede Karte zeigt dir den vorherigen Vers und die Übersetzung – du sprichst den Vers aus dem Gedächtnis, deckst auf und bewertest dich. Je besser du ihn kannst, desto später kommt er wieder: ' + Q.INTERVALS.slice(1, 7).join(', ') + ' Tage …')));
+        h('a.lcard', { href: '#/learn/quiz' }, h('div.ico', Q.icon('help', 24)), h('div', h('b', 'Quiz'), h('small', 'Wörter und Verse ordnen, Wort ergänzen, Übersetzung zuordnen, Sure erkennen, Hörquiz.')))));
     };
     draw();
     const off = Q.bus.on('srs', draw);
@@ -74,15 +59,15 @@
      ==================================================================== */
   V.review = () => {
     const root = h('div');
-    root.appendChild(ui.topbar({ title: 'Wiederholen', back: '/learn' }));
+    root.appendChild(ui.topbar({ title: 'Wiederholen', back: '/learn/list' }));
     const area = h('div');
     root.appendChild(area);
 
     const due = S.dueList();
     if (!due.length) {
       const st = S.learnStats();
-      area.appendChild(h('div.empty', Q.icon('check', 36), h('p', st.total ? 'Heute ist nichts fällig – für heute bist du fertig. 🎉' : 'Deine Lernliste ist noch leer.'),
-        h('a.btn.primary', { href: st.total ? '#/learn' : '#/learn/list', style: { marginTop: '14px' } }, st.total ? 'Zurück' : 'Verse hinzufügen')));
+      area.appendChild(h('div.empty', Q.icon('check', 36), h('p', st.total ? 'Heute ist nichts fällig – für heute bist du fertig. 🎉' : 'Du hast noch keine Karteikarten.'),
+        h('a.btn.primary', { href: '#/learn/list', style: { marginTop: '14px' } }, st.total ? 'Zu meinen Karteikarten' : 'Verse hinzufügen')));
       return { el: root, title: 'Wiederholen – Koran' };
     }
     const MAX = 30;
@@ -104,7 +89,7 @@
       area.replaceChildren(h('div.card', { style: { textAlign: 'center' } },
         h('div.big-num', total), h('p.muted', Q.plural(total, 'Karte', 'Karten') + ' wiederholt'),
         h('div.stat-row', h('div.stat', h('b', good), h('small', 'gewusst')), h('div.stat', h('b', hard), h('small', 'schwer')), h('div.stat', h('b', again), h('small', 'nochmal'))),
-        h('div.row.gap-s', { style: { marginTop: '16px' } }, left ? h('a.btn.primary.grow', { href: '#/learn/review' }, 'Weiter (' + left + ' fällig)') : null, h('a.btn.grow', { href: '#/learn' }, 'Fertig'))));
+        h('div.row.gap-s', { style: { marginTop: '16px' } }, left ? h('a.btn.primary.grow', { href: '#/learn/review' }, 'Weiter (' + left + ' fällig)') : null, h('a.btn.grow', { href: '#/learn/list' }, 'Zu meinen Karteikarten'))));
     };
 
     const draw = () => {
@@ -233,8 +218,8 @@
         const n = idxs.filter((i) => !S.inLearn(i)).length;
         const sh = Q.sheet({
           title: 'Abschnitt geschafft 🎉', cls: 'small',
-          body: h('p.confirm-text', 'Du hast ' + cfg.s + ':' + cfg.from + '–' + cfg.to + ' ' + cfg.rb + '× komplett durchgehört. ' + (n ? 'Soll die App ihn jetzt in deine Lernliste aufnehmen und dich daran erinnern?' : 'Er ist bereits in deiner Lernliste.')),
-          footer: [h('button.btn.ghost', { type: 'button', onclick: () => sh.close() }, 'Später'), n ? h('button.btn.primary', { type: 'button', onclick: () => { S.addToLearn(idxs); sh.close(); Q.toast(n + ' ' + Q.plural(n, 'Vers', 'Verse') + ' zur Lernliste hinzugefügt.'); } }, 'Zur Lernliste') : null]
+          body: h('p.confirm-text', 'Du hast ' + cfg.s + ':' + cfg.from + '–' + cfg.to + ' ' + cfg.rb + '× komplett durchgehört. ' + (n ? 'Soll die App ihn jetzt in deine Karteikarten aufnehmen und dich daran erinnern?' : 'Er ist bereits in deinen Karteikarten.')),
+          footer: [h('button.btn.ghost', { type: 'button', onclick: () => sh.close() }, 'Später'), n ? h('button.btn.primary', { type: 'button', onclick: () => { S.addToLearn(idxs); sh.close(); Q.toast(n + ' ' + Q.plural(n, 'Vers', 'Verse') + ' zu den Karteikarten hinzugefügt.'); } }, 'Zu den Karteikarten') : null]
         });
       }));
 
@@ -275,7 +260,7 @@
     return Array.from(set);
   }
   function rangeLabel(r) {
-    if (r.t === 'l') return 'Meine Lernliste';
+    if (r.t === 'l') return 'Meine Karteikarten';
     if (r.t === 's') return r.a === r.b ? 'Sure ' + r.a + ' ' + D.S[r.a - 1].tr : 'Sure ' + r.a + '–' + r.b;
     if (r.t === 'j') return r.a === r.b ? 'Juz ' + r.a : 'Juz ' + r.a + '–' + r.b;
     return D.S[r.s - 1].tr + ' ' + r.s + ':' + r.a + (r.b > r.a ? '–' + r.b : '');
@@ -413,7 +398,7 @@
       area.replaceChildren(
         h('div.card', h('b', { style: { fontSize: '15px' } }, 'Dein Quiz-Bereich'), h('p.muted', { style: { fontSize: '13px', margin: '2px 0 8px' } }, 'Stelle dir beliebig viele Bereiche zusammen.'), chips,
           h('small.muted', poolSize + ' Verse in der Auswahl'),
-          h('div.row.gap-s', { style: { flexWrap: 'wrap', margin: '10px 0' } }, quick('Juz Amma', { t: 's', a: 78, b: 114 }), quick('Kurze Suren', { t: 's', a: 100, b: 114 }), quick('Lernliste', { t: 'l' }), quick('Ganzer Koran', { t: 's', a: 1, b: 114 }),
+          h('div.row.gap-s', { style: { flexWrap: 'wrap', margin: '10px 0' } }, quick('Juz Amma', { t: 's', a: 78, b: 114 }), quick('Kurze Suren', { t: 's', a: 100, b: 114 }), quick('Karteikarten', { t: 'l' }), quick('Ganzer Koran', { t: 's', a: 1, b: 114 }),
             ranges.length ? h('button.btn.small.ghost', { type: 'button', onclick: () => { ranges = []; keep(); setup(); } }, 'Leeren') : null)),
         ui.sec('Bereich hinzufügen'),
         h('div.card', h('div.form-grid', h('div.full', h('label', 'Art'), type), h('div.full', form)), addBtn,
@@ -637,7 +622,7 @@
           bonus ? h('p', { style: { fontWeight: 600, margin: '0 0 6px' } }, '⭐ ' + bonus + ' ' + Q.plural(bonus, 'Bonuspunkt', 'Bonuspunkte') + ' – Gesamt: ' + (score + bonus) + ' Punkte') : null,
           h('p.muted', pct >= 90 ? 'Ausgezeichnet! Māshā’Allāh.' : pct >= 60 ? 'Gut gemacht – weiter so!' : 'Übung macht den Meister – probier es gleich nochmal.')),
         h('div.stack', { style: { marginTop: '12px' } },
-          uniq.length ? h('button.btn.block', { type: 'button', onclick: () => { const k = S.addToLearn(uniq); Q.toast(k ? k + ' Verse zur Lernliste hinzugefügt.' : 'Schon in der Lernliste.'); } }, Q.icon('layers', 18), 'Falsche Verse zur Lernliste (' + uniq.length + ')') : null,
+          uniq.length ? h('button.btn.block', { type: 'button', onclick: () => { const k = S.addToLearn(uniq); Q.toast(k ? k + ' Verse zu den Karteikarten hinzugefügt.' : 'Schon in den Karteikarten.'); } }, Q.icon('layers', 18), 'Falsche Verse zu den Karteikarten (' + uniq.length + ')') : null,
           h('button.btn.primary.block', { type: 'button', onclick: () => play(pool) }, Q.icon('refresh', 18), 'Nochmal spielen'),
           h('button.btn.block.ghost', { type: 'button', onclick: setup }, 'Einstellungen ändern')));
       };
@@ -653,10 +638,23 @@
      ==================================================================== */
   V.learnList = () => {
     const root = h('div');
-    root.appendChild(ui.topbar({ title: 'Meine Lernliste', back: '/learn' }));
-    const addBox = h('div'), listBox = h('div');
-    root.append(addBox, listBox);
+    root.appendChild(ui.topbar({ title: 'Karteikarten', sub: 'Verse lernen und wiederholen', back: '/learn' }));
+    const statBox = h('div'), addBox = h('div'), listBox = h('div');
+    root.append(h('div.stack', statBox, addBox), listBox);
 
+    const drawStats = () => {
+      const st = S.learnStats();
+      statBox.replaceChildren(h('div.card',
+        h('div.stat-row', { style: { marginTop: 0 } },
+          h('div.stat', h('b', st.total), h('small', Q.plural(st.total, 'Karte', 'Karten'))),
+          h('div.stat', h('b', st.due), h('small', 'heute fällig')),
+          h('div.stat', h('b', st.solid), h('small', 'gefestigt'))),
+        st.total
+          ? (st.due ? h('a.btn.primary.block', { href: '#/learn/review', style: { marginTop: '14px' } }, Q.icon('layers', 18), 'Jetzt wiederholen (' + st.due + ')')
+            : h('p.muted', { style: { textAlign: 'center', margin: '12px 0 0', fontSize: '14px' } }, 'Heute ist nichts fällig. Gut gemacht!'))
+          : h('p.muted', { style: { textAlign: 'center', margin: '12px 0 0', fontSize: '14px' } }, 'Noch keine Karten. Füge unten Verse hinzu – die App plant dann deine Wiederholungen.')));
+    };
+    const quick = (label, idxs) => h('button.chip', { type: 'button', onclick: () => { const k = S.addToLearn(idxs); Q.toast(k ? k + ' ' + Q.plural(k, 'Vers', 'Verse') + ' hinzugefügt.' : 'Schon in den Karteikarten.'); } }, Q.icon('plus', 14), label);
     const drawAdd = () => {
       const type = h('select.field', [['v', 'Verse einer Sure'], ['s', 'Ganze Suren (von – bis)'], ['j', 'Juz (von – bis)']].map(([v, t]) => h('option', { value: v }, t)));
       const fields = h('div', { style: { marginTop: '10px' } });
@@ -679,13 +677,15 @@
         else { const a = Math.min(+j1.value, +j2.value), b = Math.max(+j1.value, +j2.value); for (let n = a; n <= b; n++) { const [x, y] = D.juzRange(n); for (let i = x; i < y; i++) idxs.push(i); } }
         const k = S.addToLearn(idxs); Q.toast(k ? k + ' ' + Q.plural(k, 'Vers', 'Verse') + ' hinzugefügt.' : 'Diese Verse sind schon in der Liste.');
       };
-      addBox.replaceChildren(h('div.card', h('h2', 'Verse hinzufügen'), h('p.muted', { style: { fontSize: '13px', margin: '4px 0 10px' } }, 'Wähle aus, was du lernen willst. Du kannst beliebig oft etwas dazunehmen – einzelne Verse (auch aus dem Leser über das Menü eines Verses), ganze Suren oder ganze Juz.'), type, fields,
-        h('button.btn.primary.block', { type: 'button', style: { marginTop: '12px' }, onclick: add }, Q.icon('plus', 18), 'Zur Lernliste')));
+      addBox.replaceChildren(h('div.card', h('h2', 'Karten hinzufügen'), h('p.muted', { style: { fontSize: '13px', margin: '4px 0 10px' } }, 'Wähle aus, was du lernen willst. Du kannst beliebig oft etwas dazunehmen – einzelne Verse (auch aus dem Leser über das Menü eines Verses), ganze Suren oder ganze Juz.'), type, fields,
+        h('button.btn.primary.block', { type: 'button', style: { marginTop: '12px' }, onclick: add }, Q.icon('plus', 18), 'Zu den Karteikarten'),
+        h('div', { style: { marginTop: '16px' } }, h('small.muted', 'Oder schnell eine bekannte Sure:'),
+          h('div.chips', { style: { marginTop: '6px' } }, ...[['Al-Fatiha', 1], ['Al-Ikhlas', 112], ['Al-Falaq', 113], ['An-Nas', 114], ['Al-Kawthar', 108], ['Al-Kafirun', 109], ['An-Nasr', 110], ['Al-Asr', 103]].map(([t, n]) => quick(t, rangeIdx(n, 1, D.S[n - 1].v))), quick('Ayat al-Kursi', [D.idx(2, 255)])))));
     };
     const draw = () => {
       const keys = Object.keys(S.srs).map(Number).sort((a, b) => a - b);
-      listBox.replaceChildren(ui.sec('Deine Verse (' + keys.length + ')'));
-      if (!keys.length) { listBox.appendChild(ui.empty('Noch nichts in der Lernliste. Füge oben Verse hinzu oder nutze im Leser das Menü eines Verses.', 'layers')); return; }
+      listBox.replaceChildren(ui.sec('Deine Karten (' + keys.length + ')'));
+      if (!keys.length) { listBox.appendChild(ui.empty('Noch keine Karten. Füge oben Verse hinzu oder nutze im Leser das Menü eines Verses.', 'layers')); return; }
       const groups = new Map();
       for (const i of keys) { const s = D.sOf[i]; if (!groups.has(s)) groups.set(s, []); groups.get(s).push(i); }
       const card = h('div.card');
@@ -696,13 +696,17 @@
           h('div.row.between', h('div', h('b', su.n + '. ' + su.tr), h('div.muted', { style: { fontSize: '13px' } }, summarize(idxs) + ' · ' + idxs.length + ' ' + Q.plural(idxs.length, 'Vers', 'Verse') + (due ? ' · ' + due + ' fällig' : ''))),
             h('div.row.gap-s',
               h('a.btn.small', { href: '#/learn/hifz?s=' + s + '&from=' + D.ref(idxs[0]).a + '&to=' + Math.min(D.ref(idxs[0]).a + 6, D.ref(idxs[idxs.length - 1]).a) }, 'Üben'),
-              Q.iconBtn('trash', 'Aus der Liste entfernen', async () => { if (await Q.confirm(su.tr + ': ' + idxs.length + ' ' + Q.plural(idxs.length, 'Vers', 'Verse') + ' aus der Lernliste entfernen? Der Lernfortschritt dazu geht verloren.', { ok: 'Entfernen', danger: true })) S.removeFromLearn(idxs); }))),
+              Q.iconBtn('trash', 'Aus der Liste entfernen', async () => { if (await Q.confirm(su.tr + ': ' + idxs.length + ' ' + Q.plural(idxs.length, 'Vers', 'Verse') + ' aus den Karteikarten entfernen? Der Lernfortschritt dazu geht verloren.', { ok: 'Entfernen', danger: true })) S.removeFromLearn(idxs); }))),
           ui.bar(solid / idxs.length)));
       }
       listBox.appendChild(card);
     };
-    drawAdd(); draw();
-    const off = Q.bus.on('srs', draw);
-    return { el: root, title: 'Lernliste – Koran', destroy: off };
+    // Erklärung unten
+    const how = h('div.card', { style: { marginTop: '18px' } }, h('h2', 'So funktioniert die Wiederholung'),
+      h('p.muted', { style: { fontSize: '14.5px', marginTop: '4px' } }, 'Jede Karte zeigt dir den vorherigen Vers und die Übersetzung – du sprichst den Vers aus dem Gedächtnis, deckst auf und bewertest dich. Je besser du ihn kannst, desto später kommt er wieder: ' + Q.INTERVALS.slice(1, 7).join(', ') + ' Tage …'));
+    root.appendChild(how);
+    drawStats(); drawAdd(); draw();
+    const off = Q.bus.on('srs', () => { drawStats(); draw(); });
+    return { el: root, title: 'Karteikarten – Koran', destroy: off };
   };
 })();

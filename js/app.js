@@ -69,12 +69,6 @@
   function buildNav() {
     const nav = Q.$('#nav');
     nav.replaceChildren(...NAV.map((n) => h('a', { href: n.href, dataset: { id: n.id }, 'aria-label': n.label }, Q.icon(n.icon, 24), h('span', n.label))));
-    const drawBadge = () => {
-      const a = nav.querySelector('[data-id="learn"]'); const old = a.querySelector('.badge'); if (old) old.remove();
-      const d = S.learnStats().due; if (d > 0) a.appendChild(h('span.badge', d > 99 ? '99+' : d));
-    };
-    drawBadge();
-    Q.bus.on('srs', drawBadge);
   }
 
   /* ---------- Mini-Player ---------- */

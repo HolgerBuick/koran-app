@@ -55,7 +55,7 @@
       h('div.stat-row',
         h('div.stat', h('b', mins), h('small', 'Min. gehört')),
         h('div.stat', h('b', st.due), h('small', 'Karten fällig')),
-        h('div.stat', h('b', st.total), h('small', 'in Lernliste'))),
+        h('div.stat', h('b', st.total), h('small', 'Karteikarten'))),
       h('div.row.gap-s', { style: { marginTop: '12px' } },
         st.due ? h('a.btn.primary.grow', { href: '#/learn/review' }, Q.icon('layers', 18), 'Wiederholen (' + st.due + ')') : h('a.btn.primary.grow', { href: '#/learn' }, Q.icon('learn', 18), 'Lernen'),
         h('a.btn.grow', { href: '#/learn/quiz' }, Q.icon('help', 18), 'Quiz')));
@@ -266,7 +266,7 @@
       const el = h('article.verse', { id: 'v' + i, dataset: { i } },
         h('div.v-head',
           h('span.v-num', kind === 'surah' ? String(ay) : s + ':' + ay),
-          h('span.v-tags', D.isSajda(i) ? h('span', { title: 'Sadschda – Niederwerfung' }, '۩') : null, S.inLearn(i) ? h('span', { title: 'In Lernliste' }, Q.icon('layers', 14)) : null),
+          h('span.v-tags', D.isSajda(i) ? h('span', { title: 'Sadschda – Niederwerfung' }, '۩') : null, S.inLearn(i) ? h('span', { title: 'In den Karteikarten' }, Q.icon('layers', 14)) : null),
           h('div.v-actions', pb, bm, Q.iconBtn('menu', 'Mehr', () => ui.verseMenu(i)))),
         h('p.ar-text', { lang: 'ar', dir: 'rtl' }, D.ar[i] + ' ', h('span.end', '۝' + Q.toAI(ay))),
         h('p.tr-text'),
@@ -344,7 +344,7 @@
       const nn = buildNote(i); if (nn) el.appendChild(nn);
     }));
     offs.push(Q.bus.on('srs', () => {
-      for (let i = a; i < b; i++) { const tag = els[i].querySelector('.v-tags'); const want = S.inLearn(i); const has = !!tag.querySelector('.ic'); if (want !== has) { tag.querySelector('.ic')?.parentNode.remove(); if (want) tag.appendChild(h('span', { title: 'In Lernliste' }, Q.icon('layers', 14))); } }
+      for (let i = a; i < b; i++) { const tag = els[i].querySelector('.v-tags'); const want = S.inLearn(i); const has = !!tag.querySelector('.ic'); if (want !== has) { tag.querySelector('.ic')?.parentNode.remove(); if (want) tag.appendChild(h('span', { title: 'In den Karteikarten' }, Q.icon('layers', 14))); } }
     }));
     offs.push(Q.bus.on('settings', (k) => {
       if (k === 'showDe' || k === 'showTr' || k === '*') classes();
