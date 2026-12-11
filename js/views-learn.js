@@ -454,8 +454,9 @@
         const cursor = h('div', { 'aria-hidden': 'true', style: { position: 'absolute', width: '5px', borderRadius: '3px', background: 'var(--primary)', boxShadow: '0 0 0 2px color-mix(in srgb, var(--primary) 25%, transparent)', pointerEvents: 'none', display: 'none', opacity: '.4' } }); // gleiche Form wie der Strich beim Ziehen, aber schwächer gefärbt
         const placeCursor = () => {
           if (!lastDropped || !lastDropped.isConnected) { cursor.style.display = 'none'; return; }
-          const b = lastDropped.getBoundingClientRect(), lr = list.getBoundingClientRect();
-          Object.assign(cursor.style, { display: '', left: b.left - lr.left - 2.5 + 'px', top: b.top - lr.top + 'px', height: b.height + 'px' }); // Wörter laufen nach links weiter
+          // offset*-Werte ignorieren laufende Gleit-Animationen – so sitzt der Strich immer exakt an der Layout-Position
+          const w = lastDropped;
+          Object.assign(cursor.style, { display: '', left: w.offsetLeft - 2.5 + 'px', top: w.offsetTop + 'px', height: w.offsetHeight + 'px' }); // Wörter laufen nach links weiter
         };
         const hintBox = h('div', { style: { marginTop: '8px' } });
         if (isWords) {
