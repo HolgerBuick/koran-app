@@ -519,8 +519,14 @@
               if (!best) { drop = null; return; }
               const b = best.getBoundingClientRect(), lr = list.getBoundingClientRect();
               const before = isWords ? cx > (b.left + b.right) / 2 : cy < (b.top + b.bottom) / 2; // Wörter laufen von rechts nach links: „davor“ = rechts vom Nachbarn
-              drop = { sib: best, before };
-              if (isWords) { mark.style.width = '5px'; mark.style.height = b.height + 'px'; mark.style.top = b.top - lr.top + 'px'; mark.style.left = (before ? b.right : b.left) - lr.left - 2.5 + 'px'; }
+              // Wort genau auf ein anderes gezogen (Mitte auf Mitte)? Dann werden beide vertauscht – der Rahmen mit ⇄ zeigt das an
+              const swap = isWords && Math.abs(cx - (b.left + b.right) / 2) < b.width * 0.28 && Math.abs(cy - (b.top + b.bottom) / 2) < b.height * 0.35;
+              drop = { sib: best, before, swap };
+              Object.assign(mark.style, swap ? { background: 'color-mix(in srgb, var(--primary) 20%, transparent)', border: '3px solid var(--primary)', borderRadius: '18px', boxShadow: 'none', display: 'flex', alignItems: 'center', justifyContent: 'center', color: 'var(--primary)', fontSize: '26px', fontWeight: 700, boxSizing: 'border-box' }
+                : { background: 'var(--primary)', border: '0', borderRadius: '3px', boxShadow: '0 0 0 2px color-mix(in srgb, var(--primary) 25%, transparent)', display: 'block', color: '' });
+              mark.textContent = swap ? '⇄' : '';
+              if (swap) { mark.style.width = b.width + 'px'; mark.style.height = b.height + 'px'; mark.style.left = b.left - lr.left + 'px'; mark.style.top = b.top - lr.top + 'px'; }
+              else if (isWords) { mark.style.width = '5px'; mark.style.height = b.height + 'px'; mark.style.top = b.top - lr.top + 'px'; mark.style.left = (before ? b.right : b.left) - lr.left - 2.5 + 'px'; }
               else { mark.style.height = '5px'; mark.style.width = b.width + 'px'; mark.style.left = b.left - lr.left + 'px'; mark.style.top = (before ? b.top - 5 : b.bottom + 5) - lr.top - 2.5 + 'px'; }
             };
             const update = () => { place(); target(); };
@@ -539,7 +545,10 @@
               const sibs = items().filter((x) => x !== row), old = new Map(sibs.map((x) => [x, x.getBoundingClientRect()]));
               const from = row.getBoundingClientRect(); row.style.transform = '';
               const order0 = items();
-              if (drop) list.insertBefore(row, drop.before ? drop.sib : drop.sib.nextElementSibling);
+              if (drop && drop.swap) { // beide Wörter tauschen ihre Plätze
+                const ord = order0.slice(), a = ord.indexOf(row), c = ord.indexOf(drop.sib);
+                ord[a] = drop.sib; ord[c] = row; ord.forEach((x) => list.appendChild(x));
+              } else if (drop) list.insertBefore(row, drop.before ? drop.sib : drop.sib.nextElementSibling);
               if (isWords && items().some((x, k) => x !== order0[k])) lastDropped = row; // Strich nur, wenn das Wort wirklich verschoben wurde
               mark.remove(); if (!isWords) list.style.position = '';
               if (isWords) placeCursor();
