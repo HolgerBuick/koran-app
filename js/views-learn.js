@@ -443,6 +443,18 @@
         if ((P.state === 'playing' || P.state === 'loading') && P.opts.ctx === 'quiz' && P.item && P.item.i === idxs[0] && !P.item.bsm) { P.stop(); return; } // nur während des Abspielens beendet das Antippen
         P.play(idxs.map((i) => ({ i })), { single: idxs.length === 1, repeatVerse: 1, ctx: 'quiz' });
       };
+      // Stelle ansehen, ohne das Quiz zu verlassen (Blatt von unten); „Im Leser öffnen“ führt bei Bedarf in die Sure
+      const peek = (idxs) => {
+        const r0 = D.ref(idxs[0]);
+        const body = idxs.map((x) => h('div', { style: { marginBottom: '12px' } },
+          h('p.ar-big', { lang: 'ar', dir: 'rtl', style: { margin: 0 } }, D.ar[x] + ' ', h('span.end', { style: { color: 'var(--accent-text)', fontSize: '.78em' } }, '۝' + Q.toAI(D.ref(x).a))),
+          h('p.muted', { style: { fontSize: '14px', margin: '4px 0 0' } }, D.de[x])));
+        const sh = Q.sheet({ title: D.S[r0.s - 1].tr + ' ' + r0.s + ':' + r0.a + (idxs.length > 1 ? '–' + D.ref(idxs[idxs.length - 1]).a : ''), body,
+          footer: [h('button.btn.ghost', { type: 'button', onclick: () => sh.close() }, 'Zurück zum Quiz'),
+            h('button.btn', { type: 'button', onclick: () => playToggle(idxs) }, Q.icon('headphones', 16), 'Anhören'),
+            h('a.btn.small.ghost', { href: '#/read/' + r0.s + '/' + r0.a, onclick: () => sh.close() }, 'Im Leser öffnen')] });
+      };
+      const refLink = (idxs, text) => h('a', { href: '#/read/' + D.ref(idxs[0]).s + '/' + D.ref(idxs[0]).a, style: { textDecoration: 'underline' }, onclick: (e) => { e.preventDefault(); peek(idxs); } }, text);
       const listen = (idxs, label) => h('button.btn.small', { type: 'button', style: { marginTop: '10px' }, onclick: () => playToggle(idxs) }, Q.icon('headphones', 16), label || 'Anhören');
       const showOrder = (qn) => {
         const isWords = qn.kind === 'words';
@@ -548,7 +560,7 @@
             h('div.notice' + (solved && !mistakes ? '' : '.warn'), { style: { marginTop: '12px' } },
               bonusNow ? h('b', '⭐ Bonuspunkt – ohne Übersetzung gelöst! ') : null,
               h('b', !solved ? (isWords ? 'So lautet der Vers. ' : 'Hier die richtige Reihenfolge. ') : mistakes ? 'Geschafft – mit ' + mistakes + ' ' + Q.plural(mistakes, 'Fehlversuch', 'Fehlversuchen') + '. ' : 'Richtig! '),
-              h('a', { href: '#/read/' + r.s + '/' + r.a, style: { textDecoration: 'underline' } }, su.tr + ' ' + r.s + ':' + r.a + (isWords ? '' : '–' + (r.a + ids.length - 1)))),
+              refLink(isWords ? [qn.i] : ids, su.tr + ' ' + r.s + ':' + r.a + (isWords ? '' : '–' + (r.a + ids.length - 1)))),
             isWords ? listen([qn.i], 'Vers anhören') : listen(ids, 'Alle Verse anhören'),
             h('button.btn.primary.block', { type: 'button', style: { marginTop: '12px' }, onclick: nextQ }, n >= cfg.count ? 'Ergebnis ansehen' : 'Weiter', Q.icon('right', 18)));
           fb.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
@@ -593,12 +605,13 @@
           const b = h('button.opt' + (qn.ar && !qn.surahOpts ? '.ar-opt' : ''), { type: 'button', lang: qn.ar && !qn.surahOpts ? 'ar' : undefined, dataset: { v: o } }, label);
           b.addEventListener('click', () => {
             const ok = o === qn.correct; if (ok) score++; else wrong.push(i);
+            const pBtn = prompt.querySelector('button'); if (pBtn) pBtn.remove(); // nur ein Abspielknopf: unten bei der Antwort
             Q.Player.opts.ctx === 'quiz' && Q.Player.stop();
             S.bump('q', 1);
             opts.querySelectorAll('.opt').forEach((x) => { x.disabled = true; if (+x.dataset.v === qn.correct || x.dataset.v === qn.correct) x.classList.add('ok'); });
             if (!ok) b.classList.add('bad');
             fb.replaceChildren(
-              h('div.notice' + (ok ? '' : '.warn'), { style: { marginTop: '12px' } }, h('b', ok ? 'Richtig! ' : 'Leider nicht. '), qn.kind === 'cloze' ? 'Vers ' : '', h('a', { href: '#/read/' + r.s + '/' + r.a, style: { textDecoration: 'underline' } }, s.tr + ' ' + r.s + ':' + r.a), qn.kind === 'trans' || qn.kind === 'next' ? '' : ' – „' + D.shortText(i, 80) + '“'),
+              h('div.notice' + (ok ? '' : '.warn'), { style: { marginTop: '12px' } }, h('b', ok ? 'Richtig! ' : 'Leider nicht. '), qn.kind === 'cloze' ? 'Vers ' : '', refLink([i], s.tr + ' ' + r.s + ':' + r.a), qn.kind === 'trans' || qn.kind === 'next' ? '' : ' – „' + D.shortText(i, 80) + '“'),
               listen(qn.kind === 'next' ? [i, i + 1] : [i], qn.kind === 'next' ? 'Beide Verse anhören' : 'Vers anhören'),
               h('button.btn.primary.block', { type: 'button', style: { marginTop: '12px' }, onclick: nextQ }, n >= cfg.count ? 'Ergebnis ansehen' : 'Weiter', Q.icon('right', 18)));
             fb.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
