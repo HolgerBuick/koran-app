@@ -450,7 +450,13 @@
         const textOf = (key) => (isWords ? qn.words[key] : D.ar[key]);
         const right = (key, k) => textOf(key) === textOf(ids[k]); // gleiche Wörter dürfen vertauscht stehen
         let mistakes = 0, done = false, hintShown = false;
-        let lastDropped = null; // zuletzt eingefügtes Wort (dahinter bleibt eine kleine Lücke)
+        let lastDropped = null; // zuletzt eingefügtes Wort (dahinter steht ein schwacher Strich: hier geht es weiter)
+        const cursor = h('div', { 'aria-hidden': 'true', style: { position: 'absolute', width: '3px', borderRadius: '2px', background: 'var(--primary)', opacity: '.35', pointerEvents: 'none', display: 'none' } });
+        const placeCursor = () => {
+          if (!lastDropped || !lastDropped.isConnected) { cursor.style.display = 'none'; return; }
+          const b = lastDropped.getBoundingClientRect(), lr = list.getBoundingClientRect();
+          Object.assign(cursor.style, { display: '', left: b.left - lr.left - 6 + 'px', top: b.top - lr.top + 'px', height: b.height + 'px' }); // Wörter laufen nach links weiter
+        };
         const hintBox = h('div', { style: { marginTop: '8px' } });
         if (isWords) {
           const showHint = () => { hintShown = true; hintBox.replaceChildren(h('p', { style: { fontSize: '15px', margin: '0' } }, '„' + D.de[qn.i] + '“')); };
@@ -459,7 +465,8 @@
         const head = h('div.session-head', ui.bar((n - 1) / cfg.count), h('small', n + ' / ' + cfg.count));
         const prompt = h('div.q-prompt', h('small', isWords ? 'Bringe die Wörter dieses Verses in die richtige Reihenfolge: Ziehe sie mit dem Finger nach oben oder unten und tippe dann auf „Prüfen“.' : 'Bringe die Verse in die richtige Reihenfolge: Ziehe sie mit dem Finger nach oben oder unten und tippe dann auf „Prüfen“.'),
           h('p.muted', { style: { fontSize: '13px', margin: '4px 0 0' } }, isWords ? 'Aus ' + su.tr + ' (' + su.n + '), Vers ' + r.a : 'Aus ' + su.tr + ' (' + su.n + ')'), isWords ? hintBox : null);
-        const list = h('div.opts', isWords ? { style: { display: 'flex', flexWrap: 'wrap', direction: 'rtl', gap: '0', alignItems: 'stretch' } } : null), fb = h('div'), actions = h('div');
+        const list = h('div.opts', isWords ? { style: { display: 'flex', flexWrap: 'wrap', direction: 'rtl', gap: '0', alignItems: 'stretch', position: 'relative' } } : null), fb = h('div'), actions = h('div');
+        if (isWords) { list.appendChild(cursor); if (window.ResizeObserver) new ResizeObserver(placeCursor).observe(list); }
         const items = () => Array.from(list.children).filter((x) => x.dataset && x.dataset.v !== undefined);
         const clearMarks = () => items().forEach((e) => e.classList.remove('ok', 'bad'));
         
@@ -470,7 +477,8 @@
           row.addEventListener('pointerdown', (e) => {
             if (done || e.button > 0 || e.target.closest('button')) return;
             e.preventDefault(); clearMarks();
-            if (lastDropped === row) { row.style.marginLeft = ''; lastDropped = null; }
+            if (lastDropped === row) lastDropped = null;
+            cursor.style.display = 'none';
             list.setPointerCapture(e.pointerId); // die Liste bleibt stehen, auch wenn das Element im Dokument verschoben wird
             const rb0 = row.getBoundingClientRect(), grab = e.clientY - rb0.top, gx = e.clientX - rb0.left; // wo der Finger auf der Karte liegt
             let lastY = e.clientY, lastX = e.clientX, raf = 0, drop = null;
@@ -513,12 +521,10 @@
               // jetzt fällt die Karte an die markierte Stelle, die übrigen rücken gleitend nach
               const sibs = items().filter((x) => x !== row), old = new Map(sibs.map((x) => [x, x.getBoundingClientRect()]));
               const from = row.getBoundingClientRect(); row.style.transform = '';
-              if (isWords && drop) { // kleine Lücke hinter dem eingefügten Wort: hier geht es weiter
-                if (lastDropped) lastDropped.style.marginLeft = '';
-                row.style.marginLeft = '22px'; lastDropped = row;
-              }
+              if (isWords && drop) lastDropped = row; // dahinter zeigt ein schwacher Strich: hier geht es weiter
               if (drop) list.insertBefore(row, drop.before ? drop.sib : drop.sib.nextElementSibling);
-              mark.remove(); list.style.position = '';
+              mark.remove(); if (!isWords) list.style.position = '';
+              if (isWords) placeCursor();
               const glide = (el, o) => { const n2 = el.getBoundingClientRect(), dx = o.left - n2.left, dy = o.top - n2.top; if (dx || dy) el.animate([{ transform: 'translate(' + dx + 'px,' + dy + 'px)' }, { transform: 'none' }], { duration: 220, easing: 'ease-out' }); };
               sibs.forEach((x) => glide(x, old.get(x))); glide(row, from);
               row.style.boxShadow = ''; row.style.borderColor = ''; row.style.position = ''; row.style.zIndex = ''; row.style.cursor = 'grab'; row.style.opacity = '';
@@ -530,7 +536,7 @@
         });
 
         const finish = (solved) => {
-          done = true; if (lastDropped) { lastDropped.style.marginLeft = ''; lastDropped = null; }
+          done = true; lastDropped = null; cursor.style.display = 'none';
           const bonusNow = isWords && solved && !mistakes && !hintShown;
           if (solved && !mistakes) score++; else wrong.push(...(isWords ? [qn.i] : ids));
           if (bonusNow) bonus++;
