@@ -172,6 +172,7 @@
   Q.route(/^\/learn\/hifz$/, 'learn', (m, q) => V.hifz(q));
   Q.route(/^\/learn\/quiz$/, 'learn', (m, q) => V.quiz(q));
   Q.route(/^\/learn\/list$/, 'learn', () => V.learnList());
+  Q.route(/^\/stats$/, 'learn', () => V.stats());
   Q.route(/^\/search$/, 'search', (m, q) => V.search(q));
   Q.route(/^\/more$/, 'more', () => V.more());
   Q.route(/^\/bookmarks$/, 'more', () => V.bookmarks());
