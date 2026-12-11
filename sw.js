@@ -1,6 +1,6 @@
 /* Service Worker: legt die gesamte App (Text, Schrift, Code) für die Offline-Nutzung in den Cache.
    Bei jeder Änderung an der App VERSION erhöhen – dann erscheint beim Nutzer „Neue Version verfügbar“. */
-const VERSION = 'koran-v1.10.1';
+const VERSION = 'koran-v1.11.0';
 const SCOPE = self.registration.scope;
 const FILES = [
   '', 'index.html', 'manifest.webmanifest',
