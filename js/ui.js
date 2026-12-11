@@ -95,8 +95,8 @@
     add('share', 'Vers teilen', 'Text und Link zu dieser Stelle', () => Q.share({ sheetTitle: 'Vers teilen', title: Q.Data.label(i), text: Q.Data.plain(i), url: Q.appUrl() + '#/read/' + r.s + '/' + r.a }));
     add('edit', Q.Store.getNote(i) ? 'Notiz bearbeiten' : 'Notiz hinzufügen', null, () => ui.noteSheet(i));
     const inL = Q.Store.inLearn(i);
-    add('layers', inL ? 'Aus Lernliste entfernen' : 'Zur Lernliste hinzufügen', inL ? null : 'Wird mit Wiederholungsplan abgefragt', () => {
-      if (inL) { Q.Store.removeFromLearn([i]); Q.toast('Aus der Lernliste entfernt.'); } else { Q.Store.addToLearn([i]); Q.toast('Zur Lernliste hinzugefügt.'); }
+    add('layers', inL ? 'Aus den Karteikarten entfernen' : 'Als Karteikarte hinzufügen', inL ? null : 'Wird mit Wiederholungsplan abgefragt', () => {
+      if (inL) { Q.Store.removeFromLearn([i]); Q.toast('Aus den Karteikarten entfernt.'); } else { Q.Store.addToLearn([i]); Q.toast('Zu den Karteikarten hinzugefügt.'); }
       Q.bus.emit('srs');
     });
     add('target', 'Hifz-Training ab hier', 'Verse anhören, wiederholen und ausblenden', () => Q.go('/learn/hifz?s=' + r.s + '&from=' + r.a + '&to=' + Math.min(Q.Data.S[r.s - 1].v, r.a + 4)));
