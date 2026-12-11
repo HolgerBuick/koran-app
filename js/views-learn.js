@@ -408,17 +408,17 @@
         play(pool);
       };
       area.replaceChildren(
+        h('div.row.gap-s', { style: { marginTop: '4px' } }, h('button.btn.primary.grow', { type: 'button', onclick: go }, Q.icon('play', 18), 'Quiz starten')),
+        ...(S.state.quiz.played ? [h('p.muted', { style: { textAlign: 'center', fontSize: '13px', marginTop: '12px' } }, S.state.quiz.played + ' Quizze gespielt · Bestleistung ' + S.state.quiz.best + ' % · Trefferquote ' + Math.round((100 * S.state.quiz.correct) / Math.max(1, S.state.quiz.total)) + ' %')] : []),
+        ui.sec('Fragenarten'),
+        h('div.card', h('p.muted', { style: { fontSize: '13px', margin: '2px 0 4px' } }, 'Wähle eine oder mehrere – sie werden gemischt.'), ...modeBoxes, h('div.form-grid', { style: { marginTop: '12px' } }, h('div', h('label', 'Anzahl'), cnt))),
         h('div.card', h('b', { style: { fontSize: '15px' } }, 'Quizliste'), h('p.muted', { style: { fontSize: '13px', margin: '2px 0 8px' } }, 'Alles, was du auswählst, wird automatisch in dieser Liste gespeichert. Du kannst mehrere Listen anlegen und jederzeit wechseln.'), sel, listBtns,
           h('div', { style: { height: '14px' } }), h('b', { style: { fontSize: '14px' } }, 'Inhalt der Liste'), h('div', { style: { height: '6px' } }), chips,
           h('small.muted', poolSize + ' Verse in der Auswahl'),
           h('div.row.gap-s', { style: { flexWrap: 'wrap', margin: '10px 0' } }, quick('Juz Amma', { t: 's', a: 78, b: 114 }), quick('Kurze Suren', { t: 's', a: 100, b: 114 }), quick('Karteikarten', { t: 'l' }), quick('Ganzer Koran', { t: 's', a: 1, b: 114 }),
             ranges.length ? h('button.btn.small.ghost', { type: 'button', onclick: () => { ranges.length = 0; keep(); setup(); } }, 'Leeren') : null)),
         ui.sec('Zur Liste hinzufügen'),
-        h('div.card', h('div.form-grid', h('div.full', h('label', 'Art'), type), h('div.full', form)), addBtn),
-        ui.sec('Quiz'),
-        h('div.card', h('b', { style: { fontSize: '15px' } }, 'Fragenarten'), h('p.muted', { style: { fontSize: '13px', margin: '2px 0 4px' } }, 'Wähle eine oder mehrere – sie werden gemischt.'), ...modeBoxes, h('div.form-grid', { style: { marginTop: '12px' } }, h('div', h('label', 'Anzahl'), cnt))),
-        h('div.row.gap-s', { style: { marginTop: '14px' } }, h('button.btn.primary.grow', { type: 'button', onclick: go }, Q.icon('play', 18), 'Quiz starten')),
-        S.state.quiz.played ? h('p.muted', { style: { textAlign: 'center', fontSize: '13px', marginTop: '12px' } }, S.state.quiz.played + ' Quizze gespielt · Bestleistung ' + S.state.quiz.best + ' % · Trefferquote ' + Math.round((100 * S.state.quiz.correct) / Math.max(1, S.state.quiz.total)) + ' %') : null);
+        h('div.card', h('div.form-grid', h('div.full', h('label', 'Art'), type), h('div.full', form)), addBtn));
     };
 
     const play = (pool, rs) => { // rs: gemerkter Stand, wenn man aus dem Leser zum Quiz zurückkommt
