@@ -161,6 +161,19 @@
   Q.dayNum = (d = new Date()) => Math.floor((d.getTime() - d.getTimezoneOffset() * 60000) / 86400000);
   Q.dayLabel = (n) => new Date(n * 86400000).toLocaleDateString('de-DE', { day: '2-digit', month: '2-digit', year: 'numeric', timeZone: 'UTC' });
 
+  /* ---------- Beschriftungen mit ihren Feldern verbinden (für Vorleseprogramme) ----------
+     <label>Sure</label><select> wird zu <label for="f1">… <select id="f1"> – läuft nach jeder Änderung der Seite */
+  let lblN = 0;
+  Q.linkLabels = (root = document.body) => {
+    for (const l of root.querySelectorAll('label:not([for])')) {
+      if (l.querySelector('input, select, textarea')) continue;
+      const c = l.nextElementSibling;
+      if (!c || !/^(INPUT|SELECT|TEXTAREA)$/.test(c.tagName)) continue;
+      if (!c.id) c.id = 'feld-' + (++lblN);
+      l.htmlFor = c.id;
+    }
+  };
+
   /* ---------- Toasts ---------- */
   Q.toast = function toast(text, opt = {}) {
     let box = Q.$('#toasts');

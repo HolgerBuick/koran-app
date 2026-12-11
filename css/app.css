@@ -12,10 +12,10 @@
 
 /* ===== Farben / Themen ===== */
 :root {
-  --bg: #f6f2e8; --surface: #fffdf8; --surface2: #efe9da; --text: #1c2a26; --muted: #627069;
+  --bg: #f6f2e8; --surface: #fffdf8; --surface2: #efe9da; --text: #1c2a26; --muted: #5a6862;
   --primary: #0f6a58; --primary-2: #0a4d40; --on-primary: #ffffff;
   --accent: #b58a2a; --accent-soft: rgba(181, 138, 42, .15); --accent-text: #8a6516;
-  --border: #e3dbc6; --danger: #b3382c; --ok: #1f8a5b;
+  --border: #e3dbc6; --danger: #b3382c; --on-danger: #ffffff; --ok: #1f8a5b;
   --shadow: 0 1px 2px rgba(40, 30, 10, .06), 0 6px 20px rgba(40, 30, 10, .07);
   --hero-1: #0d5c4c; --hero-2: #0a3f35;
   --radius: 16px; --nav-h: 62px; --mini-h: 0px;
@@ -29,13 +29,13 @@
   --bg: #0c1613; --surface: #13211d; --surface2: #1a2b26; --text: #e6eee9; --muted: #93a69e;
   --primary: #45b99d; --primary-2: #2f9a82; --on-primary: #05201a;
   --accent: #d8b255; --accent-soft: rgba(216, 178, 85, .14); --accent-text: #e0be6a;
-  --border: #25372f; --danger: #e5675a; --ok: #4cc58f;
+  --border: #25372f; --danger: #e5675a; --on-danger: #1f0805; --ok: #4cc58f;
   --shadow: 0 1px 2px rgba(0, 0, 0, .4), 0 8px 24px rgba(0, 0, 0, .35);
   --hero-1: #123c33; --hero-2: #0b2721;
   color-scheme: dark;
 }
 :root[data-theme='sepia'] {
-  --bg: #f0e3c6; --surface: #f8eed8; --surface2: #e9d8b2; --text: #3a2d1b; --muted: #7b6b4f;
+  --bg: #f0e3c6; --surface: #f8eed8; --surface2: #e9d8b2; --text: #3a2d1b; --muted: #615239;
   --primary: #7a4b17; --primary-2: #5e3a10; --on-primary: #fff8ea;
   --accent: #a0621c; --accent-soft: rgba(160, 98, 28, .16); --accent-text: #7a4a10;
   --border: #dac89d; --danger: #a3341f; --ok: #3d7a3a;
@@ -110,7 +110,7 @@ body.has-mini { --mini-h: 76px; }
 .btn.primary { background: var(--primary); border-color: var(--primary); color: var(--on-primary); }
 .btn.primary:hover { background: var(--primary-2); }
 .btn.ghost { background: transparent; }
-.btn.danger { background: var(--danger); border-color: var(--danger); color: #fff; }
+.btn.danger { background: var(--danger); border-color: var(--danger); color: var(--on-danger); }
 .btn.small { padding: 6px 12px; min-height: 34px; font-size: 14px; border-radius: 10px; }
 .btn.block { display: flex; width: 100%; }
 .btn[disabled] { opacity: .5; pointer-events: none; }
