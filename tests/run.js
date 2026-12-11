@@ -185,6 +185,13 @@ test('Suche: Vers-Sprung, Deutsch und Arabisch', async () => {
   await go(pg, '/search?q=' + encodeURIComponent('الرحمن'));
   assert(await pg.locator('#view a.result mark').count() > 0, 'arabische Treffer werden nicht markiert');
   await sanity(pg, 'Suche');
+  // ein Treffer wird geöffnet: die Suche landet unter „Zuletzt gesucht“
+  await pg.locator('#view a.result').first().click();
+  await pg.waitForSelector('#view article.verse');
+  await go(pg, '/search?q=');
+  assert(await pg.locator('#view .chips button', { hasText: 'الرحمن' }).count() === 2, 'Suche fehlt unter „Zuletzt gesucht“'); // dazu der Vorschlag „Zum Ausprobieren“
+  await btn(pg, 'Verlauf löschen').click();
+  assert(await pg.locator('#view .chips button', { hasText: 'الرحمن' }).count() === 1, 'Verlauf wird nicht gelöscht');
   await ctx.close();
 });
 
@@ -459,6 +466,32 @@ test('Einstellungen und Sicherung', async () => {
   });
   assert(ok, 'Sichern/Zurücksetzen/Einspielen funktioniert nicht');
   await sanity(pg, 'Einstellungen');
+  await ctx.close();
+});
+
+test('Offline-Audio: Sure speichern, aus dem Speicher abspielen, ZIP, löschen', async () => {
+  const { ctx, pg } = await openApp('/offline');
+  const f = await pg.evaluate(() => Q.Store.settings.reciter);
+  await pg.locator('#view input[aria-label="Sure filtern"]').fill('112');
+  await pg.locator('#view button[aria-label="Sure Al-Ikhlas laden"]').click();
+  await pg.waitForFunction((x) => Q.Offline.surahCount(x, 112) === 4, f, { timeout: 15000 });
+  // im Leser kommt die Aufnahme jetzt aus dem Gerätespeicher
+  await go(pg, '/read/112');
+  await pg.locator('#v6222 button[aria-label="Vers abspielen"]').click();
+  await pg.waitForFunction(() => Q.Player.active && /^blob:/.test(Q.Player.el.currentSrc || Q.Player.el.src), null, { timeout: 6000 });
+  await pg.evaluate(() => Q.Player.stop());
+  // ZIP-Datei der Sure
+  await go(pg, '/offline');
+  await pg.locator('#view select[aria-label="Sure für die ZIP-Datei"]').selectOption('112');
+  const dl = pg.waitForEvent('download');
+  await btn(pg, 'Als ZIP-Datei speichern').click();
+  assert(/^112-.*\.zip$/.test((await dl).suggestedFilename()), 'ZIP-Datei fehlt oder hat einen falschen Namen');
+  // wieder löschen
+  await pg.locator('#view input[aria-label="Sure filtern"]').fill('112');
+  await pg.locator('#view button[aria-label="Gespeicherte Verse löschen"]').click();
+  await pg.locator('.sheet button', { hasText: /^Löschen$/ }).click();
+  await pg.waitForFunction((x) => Q.Offline.surahCount(x, 112) === 0, f);
+  await sanity(pg, 'Offline-Audio');
   await ctx.close();
 });
 

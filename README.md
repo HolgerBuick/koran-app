@@ -11,14 +11,20 @@ nach dem ersten Laden auch **ohne Internet**.
 - **Hören**: Rezitation Vers für Vers von über 30 Rezitatoren ([everyayah.com](https://everyayah.com)),
   Wiederholung von Vers und Abschnitt, Geschwindigkeit, Schlaf-Timer, Steuerung über den Sperrbildschirm,
   Basmala vor jeder Sure, automatisch weiter zur nächsten Sure.
+- **Leseplan**: den ganzen Koran in einer gewählten Zeit lesen (z. B. 30 Tage = ein Juz am Tag); jeden Tag der eigene
+  Abschnitt, Fortschritt, Hinweis bei Vorsprung oder Rückstand, Abhaken für das Lesen im gedruckten Koran.
 - **Lernen**
   - *Karteikarten* mit Wiederholungsplan (Leitner-System, Abstände von 1 bis 240 Tagen),
-  - *Hifz-Trainer*: Abschnitt mehrfach vorspielen und dabei Wörter nach und nach ausblenden,
-  - *Quiz*: Wort ergänzen, nächster Vers, Übersetzung zuordnen, Sure erkennen, Hörquiz,
-  - Lernliste, Tagesserie.
-- **Suche** auf Arabisch (Vokalzeichen egal), Deutsch und in der Umschrift; Sprung mit `2:255`.
+  - *Hifz-Trainer*: Abschnitt mehrfach vorspielen und dabei Wörter nach und nach ausblenden; *selbst aufsagen*:
+    eigene Rezitation aufnehmen und mit dem Rezitator vergleichen,
+  - *Quiz*: Wort ergänzen, nächster Vers, Übersetzung zuordnen, Sure erkennen, Hörquiz, Verse ordnen, Wörter ordnen
+    (per Ziehen); eigene Quizlisten aus Suren, Juz oder Versbereichen; ein angefangenes Quiz läuft nach einem Neustart weiter.
+- **Statistik**: wie viel vom Koran gelesen ist (je Sure und Juz), Aktivität der letzten Monate, Karteikarten, Quiz je Fragenart.
+- **Suche** auf Arabisch (Vokalzeichen egal), Deutsch und in der Umschrift; Sprung mit `2:255`; zuletzt gesuchte Begriffe.
 - **Lesezeichen und Notizen**, Sicherung/Wiederherstellung als Datei.
-- **Teilen**: Link und QR-Code der App (und einzelner Verse) per WhatsApp, Telegram, E-Mail, SMS oder dem Teilen-Menü des Handys.
+- **Teilen**: Link und QR-Code der App (und einzelner Verse) per WhatsApp, Telegram, E-Mail, SMS oder dem Teilen-Menü des Handys;
+  ein Vers auch als schön gestaltetes **Bild** (drei Farben).
+- **Barrierefreiheit**: ausreichende Kontraste in allen Farbschemata, Bedienung mit Tastatur und Vorleseprogramm.
 - **Offline**: Text, Übersetzung, Schrift und App-Code liegen nach dem ersten Besuch auf dem Gerät.
   Audio lässt sich sure-weise auf dem Gerät speichern (*Mehr → Offline-Audio*), als ZIP sichern oder
   aus selbst heruntergeladenen Dateien importieren.
@@ -71,7 +77,11 @@ js/ui.js              wiederverwendbare Oberflächenteile
 js/views-core.js      Start, Suren-Liste, Leser
 js/views-learn.js     Lernen: Karteikarten, Hifz, Quiz, Lernliste
 js/views-misc.js      Suche, Mehr, Lesezeichen, Offline-Audio, Einstellungen, Über
+js/views-stats.js     Statistik
+js/views-plan.js      Leseplan
+js/verse-image.js     Vers als Bild
 js/app.js             Navigation, Mini-Player, Installation, Start
+tests/run.js          automatische Tests (siehe unten)
 data/                 meta.json, ar.json, de.json, tr.json (erzeugt, siehe unten)
 fonts/                Amiri Quran (SIL OFL 1.1)
 icons/                App-Symbole
@@ -89,12 +99,25 @@ Nach jeder Änderung an App-Dateien in `sw.js` die Zeile `const VERSION = 'koran
 (und passend dazu `Q.VERSION` in `js/views-misc.js`). Dann erscheint bei den Nutzern
 „Neue Version verfügbar“. Neue Dateien außerdem in die Liste `FILES` in `sw.js` eintragen.
 
+## Automatische Tests
+
+```bash
+npm install playwright axe-core     # einmalig (axe-core ist für die Prüfung der Barrierefreiheit)
+npx playwright install chromium     # einmalig
+node tests/run.js                   # alle Tests – oder z. B. node tests/run.js quiz
+```
+
+Das Skript startet selbst einen kleinen Webserver und prüft die App im Browser (Handy- und Desktop-Größe).
+Auf GitHub laufen dieselben Tests bei jeder Änderung automatisch (Reiter **Actions**; grüner Haken = alles in Ordnung).
+
 ## Was getestet wurde – und was nicht
 
-Getestet (automatisiert im Browser, Handy- und Desktop-Größe): alle Ansichten ohne Fehlermeldungen;
-Suche; Karteikarten; alle Quiz-Arten (Antworten inhaltlich gegen die Daten geprüft); Hifz-Trainer;
-Wiedergabe-Steuerung; Offline-Start der App ohne Netz; Audio-Speichern, ZIP-Export, Import, Abspielen aus dem
-Gerätespeicher; Sicherung, Wiederherstellung, Zurücksetzen.
+Getestet (automatisiert im Browser, Handy- und Desktop-Größe): alle Ansichten ohne Fehlermeldungen, in Hell und Dunkel;
+Barrierefreiheit aller Seiten mit axe-core in allen drei Farbschemata; Leser (Wischen, Lesezeichen, Notizen); Suche;
+Karteikarten; alle Quiz-Arten (auch in sehr kleinen Bereichen und ohne mehrdeutige Fragen) und das Fortsetzen nach einem Neustart;
+Hifz-Trainer samt Aufnahme (Mikrofon simuliert); Statistik; Leseplan; Vers als Bild; Dialoge mit der Tastatur;
+Wiedergabe-Steuerung; Offline-Audio (Speichern, Abspielen aus dem Gerätespeicher, ZIP-Export, Löschen);
+Offline-Start der App ohne Netz; Sicherung, Wiederherstellung, Zurücksetzen.
 
 **Nicht getestet** gegen den echten Server: Der Rezitations-Server everyayah.com war in der
 Entwicklungsumgebung nicht erreichbar. Das Audio wurde daher mit nachgebauten Antworten geprüft.

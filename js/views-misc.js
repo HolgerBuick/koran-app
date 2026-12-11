@@ -3,7 +3,7 @@
   'use strict';
   const Q = window.Q, h = Q.h, D = Q.Data, S = Q.Store, ui = Q.ui, O = Q.Offline;
   const V = (Q.Views = Q.Views || {});
-  Q.VERSION = '1.23.1'; // bei Änderungen zusammen mit VERSION in sw.js erhöhen
+  Q.VERSION = '1.24.0'; // bei Änderungen zusammen mit VERSION in sw.js erhöhen
 
   const pad3 = (n) => String(n).padStart(3, '0');
   const rangeOf = (n) => { const [a, b] = D.surahRange(n); const o = []; for (let i = a; i < b; i++) o.push(i); return o; };
@@ -30,9 +30,21 @@
     const seg = ui.seg([{ v: 'all', t: 'Alles' }, { v: 'ar', t: 'Arabisch' }, { v: 'de', t: 'Deutsch' }, { v: 'tr', t: 'Umschrift' }], scope, (v) => { scope = lastSearch.scope = v; shown = 40; run(); });
     root.append(h('div.search-box', Q.icon('search', 18), inp), h('div', { style: { height: '10px' } }), seg, h('div', { style: { height: '4px' } }), out);
 
+    /* zuletzt gesucht (nur auf diesem Gerät): gemerkt wird, was zu einem Treffer geführt hat oder mit Enter bestätigt wurde */
+    const recent = () => (Array.isArray(S.state.recent) ? S.state.recent : []);
+    const remember = (t) => {
+      t = String(t || '').trim(); if (!t || t.length > 60) return;
+      S.state.recent = [t, ...recent().filter((x) => x.toLowerCase() !== t.toLowerCase())].slice(0, 8); S.touch();
+    };
+    out.addEventListener('click', (e) => { if (e.target.closest('a')) remember(inp.value); });
+
     const hint = () => {
       const tryIt = (t) => h('button.chip', { type: 'button', onclick: () => { inp.value = t; run(); } }, t);
+      const rc = recent();
       out.replaceChildren(
+        ...(rc.length ? [ui.sec('Zuletzt gesucht'),
+          h('div.chips', ...rc.map((t) => h('button.chip', { type: 'button', onclick: () => { inp.value = t; run(); } }, Q.icon('clock', 14), t)),
+            h('button.chip.ghost-chip', { type: 'button', onclick: () => { S.state.recent = []; S.touch(); hint(); } }, Q.icon('x', 14), 'Verlauf löschen'))] : []),
         h('div.card', { style: { marginTop: '10px' } },
           h('h2', 'Was du suchen kannst'),
           h('ul.muted', { style: { margin: '8px 0 0', paddingLeft: '18px', fontSize: '14.5px', lineHeight: 1.7 } },
@@ -89,7 +101,7 @@
     };
     const runLater = Q.debounce(() => { shown = 40; run(); }, 220);
     inp.addEventListener('input', runLater);
-    inp.addEventListener('keydown', (e) => { if (e.key === 'Enter') { inp.blur(); } });
+    inp.addEventListener('keydown', (e) => { if (e.key === 'Enter') { remember(inp.value); inp.blur(); } });
     run();
     return {
       el: root, title: 'Suche – Koran',
