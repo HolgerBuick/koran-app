@@ -367,7 +367,7 @@ input[type=range] { accent-color: var(--primary); width: 160px; }
 .heat, .mosaic { display: grid; gap: 3px; max-width: 460px; outline-offset: 4px; }
 .heat { grid-template-columns: 22px repeat(17, minmax(0, 1fr)); }
 .heat .hc, .mosaic .hc { aspect-ratio: 1; cursor: pointer; }
-.heat .hc.today { box-shadow: inset 0 0 0 1.5px var(--text); }
+.heat .hc.today, .mosaic .hc.today, .viz-legend .hc.today { box-shadow: inset 0 0 0 1.5px var(--text); }
 .hc.sel { outline: 2px solid var(--text); outline-offset: 1px; }
 .heat .ml { font-size: 11px; color: var(--muted); white-space: nowrap; line-height: 1.4; }
 .heat .rl, .mosaic .rl { font-size: 10.5px; color: var(--muted); align-self: center; font-variant-numeric: tabular-nums; }
@@ -389,3 +389,29 @@ input[type=range] { accent-color: var(--primary); width: 160px; }
 .viz-table th, .viz-table td { text-align: left; font-weight: 400; padding: 6px 4px; border-bottom: 1px solid var(--border); }
 .viz-table thead th { color: var(--muted); font-weight: 600; }
 .viz-table .n { text-align: right; }
+
+/* ---------- Leseplan ---------- */
+.plan-entry { gap: 12px; align-items: center; }
+.plan-entry p { font-size: 14px; margin: 2px 0 0; }
+.plan-ic { flex: none; display: grid; place-items: center; width: 42px; height: 42px; border-radius: 12px; background: color-mix(in srgb, var(--primary) 14%, var(--surface)); color: var(--primary); }
+.plan-today { margin: 6px 0 0; font-size: 15px; }
+.plan-status { font-size: 14px; margin: 10px 0 0; line-height: 1.45; }
+.plan-opts { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; margin-top: 10px; }
+.plan-opt { display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 10px 4px; border-radius: 12px; border: 1px solid var(--border); background: var(--surface); color: inherit; font: inherit; cursor: pointer; min-width: 0; }
+.plan-opt b { font-size: 16px; }
+.plan-opt small { font-size: 12.5px; color: var(--muted); white-space: nowrap; }
+.plan-opt:hover { background: var(--surface2); }
+.plan-opt.on { border-color: var(--primary); background: color-mix(in srgb, var(--primary) 14%, var(--surface)); box-shadow: inset 0 0 0 1px var(--primary); }
+.plan-opt[disabled] { opacity: .45; cursor: default; }
+.plan-own { margin-top: 12px; font-size: 15px; }
+.plan-own .num-input { width: 96px; }
+.plan-more { margin-top: 12px; }
+.plan-more summary { cursor: pointer; color: var(--muted); font-size: 14px; }
+.plan-sum { margin: 14px 0; font-size: 15px; line-height: 1.5; }
+.plan-tick { font-size: 14px; margin: 12px 0 0; line-height: 1.6; }
+.plan-done { text-align: center; padding: 26px 18px; }
+.plan-done > .ic { color: var(--primary); margin-bottom: 6px; }
+.plan-bar { display: flex; align-items: center; gap: 12px; margin: 22px 0 -8px; padding: 12px 14px; border-radius: 12px; background: color-mix(in srgb, var(--primary) 10%, var(--surface)); border: 1px solid color-mix(in srgb, var(--primary) 30%, transparent); color: inherit; }
+.plan-bar > .ic { color: var(--primary); flex: none; }
+.plan-bar small { display: block; color: var(--muted); font-size: 13px; }
+.link-btn { background: none; border: 0; padding: 0; font: inherit; cursor: pointer; }

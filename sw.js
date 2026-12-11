@@ -1,12 +1,12 @@
 /* Service Worker: legt die gesamte App (Text, Schrift, Code) für die Offline-Nutzung in den Cache.
    Bei jeder Änderung an der App VERSION erhöhen – dann erscheint beim Nutzer „Neue Version verfügbar“. */
-const VERSION = 'koran-v1.21.0';
+const VERSION = 'koran-v1.22.0';
 const SCOPE = self.registration.scope;
 const FILES = [
   '', 'index.html', 'manifest.webmanifest',
   'css/app.css',
   'js/util.js', 'js/vendor/qrcode.js', 'js/store.js', 'js/data.js', 'js/audio.js', 'js/ui.js',
-  'js/views-core.js', 'js/views-learn.js', 'js/views-misc.js', 'js/views-stats.js', 'js/app.js',
+  'js/views-core.js', 'js/views-learn.js', 'js/views-misc.js', 'js/views-stats.js', 'js/views-plan.js', 'js/app.js',
   'data/meta.json', 'data/ar.json', 'data/de.json', 'data/tr.json',
   'fonts/amiri-quran-arabic.woff2', 'fonts/amiri-quran-latin.woff2',
   'icons/icon.svg', 'icons/icon-192.png', 'icons/icon-512.png', 'icons/icon-maskable-512.png', 'icons/apple-touch-icon.png'

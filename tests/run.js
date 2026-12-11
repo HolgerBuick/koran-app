@@ -119,7 +119,7 @@ async function setState(pg, fn, arg) {
    ===================================================================== */
 const ROUTES = ['/', '/quran', '/quran/juz', '/quran/page', '/read/1', '/read/2/255', '/read/9', '/read/114', '/juz/30', '/page/1', '/page/604',
   '/learn', '/learn/list', '/learn/review', '/learn/hifz', '/learn/hifz?s=1&from=1&to=7&go=1', '/learn/quiz',
-  '/search', '/search?q=Geduld', '/search?q=2:255', '/more', '/bookmarks', '/offline', '/settings', '/about', '/stats', '/gibt-es-nicht'];
+  '/search', '/search?q=Geduld', '/search?q=2:255', '/more', '/bookmarks', '/offline', '/settings', '/about', '/stats', '/plan', '/gibt-es-nicht'];
 
 test('Alle Seiten öffnen (Handy)', async () => {
   const { ctx, pg } = await openApp('/');
@@ -322,6 +322,62 @@ test('Statistik: gelesene Verse, Quiz je Fragenart, Kalender', async () => {
   await pg.locator('.heat').focus(); await pg.keyboard.press('ArrowLeft');
   assert(!/^Heute/.test(await heatOut.innerText()), 'Pfeiltaste wählt keinen anderen Tag');
   assert(await pg.locator('.hbars .lb', { hasText: 'Übersetzung zuordnen' }).count() === 1, 'Quiz-Balken für die Fragenart fehlt');
+  await ctx.close();
+});
+
+test('Leseplan: starten, lesen, abhaken, Rückstand, Dauer ändern, geschafft', async () => {
+  const { ctx, pg } = await openApp('/plan');
+  await sanity(pg, 'Leseplan ohne Plan');
+  await pg.locator('.plan-opt', { hasText: '15 Tage' }).click();
+  assert(/≈ 40 Seiten am Tag/.test(await pg.locator('.plan-sum').innerText()), 'Seiten je Tag stimmen nicht');
+  await btn(pg, 'Plan starten').click();
+  await pg.waitForSelector('#view .mosaic');
+  await sanity(pg, 'Leseplan läuft');
+  assert(await pg.locator('.mosaic .hc').count() === 15, 'Übersicht sollte 15 Tage zeigen');
+  let txt = await pg.locator('#view').innerText();
+  assert(/Tag 1 von 15/.test(txt) && /Seite 1–40/.test(txt), 'Tag oder Abschnitt stimmt nicht');
+  // Startseite zeigt den Plan
+  await go(pg, '/');
+  assert(/Tag 1 von 15/.test(await pg.locator('.plan-home').innerText()), 'Leseplan fehlt auf der Startseite');
+  // im Leser: Hinweis unten, gelesene Verse zählen für den Plan
+  await go(pg, '/page/1');
+  assert(await pg.locator('.plan-bar').count() === 1, 'Leseplan-Hinweis im Leser fehlt');
+  await pg.waitForFunction(() => Q.Store.planHas(0), null, { timeout: 5000 });
+  // Abschnitt abhaken und rückgängig machen
+  await go(pg, '/plan');
+  await btn(pg, 'Abschnitt abhaken').click();
+  await pg.waitForFunction(() => Q.Plan.info().todayDone === 40);
+  await pg.waitForFunction(() => /Tagesziel erreicht/.test(document.querySelector('#view').innerText));
+  await pg.locator('.toast-act', { hasText: 'Rückgängig' }).click();
+  await pg.waitForFunction(() => Q.Plan.info().todayDone === 0 && Q.Store.planHas(0));
+  // drei Tage später: Rückstand, alles bis heute abhaken
+  await setState(pg, (Q) => { Q.Store.state.plan.start -= 3; });
+  await go(pg, '/'); await go(pg, '/plan');
+  txt = await pg.locator('#view').innerText();
+  assert(/Tag 4 von 15/.test(txt) && /Rückstand/.test(txt), 'Rückstand wird nicht angezeigt');
+  await btn(pg, 'alles bis Seite 161').click();
+  await pg.waitForFunction(() => Q.Plan.info().done === 161);
+  await pg.waitForFunction(() => /Tagesziel erreicht/.test(document.querySelector('#view').innerText));
+  // ein Tag in der Übersicht
+  await pg.locator('.mosaic .hc').nth(5).click();
+  assert(/Tag 6\b.*Seite 202–241.*0 von 40/.test(await pg.locator('.mosaic').locator('xpath=../..').locator('.viz-readout').innerText()), 'Anzeige zum Tag stimmt nicht');
+  // Dauer ändern: Gelesenes bleibt
+  await btn(pg, 'Dauer ändern').click();
+  await pg.locator('.sheet .plan-opt', { hasText: '30 Tage' }).click();
+  await btn(pg, 'Übernehmen').click();
+  await pg.waitForFunction(() => Q.Store.plan.days === 30 && Q.Plan.info().done === 161);
+  await sanity(pg, 'Leseplan geändert');
+  // den letzten Vers lesen: geschafft
+  await setState(pg, (Q) => { Q.Store.markRange(0, 6235); });
+  await go(pg, '/page/604/15');
+  await pg.waitForFunction(() => Q.Store.plan.done != null, null, { timeout: 6000 });
+  assert(await pg.locator('.toast', { hasText: 'Geschafft' }).count() === 1, 'Hinweis „Geschafft“ fehlt');
+  await go(pg, '/plan');
+  assert(/Geschafft!/.test(await pg.locator('#view').innerText()), 'Abschluss wird nicht angezeigt');
+  await sanity(pg, 'Leseplan geschafft');
+  await btn(pg, 'Neuen Plan wählen').click();
+  await pg.waitForSelector('#view .plan-opts');
+  assert(await pg.evaluate(() => Q.Store.plan) === null, 'Plan wurde nicht beendet');
   await ctx.close();
 });
 

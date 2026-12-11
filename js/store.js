@@ -49,7 +49,10 @@
   };
   const packBits = (u) => { let str = ''; for (let k = 0; k < u.length; k++) str += String.fromCharCode(u[k]); return btoa(str); };
   let readBits = unpackBits(S.read);
-  const derive = () => { readBits = unpackBits(S.read); };
+  // Leseplan: eigene Bit-Liste der Verse, die seit dem Start des Plans gelesen wurden
+  let planBits = S.plan ? unpackBits(S.plan.bits) : null;
+  const derive = () => { readBits = unpackBits(S.read); planBits = S.plan ? unpackBits(S.plan.bits) : null; };
+  const has = (u, i) => !!u && !!(u[i >> 3] & (1 << (i & 7)));
 
   let timer = null;
   function flush() {
@@ -153,15 +156,40 @@
     },
 
     /* ----- Gelesen ----- */
-    isRead(i) { return !!(readBits[i >> 3] & (1 << (i & 7))); },
-    /* Vers als gelesen merken; true, wenn er neu dazukam */
+    isRead(i) { return has(readBits, i); },
+    planHas(i) { return has(planBits, i); },
+    /* soll der Leser diesen Vers noch als gelesen melden? */
+    wantsRead(i) { return !has(readBits, i) || (!!planBits && !has(planBits, i)); },
+    /* Vers als gelesen merken (insgesamt und im Leseplan); true, wenn er insgesamt neu dazukam */
     markRead(i) {
-      if (!(i >= 0 && i < NV) || this.isRead(i)) return false;
-      readBits[i >> 3] |= 1 << (i & 7);
-      S.read = packBits(readBits);
-      save(); Q.bus.emit('read', i);
-      return true;
+      if (!(i >= 0 && i < NV)) return false;
+      const m = 1 << (i & 7), k = i >> 3;
+      let isNew = false, plan = false;
+      if (!(readBits[k] & m)) { readBits[k] |= m; S.read = packBits(readBits); isNew = true; }
+      if (planBits && !(planBits[k] & m)) { planBits[k] |= m; S.plan.bits = packBits(planBits); plan = true; }
+      if (isNew || plan) { save(); Q.bus.emit('read', { i, plan }); }
+      return isNew;
     },
+    /* Verse a..b-1 auf einmal als gelesen merken (Leseplan „abhaken“); gibt den vorigen Stand zum Rückgängigmachen zurück */
+    markRange(a, b) {
+      const snap = { read: S.read, plan: S.plan ? S.plan.bits : null };
+      for (let i = Math.max(0, a); i < Math.min(b, NV); i++) { const m = 1 << (i & 7), k = i >> 3; readBits[k] |= m; if (planBits) planBits[k] |= m; }
+      S.read = packBits(readBits);
+      if (planBits) S.plan.bits = packBits(planBits);
+      save(); Q.bus.emit('read', { a, b, plan: !!planBits });
+      return snap;
+    },
+    restoreRead(snap) {
+      S.read = snap.read;
+      if (S.plan && snap.plan != null) S.plan.bits = snap.plan;
+      derive(); save(); Q.bus.emit('read', { a: 0, b: NV, plan: !!S.plan });
+    },
+
+    /* ----- Leseplan: den ganzen Koran in einer gewählten Zahl von Tagen lesen ----- */
+    get plan() { return S.plan || null; },
+    startPlan(days, from = 1) { S.plan = { start: Q.dayNum(), days, from, bits: '' }; planBits = new Uint8Array(NB); flush(); Q.bus.emit('plan'); },
+    updatePlan(o) { if (!S.plan) return; Object.assign(S.plan, o); flush(); Q.bus.emit('plan'); },
+    stopPlan() { delete S.plan; planBits = null; flush(); Q.bus.emit('plan'); },
     readCount(a = 0, b = NV) {
       let n = 0;
       if (a === 0 && b === NV) { for (let k = 0; k < NB; k++) n += POP[readBits[k]]; return n; }
@@ -190,9 +218,9 @@
       if (!o || o.app !== 'koran-app' || !o.data) throw new Error('Keine gültige Sicherungsdatei.');
       const b = fresh();
       S = Object.assign(b, o.data, { settings: { ...DEFAULT_SETTINGS, ...(o.data.settings || {}) } });
-      derive(); flush(); Q.bus.emit('settings', '*'); Q.bus.emit('bookmarks'); Q.bus.emit('srs'); Q.bus.emit('notes');
+      derive(); flush(); Q.bus.emit('settings', '*'); Q.bus.emit('bookmarks'); Q.bus.emit('srs'); Q.bus.emit('notes'); Q.bus.emit('plan');
     },
-    reset() { S = fresh(); derive(); flush(); Q.bus.emit('settings', '*'); Q.bus.emit('bookmarks'); Q.bus.emit('srs'); Q.bus.emit('notes'); }
+    reset() { S = fresh(); derive(); flush(); Q.bus.emit('settings', '*'); Q.bus.emit('bookmarks'); Q.bus.emit('srs'); Q.bus.emit('notes'); Q.bus.emit('plan'); }
   });
   Q.INTERVALS = INTERVALS;
 })();

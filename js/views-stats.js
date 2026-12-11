@@ -50,6 +50,9 @@
     box.addEventListener('keydown', (e) => { if (onKey(e.key)) e.preventDefault(); });
   }
 
+  // auch vom Leseplan genutzt
+  Q.viz = { fmtN, pctLabel, fmtDay, longDay, readout, tableView, pickable };
+
   /* ====================================================================
      KENNZAHLEN
      ==================================================================== */

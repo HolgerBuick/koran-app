@@ -3,7 +3,7 @@
   'use strict';
   const Q = window.Q, h = Q.h, D = Q.Data, S = Q.Store, ui = Q.ui, O = Q.Offline;
   const V = (Q.Views = Q.Views || {});
-  Q.VERSION = '1.21.0'; // bei Änderungen zusammen mit VERSION in sw.js erhöhen
+  Q.VERSION = '1.22.0'; // bei Änderungen zusammen mit VERSION in sw.js erhöhen
 
   const pad3 = (n) => String(n).padStart(3, '0');
   const rangeOf = (n) => { const [a, b] = D.surahRange(n); const o = []; for (let i = a; i < b; i++) o.push(i); return o; };
@@ -125,7 +125,9 @@
       const nB = S.state.bookmarks.length, nN = Object.keys(S.notes).length;
       const stored = O.totalBytes();
       const item = (href, icon, title, sub) => h('a', { href }, Q.icon(icon, 22), h('div', title, sub ? h('small', sub) : null));
+      const planSub = () => { const x = Q.Plan.info(); return !x ? 'Den ganzen Koran in deinem Tempo lesen' : x.complete ? 'Geschafft!' : (x.over ? 'Zeitraum vorbei' : 'Tag ' + x.d + ' von ' + x.days) + ' · ' + x.done + ' von ' + x.total + ' Seiten'; };
       body.appendChild(h('div.card', h('div.menu-list',
+        item('#/plan', 'calendar', 'Leseplan', planSub()),
         item('#/bookmarks', 'bookmark', 'Lesezeichen & Notizen', nB + ' ' + Q.plural(nB, 'Lesezeichen', 'Lesezeichen') + ' · ' + nN + ' ' + Q.plural(nN, 'Notiz', 'Notizen')),
         item('#/offline', 'cloud', 'Offline-Audio', stored ? Q.fmtBytes(stored) + ' gespeichert' : 'Rezitationen für unterwegs speichern'),
         item('#/settings', 'sliders', 'Einstellungen', 'Darstellung, Wiedergabe, Sicherung'),

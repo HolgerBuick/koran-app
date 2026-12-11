@@ -48,6 +48,9 @@
         Q.icon('right', 22)));
     }
 
+    /* Leseplan */
+    stack.appendChild(Q.Plan.homeCard());
+
     /* heute */
     const mins = Math.round((today.l || 0) / 60);
     const learnCard = h('div.card',
@@ -108,7 +111,7 @@
      ==================================================================== */
   V.library = (tab = 'surah') => {
     const root = h('div');
-    root.appendChild(ui.topbar({ title: 'Koran', sub: '114 Suren · 30 Teile · 604 Seiten' }));
+    root.appendChild(ui.topbar({ title: 'Koran', sub: '114 Suren · 30 Teile · 604 Seiten', actions: [Q.iconBtn('calendar', 'Leseplan', () => Q.go('/plan'))] }));
     const body = h('div');
     const seg = ui.seg([{ v: 'surah', t: 'Suren' }, { v: 'juz', t: 'Juz' }, { v: 'page', t: 'Seite' }], tab, (v) => Q.replace('/quran' + (v === 'surah' ? '' : '/' + v)));
     root.append(seg, h('div', { style: { height: '12px' } }), body);
@@ -282,6 +285,19 @@
     }
     root.appendChild(list);
 
+    /* Leseplan: Hinweis unter den Seiten, die gerade dran sind (bis zum heutigen Abschnitt) */
+    const planBar = h('div');
+    const drawPlan = () => {
+      const x = kind === 'page' && Q.Plan.info();
+      if (!x || x.complete || n < x.from || n > Math.max(x.t2, x.next)) { planBar.replaceChildren(); return; }
+      const last = n === x.t2 && x.done < x.due;
+      planBar.replaceChildren(h('a.plan-bar', { href: '#/plan' }, Q.icon('calendar', 18),
+        h('span', h('b', 'Leseplan · ' + (x.over ? 'Zeitraum vorbei' : 'Tag ' + x.d + ' von ' + x.days)),
+          h('small', Q.Plan.status(x) + (last ? ' Seite ' + n + ' ist die letzte für heute.' : '')))));
+    };
+    if (kind === 'page') drawPlan();
+    root.appendChild(planBar);
+
     /* Navigation unten */
     root.appendChild(h('div.reader-nav',
       prevHref ? h('a.btn', { href: prevHref }, Q.icon('left', 18), prevTxt) : null,
@@ -333,6 +349,7 @@
       if (item && followable && kind === 'surah' && Q.Player.opts.ctx === 'read' && D.sOf[item.i] !== n && set.autoScroll) { const r = D.ref(item.i); Q.replace('/read/' + r.s + '/' + (item.bsm ? 1 : r.a)); return; }
       sync(true);
     }));
+    if (kind === 'page') { const dp = Q.debounce(drawPlan, 200); offs.push(Q.bus.on('read', dp), Q.bus.on('plan', dp)); }
     offs.push(Q.bus.on('bookmarks', (i) => {
       const el = els[i]; if (!el) return;
       const btn = el.querySelector('.bm'), on = S.isBookmarked(i);
@@ -370,7 +387,7 @@
     };
 
     const mounted = () => {
-      if (ayah) scrollToVerse(a + ayah - 1, true); else window.scrollTo(0, 0);
+      if (ayah && els[a + ayah - 1]) scrollToVerse(a + ayah - 1, true); else window.scrollTo(0, 0);
       io = new IntersectionObserver((es) => {
         for (const e of es) { const i = +e.target.dataset.i; if (e.isIntersecting) visible.add(i); else visible.delete(i); }
         saveLast();
@@ -380,7 +397,7 @@
         for (const e of es) {
           const i = +e.target.dataset.i;
           const seen = e.isIntersecting && (e.intersectionRatio >= 0.6 || e.intersectionRect.height >= innerHeight * 0.35); // lange Verse passen nie ganz auf den Bildschirm
-          if (seen) { if (!onScreen.has(i) && !S.isRead(i)) onScreen.set(i, Date.now()); } else onScreen.delete(i);
+          if (seen) { if (!onScreen.has(i) && S.wantsRead(i)) onScreen.set(i, Date.now()); } else onScreen.delete(i);
         }
       }, { rootMargin: '-60px 0px -70px 0px', threshold: [0, 0.2, 0.4, 0.6, 0.8, 1] });
       for (let i = a; i < b; i++) readIo.observe(els[i]);
