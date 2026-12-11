@@ -3,7 +3,7 @@
   'use strict';
   const Q = window.Q, h = Q.h, D = Q.Data, S = Q.Store, ui = Q.ui, O = Q.Offline;
   const V = (Q.Views = Q.Views || {});
-  Q.VERSION = '1.24.0'; // bei Änderungen zusammen mit VERSION in sw.js erhöhen
+  Q.VERSION = '1.24.1'; // bei Änderungen zusammen mit VERSION in sw.js erhöhen
 
   const pad3 = (n) => String(n).padStart(3, '0');
   const rangeOf = (n) => { const [a, b] = D.surahRange(n); const o = []; for (let i = a; i < b; i++) o.push(i); return o; };
@@ -476,10 +476,20 @@
         h('li', 'Alle 114 Suren – nach Sure, Juz und Seite lesbar'),
         h('li', 'Rezitation Vers für Vers mit über 30 Rezitatoren, Wiederholung, Schlaf-Timer, Sperrbildschirm-Steuerung'),
         h('li', 'Offline-Audio: Suren auf dem Gerät speichern'),
-        h('li', 'Lernen: Wiederholungsplan, Hifz-Trainer mit Ausblenden, Quiz'),
+        h('li', 'Leseplan: den ganzen Koran in deinem Tempo lesen'),
+        h('li', 'Lernen: Karteikarten mit Wiederholungsplan, Hifz-Trainer mit Ausblenden und eigener Aufnahme, Quiz mit sieben Fragearten'),
+        h('li', 'Statistik: was du gelesen, gehört und gelernt hast'),
         h('li', 'Suche in Arabisch, Deutsch und Lautschrift'),
         h('li', 'Lesezeichen, Notizen, Sicherung als Datei'),
-        h('li', 'Teilen per Link oder QR-Code'))),
+        h('li', 'Teilen per Link, QR-Code oder als schönes Vers-Bild'))),
+      ui.sec('Was ist neu'),
+      h('div.card', h('dl.news', ...[
+        ['1.24', 'Die Suche merkt sich deine letzten Suchbegriffe.'],
+        ['1.23', 'Vers als Bild teilen (Vers-Menü und Vers des Tages). Hifz-Trainer: selbst aufsagen, aufnehmen und mit dem Rezitator vergleichen. Bessere Lesbarkeit der grauen Texte.'],
+        ['1.22', 'Leseplan: den ganzen Koran in einer gewählten Zahl von Tagen lesen – mit Tagesabschnitt und Abhaken.'],
+        ['1.21', 'Statistik: Fortschritt im Koran, Aktivitäts-Kalender, Karteikarten und Quiz je Fragenart.'],
+        ['1.20', 'Ein angefangenes Quiz läuft auch nach einem Neustart weiter; keine doppeldeutigen Quizfragen mehr; Fenster lassen sich mit der Tastatur bedienen.']
+      ].flatMap(([v, t]) => [h('dt', 'Version ' + v), h('dd', t)]))),
       ui.sec('Quellen & Lizenzen'),
       h('div.card', { style: { fontSize: '14.5px', lineHeight: 1.65 } },
         h('p', { style: { margin: '0 0 10px' } }, h('b', 'Arabischer Text: '), 'Hafs-Text des King-Fahd-Komplexes, über das Projekt ', ext('https://github.com/fawazahmed0/quran-api', 'quran-api'), ' bezogen.'),
