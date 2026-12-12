@@ -3,7 +3,7 @@
   'use strict';
   const Q = window.Q, h = Q.h, D = Q.Data, S = Q.Store, ui = Q.ui, O = Q.Offline;
   const V = (Q.Views = Q.Views || {});
-  Q.VERSION = '1.25.2'; // bei Änderungen zusammen mit VERSION in sw.js erhöhen
+  Q.VERSION = '1.25.3'; // bei Änderungen zusammen mit VERSION in sw.js erhöhen
 
   const pad3 = (n) => String(n).padStart(3, '0');
   const rangeOf = (n) => { const [a, b] = D.surahRange(n); const o = []; for (let i = a; i < b; i++) o.push(i); return o; };
@@ -442,7 +442,6 @@
           ui.selectRow('Jeden Vers wiederholen', null, 'repeatVerse', [1, 2, 3, 5, 10].map((v) => ({ v, t: v + '×' }))),
           ui.switchRow('Basmala vor jeder Sure', 'Spielt Al-Fatiha 1:1 davor ab (außer bei Sure 9)', 'basmala'),
           ui.switchRow('Danach nächste Sure abspielen', null, 'nextSurah'),
-          ui.switchRow('Nach einem Vers stoppen', 'Statt fortlaufend abzuspielen', 'single'),
           ui.switchRow('Beim Hören mitscrollen', null, 'autoScroll'),
           ui.switchRow('Bildschirm anlassen', 'Solange etwas abgespielt wird', 'wake')),
         ...sec('Deine Daten',
@@ -484,7 +483,7 @@
         h('li', 'Teilen per Link, QR-Code oder als schönes Vers-Bild'))),
       ui.sec('Was ist neu'),
       h('div.card', h('dl.news', ...[
-        ['1.25', 'Im Leser gibt es neben dem Abspiel-Knopf eines Verses einen zweiten Knopf: Er spielt nur diesen einen Vers und hält dann an (nochmal tippen = nochmal hören).'],
+        ['1.25', 'Im Leser gibt es neben dem Abspiel-Knopf eines Verses einen zweiten Knopf: Er spielt nur diesen einen Vers und hält dann an (nochmal tippen = nochmal hören). ▶ spielt immer fortlaufend.'],
         ['1.24', 'Die Suche merkt sich deine letzten Suchbegriffe.'],
         ['1.23', 'Vers als Bild teilen (Vers-Menü und Vers des Tages). Hifz-Trainer: selbst aufsagen, aufnehmen und mit dem Rezitator vergleichen. Bessere Lesbarkeit der grauen Texte.'],
         ['1.22', 'Leseplan: den ganzen Koran in einer gewählten Zahl von Tagen lesen – mit Tagesabschnitt und Abhaken.'],

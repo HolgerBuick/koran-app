@@ -179,6 +179,7 @@ test('Player im Leser und Mini-Player', async () => {
 
 test('Leser: nur einen Vers abspielen und wiederholen', async () => {
   const { ctx, pg } = await openApp('/read/112');
+  assert(await pg.evaluate(() => Q.Store.settings.single === undefined), 'Alte Einstellung „single“ ist noch da');
   const ob = (n) => pg.locator('article.verse').nth(n).locator('button.obtn');
   await ob(0).click();
   await pg.waitForFunction(() => Q.Player.state === 'paused' && Q.Player.item && Q.Player.item.i === Q.Data.idx(112, 1), null, { timeout: 8000 });

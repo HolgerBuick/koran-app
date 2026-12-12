@@ -391,7 +391,6 @@
     el.addEventListener('waiting', () => { if (state === 'playing') Q.bus.emit('player'); });
     el.addEventListener('timeupdate', () => Q.bus.emit('player:time', { t: el.currentTime, d: el.duration }));
     el.addEventListener('ended', advance);
-    Q.bus.on('settings', (k) => { if ((k === 'single' || k === '*') && opts.ctx === 'read' && opts.single !== !!settings().single) { opts.single = !!settings().single; Q.bus.emit('player'); } });
 
     function advance() {
       const it = cur();
@@ -415,7 +414,7 @@
       // Entsperren innerhalb der Nutzer-Geste (iOS)
       try { el.src = SILENT; const p = el.play(); p && p.catch(() => {}); } catch (e) { /* ignore */ }
       queue = items; pos = Math.min(o.start || 0, items.length - 1); rep = 0; blk = 0; failCount = 0;
-      opts = { repeatVerse: o.repeatVerse || settings().repeatVerse || 1, repeatRange: o.repeatRange || 1, extend: o.extend || null, single: !!(o.single ?? settings().single), ctx: o.ctx || '' };
+      opts = { repeatVerse: o.repeatVerse || settings().repeatVerse || 1, repeatRange: o.repeatRange || 1, extend: o.extend || null, single: !!o.single, ctx: o.ctx || '' };
       startListenTimer();
       load();
     }
