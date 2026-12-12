@@ -213,21 +213,23 @@
     const bsmEls = {};   // Surennr -> Basmala-Element
 
     /* Wiedergabe */
-    const startFrom = (i, bsmFirst) => {
+    // Immer bis zum Ende abspielbar laden – ob nach einem Vers gestoppt wird, entscheidet „single“ (lässt sich im Mini-Player umschalten)
+    const startFrom = (i, bsmFirst, single) => {
       const extend = kind === 'surah' ? Q.Player.nextSurahExtender(b - 1) : null;
-      Q.Player.play(Q.Player.items(i, b, { bsmFirst }), { extend, ctx: 'read' });
+      Q.Player.play(Q.Player.items(i, b, { bsmFirst }), { extend, single, ctx: 'read' });
     };
     const inView = (it) => !!it && it.i >= a && it.i < b;
     const onPlay = (i) => {
       const it = Q.Player.item;
+      // Derselbe Vers: Pause/Weiter – ist er schon zu Ende, beginnt er von vorn
       if (Q.Player.active && it && !it.bsm && it.i === i) { Q.Player.toggle(); return; }
-      Q.Player.play(Q.Player.items(i, set.single ? i + 1 : b, { bsmFirst: false }), { extend: !set.single && kind === 'surah' ? Q.Player.nextSurahExtender(b - 1) : null, ctx: 'read' });
+      startFrom(i, false, set.single);
     };
     const topIdx = () => { let best = a; const y = 90; for (let i = a; i < b; i++) { const r = els[i].getBoundingClientRect(); if (r.bottom > y) { best = i; break; } } return best; };
     const playAll = () => {
       if (Q.Player.active && Q.Player.opts.ctx === 'read' && inView(Q.Player.item)) { Q.Player.toggle(); return; }
       const st = window.scrollY < 120 ? a : topIdx();
-      startFrom(st, st === a);
+      startFrom(st, st === a, false);   // „Alles abspielen“ spielt immer fortlaufend
     };
 
     /* Kopf */

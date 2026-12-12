@@ -79,6 +79,14 @@
     const box = Q.$('#mini');
     let fill = null;
     const P = Q.Player;
+    // Umschalter „Nur dieser Vers“ ↔ „fortlaufend“ – gilt sofort und wird gemerkt
+    const singleBtn = () => {
+      const on = !!P.opts.single;
+      return h('button.icon-btn.one' + (on ? '.on' : ''), {
+        type: 'button', 'aria-pressed': on ? 'true' : 'false', 'aria-label': 'Nur diesen Vers abspielen', title: on ? 'Nur dieser Vers (an)' : 'Nur dieser Vers (aus)',
+        onclick: () => { const v = !P.opts.single; S.setSetting('single', v); P.setSingle(v); Q.toast(v ? 'Nur dieser Vers – danach wird angehalten.' : 'Fortlaufend – ein Vers nach dem anderen.'); }
+      }, Q.icon('one'));
+    };
     const draw = () => {
       // In Lern-Ansichten (Hifz, Wiederholen, Quiz) gibt es eigene Bedienelemente – dort kein Mini-Player
       const own = /^(hifz|review|quiz)/.test(P.opts.ctx || '');
@@ -86,7 +94,7 @@
       document.body.classList.add('has-mini');
       const it = P.item, r = D.ref(it.i), s = D.S[r.s - 1];
       const rec = Q.reciter(S.settings.reciter);
-      const subs = [rec.name, S.settings.speed !== 1 ? S.settings.speed + '×' : null, P.opts.repeatVerse > 1 && !it.bsm ? 'Wdh. ' + (P.rep + 1) + '/' + P.opts.repeatVerse : null, P.opts.repeatRange > 1 ? 'Block ' + (P.blk + 1) + '/' + P.opts.repeatRange : null, P.sleepEnd ? 'Timer' : null].filter(Boolean);
+      const subs = [P.opts.single && P.opts.ctx === 'read' ? 'Nur dieser Vers' : null, rec.name, S.settings.speed !== 1 ? S.settings.speed + '×' : null, P.opts.repeatVerse > 1 && !it.bsm ? 'Wdh. ' + (P.rep + 1) + '/' + P.opts.repeatVerse : null, P.opts.repeatRange > 1 ? 'Block ' + (P.blk + 1) + '/' + P.opts.repeatRange : null, P.sleepEnd ? 'Timer' : null].filter(Boolean);
       const busy = P.state === 'loading';
       const pp = h('button.icon-btn.play', { type: 'button', 'aria-label': P.state === 'playing' || busy ? 'Pause' : 'Play', onclick: () => P.toggle() }, Q.icon(P.state === 'playing' || busy ? 'pause' : 'play', 24));
       const bar = h('div.mini-bar', { onclick: (e) => { const rc = e.currentTarget.getBoundingClientRect(); P.seek((e.clientX - rc.left) / rc.width); } }, h('i'));
@@ -94,6 +102,7 @@
       const el = h('div.mini', bar,
         h('button.mini-main', { type: 'button', onclick: () => { const rr = D.ref(it.i); Q.go('/read/' + rr.s + '/' + (it.bsm ? 1 : rr.a)); } },
           h('b', s.tr + ' · ' + (it.bsm ? 'Basmala' : r.s + ':' + r.a)), h('small', subs.join(' · '))),
+        P.opts.ctx === 'read' ? singleBtn() : null,
         Q.iconBtn('sliders', 'Wiedergabe-Optionen', () => Q.ui.playerSheet()),
         Q.iconBtn('prev', 'Zurück', () => P.prev()),
         pp,

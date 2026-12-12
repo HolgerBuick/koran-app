@@ -177,6 +177,49 @@ test('Player im Leser und Mini-Player', async () => {
   await ctx.close();
 });
 
+test('Leser: nur einen Vers abspielen und wiederholen', async () => {
+  const { ctx, pg } = await openApp('/read/112');
+  await pg.evaluate(() => { window.__items = []; Q.bus.on('player:item', (e) => { if (e.item) window.__items.push(e.item.i); }); });
+  const v1 = pg.locator('article.verse').first().locator('button.pbtn');
+  await v1.click();
+  await pg.waitForFunction(() => document.querySelector('#mini .mini'));
+  const one = pg.locator('#mini button.one');
+  assert(await one.getAttribute('aria-pressed') === 'false', 'Schalter sollte zuerst aus sein');
+  await one.click();
+  assert(await one.getAttribute('aria-pressed') === 'true', 'Schalter lässt sich nicht einschalten');
+  assert(await pg.evaluate(() => Q.Store.settings.single && Q.Player.opts.single), 'Einstellung wird nicht gemerkt');
+  assert((await pg.locator('#mini').innerText()).includes('Nur dieser Vers'), 'Hinweis „Nur dieser Vers“ fehlt');
+  const i1 = await pg.evaluate(() => Q.Data.idx(112, 1));
+  await pg.waitForFunction(() => Q.Player.state === 'paused', null, { timeout: 8000 });
+  await pg.waitForTimeout(800);
+  assert(await pg.evaluate((i) => Q.Player.item.i === i && Q.Player.state === 'paused', i1), 'Nach einem Vers wurde nicht angehalten');
+  // Noch einmal antippen: derselbe Vers läuft erneut und hält wieder an
+  await pg.evaluate(() => { window.__playing = 0; Q.Player.el.addEventListener('playing', () => window.__playing++); });
+  await v1.click();
+  await pg.waitForFunction(() => window.__playing > 0, null, { timeout: 5000 });
+  await pg.waitForFunction(() => Q.Player.state === 'paused', null, { timeout: 8000 });
+  await pg.waitForTimeout(500);
+  assert(await pg.evaluate((i) => Q.Player.item.i === i, i1), 'Wiederholen springt zu einem anderen Vers');
+  // Neu starten im Einzel-Modus: nur ein Vers
+  await pg.locator('article.verse').nth(2).locator('button.pbtn').click();
+  await pg.waitForFunction(() => Q.Player.state === 'paused' && Q.Player.item.i === Q.Data.idx(112, 3), null, { timeout: 8000 });
+  await pg.waitForTimeout(500);
+  assert(await pg.evaluate(() => Q.Player.item.i === Q.Data.idx(112, 3)), 'Einzel-Modus spielt weiter');
+  // Ausschalten: Play im Mini-Player spielt ab hier fortlaufend weiter
+  await one.click();
+  assert(await pg.evaluate(() => !Q.Store.settings.single && !Q.Player.opts.single), 'Schalter lässt sich nicht ausschalten');
+  await pg.locator('#mini button.play').click();
+  await pg.waitForFunction(() => Q.Player.item && Q.Player.item.i === Q.Data.idx(112, 4), null, { timeout: 8000 });
+  // „Alles abspielen“ ist immer fortlaufend
+  await pg.evaluate(() => Q.Store.setSetting('single', true));
+  await pg.locator('#mini button[aria-label="Player schließen"]').click();
+  await pg.evaluate(() => window.scrollTo(0, 0));
+  await pg.locator('header button[aria-label="Alles abspielen"]').click();
+  await pg.waitForFunction(() => Q.Player.item && Q.Player.item.i === Q.Data.idx(112, 2), null, { timeout: 8000 });
+  await sanity(pg, 'Einzelvers');
+  await ctx.close();
+});
+
 test('Suche: Vers-Sprung, Deutsch und Arabisch', async () => {
   const { ctx, pg } = await openApp('/search?q=2:255');
   assert(await pg.locator('#view a.item.cur').count() === 1, 'Sprung zu 2:255 fehlt');

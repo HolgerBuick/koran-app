@@ -391,6 +391,8 @@
     el.addEventListener('waiting', () => { if (state === 'playing') Q.bus.emit('player'); });
     el.addEventListener('timeupdate', () => Q.bus.emit('player:time', { t: el.currentTime, d: el.duration }));
     el.addEventListener('ended', advance);
+    // Schalter „Nach einem Vers stoppen“ in den Einstellungen wirkt im Leser sofort
+    Q.bus.on('settings', (k) => { if ((k === 'single' || k === '*') && opts.ctx === 'read' && opts.single !== !!settings().single) { opts.single = !!settings().single; Q.bus.emit('player'); } });
 
     function advance() {
       const it = cur();
@@ -515,6 +517,8 @@
       get opts() { return opts; },
       get sleepEnd() { return sleepEnd; },
       get active() { return state !== 'idle'; },
+      /* „Nur dieser Vers“ während der Wiedergabe umschalten (wirkt sofort) */
+      setSingle(v) { opts.single = !!v; Q.bus.emit('player'); },
       isPlayingVerse(i) { const it = cur(); return !!it && !it.bsm && it.i === i && (state === 'playing' || state === 'loading'); }
     };
   })());

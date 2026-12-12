@@ -240,6 +240,8 @@ input[type=range] { accent-color: var(--primary); width: 160px; }
 .mini-main { flex: 1; min-width: 0; text-align: left; background: none; border: 0; padding: 4px 0; }
 .mini-main b { display: block; font-family: var(--head-font); font-size: 16px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .mini-main small { display: block; color: var(--muted); font-size: 12.5px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.mini .icon-btn.one.on { background: var(--accent-soft, var(--surface2)); color: var(--accent-text); }
+@media (max-width: 400px) { .mini .icon-btn:not(.play) { width: 34px; } .mini .icon-btn.play { width: 44px; height: 44px; } .mini { gap: 0; padding-left: 12px; padding-right: 6px; } }
 .mini .icon-btn.play { width: 48px; height: 48px; background: var(--primary); color: var(--on-primary); }
 
 /* ===== Sheet / Toast ===== */
