@@ -1,6 +1,6 @@
 # Koran-App – Projektnotizen und Übergabe für Claude Code
 
-Stand: 11. Dezember 2026 · Version 1.24.1 · Branch `main`
+Stand: 12. Dezember 2026 · Version 1.25.0 · Branch `main`
 
 ## 1. Worum es geht
 
@@ -66,6 +66,9 @@ Gelesen: Ein Vers zählt, wenn er im Leser ~1,5 s größtenteils sichtbar war (`
 Schlüssel `"<ordner>/<globalerVersIndex>"`. Der Player spielt Elemente `{i, bsm?}`; die Basmala ist ein eigenes Element mit der Aufnahme von
 Al-Fatiha 1:1 (Index 0). Player-Kontexte (`opts.ctx`): `read`, `hifz`, `hifz-one`, `hifz-cmp` (Vergleich mit eigener Aufnahme), `review`,
 `quiz`, `bm`, `votd`. Bei Kontexten, die mit `hifz`, `review`, `quiz` beginnen, wird der Mini-Player ausgeblendet.
+„Nur dieser Vers“ (`opts.single`, Einstellung `single`): Im Leser lädt jeder Start die Verse bis zum Ende; ob nach einem Vers angehalten wird,
+entscheidet `opts.single`. Der Schalter im Mini-Player (nur bei `ctx: 'read'`) setzt Einstellung und `Q.Player.setSingle()` sofort; erneutes Antippen
+des Verses spielt ihn nach dem Ende noch einmal. „Alles abspielen“ ist immer fortlaufend.
 
 **Lernen:** Leitner-Wiederholung, Stufen 0–8, Abstände `[0,1,3,7,14,30,60,120,240]` Tage; Hifz blendet Wörter deterministisch aus.
 Quiz-Arten: `cloze` (Wort ergänzen), `next` (nächster Vers), `trans` (Übersetzung), `surah` (Sure erkennen), `order` (Verse ordnen),
