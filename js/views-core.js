@@ -223,7 +223,7 @@
       const it = Q.Player.item;
       // Derselbe Vers: Pause/Weiter – ist er schon zu Ende, beginnt er von vorn
       // (nur wenn der Modus gleich bleibt – wechselt man zwischen ▶ und „nur dieser Vers“, startet der Vers neu im gewählten Modus)
-      const want = !!(single || set.single);
+      const want = !!single;
       if (Q.Player.active && it && !it.bsm && it.i === i && Q.Player.opts.single === want) { Q.Player.toggle(); return; }
       startFrom(i, false, want);
     };

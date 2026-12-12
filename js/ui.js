@@ -67,8 +67,7 @@
       ui.rangeRow('Arabisch', 'arSize', 22, 60, 1, (v) => v + ' px'),
       ui.rangeRow('Übersetzung', 'deSize', 13, 24, 1, (v) => v + ' px'),
       h('div.setrow', h('div.lbl', 'Farbschema'), themeSeg),
-      ui.switchRow('Beim Hören mitscrollen', null, 'autoScroll'),
-      ui.switchRow('Nach einem Vers stoppen', 'Statt fortlaufend abzuspielen', 'single'));
+      ui.switchRow('Beim Hören mitscrollen', null, 'autoScroll'));
     return Q.sheet({ title: 'Darstellung', body });
   };
 

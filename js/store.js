@@ -16,7 +16,6 @@
     autoScroll: true,       // beim Hören mitscrollen
     nextSurah: true,        // nach der Sure automatisch die nächste abspielen
     repeatVerse: 1,         // jeden Vers n-mal
-    single: false,          // nach einem Vers stoppen
     wake: true              // Bildschirm beim Hören/Lernen anlassen
   };
 
@@ -34,7 +33,9 @@
       const raw = localStorage.getItem(KEY);
       if (!raw) return base;
       const o = JSON.parse(raw);
-      return Object.assign(base, o, { settings: { ...DEFAULT_SETTINGS, ...(o.settings || {}) } });
+      const st = { ...DEFAULT_SETTINGS, ...(o.settings || {}) };
+      delete st.single;   // alte Einstellung „Nach einem Vers stoppen“ gibt es nicht mehr (dafür der Einzel-Knopf am Vers)
+      return Object.assign(base, o, { settings: st });
     } catch (e) { return mem || base; }
   }
   S = load();
