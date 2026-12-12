@@ -213,17 +213,17 @@
     const bsmEls = {};   // Surennr -> Basmala-Element
 
     /* Wiedergabe */
-    // Immer bis zum Ende abspielbar laden – ob nach einem Vers gestoppt wird, entscheidet „single“ (lässt sich im Mini-Player umschalten)
+    // Verse bis zum Ende laden – „single“ hält nach einem Vers an
     const startFrom = (i, bsmFirst, single) => {
       const extend = kind === 'surah' ? Q.Player.nextSurahExtender(b - 1) : null;
       Q.Player.play(Q.Player.items(i, b, { bsmFirst }), { extend, single, ctx: 'read' });
     };
     const inView = (it) => !!it && it.i >= a && it.i < b;
-    const onPlay = (i) => {
+    const onPlay = (i, single) => {
       const it = Q.Player.item;
       // Derselbe Vers: Pause/Weiter – ist er schon zu Ende, beginnt er von vorn
       if (Q.Player.active && it && !it.bsm && it.i === i) { Q.Player.toggle(); return; }
-      startFrom(i, false, set.single);
+      startFrom(i, false, single || set.single);
     };
     const topIdx = () => { let best = a; const y = 90; for (let i = a; i < b; i++) { const r = els[i].getBoundingClientRect(); if (r.bottom > y) { best = i; break; } } return best; };
     const playAll = () => {
@@ -268,12 +268,14 @@
       const ip = Q.icon('play', 20); ip.classList.add('i-play');
       const ipp = Q.icon('pause', 20); ipp.classList.add('i-pause');
       pb.append(ip, ipp);
+      const ob = Q.iconBtn('one', 'Nur diesen Vers abspielen', () => onPlay(i, true));
+      ob.classList.add('obtn');
       const bm = h('button.icon-btn.bm' + (S.isBookmarked(i) ? '.on' : ''), { type: 'button', 'aria-label': 'Lesezeichen', onclick: () => { const on = S.toggleBookmark(i); Q.toast(on ? 'Lesezeichen gesetzt.' : 'Lesezeichen entfernt.'); } }, Q.icon(S.isBookmarked(i) ? 'bookmark-f' : 'bookmark', 20));
       const el = h('article.verse', { id: 'v' + i, dataset: { i } },
         h('div.v-head',
           h('span.v-num', kind === 'surah' ? String(ay) : s + ':' + ay),
           h('span.v-tags', D.isSajda(i) ? h('span', { title: 'Sadschda – Niederwerfung' }, '۩') : null, S.inLearn(i) ? h('span', { title: 'In den Karteikarten' }, Q.icon('layers', 14)) : null),
-          h('div.v-actions', pb, bm, Q.iconBtn('menu', 'Mehr', () => ui.verseMenu(i)))),
+          h('div.v-actions', pb, ob, bm, Q.iconBtn('menu', 'Mehr', () => ui.verseMenu(i)))),
         h('p.ar-text', { lang: 'ar', dir: 'rtl' }, D.ar[i] + ' ', h('span.end', '۝' + Q.toAI(ay))),
         h('p.tr-text'),
         h('p.de-text', D.de[i]),
