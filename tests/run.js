@@ -188,7 +188,7 @@ test('Leser: nur einen Vers abspielen und wiederholen', async () => {
   await ob(0).click();
   await pg.waitForFunction(() => window.__p > 0, null, { timeout: 5000 });
   await pg.waitForFunction(() => Q.Player.state === 'paused', null, { timeout: 8000 });
-  await pg.locator('#mini button[aria-label="Player schließen"]').click();
+  // Gleicher Vers, anderer Knopf: ▶ spielt jetzt wieder fortlaufend weiter
   await pg.locator('article.verse').first().locator('button.pbtn').click();
   await pg.waitForFunction(() => Q.Player.item && Q.Player.item.i >= Q.Data.idx(112, 2), null, { timeout: 8000 });
   await sanity(pg, 'Einzelvers');

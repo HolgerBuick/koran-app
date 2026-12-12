@@ -222,8 +222,10 @@
     const onPlay = (i, single) => {
       const it = Q.Player.item;
       // Derselbe Vers: Pause/Weiter – ist er schon zu Ende, beginnt er von vorn
-      if (Q.Player.active && it && !it.bsm && it.i === i) { Q.Player.toggle(); return; }
-      startFrom(i, false, single || set.single);
+      // (nur wenn der Modus gleich bleibt – wechselt man zwischen ▶ und „nur dieser Vers“, startet der Vers neu im gewählten Modus)
+      const want = !!(single || set.single);
+      if (Q.Player.active && it && !it.bsm && it.i === i && Q.Player.opts.single === want) { Q.Player.toggle(); return; }
+      startFrom(i, false, want);
     };
     const topIdx = () => { let best = a; const y = 90; for (let i = a; i < b; i++) { const r = els[i].getBoundingClientRect(); if (r.bottom > y) { best = i; break; } } return best; };
     const playAll = () => {
