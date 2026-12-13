@@ -534,6 +534,10 @@ test('Offline-Start über den Service Worker', async () => {
   await go(pg, '/read/36');
   assert(await pg.locator('article.verse').count() === 83, 'Sure 36 lädt offline nicht');
   await sanity(pg, 'offline');
+  // Auch ein ganz frischer Tab ohne Internet öffnet die App aus dem Speicher
+  const p2 = await ctx.newPage();
+  await p2.goto(BASE + '/'); await p2.waitForSelector('#nav a', { timeout: 10000 });
+  assert(await p2.locator('#nav a').count() > 0, 'Neuer Tab öffnet die App offline nicht');
   await ctx.close();
 });
 
