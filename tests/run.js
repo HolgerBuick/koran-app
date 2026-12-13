@@ -435,7 +435,7 @@ test('Vers als Bild: Vorschau, Farben, Speichern', async () => {
   await btn(pg, 'Als Bild teilen').click();
   const ok = () => pg.waitForFunction(() => {
     const c = document.querySelector('.sheet canvas.verse-img');
-    if (!c || c.width !== 1080 || c.height < 1080) return false;
+    if (!c || c.width !== 1080 || c.height < 300) return false;
     const d = c.getContext('2d').getImageData(0, 0, c.width, c.height).data;
     let ink = 0; for (let k = 0; k < d.length; k += 4 * 97) if (Math.abs(d[k] - d[0]) + Math.abs(d[k + 1] - d[1]) + Math.abs(d[k + 2] - d[2]) > 120) ink++;
     return ink > 200; // Schrift ist zu sehen
@@ -448,6 +448,16 @@ test('Vers als Bild: Vorschau, Farben, Speichern', async () => {
   const dl = pg.waitForEvent('download');
   await btn(pg, 'Speichern').click();
   assert((await dl).suggestedFilename() === 'Koran-2-255.png', 'Dateiname des Bildes stimmt nicht');
+  // Mehrere Verse: Zähler, Rahmen wächst mit, Dateiname
+  const h1 = await pg.evaluate(() => document.querySelector('.sheet canvas.verse-img').height);
+  await pg.locator('.sheet button[aria-label="Einen Vers mehr"]').click();
+  await pg.locator('.sheet button[aria-label="Einen Vers mehr"]').click();
+  await pg.waitForTimeout(400);
+  assert((await pg.locator('.sheet .stepper .cnt').innerText()) === 'Verse 255–257', 'Zähler zeigt nicht „Verse 255–257“');
+  assert(await pg.evaluate((h) => document.querySelector('.sheet canvas.verse-img').height > h, h1), 'Rahmen wächst nicht mit mehreren Versen');
+  const dl2 = pg.waitForEvent('download');
+  await btn(pg, 'Speichern').click();
+  assert((await dl2).suggestedFilename() === 'Koran-2-255-257.png', 'Dateiname bei mehreren Versen stimmt nicht');
   await sanity(pg, 'Vers als Bild');
   await ctx.close();
 });

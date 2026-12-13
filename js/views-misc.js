@@ -3,7 +3,7 @@
   'use strict';
   const Q = window.Q, h = Q.h, D = Q.Data, S = Q.Store, ui = Q.ui, O = Q.Offline;
   const V = (Q.Views = Q.Views || {});
-  Q.VERSION = '1.25.4'; // bei Änderungen zusammen mit VERSION in sw.js erhöhen
+  Q.VERSION = '1.26.0'; // bei Änderungen zusammen mit VERSION in sw.js erhöhen
 
   const pad3 = (n) => String(n).padStart(3, '0');
   const rangeOf = (n) => { const [a, b] = D.surahRange(n); const o = []; for (let i = a; i < b; i++) o.push(i); return o; };
@@ -483,11 +483,11 @@
         h('li', 'Teilen per Link, QR-Code oder als schönes Vers-Bild'))),
       ui.sec('Was ist neu'),
       h('div.card', h('dl.news', ...[
+        ['1.26', 'Vers als Bild: der Rahmen passt sich dem Text an, und man kann bis zu 10 Verse hintereinander in ein Bild setzen.'],
         ['1.25', 'Vers als Bild ohne Internet-Adresse; ohne Übersetzung nur arabischer Text. Im Leser gibt es neben dem Abspiel-Knopf eines Verses einen zweiten Knopf: Er spielt nur diesen einen Vers und hält dann an (nochmal tippen = nochmal hören). ▶ spielt immer fortlaufend.'],
         ['1.24', 'Die Suche merkt sich deine letzten Suchbegriffe.'],
         ['1.23', 'Vers als Bild teilen (Vers-Menü und Vers des Tages). Hifz-Trainer: selbst aufsagen, aufnehmen und mit dem Rezitator vergleichen. Bessere Lesbarkeit der grauen Texte.'],
         ['1.22', 'Leseplan: den ganzen Koran in einer gewählten Zahl von Tagen lesen – mit Tagesabschnitt und Abhaken.'],
-        ['1.21', 'Statistik: Fortschritt im Koran, Aktivitäts-Kalender, Karteikarten und Quiz je Fragenart.']
       ].flatMap(([v, t]) => [h('dt', 'Version ' + v), h('dd', t)]))),
       ui.sec('Quellen & Lizenzen'),
       h('div.card', { style: { fontSize: '14.5px', lineHeight: 1.65 } },
