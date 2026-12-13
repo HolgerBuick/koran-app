@@ -120,7 +120,8 @@
   /* ---------- Service Worker (Offline) ---------- */
   Q.sw = { reg: null, waiting: null };
   function setupSW() {
-    if (!('serviceWorker' in navigator) || !/^https?:$/.test(location.protocol)) return;
+    if (setupSW.done || !('serviceWorker' in navigator) || !/^https?:$/.test(location.protocol)) return;
+    setupSW.done = true;
     let reloading = false;
     navigator.serviceWorker.addEventListener('controllerchange', () => { if (reloading) return; if (Q.sw.updating) { reloading = true; location.reload(); } });
     navigator.serviceWorker.register('sw.js').then((reg) => {
@@ -184,6 +185,9 @@
   /* ---------- Start ---------- */
   async function boot() {
     const splash = Q.$('#splash');
+    setupSW();   // gleich zu Beginn, damit die Offline-Funktion auch dann bereitsteht, wenn beim Start etwas schiefgeht
+    // Das Gerät bitten, die gespeicherten App-Daten nicht von selbst zu löschen (sonst geht die App offline irgendwann nicht mehr auf)
+    try { if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(() => {}); } catch (e) { /* ignorieren */ }
     try {
       await Promise.all([D.load(), Q.Offline.init()]);
       await Q.Offline.attach();
@@ -202,7 +206,6 @@
     await run();
     splash.classList.add('hide');
     setTimeout(() => splash.remove(), 500);
-    setupSW();
   }
   Q.boot = boot;
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot); else boot();

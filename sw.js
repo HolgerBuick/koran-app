@@ -1,6 +1,6 @@
 /* Service Worker: legt die gesamte App (Text, Schrift, Code) für die Offline-Nutzung in den Cache.
    Bei jeder Änderung an der App VERSION erhöhen – dann erscheint beim Nutzer „Neue Version verfügbar“. */
-const VERSION = 'koran-v1.26.0';
+const VERSION = 'koran-v1.26.1';
 const SCOPE = self.registration.scope;
 const FILES = [
   '', 'index.html', 'manifest.webmanifest',
@@ -11,6 +11,10 @@ const FILES = [
   'fonts/amiri-quran-arabic.woff2', 'fonts/amiri-quran-latin.woff2',
   'icons/icon.svg', 'icons/icon-192.png', 'icons/icon-512.png', 'icons/icon-maskable-512.png', 'icons/apple-touch-icon.png'
 ];
+const OFFLINE_PAGE = '<!DOCTYPE html><html lang="de"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Koran</title></head>'
+  + '<body style="font-family:system-ui,sans-serif;text-align:center;padding:12vh 24px;background:#0f6a58;color:#fffdf8"><h1 style="font-size:44px;margin:0 0 12px">القرآن</h1>'
+  + '<p style="font-size:18px;line-height:1.5">Die App ist auf diesem Gerät noch nicht für die Offline-Nutzung gespeichert.<br>Bitte öffne sie einmal mit Internet und lass sie ganz laden – danach geht sie auch ohne.</p>'
+  + '<p><button onclick="location.reload()" style="font-size:18px;padding:12px 22px;border-radius:12px;border:0">Erneut versuchen</button></p></body></html>';
 const url = (p) => new URL(p, SCOPE).href;
 
 self.addEventListener('install', (event) => {
@@ -42,16 +46,24 @@ self.addEventListener('fetch', (event) => {
 
   if (req.mode === 'navigate') {
     event.respondWith((async () => {
-      const cache = await caches.open(VERSION);
-      return (await cache.match(url('index.html'))) || (await cache.match(url(''))) || fetch(req);
+      // 1. Cache dieser Version, 2. irgendein Cache der App (z. B. nach halb fertigem Update), 3. Netz, 4. freundliche Offline-Seite
+      try {
+        const cache = await caches.open(VERSION);
+        const hit = (await cache.match(url('index.html'))) || (await cache.match(url('')));
+        if (hit) return hit;
+        const any = (await caches.match(url('index.html'))) || (await caches.match(url('')));
+        if (any) return any;
+      } catch (e) { /* weiter */ }
+      try { return await fetch(req); } catch (e) { /* offline */ }
+      return new Response(OFFLINE_PAGE, { status: 200, headers: { 'Content-Type': 'text/html; charset=utf-8' } });
     })());
     return;
   }
   event.respondWith((async () => {
-    const cache = await caches.open(VERSION);
-    const hit = await cache.match(req, { ignoreSearch: true });
-    if (hit) return hit;
     try {
+      const cache = await caches.open(VERSION);
+      const hit = (await cache.match(req, { ignoreSearch: true })) || (await caches.match(req, { ignoreSearch: true }));
+      if (hit) return hit;
       const res = await fetch(req);
       if (res && res.ok) cache.put(req, res.clone());
       return res;

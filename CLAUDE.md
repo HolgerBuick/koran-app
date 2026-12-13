@@ -1,6 +1,6 @@
 # Koran-App – Projektnotizen und Übergabe für Claude Code
 
-Stand: 12. Dezember 2026 · Version 1.26.0 · Branch `main`
+Stand: 12. Dezember 2026 · Version 1.26.1 · Branch `main`
 
 ## 1. Worum es geht
 
