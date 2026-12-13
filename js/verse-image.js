@@ -40,7 +40,7 @@
     const deLines = o.de ? wrap(ctx, D.de[i], max) : [];
     const deLH = Math.round(deSize * 1.45);
 
-    const headH = 150, gap = o.de ? 70 : 0, footH = 110;
+    const headH = o.de ? 150 : 110, gap = o.de ? 70 : 0, footH = o.de ? 80 : 20;
     const content = headH + arLines.length * arLH + gap + deLines.length * deLH + footH;
     const H = Math.max(W, content + 2 * PAD);
     canvas.width = W; canvas.height = H;
@@ -58,8 +58,10 @@
     // Kopf: Name der Sure
     ctx.fillStyle = T.accent; ctx.direction = 'rtl'; ctx.font = '46px ' + AR_FONT;
     ctx.fillText('سورة ' + s.ar, W / 2, y + 56);
-    ctx.fillStyle = T.soft; ctx.direction = 'ltr'; ctx.font = '600 27px ' + UI_FONT;
-    ctx.fillText(s.n + '. ' + s.tr + ' · ' + s.de + ' · Vers ' + r.a, W / 2, y + 104);
+    if (o.de) {
+      ctx.fillStyle = T.soft; ctx.direction = 'ltr'; ctx.font = '600 27px ' + UI_FONT;
+      ctx.fillText(s.n + '. ' + s.tr + ' · ' + s.de + ' · Vers ' + r.a, W / 2, y + 104);
+    }
     y += headH;
     // Arabischer Text
     ctx.fillStyle = T.text; ctx.direction = 'rtl'; ctx.font = arSize + 'px ' + AR_FONT;
@@ -75,13 +77,12 @@
       ctx.fillStyle = T.text; ctx.direction = 'ltr'; ctx.font = deSize + 'px ' + UI_FONT;
       for (const l of deLines) { ctx.fillText(l, W / 2, y + Math.round(deLH * 0.75)); y += deLH; }
     }
-    // Fuß: Quelle und Adresse der App
-    ctx.fillStyle = T.soft; ctx.direction = 'ltr';
-    ctx.font = '24px ' + UI_FONT;
-    ctx.fillText('Koran ' + r.s + ':' + r.a + (o.de ? ' · Übersetzung: Bubenheim & Elyas' : ''), W / 2, y + 66);
-    ctx.font = '22px ' + UI_FONT; ctx.globalAlpha = 0.8;
-    ctx.fillText(Q.appUrl().replace(/^https?:\/\//, '').replace(/\/$/, ''), W / 2, y + 100);
-    ctx.globalAlpha = 1;
+    // Fuß: Quelle (ohne Link); ohne Übersetzung steht nur der arabische Text im Bild
+    if (o.de) {
+      ctx.fillStyle = T.soft; ctx.direction = 'ltr';
+      ctx.font = '24px ' + UI_FONT;
+      ctx.fillText('Koran ' + r.s + ':' + r.a + ' · Übersetzung: Bubenheim & Elyas', W / 2, y + 66);
+    }
   }
 
   const toBlob = (canvas) => new Promise((res, rej) => canvas.toBlob((b) => (b ? res(b) : rej(new Error('Bild konnte nicht erstellt werden'))), 'image/png'));
