@@ -3,7 +3,7 @@
   'use strict';
   const Q = window.Q, h = Q.h, D = Q.Data, S = Q.Store, ui = Q.ui, O = Q.Offline;
   const V = (Q.Views = Q.Views || {});
-  Q.VERSION = '1.26.1'; // bei Änderungen zusammen mit VERSION in sw.js erhöhen
+  Q.VERSION = '1.26.2'; // bei Änderungen zusammen mit VERSION in sw.js erhöhen
 
   const pad3 = (n) => String(n).padStart(3, '0');
   const rangeOf = (n) => { const [a, b] = D.surahRange(n); const o = []; for (let i = a; i < b; i++) o.push(i); return o; };
@@ -273,7 +273,7 @@
           O.needsPermission ? h('button.btn.primary.grow', { type: 'button', onclick: async () => { if (!(await O.grantDir())) Q.toast('Zugriff nicht erlaubt.'); } }, 'Zugriff erlauben') : null,
           h('button.btn.grow', { type: 'button', onclick: pick }, Q.icon('download', 18), dirMode ? 'Anderen Ordner wählen' : 'Ordner / SD-Karte wählen'),
           dirMode ? h('button.btn.grow', { type: 'button', onclick: async () => { await O.useBrowser(); Q.toast('Speicherort: Browser.'); } }, 'Browser-Speicher nutzen') : null),
-        h('p.muted', { style: { fontSize: '12px', margin: '10px 0 0' } }, 'Tipp für die SD-Karte: Im Auswahlfenster oben links auf das Menü tippen, die SD-Karte wählen, einen neuen Ordner „Koran“ anlegen und „Diesen Ordner verwenden“ bestätigen. Bereits im Browser gespeicherte Dateien bleiben dort und werden nicht verschoben.'));
+        h('p.muted', { style: { fontSize: '12px', margin: '10px 0 0' } }, 'Tipp für die SD-Karte: Im Auswahlfenster oben links auf das Menü tippen, die SD-Karte wählen, einen neuen Ordner „Koran“ anlegen und „Diesen Ordner verwenden“ bestätigen. Jeder Rezitator bekommt darin einen eigenen Unterordner (z. B. „Alafasy_128kbps“) mit Dateien wie 001001.mp3. Bereits im Browser gespeicherte Dateien bleiben dort und werden nicht verschoben.'));
     };
 
     const drawTop = () => {
@@ -483,11 +483,11 @@
         h('li', 'Teilen per Link, QR-Code oder als schönes Vers-Bild'))),
       ui.sec('Was ist neu'),
       h('div.card', h('dl.news', ...[
+        ['1.26.2', 'Offline-Audio: fehlende Aufnahmen melden sich nur noch einmal statt in einer Endlosschleife; die Erlaubnis für den Speicher-Ordner (SD-Karte) wird beim Abspielen gleich angefragt; Ordner werden auch bei anderer Schreibweise oder direkt gewähltem Rezitator-Ordner erkannt.'],
         ['1.26.1', 'Offline-Start robuster: Die App öffnet sich ohne Internet auch in einem neuen Tab, bittet das Gerät, ihre Daten zu behalten, und zeigt statt einer Fehlerseite eine Erklärung.'],
         ['1.26', 'Vers als Bild: der Rahmen passt sich dem Text an, und man kann bis zu 10 Verse hintereinander in ein Bild setzen.'],
         ['1.25', 'Vers als Bild ohne Internet-Adresse; ohne Übersetzung nur arabischer Text. Im Leser gibt es neben dem Abspiel-Knopf eines Verses einen zweiten Knopf: Er spielt nur diesen einen Vers und hält dann an (nochmal tippen = nochmal hören). ▶ spielt immer fortlaufend.'],
         ['1.24', 'Die Suche merkt sich deine letzten Suchbegriffe.'],
-        ['1.23', 'Vers als Bild teilen (Vers-Menü und Vers des Tages). Hifz-Trainer: selbst aufsagen, aufnehmen und mit dem Rezitator vergleichen. Bessere Lesbarkeit der grauen Texte.'],
       ].flatMap(([v, t]) => [h('dt', 'Version ' + v), h('dd', t)]))),
       ui.sec('Quellen & Lizenzen'),
       h('div.card', { style: { fontSize: '14.5px', lineHeight: 1.65 } },

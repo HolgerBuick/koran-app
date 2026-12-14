@@ -196,6 +196,20 @@ test('Leser: nur einen Vers abspielen und wiederholen', async () => {
   await ctx.close();
 });
 
+test('Player: fehlende Aufnahme offline meldet sich nur einmal', async () => {
+  const { ctx, pg } = await openApp('/read/1');
+  await ctx.unroute('https://everyayah.com/**');
+  await ctx.route('https://everyayah.com/**', (r) => r.abort());
+  await pg.evaluate(() => { window.__t = 0; const o = Q.toast; Q.toast = (t, x) => { if (/Aufnahme/.test(t)) window.__t++; return o(t, x); }; });
+  await pg.locator('article.verse').first().locator('button.pbtn').click();
+  await pg.waitForFunction(() => window.__t > 0, null, { timeout: 8000 });
+  await pg.waitForTimeout(3000);
+  assert(await pg.evaluate(() => window.__t) === 1, 'Die Fehlermeldung wiederholt sich (Endlosschleife)');
+  assert(await pg.evaluate(() => Q.Player.state === 'paused'), 'Player sollte angehalten sein');
+  await sanity(pg, 'Aufnahme fehlt');
+  await ctx.close();
+});
+
 test('Suche: Vers-Sprung, Deutsch und Arabisch', async () => {
   const { ctx, pg } = await openApp('/search?q=2:255');
   assert(await pg.locator('#view a.item.cur').count() === 1, 'Sprung zu 2:255 fehlt');

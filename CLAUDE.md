@@ -1,6 +1,6 @@
 # Koran-App – Projektnotizen und Übergabe für Claude Code
 
-Stand: 12. Dezember 2026 · Version 1.26.1 · Branch `main`
+Stand: 12. Dezember 2026 · Version 1.26.2 · Branch `main`
 
 ## 1. Worum es geht
 
@@ -66,6 +66,7 @@ Gelesen: Ein Vers zählt, wenn er im Leser ~1,5 s größtenteils sichtbar war (`
 Schlüssel `"<ordner>/<globalerVersIndex>"`. Der Player spielt Elemente `{i, bsm?}`; die Basmala ist ein eigenes Element mit der Aufnahme von
 Al-Fatiha 1:1 (Index 0). Player-Kontexte (`opts.ctx`): `read`, `hifz`, `hifz-one`, `hifz-cmp` (Vergleich mit eigener Aufnahme), `review`,
 `quiz`, `bm`, `votd`. Bei Kontexten, die mit `hifz`, `review`, `quiz` beginnen, wird der Mini-Player ausgeblendet.
+Offline-Audio: Speicherort entweder IndexedDB oder eigener Ordner (`showDirectoryPicker`, z. B. SD-Karte) mit Unterordnern je Rezitator (`<Ordner>/<Rezitator-ID>/SSSAAA.mp3`; `scanDir` erkennt auch andere Schreibweise und einen direkt gewählten Rezitator-Ordner). Nach Neustart fragt der Browser erneut nach der Erlaubnis: `Offline.askAccess()` wird beim Abspielen aufgerufen. `fail()` im Player meldet je Ladeversuch nur einmal (sonst Endlosschleife der Meldung).
 „Nur dieser Vers“: Im Leser hat jeder Vers neben dem Abspiel-Knopf (`.pbtn`) einen zweiten Knopf (`.obtn`), der mit `opts.single` nur diesen Vers spielt;
 erneutes Antippen spielt ihn nach dem Ende noch einmal. „Alles abspielen“ ist immer fortlaufend.
 
