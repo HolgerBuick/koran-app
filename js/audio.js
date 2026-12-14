@@ -96,25 +96,37 @@
         return p === 'granted';
       } catch (e) { return false; }
     };
-    /* Ordner einlesen: <Ordner>/<Rezitator>/SSSAAA.mp3 */
+    /* Ordner einlesen: <Ordner>/<Rezitator>/SSSAAA.mp3 – auch tolerant: Groß-/Kleinschreibung egal, und liegen die Dateien
+       direkt im gewählten Ordner, dessen Name ein bekannter Rezitator ist, gehören sie zu diesem Rezitator */
+    let real = new Map();   // Rezitator-Ordner (wie in der App) -> tatsächlicher Name im Gerät ('' = der gewählte Ordner selbst)
+    const canon = (name) => { const r = Q.RECITERS.find((x) => x.id.toLowerCase() === name.toLowerCase()); return r ? r.id : name; };
     async function scanDir() {
-      sizes.clear();
+      sizes.clear(); real = new Map();
       const jobs = [];
-      for await (const [fname, sub] of dir.entries()) {
-        if (sub.kind !== 'directory') continue;
-        for await (const [name, fh] of sub.entries()) {
+      const scanEntries = async (handle, folder, actual) => {
+        for await (const [name, fh] of handle.entries()) {
           const m = fh.kind === 'file' && name.match(/^(\d{3})(\d{3})\.mp3$/i);
           if (!m) continue;
           const sN = +m[1], a = +m[2];
           if (sN < 1 || sN > 114 || a < 1 || a > Q.Data.S[sN - 1].v) continue;
-          jobs.push([fname + '/' + Q.Data.idx(sN, a), fh]);
+          real.set(folder, actual);
+          jobs.push([folder + '/' + Q.Data.idx(sN, a), fh]);
         }
+      };
+      const own = canon(dir.name);
+      if (Q.RECITERS.some((x) => x.id === own)) await scanEntries(dir, own, '');
+      for await (const [fname, sub] of dir.entries()) {
+        if (sub.kind !== 'directory') continue;
+        await scanEntries(sub, canon(fname), fname);
       }
       for (let k = 0; k < jobs.length; k += 30) {
         await Promise.all(jobs.slice(k, k + 30).map(async ([key, fh]) => { try { sizes.set(key, (await fh.getFile()).size); } catch (e) { /* ignorieren */ } }));
       }
     }
-    async function subDir(folder, create) { return dir.getDirectoryHandle(folder, { create: !!create }); }
+    async function subDir(folder, create) {
+      const actual = real.has(folder) ? real.get(folder) : folder;
+      return actual === '' ? dir : dir.getDirectoryHandle(actual, { create: !!create });
+    }
 
     async function init() {
       try {
@@ -133,6 +145,7 @@
       needPerm = !(await dirOk(false));
       if (!needPerm) { try { await scanDir(); } catch (e) { needPerm = true; } }
     }
+    let pendingAccess = null;
     let notifyT = null;
     const notify = () => { clearTimeout(notifyT); notifyT = setTimeout(() => Q.bus.emit('offline'), 120); };
 
@@ -156,6 +169,13 @@
         if (!(await dirOk(true))) return false;
         needPerm = false; await scanDir(); notify(); return true;
       },
+      /* beim Abspielen (also nach einem Tippen): fehlende Ordner-Erlaubnis gleich anfragen; load() wartet darauf */
+      askAccess() {
+        if (mode !== 'dir' || !needPerm || pendingAccess) return pendingAccess;
+        pendingAccess = api.grantDir().catch(() => false).finally(() => { pendingAccess = null; });
+        return pendingAccess;
+      },
+      get accessPending() { return pendingAccess; },
       async useBrowser() {
         mode = 'db'; needPerm = false;
         await wrap(metaStore('readwrite').put('db', 'mode'));
@@ -348,6 +368,7 @@
       const it = cur();
       if (!it) return;
       const my = ++token;
+      if (Offline.accessPending) { setState('loading'); await Offline.accessPending; if (my !== token) return; }
       const folder = settings().reciter;
       const aIdx = it.bsm ? 0 : it.i;
       const key = folder + '/' + aIdx;
@@ -376,14 +397,23 @@
         else if (e && e.name !== 'AbortError') fail();
       }
     }
-    let failCount = 0;
+    let failCount = 0, failedTok = 0;
     function fail() {
       const it = cur();
-      if (failCount++ < 1 && it) { setTimeout(() => { if (cur() === it) load(); }, 600); return; }
+      if (!it || failedTok === token) return;   // je Ladeversuch nur einmal (Fehler-Ereignis und abgelehntes play() melden sonst doppelt → Endlosschleife)
+      failedTok = token;
+      if (failCount++ < 1 && navigator.onLine !== false) { setTimeout(() => { if (cur() === it && state !== 'idle') load(); }, 600); return; }
       failCount = 0;
-      const hint = navigator.onLine === false ? 'Du bist offline und diese Aufnahme ist nicht gespeichert.' : 'Die Aufnahme konnte nicht geladen werden.';
-      Q.toast(hint + ' ' + (Offline.available ? 'Lade Suren unter „Mehr → Offline-Audio“ herunter.' : ''), { ms: 5000 });
-      pause();
+      let hint;
+      if (Offline.needsPermission) hint = 'Der Speicher-Ordner ist noch nicht freigegeben. Tippe unter „Mehr → Offline-Audio“ auf „Zugriff erlauben“.';
+      else if (navigator.onLine === false) hint = 'Du bist offline und diese Aufnahme ist für „' + Q.reciter(settings().reciter).name + '“ nicht gespeichert.';
+      else hint = 'Die Aufnahme konnte nicht geladen werden.';
+      Q.toast(hint, { ms: 5000 });
+      // Laden endgültig beenden: Quelle entfernen, damit keine weiteren Fehler-Ereignisse folgen; Play versucht es später neu
+      token++;
+      try { el.pause(); el.removeAttribute('src'); el.load(); } catch (e) { /* ignorieren */ }
+      revoke();
+      setState('paused');
     }
     el.addEventListener('error', () => { if (state !== 'idle' && el.src && !el.src.startsWith('data:')) fail(); });
     el.addEventListener('playing', () => { failCount = 0; if (state !== 'playing') setState('playing'); });
@@ -413,6 +443,7 @@
       if (!items || !items.length) return;
       // Entsperren innerhalb der Nutzer-Geste (iOS)
       try { el.src = SILENT; const p = el.play(); p && p.catch(() => {}); } catch (e) { /* ignore */ }
+      Offline.askAccess();   // nur nach Tippen möglich: Erlaubnis für den Speicher-Ordner einholen
       queue = items; pos = Math.min(o.start || 0, items.length - 1); rep = 0; blk = 0; failCount = 0;
       opts = { repeatVerse: o.repeatVerse || settings().repeatVerse || 1, repeatRange: o.repeatRange || 1, extend: o.extend || null, single: !!o.single, ctx: o.ctx || '' };
       startListenTimer();

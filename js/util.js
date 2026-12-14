@@ -180,6 +180,8 @@
   Q.toast = function toast(text, opt = {}) {
     let box = Q.$('#toasts');
     if (!box) { box = h('div#toasts', { 'aria-live': 'polite' }); document.body.appendChild(box); }
+    // Gleiche Meldung nicht mehrfach untereinander
+    if (!opt.action && [...box.children].some((c) => c.textContent === text)) return () => {};
     const t = h('div.toast', { role: 'status' }, h('span', text));
     if (opt.action) t.appendChild(h('button.toast-act', { type: 'button', onclick: () => { opt.action.fn(); kill(); } }, opt.action.label));
     box.appendChild(t);
