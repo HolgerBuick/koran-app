@@ -1,6 +1,6 @@
 /* Service Worker: legt die gesamte App (Text, Schrift, Code) für die Offline-Nutzung in den Cache.
    Bei jeder Änderung an der App VERSION erhöhen – dann erscheint beim Nutzer „Neue Version verfügbar“. */
-const VERSION = 'koran-v1.26.2';
+const VERSION = 'koran-v1.26.3';
 const SCOPE = self.registration.scope;
 const FILES = [
   '', 'index.html', 'manifest.webmanifest',
@@ -34,8 +34,26 @@ self.addEventListener('activate', (event) => {
   })());
 });
 
+/* Offline-Kopie prüfen und fehlende Dateien nachladen (z. B. wenn das Gerät Teile des Speichers gelöscht hat) */
+async function repair() {
+  const cache = await caches.open(VERSION);
+  let missing = 0, fixed = 0;
+  for (const f of FILES) {
+    const u = url(f);
+    if (await cache.match(u)) continue;
+    missing++;
+    try { const res = await fetch(new Request(u, { cache: 'reload' })); if (res && res.ok) { await cache.put(u, res); fixed++; } } catch (e) { /* offline o. Ä. */ }
+  }
+  return { missing, fixed, left: missing - fixed };
+}
+
 self.addEventListener('message', (event) => {
-  if (event.data && event.data.type === 'SKIP_WAITING') self.skipWaiting();
+  const d = event.data || {};
+  if (d.type === 'SKIP_WAITING') self.skipWaiting();
+  if (d.type === 'REPAIR') {
+    const src = event.source;
+    event.waitUntil(repair().then((r) => { if (src) src.postMessage({ type: 'REPAIRED', ...r }); }).catch(() => { if (src) src.postMessage({ type: 'REPAIRED', missing: 0, fixed: 0, left: -1 }); }));
+  }
 });
 
 self.addEventListener('fetch', (event) => {
