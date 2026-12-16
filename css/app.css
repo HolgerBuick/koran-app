@@ -442,3 +442,22 @@ input[type=range] { accent-color: var(--primary); width: 160px; }
 .stepper .cnt { min-width: 88px; text-align: center; font-weight: 600; font-variant-numeric: tabular-nums; }
 .stepper .icon-btn { background: var(--surface2); }
 .stepper .icon-btn:disabled { opacity: .4; }
+
+/* Offline-Audio: Schritte und Speicherort-Auswahl */
+.step { display: flex; align-items: center; gap: 10px; font-size: 16px; margin: 0 0 12px; font-family: inherit; }
+.step .num { width: 26px; height: 26px; border-radius: 50%; display: inline-grid; place-items: center; background: var(--primary); color: var(--on-primary); font-size: 14px; flex: none; }
+.place-opts { display: grid; gap: 10px; }
+.place-opt { display: flex; gap: 12px; align-items: flex-start; width: 100%; text-align: left; padding: 14px; border: 2px solid var(--border); border-radius: 14px; background: var(--surface); color: var(--text); font: inherit; cursor: pointer; }
+.place-opt.on { border-color: var(--primary); background: color-mix(in srgb, var(--primary) 7%, var(--surface)); }
+.place-opt:disabled { cursor: default; opacity: .75; }
+.place-opt .tx { flex: 1; min-width: 0; }
+.place-opt b { display: flex; align-items: center; gap: 6px; font-size: 15px; }
+.place-opt small { display: block; color: var(--muted); font-size: 13px; line-height: 1.4; margin-top: 4px; }
+.place-opt .radio { width: 22px; height: 22px; border-radius: 50%; border: 2px solid var(--muted); flex: none; margin-top: 1px; display: grid; place-items: center; }
+.place-opt.on .radio { border-color: var(--primary); }
+.place-opt.on .radio::after { content: ''; width: 10px; height: 10px; border-radius: 50%; background: var(--primary); }
+.place-status { margin-top: 12px; }
+.howto { margin-top: 12px; border-top: 1px solid var(--border); padding-top: 10px; }
+.howto summary { cursor: pointer; font-weight: 600; font-size: 14px; color: var(--primary); padding: 4px 0; }
+.howto ol { margin: 8px 0 0; padding-left: 22px; font-size: 14px; line-height: 1.55; }
+.howto li { margin-bottom: 6px; }
