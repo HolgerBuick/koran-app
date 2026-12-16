@@ -555,7 +555,7 @@ test('Offline-Audio: eigener Ordner (SD-Karte) wird erkannt, Rezitator passt sic
     Q.Store.setSetting('reciter', 'Minshawy_Murattal_128kbps');   // für diesen Rezitator liegt nichts im Ordner
   });
   await pg.evaluate(() => window.dispatchEvent(new HashChangeEvent('hashchange'))); await pg.waitForTimeout(300);
-  await btn(pg, 'Ordner / SD-Karte wählen').click();
+  await pg.locator('#view .place-opt', { hasText: 'Eigener Ordner' }).click();
   await pg.waitForFunction(() => Q.Offline.mode === 'dir' && Q.Offline.surahCount('Husary_128kbps', 1) === 7, null, { timeout: 5000 });
   assert(await pg.evaluate(() => Q.Offline.has('Alafasy_128kbps/' + Q.Data.idx(112, 1))), 'Andere Schreibweise des Ordners wird nicht erkannt');
   assert(await pg.evaluate(() => Q.Store.settings.reciter === 'Husary_128kbps'), 'Rezitator wurde nicht auf den gefundenen umgestellt');
@@ -564,6 +564,11 @@ test('Offline-Audio: eigener Ordner (SD-Karte) wird erkannt, Rezitator passt sic
   // Abspielen aus dem Ordner
   const blob = await pg.evaluate(async () => (await Q.Offline.get('Alafasy_128kbps/' + Q.Data.idx(112, 1))).size);
   assert(blob === 4000, 'Datei aus dem Ordner lässt sich nicht lesen');
+  assert(await pg.locator('#view .place-opt.on', { hasText: 'Eigener Ordner' }).count() === 1, 'Auswahl „Eigener Ordner“ ist nicht markiert');
+  assert((await pg.locator('#view .place-status').innerText()).includes('Mahmoud Khalil Al-Husary'), 'Gefundene Aufnahmen werden im Speicherort nicht angezeigt');
+  // Zurück auf Browser-Speicher
+  await pg.locator('#view .place-opt', { hasText: 'Im Browser' }).click();
+  await pg.waitForFunction(() => Q.Offline.mode === 'db');
   await sanity(pg, 'Ordner');
   await ctx.close();
 });
