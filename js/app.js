@@ -138,6 +138,15 @@
       });
     }).catch((e) => console.warn('Service Worker:', e));
   }
+  /* Offline-Kopie prüfen und bei Bedarf reparieren; Antwort: {missing, fixed, left} oder null (nicht möglich) */
+  Q.repairOffline = () => new Promise((resolve) => {
+    if (!('serviceWorker' in navigator) || !/^https?:$/.test(location.protocol)) return resolve(null);
+    const done = (v) => { navigator.serviceWorker.removeEventListener('message', on); clearTimeout(t); resolve(v); };
+    const on = (e) => { if (e.data && e.data.type === 'REPAIRED') done(e.data.left < 0 ? null : e.data); };
+    const t = setTimeout(() => done(null), 60000);
+    navigator.serviceWorker.addEventListener('message', on);
+    navigator.serviceWorker.ready.then((reg) => { (navigator.serviceWorker.controller || reg.active).postMessage({ type: 'REPAIR' }); }).catch(() => done(null));
+  });
   Q.applyUpdate = () => { if (Q.sw.waiting) { Q.sw.updating = true; Q.sw.waiting.postMessage({ type: 'SKIP_WAITING' }); } else location.reload(); };
   Q.checkUpdate = async () => {
     if (!Q.sw.reg) return 'unsupported';
@@ -204,6 +213,8 @@
     if (window.MutationObserver) new MutationObserver(Q.debounce(() => Q.linkLabels(), 60)).observe(document.body, { childList: true, subtree: true });
     window.addEventListener('hashchange', run);
     await run();
+    // Mit Internet: im Hintergrund prüfen, ob die Offline-Kopie vollständig ist (und fehlende Teile nachladen)
+    if (navigator.onLine !== false) setTimeout(() => Q.repairOffline().catch(() => {}), 4000);
     splash.classList.add('hide');
     setTimeout(() => splash.remove(), 500);
   }

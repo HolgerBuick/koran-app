@@ -3,7 +3,7 @@
   'use strict';
   const Q = window.Q, h = Q.h, D = Q.Data, S = Q.Store, ui = Q.ui, O = Q.Offline;
   const V = (Q.Views = Q.Views || {});
-  Q.VERSION = '1.26.2'; // bei Änderungen zusammen mit VERSION in sw.js erhöhen
+  Q.VERSION = '1.26.3'; // bei Änderungen zusammen mit VERSION in sw.js erhöhen
 
   const pad3 = (n) => String(n).padStart(3, '0');
   const rangeOf = (n) => { const [a, b] = D.surahRange(n); const o = []; for (let i = a; i < b; i++) o.push(i); return o; };
@@ -427,6 +427,17 @@
       else Q.toast('Prüfung nicht möglich – bist du online?');
     });
 
+    const rep = h('button.btn.small', { type: 'button' }, 'Prüfen');
+    rep.addEventListener('click', async () => {
+      if (navigator.onLine === false) { Q.toast('Dafür brauchst du Internet.'); return; }
+      rep.disabled = true; Q.toast('Prüfe …', { ms: 1500 });
+      const r = await Q.repairOffline(); rep.disabled = false;
+      if (!r) Q.toast('Prüfung hier nicht möglich. Lade die Seite neu und versuche es noch einmal.', { ms: 5000 });
+      else if (r.left > 0) Q.toast(r.left + ' Dateien konnten nicht geladen werden – bitte mit besserer Verbindung noch einmal prüfen.', { ms: 6000 });
+      else if (r.fixed > 0) Q.toast('Fehlende Teile (' + r.fixed + ') wurden nachgeladen. Die App funktioniert jetzt offline.', { ms: 5000 });
+      else Q.toast('Alles gespeichert – die App funktioniert auch ohne Internet.', { ms: 4000 });
+    });
+
     root.append(
       h('div.stack',
         preview,
@@ -452,6 +463,7 @@
             h('button.btn.small.danger', { type: 'button', onclick: async () => { if (await Q.confirm('Wirklich alles zurücksetzen? Das lässt sich nicht rückgängig machen. Tipp: Lade vorher eine Sicherung herunter.', { ok: 'Zurücksetzen', danger: true })) { S.reset(); Q.toast('Zurückgesetzt.'); rerender(); } } }, 'Zurücksetzen')),
           fileIn),
         ...sec('App',
+          h('div.setrow', h('div.lbl', 'Offline-Kopie der App', h('small', 'Prüft, ob alles für die Nutzung ohne Internet gespeichert ist, und lädt Fehlendes nach')), rep),
           h('div.setrow', h('div.lbl', 'Version ' + Q.VERSION, h('small', Q.isStandalone() ? 'Läuft als installierte App' : 'Läuft im Browser')), upd),
           Q.canInstall() ? h('div.setrow', h('div.lbl', 'Als App installieren'), h('button.btn.small.primary', { type: 'button', onclick: () => Q.install() }, 'Installieren')) : null)));
     return { el: root, title: 'Einstellungen – Koran' };
@@ -483,11 +495,11 @@
         h('li', 'Teilen per Link, QR-Code oder als schönes Vers-Bild'))),
       ui.sec('Was ist neu'),
       h('div.card', h('dl.news', ...[
+        ['1.26.3', 'Offline-Kopie der App: wird mit Internet automatisch geprüft und bei Lücken ergänzt; in den Einstellungen gibt es dafür auch den Knopf „Prüfen“.'],
         ['1.26.2', 'Offline-Audio: fehlende Aufnahmen melden sich nur noch einmal statt in einer Endlosschleife; die Erlaubnis für den Speicher-Ordner (SD-Karte) wird beim Abspielen gleich angefragt; Ordner werden auch bei anderer Schreibweise oder direkt gewähltem Rezitator-Ordner erkannt.'],
         ['1.26.1', 'Offline-Start robuster: Die App öffnet sich ohne Internet auch in einem neuen Tab, bittet das Gerät, ihre Daten zu behalten, und zeigt statt einer Fehlerseite eine Erklärung.'],
         ['1.26', 'Vers als Bild: der Rahmen passt sich dem Text an, und man kann bis zu 10 Verse hintereinander in ein Bild setzen.'],
         ['1.25', 'Vers als Bild ohne Internet-Adresse; ohne Übersetzung nur arabischer Text. Im Leser gibt es neben dem Abspiel-Knopf eines Verses einen zweiten Knopf: Er spielt nur diesen einen Vers und hält dann an (nochmal tippen = nochmal hören). ▶ spielt immer fortlaufend.'],
-        ['1.24', 'Die Suche merkt sich deine letzten Suchbegriffe.'],
       ].flatMap(([v, t]) => [h('dt', 'Version ' + v), h('dd', t)]))),
       ui.sec('Quellen & Lizenzen'),
       h('div.card', { style: { fontSize: '14.5px', lineHeight: 1.65 } },

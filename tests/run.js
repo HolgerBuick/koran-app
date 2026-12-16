@@ -555,6 +555,32 @@ test('Offline-Start über den Service Worker', async () => {
   await ctx.close();
 });
 
+test('Offline-Kopie: fehlende Teile werden erkannt und nachgeladen', async () => {
+  const { ctx, pg } = await openApp('/', { sw: true });
+  await pg.waitForFunction(() => navigator.serviceWorker && navigator.serviceWorker.controller, null, { timeout: 20000 }).catch(() => {});
+  if (!(await pg.evaluate(() => !!navigator.serviceWorker.controller))) { await pg.reload(); await ready(pg); }
+  await pg.waitForFunction(() => navigator.serviceWorker.controller, null, { timeout: 20000 });
+  const wipe = () => pg.evaluate(async () => {
+    const cache = await caches.open((await caches.keys()).find((k) => k.startsWith('koran-')));
+    let n = 0; for (const f of ['data/de.json', 'js/ui.js', 'index.html']) if (await cache.delete(new URL(f, location.href).href)) n++;
+    return n;
+  });
+  // Das Gerät „löscht“ ein paar Dateien aus dem Speicher; die Prüfung lädt sie nach
+  assert(await wipe() === 3, 'Testvorbereitung: Dateien nicht gelöscht');
+  const r = await pg.evaluate(() => Q.repairOffline());
+  assert(r && r.fixed === 3 && r.left === 0, 'Reparatur hat nicht alles nachgeladen: ' + JSON.stringify(r));
+  // Fehlt etwas, öffnet sich die App mit Internet trotzdem (aus dem Netz) und füllt die Lücken
+  assert(await wipe() === 3, 'Testvorbereitung 2: Dateien nicht gelöscht');
+  await pg.reload(); await ready(pg);
+  await pg.evaluate(() => Q.repairOffline());
+  const again = await pg.evaluate(() => Q.repairOffline());
+  assert(again && again.missing === 0, 'Nach der Reparatur fehlt noch etwas');
+  await ctx.setOffline(true);
+  await pg.reload(); await ready(pg);
+  assert(await pg.locator('#nav a').count() > 0, 'Nach der Reparatur startet die App offline nicht');
+  await ctx.close();
+});
+
 /* =====================================================================
    Ablauf
    ===================================================================== */
