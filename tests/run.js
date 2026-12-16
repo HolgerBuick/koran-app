@@ -581,6 +581,20 @@ test('Offline-Kopie: fehlende Teile werden erkannt und nachgeladen', async () =>
   await ctx.close();
 });
 
+test('Offline-Kopie: kaputter Service Worker repariert sich selbst (online)', async () => {
+  const { ctx, pg } = await openApp('/', { sw: true });
+  await pg.waitForFunction(() => navigator.serviceWorker && navigator.serviceWorker.controller, null, { timeout: 20000 }).catch(() => {});
+  if (!(await pg.evaluate(() => !!navigator.serviceWorker.controller))) { await pg.reload(); await ready(pg); }
+  await pg.waitForFunction(() => navigator.serviceWorker.controller, null, { timeout: 20000 });
+  // Gespeicherte Kopie weg und der Service Worker kommt nicht ans Netz – die Seite selbst schon
+  await pg.evaluate(async () => { for (const k of await caches.keys()) await caches.delete(k); });
+  await ctx.route('**/*', (r) => (r.request().serviceWorker() ? r.abort() : r.fallback()));
+  await pg.reload();
+  await pg.waitForSelector('#nav a', { timeout: 15000 });
+  assert(await pg.locator('#nav a').count() > 0, 'App öffnet sich nach der Notfall-Rücksetzung nicht');
+  await ctx.close();
+});
+
 /* =====================================================================
    Ablauf
    ===================================================================== */

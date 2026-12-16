@@ -213,6 +213,7 @@
     if (window.MutationObserver) new MutationObserver(Q.debounce(() => Q.linkLabels(), 60)).observe(document.body, { childList: true, subtree: true });
     window.addEventListener('hashchange', run);
     await run();
+    try { sessionStorage.removeItem('koran-reset'); } catch (e) { /* ignorieren */ }   // Notfall-Rücksetzung hat geklappt
     // Mit Internet: im Hintergrund prüfen, ob die Offline-Kopie vollständig ist (und fehlende Teile nachladen)
     if (navigator.onLine !== false) setTimeout(() => Q.repairOffline().catch(() => {}), 4000);
     splash.classList.add('hide');

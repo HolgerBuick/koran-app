@@ -3,7 +3,7 @@
   'use strict';
   const Q = window.Q, h = Q.h, D = Q.Data, S = Q.Store, ui = Q.ui, O = Q.Offline;
   const V = (Q.Views = Q.Views || {});
-  Q.VERSION = '1.26.3'; // bei Änderungen zusammen mit VERSION in sw.js erhöhen
+  Q.VERSION = '1.26.4'; // bei Änderungen zusammen mit VERSION in sw.js erhöhen
 
   const pad3 = (n) => String(n).padStart(3, '0');
   const rangeOf = (n) => { const [a, b] = D.surahRange(n); const o = []; for (let i = a; i < b; i++) o.push(i); return o; };
@@ -495,11 +495,11 @@
         h('li', 'Teilen per Link, QR-Code oder als schönes Vers-Bild'))),
       ui.sec('Was ist neu'),
       h('div.card', h('dl.news', ...[
+        ['1.26.4', 'Falls die gespeicherte Offline-Kopie kaputt ist, repariert sich die App mit Internet jetzt selbst, statt eine Fehlerseite zu zeigen.'],
         ['1.26.3', 'Offline-Kopie der App: wird mit Internet automatisch geprüft und bei Lücken ergänzt; in den Einstellungen gibt es dafür auch den Knopf „Prüfen“.'],
         ['1.26.2', 'Offline-Audio: fehlende Aufnahmen melden sich nur noch einmal statt in einer Endlosschleife; die Erlaubnis für den Speicher-Ordner (SD-Karte) wird beim Abspielen gleich angefragt; Ordner werden auch bei anderer Schreibweise oder direkt gewähltem Rezitator-Ordner erkannt.'],
         ['1.26.1', 'Offline-Start robuster: Die App öffnet sich ohne Internet auch in einem neuen Tab, bittet das Gerät, ihre Daten zu behalten, und zeigt statt einer Fehlerseite eine Erklärung.'],
         ['1.26', 'Vers als Bild: der Rahmen passt sich dem Text an, und man kann bis zu 10 Verse hintereinander in ein Bild setzen.'],
-        ['1.25', 'Vers als Bild ohne Internet-Adresse; ohne Übersetzung nur arabischer Text. Im Leser gibt es neben dem Abspiel-Knopf eines Verses einen zweiten Knopf: Er spielt nur diesen einen Vers und hält dann an (nochmal tippen = nochmal hören). ▶ spielt immer fortlaufend.'],
       ].flatMap(([v, t]) => [h('dt', 'Version ' + v), h('dd', t)]))),
       ui.sec('Quellen & Lizenzen'),
       h('div.card', { style: { fontSize: '14.5px', lineHeight: 1.65 } },

@@ -1,6 +1,6 @@
 /* Service Worker: legt die gesamte App (Text, Schrift, Code) für die Offline-Nutzung in den Cache.
    Bei jeder Änderung an der App VERSION erhöhen – dann erscheint beim Nutzer „Neue Version verfügbar“. */
-const VERSION = 'koran-v1.26.3';
+const VERSION = 'koran-v1.26.4';
 const SCOPE = self.registration.scope;
 const FILES = [
   '', 'index.html', 'manifest.webmanifest',
@@ -11,18 +11,32 @@ const FILES = [
   'fonts/amiri-quran-arabic.woff2', 'fonts/amiri-quran-latin.woff2',
   'icons/icon.svg', 'icons/icon-192.png', 'icons/icon-512.png', 'icons/icon-maskable-512.png', 'icons/apple-touch-icon.png'
 ];
+/* Notfall-Seite, wenn weder gespeicherte Kopie noch Netz greifen. Ist das Gerät eigentlich online, setzt sie die
+   Offline-Funktion einmal zurück (Service Worker abmelden, Speicher leeren) und lädt neu – dann kommt die App direkt aus dem Netz. */
 const OFFLINE_PAGE = '<!DOCTYPE html><html lang="de"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Koran</title></head>'
   + '<body style="font-family:system-ui,sans-serif;text-align:center;padding:12vh 24px;background:#0f6a58;color:#fffdf8"><h1 style="font-size:44px;margin:0 0 12px">القرآن</h1>'
-  + '<p style="font-size:18px;line-height:1.5">Die App ist auf diesem Gerät noch nicht für die Offline-Nutzung gespeichert.<br>Bitte öffne sie einmal mit Internet und lass sie ganz laden – danach geht sie auch ohne.</p>'
-  + '<p><button onclick="location.reload()" style="font-size:18px;padding:12px 22px;border-radius:12px;border:0">Erneut versuchen</button></p></body></html>';
+  + '<p id="msg" style="font-size:18px;line-height:1.5">Einen Moment – die App wird neu geladen …</p>'
+  + '<p><button id="b" onclick="fix(true)" style="font-size:18px;padding:12px 22px;border-radius:12px;border:0">App neu laden</button></p>'
+  + '<script>'
+  + 'async function fix(force){try{var rs=await navigator.serviceWorker.getRegistrations();for(var r of rs)await r.unregister();'
+  + 'var ks=await caches.keys();for(var k of ks)if(k.indexOf("koran-")===0)await caches.delete(k);}catch(e){}'
+  + 'try{sessionStorage.setItem("koran-reset","1")}catch(e){}location.reload();}'
+  + 'var done=false;try{done=sessionStorage.getItem("koran-reset")==="1"}catch(e){}'
+  + 'if(navigator.onLine&&!done){fix(false)}else{document.getElementById("msg").innerHTML=navigator.onLine'
+  + '?"Die App konnte nicht geladen werden. Bitte prüfe die Internetverbindung und tippe dann auf „App neu laden“."'
+  + ':"Die App ist auf diesem Gerät noch nicht für die Offline-Nutzung gespeichert.<br>Bitte öffne sie einmal mit Internet und lass sie ganz laden – danach geht sie auch ohne."}'
+  + '</script></body></html>';
 const url = (p) => new URL(p, SCOPE).href;
 
 self.addEventListener('install', (event) => {
   event.waitUntil((async () => {
     const cache = await caches.open(VERSION);
     await cache.addAll(FILES.map((f) => new Request(url(f), { cache: 'reload' })));
-    // Erste Installation: sofort aktiv. Bei Updates wartet der Worker, bis der Nutzer zustimmt.
-    if (!self.registration.active) self.skipWaiting();
+    // Erste Installation – oder die bisherige Offline-Kopie ist kaputt/gelöscht: sofort aktiv.
+    // Sonst wartet der neue Worker, bis der Nutzer „Aktualisieren“ antippt.
+    let oldOk = false;
+    for (const k of await caches.keys()) if (k !== VERSION && k.startsWith('koran-') && await (await caches.open(k)).match(url('index.html'))) oldOk = true;
+    if (!self.registration.active || !oldOk) self.skipWaiting();
   })());
 });
 
@@ -72,7 +86,8 @@ self.addEventListener('fetch', (event) => {
         const any = (await caches.match(url('index.html'))) || (await caches.match(url('')));
         if (any) return any;
       } catch (e) { /* weiter */ }
-      try { return await fetch(req); } catch (e) { /* offline */ }
+      try { return await fetch(req); } catch (e) { /* weiter */ }
+      try { return await fetch(req.url, { cache: 'no-store', credentials: 'same-origin' }); } catch (e) { /* offline */ }
       return new Response(OFFLINE_PAGE, { status: 200, headers: { 'Content-Type': 'text/html; charset=utf-8' } });
     })());
     return;
