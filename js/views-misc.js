@@ -3,7 +3,7 @@
   'use strict';
   const Q = window.Q, h = Q.h, D = Q.Data, S = Q.Store, ui = Q.ui, O = Q.Offline;
   const V = (Q.Views = Q.Views || {});
-  Q.VERSION = '1.26.4'; // bei Änderungen zusammen mit VERSION in sw.js erhöhen
+  Q.VERSION = '1.27.0'; // bei Änderungen zusammen mit VERSION in sw.js erhöhen
 
   const pad3 = (n) => String(n).padStart(3, '0');
   const rangeOf = (n) => { const [a, b] = D.surahRange(n); const o = []; for (let i = a; i < b; i++) o.push(i); return o; };
@@ -261,7 +261,16 @@
       if (!O.dirSupported) return h('div.card', h('b', { style: { fontSize: '14px' } }, 'Speicherort'),
         h('p.muted', { style: { fontSize: '13px', margin: '6px 0 0' } }, 'Die Aufnahmen liegen im Speicher des Browsers. Einen eigenen Ordner (z. B. auf der SD-Karte) kann man nur mit der installierten App in Chrome oder Edge auf Android bzw. am Computer wählen.'));
       const pick = async () => {
-        try { await O.chooseDir(); Q.toast('Speicherort: Ordner „' + O.dirName + '“.'); }
+        try {
+          Q.toast('Ordner wird eingelesen …', { ms: 2000 });
+          const r = await O.chooseDir();
+          if (!r.total) Q.toast('Im Ordner „' + O.dirName + '“ wurden keine Koran-Dateien gefunden. Erwartet werden Unterordner je Rezitator (z. B. „Alafasy_128kbps“) mit Dateien wie 001001.mp3. Neue Downloads werden dort so abgelegt.', { ms: 9000 });
+          else {
+            const parts = r.known.map((k) => Q.reciter(k).name + ' (' + r.counts[k] + ' Verse)');
+            Q.toast('Gefunden: ' + (parts.join(', ') || r.total + ' Dateien') + (r.switched ? '. Rezitator auf „' + Q.reciter(r.switched).name + '“ umgestellt.' : '.')
+              + (r.unknown.length ? ' Unbekannte Ordner: ' + r.unknown.join(', ') + '.' : ''), { ms: 8000 });
+          }
+        }
         catch (e) { if (!e || e.name !== 'AbortError') Q.toast('Der Ordner konnte nicht gewählt werden. Lege auf der SD-Karte einen neuen Ordner an (z. B. „Koran“) und wähle genau diesen.', { ms: 7000 }); }
       };
       const dirMode = O.mode === 'dir';
@@ -378,14 +387,14 @@
         perHolder);
     };
     const drawPer = () => {
-      const per = O.reciterBytes(), others = Object.keys(per).filter((k) => per[k] > 0);
+      const per = O.reciterBytes(), cnt = O.reciterCounts(), others = Object.keys(cnt).filter((k) => cnt[k] > 0);
       if (!others.length) { perHolder.replaceChildren(); return; }
       perHolder.replaceChildren(
         ui.sec('Gespeichert nach Rezitator'),
         h('div.card', { style: { padding: '4px 14px' } }, others.map((k) => h('div.dl-row',
-          h('div.tx', h('b', Q.reciter(k).name), h('small', (Q.reciter(k).note ? Q.reciter(k).note + ' · ' : '') + Q.fmtBytes(per[k]))),
+          h('div.tx', h('b', Q.RECITERS.some((x) => x.id === k) ? Q.reciter(k).name : 'Ordner „' + k + '“ (unbekannt)'), h('small', (Q.RECITERS.some((x) => x.id === k) && Q.reciter(k).note ? Q.reciter(k).note + ' · ' : '') + cnt[k] + ' Verse' + (per[k] ? ' · ' + Q.fmtBytes(per[k]) : ''))),
           h('div.acts', Q.iconBtn('trash', 'Alles von diesem Rezitator löschen', async () => {
-            if (await Q.confirm('Alle gespeicherten Aufnahmen von ' + Q.reciter(k).name + ' löschen (' + Q.fmtBytes(per[k]) + ')?', { ok: 'Alles löschen', danger: true })) {
+            if (await Q.confirm('Alle gespeicherten Aufnahmen von ' + Q.reciter(k).name + ' löschen (' + cnt[k] + ' Verse)?', { ok: 'Alles löschen', danger: true })) {
               const keys = []; for (let i = 0; i < 6236; i++) if (O.has(k + '/' + i)) keys.push(k + '/' + i);
               await O.del(keys); Q.toast('Gelöscht.');
             }
@@ -495,11 +504,11 @@
         h('li', 'Teilen per Link, QR-Code oder als schönes Vers-Bild'))),
       ui.sec('Was ist neu'),
       h('div.card', h('dl.news', ...[
+        ['1.27', 'Offline-Audio im eigenen Ordner (SD-Karte): Dateien werden zuverlässig und schneller erkannt; nach der Ordnerwahl zeigt die App, was sie gefunden hat, und stellt den passenden Rezitator ein.'],
         ['1.26.4', 'Falls die gespeicherte Offline-Kopie kaputt ist, repariert sich die App mit Internet jetzt selbst, statt eine Fehlerseite zu zeigen.'],
         ['1.26.3', 'Offline-Kopie der App: wird mit Internet automatisch geprüft und bei Lücken ergänzt; in den Einstellungen gibt es dafür auch den Knopf „Prüfen“.'],
         ['1.26.2', 'Offline-Audio: fehlende Aufnahmen melden sich nur noch einmal statt in einer Endlosschleife; die Erlaubnis für den Speicher-Ordner (SD-Karte) wird beim Abspielen gleich angefragt; Ordner werden auch bei anderer Schreibweise oder direkt gewähltem Rezitator-Ordner erkannt.'],
         ['1.26.1', 'Offline-Start robuster: Die App öffnet sich ohne Internet auch in einem neuen Tab, bittet das Gerät, ihre Daten zu behalten, und zeigt statt einer Fehlerseite eine Erklärung.'],
-        ['1.26', 'Vers als Bild: der Rahmen passt sich dem Text an, und man kann bis zu 10 Verse hintereinander in ein Bild setzen.'],
       ].flatMap(([v, t]) => [h('dt', 'Version ' + v), h('dd', t)]))),
       ui.sec('Quellen & Lizenzen'),
       h('div.card', { style: { fontSize: '14.5px', lineHeight: 1.65 } },

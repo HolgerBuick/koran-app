@@ -538,6 +538,36 @@ test('Offline-Audio: Sure speichern, aus dem Speicher abspielen, ZIP, löschen',
   await ctx.close();
 });
 
+test('Offline-Audio: eigener Ordner (SD-Karte) wird erkannt, Rezitator passt sich an', async () => {
+  const { ctx, pg } = await openApp('/offline');
+  // Nachgebauter Ordner: Koran/Husary_128kbps/001001.mp3 … (Sure 1 komplett) und Koran/alafasy_128KBPS/112001.mp3 (andere Schreibweise)
+  await pg.evaluate(() => {
+    const file = (name) => ({ kind: 'file', name, getFile: async () => { if (name === '001003.mp3') throw new Error('langsam'); return new File([new Uint8Array(4000)], name, { type: 'audio/mpeg' }); } });
+    const folder = (name, kids) => ({ kind: 'directory', name, async *entries() { for (const k of kids) yield [k.name, k]; },
+      getDirectoryHandle: async (n) => { const k = kids.find((x) => x.name === n && x.kind === 'directory'); if (!k) throw new Error('fehlt'); return k; },
+      getFileHandle: async (n) => { const k = kids.find((x) => x.name === n); if (!k) throw new Error('fehlt'); return k; },
+      queryPermission: async () => 'granted', requestPermission: async () => 'granted' });
+    const root = folder('Koran', [
+      folder('Husary_128kbps', [1, 2, 3, 4, 5, 6, 7].map((a) => file('00100' + a + '.mp3')).concat([file('notiz.txt')])),
+      folder('alafasy_128KBPS', [file('112001.mp3')]),
+      folder('Fotos', [file('bild.jpg')])]);
+    window.showDirectoryPicker = async () => root;
+    Q.Store.setSetting('reciter', 'Minshawy_Murattal_128kbps');   // für diesen Rezitator liegt nichts im Ordner
+  });
+  await pg.evaluate(() => window.dispatchEvent(new HashChangeEvent('hashchange'))); await pg.waitForTimeout(300);
+  await btn(pg, 'Ordner / SD-Karte wählen').click();
+  await pg.waitForFunction(() => Q.Offline.mode === 'dir' && Q.Offline.surahCount('Husary_128kbps', 1) === 7, null, { timeout: 5000 });
+  assert(await pg.evaluate(() => Q.Offline.has('Alafasy_128kbps/' + Q.Data.idx(112, 1))), 'Andere Schreibweise des Ordners wird nicht erkannt');
+  assert(await pg.evaluate(() => Q.Store.settings.reciter === 'Husary_128kbps'), 'Rezitator wurde nicht auf den gefundenen umgestellt');
+  await pg.waitForTimeout(400);
+  assert((await pg.locator('#view').innerText()).includes('7 von 6236 Versen gespeichert'), 'Anzeige der gefundenen Verse fehlt');
+  // Abspielen aus dem Ordner
+  const blob = await pg.evaluate(async () => (await Q.Offline.get('Alafasy_128kbps/' + Q.Data.idx(112, 1))).size);
+  assert(blob === 4000, 'Datei aus dem Ordner lässt sich nicht lesen');
+  await sanity(pg, 'Ordner');
+  await ctx.close();
+});
+
 test('Offline-Start über den Service Worker', async () => {
   const { ctx, pg } = await openApp('/', { sw: true });
   await pg.waitForFunction(() => navigator.serviceWorker && navigator.serviceWorker.controller, null, { timeout: 20000 }).catch(() => {});
