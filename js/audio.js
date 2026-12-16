@@ -100,18 +100,25 @@
        direkt im gewählten Ordner, dessen Name ein bekannter Rezitator ist, gehören sie zu diesem Rezitator */
     let real = new Map();   // Rezitator-Ordner (wie in der App) -> tatsächlicher Name im Gerät ('' = der gewählte Ordner selbst)
     const canon = (name) => { const r = Q.RECITERS.find((x) => x.id.toLowerCase() === name.toLowerCase()); return r ? r.id : name; };
+    let scanInfo = { unknown: [] };
+    let sizeJob = 0;
     async function scanDir() {
       sizes.clear(); real = new Map();
-      const jobs = [];
+      const unknown = new Set(), handles = [];
       const scanEntries = async (handle, folder, actual) => {
-        for await (const [name, fh] of handle.entries()) {
-          const m = fh.kind === 'file' && name.match(/^(\d{3})(\d{3})\.mp3$/i);
-          if (!m) continue;
-          const sN = +m[1], a = +m[2];
-          if (sN < 1 || sN > 114 || a < 1 || a > Q.Data.S[sN - 1].v) continue;
-          real.set(folder, actual);
-          jobs.push([folder + '/' + Q.Data.idx(sN, a), fh]);
-        }
+        try {
+          for await (const [name, fh] of handle.entries()) {
+            const m = fh.kind === 'file' && name.match(/^(\d{3})(\d{3})\.mp3$/i);
+            if (!m) continue;
+            const sN = +m[1], a = +m[2];
+            if (sN < 1 || sN > 114 || a < 1 || a > Q.Data.S[sN - 1].v) continue;
+            real.set(folder, actual);
+            if (!Q.RECITERS.some((x) => x.id === folder)) unknown.add(actual || folder);
+            const key = folder + '/' + Q.Data.idx(sN, a);
+            sizes.set(key, 0);   // vorhanden – die Größe wird im Hintergrund nachgetragen (auf Android ist das langsam)
+            handles.push([key, fh]);
+          }
+        } catch (e) { /* Ordner nicht lesbar – überspringen */ }
       };
       const own = canon(dir.name);
       if (Q.RECITERS.some((x) => x.id === own)) await scanEntries(dir, own, '');
@@ -119,9 +126,17 @@
         if (sub.kind !== 'directory') continue;
         await scanEntries(sub, canon(fname), fname);
       }
-      for (let k = 0; k < jobs.length; k += 30) {
-        await Promise.all(jobs.slice(k, k + 30).map(async ([key, fh]) => { try { sizes.set(key, (await fh.getFile()).size); } catch (e) { /* ignorieren */ } }));
-      }
+      scanInfo = { unknown: [...unknown] };
+      // Dateigrößen im Hintergrund lesen; Fehler einzelner Dateien sind egal, die Datei zählt trotzdem als vorhanden
+      const my = ++sizeJob;
+      (async () => {
+        for (let k = 0; k < handles.length; k += 40) {
+          if (my !== sizeJob) return;
+          await Promise.all(handles.slice(k, k + 40).map(async ([key, fh]) => { try { const f = await fh.getFile(); if (sizes.has(key)) sizes.set(key, f.size); } catch (e) { /* egal */ } }));
+          if (k % 800 === 0) notify();
+        }
+        notify();
+      })();
     }
     async function subDir(folder, create) {
       const actual = real.has(folder) ? real.get(folder) : folder;
@@ -162,12 +177,26 @@
       async chooseDir() {
         const h = await window.showDirectoryPicker({ mode: 'readwrite', id: 'koran-audio' });
         dir = h; mode = 'dir'; needPerm = false;
-        await wrap(metaStore('readwrite').put(h, 'dir')); await wrap(metaStore('readwrite').put('dir', 'mode'));
+        try { await wrap(metaStore('readwrite').put(h, 'dir')); await wrap(metaStore('readwrite').put('dir', 'mode')); } catch (e) { /* dann nur bis zum Neustart */ }
         await scanDir(); notify();
+        return api.afterScan();
+      },
+      /* Ergebnis des Einlesens; passt den Rezitator an, wenn für den gewählten nichts, für einen anderen aber etwas gefunden wurde */
+      afterScan() {
+        const counts = api.reciterCounts(), cur = Q.Store.settings.reciter;
+        const known = Object.keys(counts).filter((k) => Q.RECITERS.some((x) => x.id === k)).sort((x, y) => counts[y] - counts[x]);
+        let switched = null;
+        if (!counts[cur] && known.length) { Q.Store.setSetting('reciter', known[0]); switched = known[0]; }
+        return { counts, known, switched, unknown: scanInfo.unknown.slice(), total: Object.values(counts).reduce((x, y) => x + y, 0) };
+      },
+      reciterCounts() {
+        const m = {};
+        for (const k of sizes.keys()) { const f = k.slice(0, k.lastIndexOf('/')); m[f] = (m[f] || 0) + 1; }
+        return m;
       },
       async grantDir() {
         if (!(await dirOk(true))) return false;
-        needPerm = false; await scanDir(); notify(); return true;
+        needPerm = false; await scanDir(); notify(); api.afterScan(); return true;
       },
       /* beim Abspielen (also nach einem Tippen): fehlende Ordner-Erlaubnis gleich anfragen; load() wartet darauf */
       askAccess() {
