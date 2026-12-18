@@ -1,6 +1,6 @@
 # Koran-App – Projektnotizen und Übergabe für Claude Code
 
-Stand: 12. Dezember 2026 · Version 1.28.0 · Branch `main`
+Stand: 18. Dezember 2026 · Version 1.29.0 · Branch `main`
 
 ## 1. Worum es geht
 
@@ -69,6 +69,7 @@ Al-Fatiha 1:1 (Index 0). Player-Kontexte (`opts.ctx`): `read`, `hifz`, `hifz-one
 Offline-Kopie der App: `sw.js` hat `repair()` (fehlende Dateien aus `FILES` nachladen), ausgelöst per `Q.repairOffline()` (4 s nach dem Start mit Internet und per Knopf „Prüfen“ in den Einstellungen).
 Notfall: Findet der Service Worker für eine Seitenanfrage weder Cache noch Netz, liefert er `OFFLINE_PAGE`; ist das Gerät online, meldet diese Seite den Service Worker ab, leert die `koran-*`-Caches und lädt neu (einmal je Sitzung, Merker `sessionStorage['koran-reset']`). Ein neuer Worker überspringt das Warten, wenn keine brauchbare alte Kopie existiert.
 Offline-Audio: Speicherort entweder IndexedDB oder eigener Ordner (`showDirectoryPicker`, z. B. SD-Karte) mit Unterordnern je Rezitator (`<Ordner>/<Rezitator-ID>/SSSAAA.mp3`; `scanDir` erkennt auch andere Schreibweise und einen direkt gewählten Rezitator-Ordner; eine Datei zählt schon beim Auflisten als vorhanden, die Größen werden im Hintergrund gelesen; `afterScan()` stellt den Rezitator um, wenn für den gewählten nichts gefunden wurde). Beim ersten Download fragt `askPlace()` einmal nach dem Speicherort (Einstellung `storeAsked`). Nach Neustart fragt der Browser erneut nach der Erlaubnis: `Offline.askAccess()` wird beim Abspielen aufgerufen. `fail()` im Player meldet je Ladeversuch nur einmal (sonst Endlosschleife der Meldung).
+Downloads: `runDownloads` überspringt vollständige Suren (Meldung „… ist schon vollständig gespeichert“), Dateien unter 300 Byte gelten als fehlend und werden neu geladen; ein angefangener Download steht in `localStorage['koran-dl-pending']` und wird auf der Seite Offline-Audio mit „Fortsetzen“ angeboten. Größenangaben zeigen nur die noch fehlende Menge.
 „Nur dieser Vers“: Im Leser hat jeder Vers neben dem Abspiel-Knopf (`.pbtn`) einen zweiten Knopf (`.obtn`), der mit `opts.single` nur diesen Vers spielt;
 erneutes Antippen spielt ihn nach dem Ende noch einmal. „Alles abspielen“ ist immer fortlaufend.
 
@@ -102,7 +103,7 @@ mit Rückgängig möglich.
 - Sortieren (Verse/Wörter ordnen) per **Ziehen** (ohne Griff-Symbol): Elemente gleiten statt zu springen; verschoben wird erst beim Loslassen.
   Zwei unabhängige Striche: der Strich beim Ziehen zeigt die Zielstelle; der schwächer gefärbte Ablegestrich markiert, wo zuletzt ein Wort
   abgelegt wurde (nur nach echtem Verschieben, bleibt beim nächsten Ziehen sichtbar und exakt an seiner Stelle). Auf ein anderes Wort ziehen
-  tauscht beide (sichtbar markiert). Bei „Verse ordnen“ steht das Kopfhörer-Symbol am Ende des letzten Wortes. Ist alles richtig, scrollt der
+  tauscht beide (sichtbar markiert); bei „Verse ordnen“ ebenso: genau auf die Mitte eines Verses ziehen tauscht, an den Rand ziehen schiebt ein. Bei „Verse ordnen“ steht das Kopfhörer-Symbol am Ende des letzten Wortes. Ist alles richtig, scrollt der
   ganze Bildschirm normal mit dem Finger. Einzelheiten im Code (`views-learn.js`, Sortier-Fragen).
 - Bei den Sortier-Fragen lässt sich die Übersetzung je Frage einblenden; wer ohne sie löst, bekommt einen Bonuspunkt.
 

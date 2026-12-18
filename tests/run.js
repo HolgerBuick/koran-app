@@ -274,6 +274,31 @@ for (const kind of ['cloze', 'next', 'trans', 'surah', 'order', 'words', 'listen
   });
 }
 
+test('Quiz: Verse ordnen – auf einen Vers ziehen tauscht, an den Rand ziehen schiebt ein', async () => {
+  const { ctx, pg } = await openApp('/learn', { init: `localStorage.setItem('quran-app/v1', JSON.stringify({ quizModes: ['order'] }))` });
+  await go(pg, '/learn/quiz');
+  await btn(pg, 'Quiz starten').click();
+  const rows = pg.locator('#view .opts > .opt[data-v]');
+  await pg.waitForFunction(() => document.querySelectorAll('#view .opts > .opt[data-v]').length >= 3);
+  const order = () => pg.evaluate(() => [...document.querySelectorAll('#view .opts > .opt[data-v]')].map((e) => +e.dataset.v));
+  const drag = async (from, to, yFrac) => {
+    const a = await rows.nth(from).boundingBox(), b = await rows.nth(to).boundingBox();
+    await pg.mouse.move(a.x + 30, a.y + a.height / 2); await pg.mouse.down();
+    const tx = b.x + 30, ty = b.y + b.height * yFrac;
+    for (let k = 1; k <= 8; k++) await pg.mouse.move(a.x + 30 + (tx - a.x - 30) * k / 8, a.y + a.height / 2 + (ty - a.y - a.height / 2) * k / 8);
+    await pg.waitForTimeout(60); await pg.mouse.up(); await pg.waitForTimeout(300);
+  };
+  const o0 = await order();
+  await drag(0, 2, 0.5);   // genau auf den dritten Vers: tauschen
+  const o1 = await order();
+  assert(o1[0] === o0[2] && o1[2] === o0[0] && o1[1] === o0[1], 'Verse werden nicht getauscht: ' + o0 + ' → ' + o1);
+  await drag(0, 2, 0.95);  // an den unteren Rand des dritten Verses: einschieben
+  const o2 = await order();
+  assert(o2[0] === o1[1] && o2[1] === o1[2] && o2[2] === o1[0], 'Einschieben funktioniert nicht mehr: ' + o1 + ' → ' + o2);
+  await sanity(pg, 'Verse tauschen');
+  await ctx.close();
+});
+
 test('Quiz: sehr kleiner Bereich (nur letzte Verse von Suren)', async () => {
   const ranges = [{ t: 'v', s: 114, a: 6, b: 6 }, { t: 'v', s: 113, a: 5, b: 5 }, { t: 'v', s: 112, a: 4, b: 4 }, { t: 'v', s: 111, a: 5, b: 5 }];
   for (const kind of ['next', 'cloze', 'order', 'words']) {
@@ -559,6 +584,40 @@ test('Offline-Audio: Sure speichern, aus dem Speicher abspielen, ZIP, löschen',
   await pg.locator('.sheet button', { hasText: /^Löschen$/ }).click();
   await pg.waitForFunction((x) => Q.Offline.surahCount(x, 112) === 0, f);
   await sanity(pg, 'Offline-Audio');
+  await ctx.close();
+});
+
+test('Offline-Audio: Vorhandenes wird nicht doppelt geladen, kaputte Dateien neu, Fortsetzen', async () => {
+  const { ctx, pg } = await openApp('/', { init: () => { localStorage.setItem('koran-dl-pending', JSON.stringify({ folder: 'Alafasy_128kbps', surahs: [112, 113], label: 'Testpaket' })); } });
+  let hits = 0;
+  await ctx.route('https://everyayah.com/**', (r) => { hits++; r.fulfill({ status: 200, contentType: 'audio/wav', headers: { 'access-control-allow-origin': '*' }, body: WAV }); });
+  await setState(pg, (Q) => { Q.Store.setSetting('reciter', 'Alafasy_128kbps'); Q.Store.setSetting('storeAsked', true); Q.Store.setSetting('basmala', false); });
+  const f = 'Alafasy_128kbps';
+  // Eine leere (abgebrochene) Datei zählt nicht als vorhanden
+  await pg.evaluate(async () => { await Q.Offline.put('Alafasy_128kbps/6221', new Blob([new Uint8Array(50)], { type: 'audio/mpeg' })); });
+  await pg.reload(); await ready(pg);
+  assert(await pg.evaluate(() => Q.Offline.surahCount('Alafasy_128kbps', 112)) === 0, 'leere Datei wird als vorhanden gezählt');
+  // Unterbrochener Download wird angeboten und lässt sich fortsetzen
+  await go(pg, '/offline');
+  await pg.locator('#view .notice', { hasText: 'Ein Download wurde unterbrochen' }).waitFor();
+  await btn(pg, 'Fortsetzen').click();
+  await pg.waitForFunction((x) => Q.Offline.surahCount(x, 112) === 4 && Q.Offline.surahCount(x, 113) === 5, f, { timeout: 15000 });
+  await pg.waitForFunction(() => !document.querySelector('#view').innerText.includes('Ein Download wurde unterbrochen'));
+  assert(hits === 9, 'erwartet 9 geladene Verse, waren ' + hits);
+  assert(await pg.evaluate(() => localStorage.getItem('koran-dl-pending')) === null, 'Merker für unterbrochenen Download bleibt stehen');
+  // Juz Amma: nur die fehlenden Verse werden geladen, beim zweiten Mal gar nichts mehr
+  const missing = await pg.evaluate(() => { let m = 0; for (let n = 78; n <= 114; n++) m += Q.Offline.surahMissing('Alafasy_128kbps', n); return m; });
+  assert(/Noch zu laden: Juz Amma/.test(await pg.locator('#view').innerText()), 'Restmenge wird nicht angezeigt');
+  hits = 0;
+  await btn(pg, 'Juz Amma laden').click();
+  await pg.waitForFunction(() => { for (let n = 78; n <= 114; n++) if (Q.Offline.surahMissing('Alafasy_128kbps', n)) return false; return true; }, null, { timeout: 60000 });
+  await pg.waitForTimeout(300);
+  assert(hits === missing, 'Juz Amma: ' + hits + ' Verse geladen, fehlten aber nur ' + missing);
+  hits = 0;
+  await btn(pg, 'Juz Amma laden').click();
+  await pg.locator('.toast', { hasText: 'schon vollständig gespeichert' }).waitFor();
+  assert(hits === 0, 'schon vorhandene Verse wurden erneut geladen (' + hits + ')');
+  await sanity(pg, 'Offline-Audio (vollständig)');
   await ctx.close();
 });
 
