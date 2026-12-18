@@ -3,7 +3,7 @@
   'use strict';
   const Q = window.Q, h = Q.h, D = Q.Data, S = Q.Store, ui = Q.ui, O = Q.Offline;
   const V = (Q.Views = Q.Views || {});
-  Q.VERSION = '1.29.0'; // bei Änderungen zusammen mit VERSION in sw.js erhöhen
+  Q.VERSION = '1.30.0'; // bei Änderungen zusammen mit VERSION in sw.js erhöhen
 
   const pad3 = (n) => String(n).padStart(3, '0');
   const rangeOf = (n) => { const [a, b] = D.surahRange(n); const o = []; for (let i = a; i < b; i++) o.push(i); return o; };
@@ -255,7 +255,7 @@
     savePending({ folder, surahs, label });
     Object.assign(DL, { running: true, ctrl: new AbortController(), folder, cur: 0, curDone: 0, curTotal: 0, doneSurahs: 0, totalSurahs: surahs.length, label });
     O.persist();
-    let failed = 0, blocked = false, offline = false, aborted = false;
+    let failed = 0, blocked = false, offline = false, aborted = false, portal = false;
     emitDl();
     for (const n of surahs) {
       if (DL.ctrl.signal.aborted) { aborted = true; break; }
@@ -269,13 +269,15 @@
       failed += res.failed;
       if (res.blocked) { blocked = true; break; }
       if (res.error && res.error.code === 'offline') { offline = true; break; }
+      if (res.error && res.error.code === 'portal') { portal = true; break; }
       DL.doneSurahs++;
     }
     const finished = DL.doneSurahs;
-    if (!offline && !blocked && !failed) clearPending();   // sonst bleibt „Fortsetzen“ angeboten
+    if (!offline && !blocked && !failed && !portal) clearPending();   // sonst bleibt „Fortsetzen“ angeboten
     Object.assign(DL, { running: false, ctrl: null, cur: 0 });
     Q.bus.emit('dl'); Q.bus.emit('offline');
-    if (blocked) Q.toast('Speichern nicht möglich – siehe Hinweis auf der Seite.', { ms: 7000 });
+    if (portal) Q.toast('Statt der Aufnahmen kommt eine Webseite zurück – meist muss man sich im WLAN (Hotel, Flughafen) erst im Browser anmelden. Danach unter „Offline-Audio“ auf „Fortsetzen“ tippen.', { ms: 9000 });
+    else if (blocked) Q.toast('Speichern nicht möglich – siehe Hinweis auf der Seite.', { ms: 7000 });
     else if (offline) Q.toast('Du bist offline – Download pausiert. Unter „Offline-Audio“ kannst du ihn später fortsetzen; geladene Verse bleiben gespeichert.', { ms: 6000 });
     else if (aborted) { clearPending(); Q.toast('Download abgebrochen. Bereits geladene Verse bleiben gespeichert.'); }
     else if (failed) Q.toast(finished + ' von ' + surahs.length + ' Suren fertig, ' + failed + ' Verse fehlgeschlagen – einfach nochmal starten.', { ms: 6000 });
@@ -467,7 +469,56 @@
         ui.sec('Eigene Aufnahmen importieren'),
         h('div.card', h('p.muted', { style: { fontSize: '14px', marginBottom: '10px' } }, 'Hast du MP3-Dateien von everyayah.com selbst heruntergeladen? Wähle sie aus (Dateinamen wie 002255.mp3) – sie werden für den oben gewählten Rezitator gespeichert.'),
           h('div.row.gap-s', h('button.btn.grow', { type: 'button', onclick: () => fileIn.click() }, Q.icon('upload', 18), 'Dateien wählen'), h('button.btn.grow', { type: 'button', onclick: () => dirIn.click() }, 'Ordner wählen')), fileIn, dirIn),
-        perHolder);
+        perHolder, chkHolder);
+    };
+
+    /* ---- Alle gespeicherten Verse prüfen ---- */
+    const chkHolder = h('div');
+    const chkBtn = h('button.btn', { type: 'button' }, Q.icon('check', 18), 'Alle gespeicherten Verse prüfen');
+    const chkBar = ui.bar(0); chkBar.style.marginTop = '12px'; chkBar.style.display = 'none';
+    const chkTxt = h('p.muted', { style: { fontSize: '14px', margin: '10px 0 0' }, 'aria-live': 'polite' });
+    const chkOut = h('div');
+    let chkCtrl = null;
+    chkBtn.addEventListener('click', async () => {
+      if (chkCtrl) { chkCtrl.abort(); return; }
+      if (O.needsPermission) { Q.toast('Bitte erst oben bei Schritt 1 auf „Zugriff erlauben“ tippen.', { ms: 5000 }); return; }
+      if (DL.running) { Q.toast('Bitte warte, bis der Download fertig ist.'); return; }
+      chkCtrl = new AbortController();
+      chkBtn.lastChild.textContent = 'Prüfung abbrechen';
+      chkBar.style.display = ''; chkOut.replaceChildren(); chkTxt.textContent = 'Prüfe …';
+      let r;
+      try {
+        r = await O.check({ signal: chkCtrl.signal, onProgress: (p) => {
+          chkBar.firstChild.style.width = Math.round((p.done / Math.max(1, p.total)) * 100) + '%';
+          chkTxt.textContent = p.done + ' von ' + p.total + ' Versen geprüft' + (p.bad ? ', ' + p.bad + ' beschädigt' : '') + ' …';
+        } });
+      } catch (e) { r = null; }
+      chkCtrl = null; chkBar.style.display = 'none'; chkBtn.lastChild.textContent = 'Alle gespeicherten Verse prüfen';
+      if (!r) { chkTxt.textContent = 'Die Prüfung war nicht möglich. Ist der Ordner erlaubt?'; return; }
+      if (r.aborted) { chkTxt.textContent = 'Abgebrochen nach ' + r.checked + ' von ' + r.total + ' Versen.'; return; }
+      if (!r.bad.length) { chkTxt.textContent = 'Alles in Ordnung: ' + r.checked + ' ' + Q.plural(r.checked, 'Vers', 'Verse') + ' geprüft, keiner beschädigt.'; return; }
+      // Beschädigte entfernen (sie lassen sich ohnehin nicht abspielen) und das Neuladen anbieten
+      await O.del(r.bad);
+      const by = {};
+      for (const k of r.bad) {
+        const f = k.slice(0, k.lastIndexOf('/')), i = +k.slice(k.lastIndexOf('/') + 1);
+        if (!Q.RECITERS.some((x) => x.id === f)) continue;
+        (by[f] = by[f] || new Set()).add(D.ref(i).s);
+      }
+      chkTxt.textContent = r.checked + ' Verse geprüft: ' + r.bad.length + ' ' + Q.plural(r.bad.length, 'war', 'waren') + ' beschädigt und ' + Q.plural(r.bad.length, 'wurde', 'wurden') + ' entfernt.';
+      const fs = Object.keys(by);
+      if (fs.length) chkOut.replaceChildren(h('button.btn.primary', { type: 'button', style: { marginTop: '10px' }, onclick: async (ev) => {
+        ev.currentTarget.disabled = true;
+        for (const f of fs) await runDownloads(f, [...by[f]].sort((a, b) => a - b), 'Neu geladene Verse (' + Q.reciter(f).name + ')');
+        chkOut.replaceChildren();
+      } }, Q.icon('download', 18), 'Beschädigte Verse neu laden'));
+    });
+    const drawChk = () => {
+      const any = O.reciterCounts(), n = Object.values(any).reduce((a, b) => a + b, 0);
+      if (!n && !chkCtrl && !chkOut.childElementCount) { chkHolder.replaceChildren(); return; }
+      if (!chkHolder.childElementCount) chkHolder.replaceChildren(ui.sec('Gespeicherte Verse prüfen'),
+        h('div.card', h('p.muted', { style: { fontSize: '14px', marginBottom: '10px' } }, 'Öffnet jede gespeicherte Aufnahme einmal kurz. Leere oder beschädigte Dateien (z. B. eine Anmeldeseite eines WLANs statt der Aufnahme) werden entfernt und können neu geladen werden.'),
+          chkBtn, chkBar, chkTxt, chkOut));
     };
     const drawPer = () => {
       const per = O.reciterBytes(), cnt = O.reciterCounts(), others = Object.keys(cnt).filter((k) => cnt[k] > 0);
@@ -485,11 +536,11 @@
     };
 
     buildLower();
-    drawTop(); drawRows(); drawPer();
+    drawTop(); drawRows(); drawPer(); drawChk();
     let pending = null;
-    const later = () => { if (!pending) pending = setTimeout(() => { pending = null; drawTop(); drawRows(); drawPer(); }, 200); };
+    const later = () => { if (!pending) pending = setTimeout(() => { pending = null; drawTop(); drawRows(); drawPer(); drawChk(); }, 200); };
     const offs = [Q.bus.on('offline', later), Q.bus.on('dl', later), Q.bus.on('settings', (k) => { if (k === 'reciter' || k === '*') later(); })];
-    return { el: root, title: 'Offline-Audio – Koran', destroy: () => { offs.forEach((f) => f()); clearTimeout(pending); } };
+    return { el: root, title: 'Offline-Audio – Koran', destroy: () => { offs.forEach((f) => f()); clearTimeout(pending); if (chkCtrl) chkCtrl.abort(); } };
   };
 
   /* ====================================================================
@@ -587,11 +638,11 @@
         h('li', 'Teilen per Link, QR-Code oder als schönes Vers-Bild'))),
       ui.sec('Was ist neu'),
       h('div.card', h('dl.news', ...[
+        ['1.30', 'Offline-Audio: Neuer Knopf „Alle gespeicherten Verse prüfen“ findet leere oder beschädigte Dateien und lädt sie auf Wunsch neu. Kommt im WLAN statt der Aufnahme eine Anmeldeseite, wird sie nicht gespeichert, sondern die App sagt Bescheid.'],
         ['1.29', 'Verse ordnen: Einen Vers genau auf einen anderen ziehen tauscht beide. Downloads: Schon gespeicherte Verse werden nie doppelt geladen, leere oder abgebrochene Dateien neu, ein unterbrochener Download lässt sich fortsetzen.'],
         ['1.28', 'Beim ersten Download fragt die App, wo gespeichert werden soll (Browser oder SD-Karte). Lesezeichen und Notizen lassen sich durchsuchen.'],
         ['1.27.1', 'Offline-Audio übersichtlicher: Schritt 1 „Wo speichern?“ (Browser oder eigener Ordner/SD-Karte) mit Schritt-für-Schritt-Anleitung, Schritt 2 Rezitator und Download.'],
         ['1.27', 'Offline-Audio im eigenen Ordner (SD-Karte): Dateien werden zuverlässig und schneller erkannt; nach der Ordnerwahl zeigt die App, was sie gefunden hat, und stellt den passenden Rezitator ein.'],
-        ['1.26.4', 'Falls die gespeicherte Offline-Kopie kaputt ist, repariert sich die App mit Internet jetzt selbst, statt eine Fehlerseite zu zeigen.'],
       ].flatMap(([v, t]) => [h('dt', 'Version ' + v), h('dd', t)]))),
       ui.sec('Quellen & Lizenzen'),
       h('div.card', { style: { fontSize: '14.5px', lineHeight: 1.65 } },
