@@ -574,6 +574,7 @@ test('Offline-Audio: Sure speichern, aus dem Speicher abspielen, ZIP, löschen',
   await pg.evaluate(() => Q.Player.stop());
   // ZIP-Datei der Sure
   await go(pg, '/offline');
+  await pg.locator('#view .more-box summary').click();   // „Weitere Möglichkeiten“ aufklappen
   await pg.locator('#view select[aria-label="Sure für die ZIP-Datei"]').selectOption('112');
   const dl = pg.waitForEvent('download');
   await btn(pg, 'Als ZIP-Datei speichern').click();
@@ -607,15 +608,17 @@ test('Offline-Audio: Vorhandenes wird nicht doppelt geladen, kaputte Dateien neu
   assert(await pg.evaluate(() => localStorage.getItem('koran-dl-pending')) === null, 'Merker für unterbrochenen Download bleibt stehen');
   // Juz Amma: nur die fehlenden Verse werden geladen, beim zweiten Mal gar nichts mehr
   const missing = await pg.evaluate(() => { let m = 0; for (let n = 78; n <= 114; n++) m += Q.Offline.surahMissing('Alafasy_128kbps', n); return m; });
-  assert(/Noch zu laden: Juz Amma/.test(await pg.locator('#view').innerText()), 'Restmenge wird nicht angezeigt');
+  const amma = pg.locator('#view button.dl-big').first();
+  assert(/laden · ca\./.test(await amma.innerText()), 'Restmenge wird nicht angezeigt');
   hits = 0;
-  await btn(pg, 'Juz Amma laden').click();
+  await amma.click();
   await pg.waitForFunction(() => { for (let n = 78; n <= 114; n++) if (Q.Offline.surahMissing('Alafasy_128kbps', n)) return false; return true; }, null, { timeout: 60000 });
   await pg.waitForTimeout(300);
   assert(hits === missing, 'Juz Amma: ' + hits + ' Verse geladen, fehlten aber nur ' + missing);
+  // vollständig: Knopf zeigt „gespeichert“ und lädt nichts mehr
+  await pg.waitForFunction(() => document.querySelector('#view button.dl-big').disabled && /gespeichert/.test(document.querySelector('#view button.dl-big').innerText));
   hits = 0;
-  await btn(pg, 'Juz Amma laden').click();
-  await pg.locator('.toast', { hasText: 'schon vollständig gespeichert' }).waitFor();
+  await pg.locator('#view button.dl-big').first().click({ force: true }); await pg.waitForTimeout(400);
   assert(hits === 0, 'schon vorhandene Verse wurden erneut geladen (' + hits + ')');
   await sanity(pg, 'Offline-Audio (vollständig)');
   await ctx.close();
@@ -632,6 +635,7 @@ test('Offline-Audio: alle gespeicherten Verse prüfen, Beschädigte neu laden, W
     await Q.Offline.put('Alafasy_128kbps/6223', new Blob([page], { type: 'audio/mpeg' }));
   }, [WAV.toString('base64'), html]);
   await go(pg, '/offline');
+  await pg.locator('#view .more-box summary').click();
   await btn(pg, 'Alle gespeicherten Verse prüfen').click();
   await pg.locator('#view', { hasText: '1 war beschädigt und wurde entfernt' }).waitFor({ timeout: 10000 });
   assert(await pg.evaluate(() => Q.Offline.surahCount('Alafasy_128kbps', 112)) === 3, 'beschädigter Vers wurde nicht entfernt');
@@ -669,7 +673,8 @@ test('Offline-Audio: eigener Ordner (SD-Karte) wird erkannt, Rezitator passt sic
     Q.Store.setSetting('reciter', 'Minshawy_Murattal_128kbps');   // für diesen Rezitator liegt nichts im Ordner
   });
   await pg.evaluate(() => window.dispatchEvent(new HashChangeEvent('hashchange'))); await pg.waitForTimeout(300);
-  await pg.locator('#view .place-opt', { hasText: 'Eigener Ordner' }).click();
+  await pg.locator('#view button[aria-label="Speicherort ändern"]').click();
+  await pg.locator('.sheet .place-opt', { hasText: 'Eigener Ordner' }).click();
   await pg.waitForFunction(() => Q.Offline.mode === 'dir' && Q.Offline.surahCount('Husary_128kbps', 1) === 7, null, { timeout: 5000 });
   assert(await pg.evaluate(() => Q.Offline.has('Alafasy_128kbps/' + Q.Data.idx(112, 1))), 'Andere Schreibweise des Ordners wird nicht erkannt');
   assert(await pg.evaluate(() => Q.Store.settings.reciter === 'Husary_128kbps'), 'Rezitator wurde nicht auf den gefundenen umgestellt');
@@ -678,10 +683,12 @@ test('Offline-Audio: eigener Ordner (SD-Karte) wird erkannt, Rezitator passt sic
   // Abspielen aus dem Ordner
   const blob = await pg.evaluate(async () => (await Q.Offline.get('Alafasy_128kbps/' + Q.Data.idx(112, 1))).size);
   assert(blob === 4000, 'Datei aus dem Ordner lässt sich nicht lesen');
-  assert(await pg.locator('#view .place-opt.on', { hasText: 'Eigener Ordner' }).count() === 1, 'Auswahl „Eigener Ordner“ ist nicht markiert');
-  assert((await pg.locator('#view .place-status').innerText()).includes('Mahmoud Khalil Al-Husary'), 'Gefundene Aufnahmen werden im Speicherort nicht angezeigt');
+  assert((await pg.locator('#view .place-line').innerText()).includes('Ordner „Koran“'), 'Speicherort-Zeile zeigt den Ordner nicht');
+  await pg.locator('#view button[aria-label="Speicherort ändern"]').click();
+  assert(await pg.locator('.sheet .place-opt.on', { hasText: 'Eigener Ordner' }).count() === 1, 'Auswahl „Eigener Ordner“ ist nicht markiert');
+  assert((await pg.locator('.sheet .place-status').innerText()).includes('Mahmoud Khalil Al-Husary'), 'Gefundene Aufnahmen werden im Speicherort nicht angezeigt');
   // Zurück auf Browser-Speicher
-  await pg.locator('#view .place-opt', { hasText: 'Im Browser' }).click();
+  await pg.locator('.sheet .place-opt', { hasText: 'Im Browser' }).click();
   await pg.waitForFunction(() => Q.Offline.mode === 'db');
   await sanity(pg, 'Ordner');
   await ctx.close();

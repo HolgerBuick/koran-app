@@ -3,7 +3,7 @@
   'use strict';
   const Q = window.Q, h = Q.h, D = Q.Data, S = Q.Store, ui = Q.ui, O = Q.Offline;
   const V = (Q.Views = Q.Views || {});
-  Q.VERSION = '1.30.0'; // bei Änderungen zusammen mit VERSION in sw.js erhöhen
+  Q.VERSION = '1.31.0'; // bei Änderungen zusammen mit VERSION in sw.js erhöhen
 
   const pad3 = (n) => String(n).padStart(3, '0');
   const rangeOf = (n) => { const [a, b] = D.surahRange(n); const o = []; for (let i = a; i < b; i++) o.push(i); return o; };
@@ -218,34 +218,65 @@
   const clearPending = () => { try { localStorage.removeItem(PKEY); } catch (e) { /* egal */ } };
   const getPending = () => { try { return JSON.parse(localStorage.getItem(PKEY) || 'null'); } catch (e) { return null; } };
 
-  /* Beim allerersten Download einmal fragen, wo gespeichert werden soll (nur wo ein eigener Ordner möglich ist) */
-  const askPlace = () => new Promise((resolve) => {
-    let answer = null;
-    const choose = (v) => { answer = v; sh.close(); };
-    const tile = (v, icon, title, text) => h('button.place-opt', { type: 'button', onclick: () => choose(v) },
+  /* Speicherort wählen: Browser oder eigener Ordner (z. B. SD-Karte).
+     Wird beim allerersten Download einmal gezeigt und auf der Seite über „Ändern“. Liefert 'db', 'dir' oder null. */
+  const foundText = (counts) => {
+    const ks = Object.keys(counts).filter((k) => counts[k] > 0);
+    if (!ks.length) return 'noch keine Aufnahmen darin.';
+    return ks.map((k) => (Q.RECITERS.some((x) => x.id === k) ? Q.reciter(k).name : 'Ordner „' + k + '“ (unbekannt)') + ': ' + counts[k] + ' Verse').join(' · ');
+  };
+  const reportScan = (r) => {
+    if (!r.total) Q.toast('Im Ordner „' + O.dirName + '“ sind noch keine Aufnahmen. Neue Downloads werden dort gespeichert.', { ms: 6000 });
+    else Q.toast('Gefunden: ' + foundText(r.counts) + (r.switched ? '. Rezitator auf „' + Q.reciter(r.switched).name + '“ umgestellt.' : '.'), { ms: 8000 });
+  };
+  const pickDir = async () => {   // nur direkt nach einem Tippen aufrufen
+    try { Q.toast('Ordner wird eingelesen …', { ms: 2000 }); reportScan(await O.chooseDir()); S.setSetting('storeAsked', true); return true; }
+    catch (e) { if (!e || e.name !== 'AbortError') Q.toast('Dieser Ordner lässt sich nicht verwenden. Lege auf der SD-Karte einen neuen Ordner an (z. B. „Koran“) und wähle genau diesen.', { ms: 7000 }); return false; }
+  };
+  const placeSheet = ({ first = false } = {}) => new Promise((resolve) => {
+    let chosen = false;
+    const dirMode = O.mode === 'dir', can = O.dirSupported;
+    const opt = (v, on, icon, title, text) => h('button.place-opt' + (on ? '.on' : ''), { type: 'button', role: 'radio', 'aria-checked': on ? 'true' : 'false', disabled: v === 'dir' && !can,
+      onclick: async () => {
+        chosen = true;
+        const picking = v === 'dir' && !(O.mode === 'dir' && !first) ? pickDir() : null;   // Ordner-Auswahl sofort, solange das Tippen „frisch“ ist
+        sh.close();
+        if (v === 'db') { S.setSetting('storeAsked', true); if (O.mode === 'dir') { await O.useBrowser(); Q.toast('Aufnahmen werden jetzt im Browser gespeichert.'); } resolve('db'); }
+        else resolve(!picking || (await picking) ? 'dir' : null);
+      } },
       h('span.radio'), h('span.tx', h('b', Q.icon(icon, 18), ' ', title), h('small', text)));
+    const status = dirMode && !first ? h('div.place-status',
+      h('p', { style: { fontSize: '14px', margin: 0 } }, 'Ordner „' + O.dirName + '“: ' + (O.needsPermission ? 'Zugriff muss noch erlaubt werden.' : foundText(O.reciterCounts()))),
+      h('div.row.gap-s', { style: { flexWrap: 'wrap', marginTop: '10px' } },
+        O.needsPermission ? null : h('button.btn.small', { type: 'button', onclick: async () => { sh.close(); Q.toast('Ordner wird eingelesen …', { ms: 1500 }); reportScan(await O.rescan()); } }, 'Neu einlesen'),
+        h('button.btn.small', { type: 'button', onclick: async () => { sh.close(); await pickDir(); } }, 'Anderen Ordner wählen'))) : null;
+    const howto = can ? h('details.howto', { open: !dirMode },
+      h('summary', 'So wählst du die SD-Karte'),
+      h('ol',
+        h('li', 'Auf „Eigener Ordner / SD-Karte“ tippen.'),
+        h('li', 'Oben links auf ', h('b', '☰'), ' tippen und die ', h('b', 'SD-Karte'), ' wählen.'),
+        h('li', h('b', '„Neuer Ordner“'), ' antippen, z. B. ', h('b', '„Koran“'), ' nennen und hineingehen. Hast du schon Aufnahmen, gehe in ihren Ordner.'),
+        h('li', h('b', '„Diesen Ordner verwenden“'), ' und ', h('b', '„Zulassen“'), ' antippen – fertig.'))) : null;
     const sh = Q.sheet({
       title: 'Wo sollen die Aufnahmen gespeichert werden?',
-      body: [h('div.place-opts',
-        tile('db', 'cloud', 'Im Browser', 'Einfach, nichts einzustellen. Gut für einzelne Suren.'),
-        tile('dir', 'folder', 'Eigener Ordner / SD-Karte', 'Empfohlen für viele Suren. Die MP3-Dateien bleiben auf der Karte, auch wenn du die App neu installierst.')),
-        h('p.muted', { style: { fontSize: '13px', margin: '12px 0 0' } }, 'Du kannst das später jederzeit unter „Mehr → Offline-Audio“ ändern.')],
-      onClose: () => resolve(answer)
+      body: [h('div.place-opts', { role: 'radiogroup', 'aria-label': 'Speicherort' },
+        opt('db', !first && !dirMode, 'cloud', 'Im Browser', 'Einfach, nichts einzustellen. Gut für einzelne Suren.'),
+        opt('dir', !first && dirMode, 'folder', 'Eigener Ordner / SD-Karte', can ? 'Für viele Suren oder den ganzen Koran. Die MP3-Dateien bleiben erhalten, auch wenn du die App neu installierst.'
+          : 'Geht nur in der installierten App mit Chrome oder Edge (Android oder Computer).')),
+        status, howto,
+        h('p.muted', { style: { fontSize: '13px', margin: '12px 0 0' } }, first ? 'Du kannst das später jederzeit unter „Mehr → Offline-Audio“ ändern.' : 'Schon gespeicherte Aufnahmen bleiben, wo sie sind.')],
+      onClose: () => { if (!chosen) resolve(null); }
     });
   });
 
   async function runDownloads(folder, surahs, label) {
     if (DL.running) { Q.toast('Es läuft schon ein Download.'); return; }
     if (O.dirSupported && O.mode !== 'dir' && !S.settings.storeAsked) {
-      const where = await askPlace();
+      const where = await placeSheet({ first: true });
       if (!where) return;
-      S.setSetting('storeAsked', true);
-      if (where === 'dir') {
-        try { Q.toast('Ordner wird eingelesen …', { ms: 1500 }); await O.chooseDir(); if (S.settings.reciter !== folder) S.setSetting('reciter', folder); }
-        catch (e) { if (!e || e.name !== 'AbortError') Q.toast('Dieser Ordner lässt sich nicht verwenden. Lege auf der SD-Karte einen neuen Ordner an (z. B. „Koran“) und wähle genau diesen.', { ms: 7000 }); return; }
-      }
+      if (where === 'dir' && S.settings.reciter !== folder) S.setSetting('reciter', folder);   // das Einlesen kann ihn umgestellt haben
     }
-    if (O.needsPermission) { Q.toast('Bitte tippe oben bei Schritt 1 auf „Zugriff erlauben“, damit die App deinen Ordner wieder benutzen darf.', { ms: 6000 }); return; }
+    if (O.needsPermission && !(await O.askAccess())) { Q.toast('Bitte tippe oben auf „Zugriff erlauben“, damit die App deinen Ordner wieder benutzen darf.', { ms: 6000 }); return; }
     if (!O.writable) { Q.toast('Der Browser erlaubt hier kein Speichern (privater Modus?).', { ms: 5000 }); return; }
     // Schon vollständige Suren überspringen – es wird nie etwas doppelt geladen
     const needBsm = S.settings.basmala && !O.has(folder + '/0');
@@ -286,117 +317,72 @@
 
   V.offline = () => {
     const root = h('div');
-    root.appendChild(ui.topbar({ title: 'Offline-Audio', sub: 'Rezitationen auf dem Gerät speichern', back: '/more' }));
+    root.appendChild(ui.topbar({ title: 'Offline-Audio', sub: 'Aufnahmen zum Anhören ohne Internet', back: '/more' }));
     const top = h('div'), rows = h('div'), lower = h('div');
     root.append(top, rows, lower);
     let filter = '';
     const folder = () => S.settings.reciter;
+    const amma = []; for (let n = 78; n <= 114; n++) amma.push(n);
+    const allS = []; for (let n = 1; n <= 114; n++) allS.push(n);
 
-    /* ---- Kopf: App-Status, Rezitator, Speicher, Sammel-Aktionen ---- */
-    const appStatus = () => {
-      if (location.protocol === 'file:') return h('div.notice', Q.icon('check', 16), ' Du nutzt die Ein-Datei-Version: Text, Übersetzung und Schrift stecken in der Datei und funktionieren immer ohne Internet. Die Rezitationen werden online abgespielt.');
-      const sw = 'serviceWorker' in navigator && /^https?:$/.test(location.protocol);
-      if (sw && navigator.serviceWorker.controller) return h('div.notice', Q.icon('check', 16), ' App, Text, Übersetzung und Schrift sind auf diesem Gerät gespeichert – das alles funktioniert ohne Internet.');
-      if (sw) return h('div.notice', Q.icon('info', 16), ' Die App bereitet sich gerade für Offline-Betrieb vor. Lade die Seite einmal neu, dann ist alles gespeichert.');
-      return h('div.notice.warn', Q.icon('info', 16), ' Offline-Betrieb braucht eine Internetadresse (https://…), z. B. über GitHub Pages. Beim Öffnen der Datei direkt von der Festplatte ist er nicht möglich.');
-    };
-    const meterBox = h('div');
-    const fillMeter = async () => {
-      const est = O.mode === 'dir' ? null : await O.estimate();
-      if (!est || !est.quota) { meterBox.replaceChildren(); return; }
-      meterBox.replaceChildren(h('div.meter', h('i', { style: { width: Math.max(1, Math.min(100, (est.usage / est.quota) * 100)) + '%' } })),
-        h('small.muted', 'Browser-Speicher: ' + Q.fmtBytes(est.usage) + ' belegt von ca. ' + Q.fmtBytes(est.quota)));
+    /* Nur bei echten Problemen ein Hinweis zur App selbst (sonst steht das unter Einstellungen) */
+    const appWarn = () => {
+      if (location.protocol === 'file:') return h('div.notice', Q.icon('info', 16), ' Ein-Datei-Version: Die Aufnahmen werden online abgespielt. Zum Speichern die App über ihre Internetadresse öffnen.');
+      if (!('serviceWorker' in navigator) || !/^https?:$/.test(location.protocol)) return h('div.notice.warn', Q.icon('info', 16), ' Offline-Betrieb braucht eine Internetadresse (https://…), z. B. über GitHub Pages.');
+      return null;
     };
 
-    /* ---- Schritt 1: Speicherort – Browser-Speicher oder eigener Ordner (z. B. SD-Karte) ---- */
-    const foundText = (counts) => {
-      const ks = Object.keys(counts).filter((k) => counts[k] > 0);
-      if (!ks.length) return 'Noch keine Aufnahmen in diesem Ordner.';
-      return ks.map((k) => (Q.RECITERS.some((x) => x.id === k) ? Q.reciter(k).name + (Q.reciter(k).note ? ' (' + Q.reciter(k).note + ')' : '') : 'Ordner „' + k + '“ (unbekannt)') + ': ' + counts[k] + ' Verse').join(' · ');
-    };
-    const report = (r) => {
-      if (!r.total) Q.toast('Im Ordner „' + O.dirName + '“ sind noch keine Aufnahmen. Neue Downloads werden dort gespeichert.', { ms: 6000 });
-      else Q.toast('Gefunden: ' + foundText(r.counts) + (r.switched ? '. Rezitator auf „' + Q.reciter(r.switched).name + '“ umgestellt.' : '.'), { ms: 8000 });
-    };
-    const pick = async () => {
-      try { Q.toast('Ordner wird eingelesen …', { ms: 2000 }); report(await O.chooseDir()); S.setSetting('storeAsked', true); }
-      catch (e) { if (!e || e.name !== 'AbortError') Q.toast('Dieser Ordner lässt sich nicht verwenden. Lege auf der SD-Karte einen neuen Ordner an (z. B. „Koran“) und wähle genau diesen.', { ms: 7000 }); }
-    };
-    const opt = (on, icon, title, text, onclick, disabled) => h('button.place-opt' + (on ? '.on' : ''), { type: 'button', role: 'radio', 'aria-checked': on ? 'true' : 'false', disabled: !!disabled, onclick },
-      h('span.radio'), h('span.tx', h('b', Q.icon(icon, 18), ' ', title), h('small', text)));
-    const placeCard = () => {
-      const dirMode = O.mode === 'dir', can = O.dirSupported;
-      const status = dirMode ? h('div.place-status',
-        O.needsPermission
-          ? h('div.notice.warn', Q.icon('info', 16), ' Das Handy fragt nach einem Neustart noch einmal, ob die App den Ordner „' + O.dirName + '“ benutzen darf.')
-          : h('div.notice', Q.icon('check', 16), ' Ordner „' + O.dirName + '“ – ' + foundText(O.reciterCounts())),
-        h('div.row.gap-s', { style: { flexWrap: 'wrap', marginTop: '10px' } },
-          O.needsPermission ? h('button.btn.primary.grow', { type: 'button', onclick: async () => { if (await O.grantDir()) Q.toast('Zugriff erlaubt.'); else Q.toast('Zugriff nicht erlaubt.'); } }, Q.icon('check', 18), 'Zugriff erlauben') : null,
-          O.needsPermission ? null : h('button.btn.grow', { type: 'button', onclick: async () => { Q.toast('Ordner wird eingelesen …', { ms: 1500 }); report(await O.rescan()); } }, 'Neu einlesen'),
-          h('button.btn.grow', { type: 'button', onclick: pick }, 'Anderen Ordner wählen'))) : null;
-      const howto = can ? h('details.howto', { open: !dirMode },
-        h('summary', 'So wählst du die SD-Karte – Schritt für Schritt'),
-        h('ol',
-          h('li', 'Oben auf „Eigener Ordner / SD-Karte“ tippen.'),
-          h('li', 'Im Fenster, das sich öffnet, oben links auf ', h('b', '☰'), ' (drei Striche) tippen und die ', h('b', 'SD-Karte'), ' wählen.'),
-          h('li', 'Unten auf ', h('b', '„Neuer Ordner“'), ' tippen, z. B. ', h('b', '„Koran“'), ' nennen und hineingehen. Hast du schon Aufnahmen, gehe in den Ordner, in dem sie liegen.'),
-          h('li', 'Unten auf ', h('b', '„Diesen Ordner verwenden“'), ' und danach auf ', h('b', '„Zulassen“'), ' tippen.'),
-          h('li', 'Fertig: Die App zeigt, was sie gefunden hat. Jeder Rezitator bekommt dort einen eigenen Unterordner (z. B. „Alafasy_128kbps“) mit Dateien wie 001001.mp3.')),
-        h('p.muted', { style: { fontSize: '13px', margin: '6px 0 0' } }, 'Aufnahmen, die schon im Browser gespeichert sind, bleiben dort und werden nicht verschoben.')) : null;
-      return h('div.card',
-        h('h2.step', h('span.num', '1'), 'Wo sollen die Aufnahmen gespeichert werden?'),
-        h('div.place-opts', { role: 'radiogroup', 'aria-label': 'Speicherort' },
-          opt(!dirMode, 'cloud', 'Im Browser', 'Einfach, nichts einzustellen. Gut für einzelne Suren. Wird gelöscht, wenn du die Website-Daten löschst.',
-            async () => { S.setSetting('storeAsked', true); if (dirMode) { await O.useBrowser(); Q.toast('Speicherort: Browser.'); } }),
-          opt(dirMode, 'folder', 'Eigener Ordner / SD-Karte', can ? 'Empfohlen für viele Suren oder den ganzen Koran. Die Dateien bleiben als MP3 auf der Karte, auch wenn du die App neu installierst.'
-            : 'Geht nur in der installierten App mit Chrome oder Edge (Android oder Computer).', () => { if (!dirMode) pick(); }, !can)),
-        status, howto);
-    };
-
+    /* ---- Oben: eine Karte mit allem Wichtigen ---- */
     const drawTop = () => {
-      const f = folder(), rec = Q.reciter(f);
+      const f = folder();
+      let have = 0; for (let n = 1; n <= 114; n++) have += O.surahCount(f, n);
       const mine = O.totalBytes(f);
-      let have = 0, all = 0; for (let n = 1; n <= 114; n++) { have += O.surahCount(f, n); all += D.S[n - 1].v; }
-      const amma = []; for (let n = 78; n <= 114; n++) amma.push(n);
-      const allS = []; for (let n = 1; n <= 114; n++) allS.push(n);
-      // Schätzung nur für die noch fehlenden Verse (im eigenen Ordner sind die Größen anfangs noch nicht bekannt)
+      // Schätzung nur für die noch fehlenden Verse
       const est = (list) => list.reduce((a, n) => a + O.estimateBytes(f, n) * O.surahMissing(f, n) / D.S[n - 1].v, 0);
       const missing = (list) => list.reduce((a, n) => a + O.surahMissing(f, n), 0);
+      const busy = DL.running, dirMode = O.mode === 'dir';
       const sel = ui.reciterSelect(f, (v) => { S.setSetting('reciter', v); });
-      const busy = DL.running;
-      const prog = busy ? h('div', { style: { marginTop: '12px' } },
+
+      const place = h('div.place-line',
+        Q.icon(dirMode ? 'folder' : 'cloud', 18),
+        h('span.grow', 'Speicherort: ', h('b', dirMode ? 'Ordner „' + O.dirName + '“' : 'im Browser')),
+        O.dirSupported || dirMode ? h('button.btn.small', { type: 'button', 'aria-label': 'Speicherort ändern', onclick: () => placeSheet() }, 'Ändern') : null);
+      const perm = O.needsPermission ? h('div.notice.warn', { style: { marginTop: '12px' } }, Q.icon('info', 16), ' Nach einem Neustart fragt das Handy noch einmal, ob die App den Ordner „' + O.dirName + '“ benutzen darf.',
+        h('button.btn.small.primary', { type: 'button', style: { marginTop: '8px' }, onclick: async () => { Q.toast(await O.grantDir() ? 'Zugriff erlaubt.' : 'Zugriff nicht erlaubt.'); } }, Q.icon('check', 16), 'Zugriff erlauben')) : null;
+      const prog = busy ? h('div', { style: { marginTop: '14px' } },
         h('div.row.between', h('b', DL.label), h('small.muted', DL.doneSurahs + ' / ' + DL.totalSurahs + ' Suren')),
         ui.bar(DL.totalSurahs ? (DL.doneSurahs + (DL.curTotal ? DL.curDone / DL.curTotal : 0)) / DL.totalSurahs : 0),
         h('div.row.between', { style: { marginTop: '8px' } }, h('small.muted', DL.cur ? D.S[DL.cur - 1].tr + ': ' + DL.curDone + ' / ' + DL.curTotal + ' Verse' : 'Starte …'),
           h('button.btn.small', { type: 'button', onclick: () => DL.ctrl && DL.ctrl.abort() }, Q.icon('x', 16), 'Abbrechen'))) : null;
+      const resume = (() => {   // unterbrochener Download?
+        const p = getPending();
+        if (busy || !p) return null;
+        const left = p.surahs.reduce((a, n) => a + O.surahMissing(p.folder, n), 0);
+        if (!left) { clearPending(); return null; }
+        return h('div.notice', { style: { marginTop: '12px' } }, Q.icon('info', 16), ' Ein Download wurde unterbrochen: ' + p.label + ' (' + Q.reciter(p.folder).name + '), noch ' + left + ' Verse.',
+          h('div.row.gap-s', { style: { marginTop: '8px' } },
+            h('button.btn.small.primary', { type: 'button', onclick: () => runDownloads(p.folder, p.surahs, p.label) }, Q.icon('download', 16), 'Fortsetzen'),
+            h('button.btn.small', { type: 'button', onclick: () => { clearPending(); drawTop(); } }, 'Verwerfen')));
+      })();
       const blockedNote = O.blocked ? h('div.notice.warn', { style: { marginTop: '12px' } }, Q.icon('info', 16),
-        ' Die Aufnahmen konnten nicht direkt von everyayah.com gespeichert werden – meist wegen einer technischen Sperre („CORS“) des Servers, manchmal auch wegen des Netzwerks. Anhören online funktioniert weiterhin. Aufnahmen, die du selbst von der Seite heruntergeladen hast, kannst du unten importieren.') : null;
-      top.replaceChildren(
-        h('div.stack', appStatus(), placeCard(),
-          h('div.card',
-            h('h2.step', h('span.num', '2'), 'Rezitator wählen und herunterladen'),
-            h('label', { style: { fontWeight: 600, fontSize: '14px' } }, 'Rezitator (gilt auch fürs Abspielen)'), sel,
-            h('p.muted', { style: { fontSize: '13px', margin: '8px 0 0' } }, rec.name + (rec.note ? ' · ' + rec.note : '') + ' – ' + have + ' von ' + all + ' Versen gespeichert (' + Q.fmtBytes(mine) + ')'),
-            meterBox,
-            prog,
-            (() => { // unterbrochener Download?
-              const p = getPending();
-              if (busy || !p) return null;
-              const left = p.surahs.reduce((a, n) => a + O.surahMissing(p.folder, n), 0);
-              if (!left) { clearPending(); return null; }
-              return h('div.notice', { style: { marginTop: '12px' } }, Q.icon('info', 16), ' Ein Download wurde unterbrochen: ' + p.label + ' (' + Q.reciter(p.folder).name + '), noch ' + left + ' Verse. ',
-                h('div.row.gap-s', { style: { marginTop: '8px' } },
-                  h('button.btn.small.primary', { type: 'button', onclick: () => runDownloads(p.folder, p.surahs, p.label) }, Q.icon('download', 16), 'Fortsetzen'),
-                  h('button.btn.small', { type: 'button', onclick: () => { clearPending(); drawTop(); } }, 'Verwerfen')));
-            })(),
-            blockedNote,
-            busy ? null : h('div.row.gap-s', { style: { marginTop: '14px', flexWrap: 'wrap' } },
-              h('button.btn.primary.grow', { type: 'button', onclick: () => runDownloads(f, amma, 'Juz Amma') }, Q.icon('download', 18), 'Juz Amma laden'),
-              h('button.btn.grow', { type: 'button', onclick: async () => { if (await Q.confirm((missing(allS) < 6236 ? 'Es fehlen noch ' + missing(allS) + ' Verse – ungefähr ' : 'Der ganze Koran braucht mit diesem Rezitator ungefähr ') + Q.fmtBytes(est(allS)) + ' Speicherplatz und ein stabiles WLAN. Schon gespeicherte Verse werden übersprungen. Fortfahren?', { ok: 'Alles laden', title: 'Ganzen Koran laden?' })) runDownloads(f, allS, 'Der ganze Koran'); } }, 'Ganzen Koran laden')),
-            busy ? null : h('p.muted', { style: { fontSize: '13px', margin: '8px 0 0' } },
-              (missing(amma) ? 'Noch zu laden: Juz Amma ' + missing(amma) + ' Verse (ca. ' + Q.fmtBytes(est(amma)) + ')' : 'Juz Amma ist vollständig gespeichert')
-              + ' · ' + (missing(allS) ? 'ganzer Koran ' + missing(allS) + ' Verse (ca. ' + Q.fmtBytes(est(allS)) + ')' : 'der ganze Koran ist vollständig gespeichert') + '. Schon gespeicherte Verse werden nie doppelt geladen.'))));
-      fillMeter();
+        ' Die Aufnahmen ließen sich nicht direkt von everyayah.com speichern (Sperre des Servers oder des Netzwerks). Anhören online geht weiterhin; selbst heruntergeladene Dateien kannst du unter „Weitere Möglichkeiten“ importieren.') : null;
+      const bigBtn = (primary, label, list, onclick) => {
+        const m = missing(list);
+        return h('button.btn.grow.dl-big' + (primary ? '.primary' : ''), { type: 'button', onclick, disabled: !m },
+          m ? Q.icon('download', 18) : Q.icon('check', 18), h('span', h('span', label), h('small', m ? 'laden · ca. ' + Q.fmtBytes(est(list)) : 'gespeichert')));
+      };
+      top.replaceChildren(h('div.stack', appWarn(),
+        h('div.card',
+          h('label', { style: { fontWeight: 600, fontSize: '14px' } }, 'Rezitator'), sel,
+          h('p', { style: { fontSize: '14px', margin: '12px 0 6px' } }, h('b', have + ' von 6236 Versen gespeichert'), mine ? ' · ' + Q.fmtBytes(mine) : ''),
+          ui.bar(have / 6236),
+          place, perm, prog, resume, blockedNote,
+          busy ? null : h('div.row.gap-s', { style: { marginTop: '14px' } },
+            bigBtn(true, 'Juz Amma', amma, () => runDownloads(f, amma, 'Juz Amma')),
+            bigBtn(false, 'Ganzer Koran', allS, async () => {
+              if (await Q.confirm('Es fehlen noch ' + missing(allS) + ' Verse – ungefähr ' + Q.fmtBytes(est(allS)) + '. Bitte nur im WLAN. Schon gespeicherte Verse werden übersprungen.', { ok: 'Laden', title: 'Ganzen Koran laden?' })) runDownloads(f, allS, 'Der ganze Koran');
+            })),
+          busy ? null : h('p.muted', { style: { fontSize: '13px', margin: '10px 0 0' } }, 'Einzelne Suren lädst du unten in der Liste. Schon gespeicherte Verse werden nie doppelt geladen.'))));
     };
 
     /* ---- Suren-Liste (Kopf mit Suchfeld bleibt stehen, nur die Liste wird ersetzt) ---- */
@@ -417,7 +403,7 @@
         const have = O.surahCount(f, s.n), full = have === s.v, active = DL.running && DL.cur === s.n;
         const bytes = O.surahBytes(f, s.n);
         const size = bytes ? ' · ' + Q.fmtBytes(bytes) : '';   // im eigenen Ordner werden die Größen erst nach und nach gelesen
-        const sub = full ? s.v + ' Verse gespeichert' + size : have ? have + ' / ' + s.v + ' Verse gespeichert' + size : s.v + ' Verse · ca. ' + Q.fmtBytes(O.estimateBytes(f, s.n));
+        const sub = full ? 'gespeichert' + size : have ? have + ' / ' + s.v + ' Verse gespeichert' + size : s.v + ' Verse · ca. ' + Q.fmtBytes(O.estimateBytes(f, s.n));
         list.appendChild(h('div.dl-row',
           h('div.tx', h('b', s.n + '. ' + s.tr), h('small', sub), active ? ui.bar(DL.curTotal ? DL.curDone / DL.curTotal : 0) : (have && !full ? ui.bar(have / s.v) : null)),
           h('div.acts',
@@ -432,48 +418,11 @@
       listHolder.replaceChildren(list);
     };
 
-    /* ---- Unten: ZIP, Import (statisch) und gespeicherte Rezitatoren (wird aktualisiert) ---- */
-    const perHolder = h('div');
-    const buildLower = () => {
-      const zipSel = h('select.field', { 'aria-label': 'Sure für die ZIP-Datei' }, D.S.map((s) => h('option', { value: s.n }, s.n + '. ' + s.tr)));
-      const zipBtn = h('button.btn.block', { type: 'button', style: { marginTop: '10px' }, onclick: async () => {
-        const f = folder(), n = +zipSel.value, s = D.S[n - 1], idxs = rangeOf(n), ctrl = new AbortController();
-        const bar = ui.bar(0), txt = h('p.muted', { style: { marginTop: '8px', fontSize: '14px' } }, 'Starte …');
-        const sh = Q.sheet({ title: 'ZIP wird erstellt', cls: 'small', body: [h('p', s.tr + ' (' + idxs.length + ' Dateien)'), bar, txt], footer: h('button.btn.ghost', { type: 'button', onclick: () => { ctrl.abort(); sh.close(); } }, 'Abbrechen') });
-        try {
-          const blob = await O.zip(f, idxs, everyName, { signal: ctrl.signal, onProgress: (p) => { bar.firstChild.style.width = Math.round((p.done / p.total) * 100) + '%'; txt.textContent = p.done + ' / ' + p.total; } });
-          if (blob) { Q.saveBlob(blob, pad3(n) + '-' + s.tr.replace(/[^\w-]+/g, '') + '-' + f.split('_')[0] + '.zip'); Q.toast('ZIP gespeichert (' + Q.fmtBytes(blob.size) + ').'); }
-        } catch (e) {
-          if (!e || e.code !== 'abort') Q.toast(e && e.code === 'net' ? 'Der Server erlaubt keinen direkten Download in die App.' : 'ZIP konnte nicht erstellt werden.', { ms: 5000 });
-        }
-        sh.close();
-      } }, Q.icon('download', 18), 'Als ZIP-Datei speichern');
+    /* ---- Unten, zusammengeklappt: Prüfen, Gespeichertes je Rezitator, ZIP, Import ---- */
+    const sub3 = (t) => h('h3.more-h', t);
+    const txt = (t) => h('p.muted', { style: { fontSize: '14px', margin: '0 0 10px' } }, t);
 
-      const doImport = async (files) => {
-        const f = folder(); let ok = 0, skipped = 0;
-        for (const file of Array.from(files)) {
-          const m = file.name.match(/(\d{3})(\d{3})\.mp3$/i);
-          const s = m && +m[1], a = m && +m[2];
-          if (!m || s < 1 || s > 114 || a < 1 || a > D.S[s - 1].v) { skipped++; continue; }
-          try { await O.put(f + '/' + D.idx(s, a), new Blob([file], { type: 'audio/mpeg' })); ok++; } catch (e) { skipped++; }
-        }
-        Q.toast(ok ? ok + ' ' + Q.plural(ok, 'Datei', 'Dateien') + ' für „' + Q.reciter(f).name + '“ importiert.' + (skipped ? ' ' + skipped + ' übersprungen.' : '') : 'Keine passenden Dateien gefunden. Erwartet werden Namen wie 002255.mp3.', { ms: 5000 });
-      };
-      const fileIn = h('input', { type: 'file', multiple: true, accept: '.mp3,audio/mpeg', style: { display: 'none' } });
-      const dirIn = h('input', { type: 'file', multiple: true, webkitdirectory: true, style: { display: 'none' } });
-      for (const el of [fileIn, dirIn]) el.addEventListener('change', (e) => { doImport(e.target.files); e.target.value = ''; });
-
-      lower.replaceChildren(
-        ui.sec('Als ZIP-Datei sichern'),
-        h('div.card', h('p.muted', { style: { fontSize: '14px', marginBottom: '10px' } }, 'Eine Sure als Datei herunterladen, z. B. zum Weitergeben. Die Dateien heißen wie bei everyayah.com (002255.mp3).'), zipSel, zipBtn),
-        ui.sec('Eigene Aufnahmen importieren'),
-        h('div.card', h('p.muted', { style: { fontSize: '14px', marginBottom: '10px' } }, 'Hast du MP3-Dateien von everyayah.com selbst heruntergeladen? Wähle sie aus (Dateinamen wie 002255.mp3) – sie werden für den oben gewählten Rezitator gespeichert.'),
-          h('div.row.gap-s', h('button.btn.grow', { type: 'button', onclick: () => fileIn.click() }, Q.icon('upload', 18), 'Dateien wählen'), h('button.btn.grow', { type: 'button', onclick: () => dirIn.click() }, 'Ordner wählen')), fileIn, dirIn),
-        perHolder, chkHolder);
-    };
-
-    /* ---- Alle gespeicherten Verse prüfen ---- */
-    const chkHolder = h('div');
+    // Prüfen
     const chkBtn = h('button.btn', { type: 'button' }, Q.icon('check', 18), 'Alle gespeicherten Verse prüfen');
     const chkBar = ui.bar(0); chkBar.style.marginTop = '12px'; chkBar.style.display = 'none';
     const chkTxt = h('p.muted', { style: { fontSize: '14px', margin: '10px 0 0' }, 'aria-live': 'polite' });
@@ -481,7 +430,7 @@
     let chkCtrl = null;
     chkBtn.addEventListener('click', async () => {
       if (chkCtrl) { chkCtrl.abort(); return; }
-      if (O.needsPermission) { Q.toast('Bitte erst oben bei Schritt 1 auf „Zugriff erlauben“ tippen.', { ms: 5000 }); return; }
+      if (O.needsPermission) { Q.toast('Bitte erst oben auf „Zugriff erlauben“ tippen.', { ms: 5000 }); return; }
       if (DL.running) { Q.toast('Bitte warte, bis der Download fertig ist.'); return; }
       chkCtrl = new AbortController();
       chkBtn.lastChild.textContent = 'Prüfung abbrechen';
@@ -496,6 +445,7 @@
       chkCtrl = null; chkBar.style.display = 'none'; chkBtn.lastChild.textContent = 'Alle gespeicherten Verse prüfen';
       if (!r) { chkTxt.textContent = 'Die Prüfung war nicht möglich. Ist der Ordner erlaubt?'; return; }
       if (r.aborted) { chkTxt.textContent = 'Abgebrochen nach ' + r.checked + ' von ' + r.total + ' Versen.'; return; }
+      if (!r.total) { chkTxt.textContent = 'Es sind noch keine Aufnahmen gespeichert.'; return; }
       if (!r.bad.length) { chkTxt.textContent = 'Alles in Ordnung: ' + r.checked + ' ' + Q.plural(r.checked, 'Vers', 'Verse') + ' geprüft, keiner beschädigt.'; return; }
       // Beschädigte entfernen (sie lassen sich ohnehin nicht abspielen) und das Neuladen anbieten
       await O.del(r.bad);
@@ -513,32 +463,68 @@
         chkOut.replaceChildren();
       } }, Q.icon('download', 18), 'Beschädigte Verse neu laden'));
     });
-    const drawChk = () => {
-      const any = O.reciterCounts(), n = Object.values(any).reduce((a, b) => a + b, 0);
-      if (!n && !chkCtrl && !chkOut.childElementCount) { chkHolder.replaceChildren(); return; }
-      if (!chkHolder.childElementCount) chkHolder.replaceChildren(ui.sec('Gespeicherte Verse prüfen'),
-        h('div.card', h('p.muted', { style: { fontSize: '14px', marginBottom: '10px' } }, 'Öffnet jede gespeicherte Aufnahme einmal kurz. Leere oder beschädigte Dateien (z. B. eine Anmeldeseite eines WLANs statt der Aufnahme) werden entfernt und können neu geladen werden.'),
-          chkBtn, chkBar, chkTxt, chkOut));
-    };
-    const drawPer = () => {
-      const per = O.reciterBytes(), cnt = O.reciterCounts(), others = Object.keys(cnt).filter((k) => cnt[k] > 0);
-      if (!others.length) { perHolder.replaceChildren(); return; }
-      perHolder.replaceChildren(
-        ui.sec('Gespeichert nach Rezitator'),
-        h('div.card', { style: { padding: '4px 14px' } }, others.map((k) => h('div.dl-row',
-          h('div.tx', h('b', Q.RECITERS.some((x) => x.id === k) ? Q.reciter(k).name : 'Ordner „' + k + '“ (unbekannt)'), h('small', (Q.RECITERS.some((x) => x.id === k) && Q.reciter(k).note ? Q.reciter(k).note + ' · ' : '') + cnt[k] + ' Verse' + (per[k] ? ' · ' + Q.fmtBytes(per[k]) : ''))),
-          h('div.acts', Q.iconBtn('trash', 'Alles von diesem Rezitator löschen', async () => {
-            if (await Q.confirm('Alle gespeicherten Aufnahmen von ' + Q.reciter(k).name + ' löschen (' + cnt[k] + ' Verse)?', { ok: 'Alles löschen', danger: true })) {
-              const keys = []; for (let i = 0; i < 6236; i++) if (O.has(k + '/' + i)) keys.push(k + '/' + i);
-              await O.del(keys); Q.toast('Gelöscht.');
-            }
-          }))))));
+
+    // Gespeichert je Rezitator (wird aktualisiert)
+    const perHolder = h('div');
+    const meterBox = h('div');
+    const drawPer = async () => {
+      const per = O.reciterBytes(), cnt = O.reciterCounts(), ks = Object.keys(cnt).filter((k) => cnt[k] > 0);
+      perHolder.replaceChildren(...(ks.length ? [h('div', { style: { padding: '0 0 4px' } }, ks.map((k) => h('div.dl-row',
+        h('div.tx', h('b', Q.RECITERS.some((x) => x.id === k) ? Q.reciter(k).name : 'Ordner „' + k + '“ (unbekannt)'), h('small', cnt[k] + ' Verse' + (per[k] ? ' · ' + Q.fmtBytes(per[k]) : ''))),
+        h('div.acts', Q.iconBtn('trash', 'Alles von diesem Rezitator löschen', async () => {
+          if (await Q.confirm('Alle gespeicherten Aufnahmen von ' + Q.reciter(k).name + ' löschen (' + cnt[k] + ' Verse)?', { ok: 'Alles löschen', danger: true })) {
+            const keys = []; for (let i = 0; i < 6236; i++) if (O.has(k + '/' + i)) keys.push(k + '/' + i);
+            await O.del(keys); Q.toast('Gelöscht.');
+          }
+        })))))] : [txt('Noch nichts gespeichert.')]));
+      const est = O.mode === 'dir' ? null : await O.estimate();
+      meterBox.replaceChildren(...(est && est.quota ? [h('div.meter', h('i', { style: { width: Math.max(1, Math.min(100, (est.usage / est.quota) * 100)) + '%' } })),
+        h('small.muted', 'Browser-Speicher: ' + Q.fmtBytes(est.usage) + ' belegt von ca. ' + Q.fmtBytes(est.quota))] : []));
     };
 
-    buildLower();
-    drawTop(); drawRows(); drawPer(); drawChk();
+    // ZIP und Import
+    const zipSel = h('select.field', { 'aria-label': 'Sure für die ZIP-Datei' }, D.S.map((s) => h('option', { value: s.n }, s.n + '. ' + s.tr)));
+    const zipBtn = h('button.btn.block', { type: 'button', style: { marginTop: '10px' }, onclick: async () => {
+      const f = folder(), n = +zipSel.value, s = D.S[n - 1], idxs = rangeOf(n), ctrl = new AbortController();
+      const bar = ui.bar(0), t = h('p.muted', { style: { marginTop: '8px', fontSize: '14px' } }, 'Starte …');
+      const sh = Q.sheet({ title: 'ZIP wird erstellt', cls: 'small', body: [h('p', s.tr + ' (' + idxs.length + ' Dateien)'), bar, t], footer: h('button.btn.ghost', { type: 'button', onclick: () => { ctrl.abort(); sh.close(); } }, 'Abbrechen') });
+      try {
+        const blob = await O.zip(f, idxs, everyName, { signal: ctrl.signal, onProgress: (p) => { bar.firstChild.style.width = Math.round((p.done / p.total) * 100) + '%'; t.textContent = p.done + ' / ' + p.total; } });
+        if (blob) { Q.saveBlob(blob, pad3(n) + '-' + s.tr.replace(/[^\w-]+/g, '') + '-' + f.split('_')[0] + '.zip'); Q.toast('ZIP gespeichert (' + Q.fmtBytes(blob.size) + ').'); }
+      } catch (e) {
+        if (!e || e.code !== 'abort') Q.toast(e && e.code === 'net' ? 'Der Server erlaubt keinen direkten Download in die App.' : 'ZIP konnte nicht erstellt werden.', { ms: 5000 });
+      }
+      sh.close();
+    } }, Q.icon('download', 18), 'Als ZIP-Datei speichern');
+    const doImport = async (files) => {
+      const f = folder(); let ok = 0, skipped = 0;
+      for (const file of Array.from(files)) {
+        const m = file.name.match(/(\d{3})(\d{3})\.mp3$/i);
+        const s = m && +m[1], a = m && +m[2];
+        if (!m || s < 1 || s > 114 || a < 1 || a > D.S[s - 1].v) { skipped++; continue; }
+        try { await O.put(f + '/' + D.idx(s, a), new Blob([file], { type: 'audio/mpeg' })); ok++; } catch (e) { skipped++; }
+      }
+      Q.toast(ok ? ok + ' ' + Q.plural(ok, 'Datei', 'Dateien') + ' für „' + Q.reciter(f).name + '“ importiert.' + (skipped ? ' ' + skipped + ' übersprungen.' : '') : 'Keine passenden Dateien gefunden. Erwartet werden Namen wie 002255.mp3.', { ms: 5000 });
+    };
+    const fileIn = h('input', { type: 'file', multiple: true, accept: '.mp3,audio/mpeg', style: { display: 'none' } });
+    const dirIn = h('input', { type: 'file', multiple: true, webkitdirectory: true, style: { display: 'none' } });
+    for (const el of [fileIn, dirIn]) el.addEventListener('change', (e) => { doImport(e.target.files); e.target.value = ''; });
+
+    lower.replaceChildren(h('details.card.more-box',
+      h('summary', 'Weitere Möglichkeiten', h('small', 'Prüfen · Gespeichertes · ZIP · Import')),
+      sub3('Gespeicherte Verse prüfen'),
+      txt('Öffnet jede gespeicherte Aufnahme einmal kurz. Leere oder beschädigte Dateien werden entfernt und können neu geladen werden.'),
+      chkBtn, chkBar, chkTxt, chkOut,
+      sub3('Gespeichert nach Rezitator'), perHolder, meterBox,
+      sub3('Als ZIP-Datei sichern'),
+      txt('Eine Sure als Datei herunterladen, z. B. zum Weitergeben (Dateinamen wie 002255.mp3).'), zipSel, zipBtn,
+      sub3('Eigene Aufnahmen importieren'),
+      txt('MP3-Dateien von everyayah.com (Namen wie 002255.mp3) für den oben gewählten Rezitator übernehmen.'),
+      h('div.row.gap-s', h('button.btn.grow', { type: 'button', onclick: () => fileIn.click() }, Q.icon('upload', 18), 'Dateien wählen'), h('button.btn.grow', { type: 'button', onclick: () => dirIn.click() }, 'Ordner wählen')), fileIn, dirIn));
+
+    drawTop(); drawRows(); drawPer();
     let pending = null;
-    const later = () => { if (!pending) pending = setTimeout(() => { pending = null; drawTop(); drawRows(); drawPer(); drawChk(); }, 200); };
+    const later = () => { if (!pending) pending = setTimeout(() => { pending = null; drawTop(); drawRows(); drawPer(); }, 200); };
     const offs = [Q.bus.on('offline', later), Q.bus.on('dl', later), Q.bus.on('settings', (k) => { if (k === 'reciter' || k === '*') later(); })];
     return { el: root, title: 'Offline-Audio – Koran', destroy: () => { offs.forEach((f) => f()); clearTimeout(pending); if (chkCtrl) chkCtrl.abort(); } };
   };
@@ -638,10 +624,10 @@
         h('li', 'Teilen per Link, QR-Code oder als schönes Vers-Bild'))),
       ui.sec('Was ist neu'),
       h('div.card', h('dl.news', ...[
+        ['1.31', 'Offline-Audio aufgeräumt: oben eine Karte mit Rezitator, Stand, Speicherort und den Knöpfen zum Laden; Seltenes steht zusammengeklappt unter „Weitere Möglichkeiten“.'],
         ['1.30', 'Offline-Audio: Neuer Knopf „Alle gespeicherten Verse prüfen“ findet leere oder beschädigte Dateien und lädt sie auf Wunsch neu. Kommt im WLAN statt der Aufnahme eine Anmeldeseite, wird sie nicht gespeichert, sondern die App sagt Bescheid.'],
         ['1.29', 'Verse ordnen: Einen Vers genau auf einen anderen ziehen tauscht beide. Downloads: Schon gespeicherte Verse werden nie doppelt geladen, leere oder abgebrochene Dateien neu, ein unterbrochener Download lässt sich fortsetzen.'],
         ['1.28', 'Beim ersten Download fragt die App, wo gespeichert werden soll (Browser oder SD-Karte). Lesezeichen und Notizen lassen sich durchsuchen.'],
-        ['1.27.1', 'Offline-Audio übersichtlicher: Schritt 1 „Wo speichern?“ (Browser oder eigener Ordner/SD-Karte) mit Schritt-für-Schritt-Anleitung, Schritt 2 Rezitator und Download.'],
         ['1.27', 'Offline-Audio im eigenen Ordner (SD-Karte): Dateien werden zuverlässig und schneller erkannt; nach der Ordnerwahl zeigt die App, was sie gefunden hat, und stellt den passenden Rezitator ein.'],
       ].flatMap(([v, t]) => [h('dt', 'Version ' + v), h('dd', t)]))),
       ui.sec('Quellen & Lizenzen'),

@@ -468,7 +468,7 @@
       if (failCount++ < 1 && navigator.onLine !== false) { setTimeout(() => { if (cur() === it && state !== 'idle') load(); }, 600); return; }
       failCount = 0;
       let hint;
-      if (Offline.needsPermission) hint = 'Der Speicher-Ordner ist noch nicht freigegeben. Tippe unter „Mehr → Offline-Audio“ bei Schritt 1 auf „Zugriff erlauben“.';
+      if (Offline.needsPermission) hint = 'Der Speicher-Ordner ist noch nicht freigegeben. Tippe unter „Mehr → Offline-Audio“ auf „Zugriff erlauben“.';
       else if (navigator.onLine === false) hint = 'Du bist offline und diese Aufnahme ist für „' + Q.reciter(settings().reciter).name + '“ nicht gespeichert.';
       else hint = 'Die Aufnahme konnte nicht geladen werden.';
       Q.toast(hint, { ms: 5000 });
