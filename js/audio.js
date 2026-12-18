@@ -75,6 +75,16 @@
       r.onsuccess = () => res(r.result);
       r.onerror = () => rej(r.error);
     });
+    /* Ist die Datei in Wahrheit eine Webseite oder Text (z. B. die Anmeldeseite eines WLANs im Hotel/Flughafen
+       oder eine Fehlermeldung des Servers)? Nur dieser eindeutige Fall gilt als beschädigt – echte Aufnahmen
+       beginnen nie mit „<“ oder „{“. */
+    const looksLikePage = (b) => {
+      let k = 0;
+      if (b[0] === 0xEF && b[1] === 0xBB && b[2] === 0xBF) k = 3;              // BOM
+      while (k < b.length && (b[k] === 0x20 || b[k] === 0x09 || b[k] === 0x0A || b[k] === 0x0D)) k++;
+      return k < b.length && (b[k] === 0x3C || b[k] === 0x7B);                // "<" oder "{"
+    };
+    const headOf = async (blob) => new Uint8Array(await blob.slice(0, 64).arrayBuffer());
     const tx = (mode) => db.transaction('audio', mode).objectStore('audio');
     const wrap = (req) => new Promise((res, rej) => { req.onsuccess = () => res(req.result); req.onerror = () => rej(req.error); });
 
@@ -285,11 +295,12 @@
             if (!res.ok) { const e = new Error('HTTP ' + res.status); e.code = 'http'; throw e; }
             const blob = await res.blob();
             if (blob.size < 300) { const e = new Error('Datei zu klein'); e.code = 'http'; throw e; }
+            if (/text\/html/i.test(res.headers.get('content-type') || '') || looksLikePage(await headOf(blob))) { const e = new Error('keine Aufnahme, sondern eine Webseite'); e.code = 'portal'; throw e; }
             return blob.type && blob.type.startsWith('audio') ? blob : new Blob([blob], { type: 'audio/mpeg' });
           } catch (e) {
             if (e.name === 'AbortError' || (signal && signal.aborted)) { const x = new Error('abgebrochen'); x.code = 'abort'; throw x; }
             lastErr = e;
-            if (e.code === 'http') break;
+            if (e.code === 'http' || e.code === 'portal') break;
             if (navigator.onLine === false) { const x = new Error('offline'); x.code = 'offline'; throw x; }
             await Q.sleep(400 * (t + 1));
           }
@@ -317,6 +328,7 @@
               if (e.code === 'abort') return;
               failed++; firstErr = firstErr || e;
               if (e.code === 'net' && done === total - todo.length) { blocked = true; next = todo.length; return; }
+              if (e.code === 'portal') { next = todo.length; return; }   // jede weitere Anfrage käme genauso zurück
             }
             onProgress && onProgress({ done, total, bytes });
           }
@@ -324,6 +336,25 @@
         await Promise.all([worker(), worker(), worker()]);
         if (!(firstErr && firstErr.code === 'net' && done === total - todo.length)) blocked = false;
         return { done, total, failed, error: firstErr, aborted: !!(signal && signal.aborted), blocked };
+      },
+
+      /* Alle gespeicherten Verse prüfen: lässt sich die Datei lesen, ist sie nicht leer, ist es keine Webseite?
+         onProgress({done,total,bad}); liefert {checked, bad: [Schlüssel]} – beschädigte werden nicht gelöscht */
+      async check({ onProgress, signal } = {}) {
+        if (mode === 'dir' && (!dir || needPerm)) throw Object.assign(new Error('Ordner nicht erlaubt'), { code: 'nodb' });
+        const keys = [...sizes.keys()], bad = [];
+        let done = 0;
+        for (let k = 0; k < keys.length; k += 24) {
+          if (signal && signal.aborted) break;
+          await Promise.all(keys.slice(k, k + 24).map(async (key) => {
+            let ok = false;
+            try { const b = await api.get(key); ok = !!b && b.size >= 300 && !looksLikePage(await headOf(b)); } catch (e) { ok = false; }
+            if (!ok) bad.push(key);
+            done++;
+          }));
+          onProgress && onProgress({ done, total: keys.length, bad: bad.length });
+        }
+        return { checked: done, total: keys.length, bad, aborted: !!(signal && signal.aborted) };
       },
 
       /* ZIP aus gespeicherten (oder geladenen) Dateien erzeugen */

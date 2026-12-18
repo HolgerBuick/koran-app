@@ -621,6 +621,37 @@ test('Offline-Audio: Vorhandenes wird nicht doppelt geladen, kaputte Dateien neu
   await ctx.close();
 });
 
+test('Offline-Audio: alle gespeicherten Verse prüfen, Beschädigte neu laden, WLAN-Anmeldeseite erkannt', async () => {
+  const { ctx, pg } = await openApp('/');
+  await setState(pg, (Q) => { Q.Store.setSetting('reciter', 'Alafasy_128kbps'); Q.Store.setSetting('storeAsked', true); Q.Store.setSetting('basmala', false); });
+  const html = '<!DOCTYPE html><html><body>Bitte im WLAN anmelden</body></html>'.padEnd(600, ' ');
+  // eine gute Sure und ein Vers, der eigentlich eine Webseite ist
+  await pg.evaluate(async ([wav, page]) => {
+    const good = new Blob([Uint8Array.from(atob(wav), (c) => c.charCodeAt(0))], { type: 'audio/wav' });
+    for (let i = 6221; i <= 6224; i++) await Q.Offline.put('Alafasy_128kbps/' + i, good);
+    await Q.Offline.put('Alafasy_128kbps/6223', new Blob([page], { type: 'audio/mpeg' }));
+  }, [WAV.toString('base64'), html]);
+  await go(pg, '/offline');
+  await btn(pg, 'Alle gespeicherten Verse prüfen').click();
+  await pg.locator('#view', { hasText: '1 war beschädigt und wurde entfernt' }).waitFor({ timeout: 10000 });
+  assert(await pg.evaluate(() => Q.Offline.surahCount('Alafasy_128kbps', 112)) === 3, 'beschädigter Vers wurde nicht entfernt');
+  await btn(pg, 'Beschädigte Verse neu laden').click();
+  await pg.waitForFunction(() => Q.Offline.surahCount('Alafasy_128kbps', 112) === 4, null, { timeout: 10000 });
+  await btn(pg, 'Alle gespeicherten Verse prüfen').click();
+  await pg.locator('#view', { hasText: 'Alles in Ordnung: 4 Verse geprüft' }).waitFor({ timeout: 10000 });
+  await sanity(pg, 'Offline-Audio (Prüfung)');
+  // WLAN-Anmeldeseite statt Aufnahmen: wird nicht gespeichert, verständlicher Hinweis
+  await ctx.unroute('https://everyayah.com/**');
+  let hits = 0;
+  await ctx.route('https://everyayah.com/**', (r) => { hits++; r.fulfill({ status: 200, contentType: 'text/html', headers: { 'access-control-allow-origin': '*' }, body: html }); });
+  await pg.locator('#view input[aria-label="Sure filtern"]').fill('113');
+  await pg.locator('#view button[aria-label="Sure Al-Falaq laden"]').click();
+  await pg.locator('.toast', { hasText: 'im WLAN' }).waitFor({ timeout: 10000 });
+  assert(await pg.evaluate(() => Q.Offline.surahCount('Alafasy_128kbps', 113)) === 0, 'Webseite wurde als Aufnahme gespeichert');
+  assert(hits <= 3, 'nach der Anmeldeseite wird weiter geladen (' + hits + ' Anfragen)');
+  await ctx.close();
+});
+
 test('Offline-Audio: eigener Ordner (SD-Karte) wird erkannt, Rezitator passt sich an', async () => {
   const { ctx, pg } = await openApp('/offline');
   // Nachgebauter Ordner: Koran/Husary_128kbps/001001.mp3 … (Sure 1 komplett) und Koran/alafasy_128KBPS/112001.mp3 (andere Schreibweise)
