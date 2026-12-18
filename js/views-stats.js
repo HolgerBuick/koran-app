@@ -218,7 +218,7 @@
   /* ====================================================================
      QUIZ: Trefferquote je Fragenart
      ==================================================================== */
-  const KIND_NAMES = { cloze: 'Wort ergänzen', next: 'Welcher Vers folgt?', trans: 'Übersetzung zuordnen', surah: 'Sure erkennen', order: 'Verse ordnen', words: 'Wörter sortieren', listen: 'Hörquiz' };
+  const KIND_NAMES = { cloze: 'Wort ergänzen', end: 'Vers weiterführen', next: 'Welcher Vers folgt?', prev: 'Welcher Vers davor?', meaning: 'Bedeutung erkennen', trans: 'Übersetzung zuordnen', surah: 'Sure erkennen', order: 'Verse ordnen', words: 'Wörter sortieren', listen: 'Hörquiz' };
   function quizCard() {
     const z = S.state.quiz || {}, kinds = S.state.quizKinds || {};
     const rows = Object.keys(kinds).filter((k) => kinds[k][1] > 0)

@@ -262,20 +262,25 @@ test('Karteikarten: hinzufügen und wiederholen', async () => {
   await ctx.close();
 });
 
-for (const kind of ['cloze', 'next', 'trans', 'surah', 'order', 'words', 'listen']) {
+for (const kind of ['cloze', 'end', 'next', 'prev', 'trans', 'meaning', 'surah', 'order', 'words', 'listen']) {
   test('Quiz: Fragenart ' + kind, async () => {
-    const { ctx, pg } = await openApp('/learn', { init: `localStorage.setItem('quran-app/v1', JSON.stringify({ quizModes: ['${kind}'] }))` });
+    const { ctx, pg } = await openApp('/learn', { init: `localStorage.setItem('quran-app/v1', JSON.stringify({ quizModes: ['${kind}'], quizKnown: ['cloze','end','next','prev','trans','meaning','surah','order','words','listen'] }))` });
     await go(pg, '/learn/quiz');
     await pg.locator('#view select').first().selectOption('5');
     await btn(pg, 'Quiz starten').click();
-    for (let k = 0; k < 5; k++) { await answerQuiz(pg); await sanity(pg, kind + ' Frage ' + (k + 1)); }
+    for (let k = 0; k < 5; k++) {
+      const o = pg.locator('#view .opts > button.opt');
+      if (await o.count()) { await o.last().click(); await sanity(pg, kind + ' Rückmeldung ' + (k + 1)); await btn(pg, /^(Weiter|Ergebnis ansehen)/).click(); }
+      else await answerQuiz(pg);
+      await sanity(pg, kind + ' Frage ' + (k + 1));
+    }
     assert((await pg.locator('#view').innerText()).includes('von 5 richtig'), 'Ergebnis fehlt');
     await ctx.close();
   });
 }
 
 test('Quiz: Verse ordnen – auf einen Vers ziehen tauscht, an den Rand ziehen schiebt ein', async () => {
-  const { ctx, pg } = await openApp('/learn', { init: `localStorage.setItem('quran-app/v1', JSON.stringify({ quizModes: ['order'] }))` });
+  const { ctx, pg } = await openApp('/learn', { init: `localStorage.setItem('quran-app/v1', JSON.stringify({ quizModes: ['order'], quizKnown: ['cloze','end','next','prev','trans','meaning','surah','order','words','listen'] }))` });
   await go(pg, '/learn/quiz');
   await btn(pg, 'Quiz starten').click();
   const rows = pg.locator('#view .opts > .opt[data-v]');
@@ -301,8 +306,8 @@ test('Quiz: Verse ordnen – auf einen Vers ziehen tauscht, an den Rand ziehen s
 
 test('Quiz: sehr kleiner Bereich (nur letzte Verse von Suren)', async () => {
   const ranges = [{ t: 'v', s: 114, a: 6, b: 6 }, { t: 'v', s: 113, a: 5, b: 5 }, { t: 'v', s: 112, a: 4, b: 4 }, { t: 'v', s: 111, a: 5, b: 5 }];
-  for (const kind of ['next', 'cloze', 'order', 'words']) {
-    const st = { quizModes: [kind], quizLists: [{ id: 'x', name: 'Klein', ranges }], quizActive: 'x' };
+  for (const kind of ['next', 'prev', 'cloze', 'end', 'meaning', 'order', 'words']) {
+    const st = { quizKnown: ['cloze','end','next','prev','trans','meaning','surah','order','words','listen'], quizModes: [kind], quizLists: [{ id: 'x', name: 'Klein', ranges }], quizActive: 'x' };
     const { ctx, pg } = await openApp('/learn', { init: `localStorage.setItem('quran-app/v1', ${JSON.stringify(JSON.stringify(st))})` });
     await go(pg, '/learn/quiz');
     await pg.locator('#view select').first().selectOption('5');
@@ -313,8 +318,8 @@ test('Quiz: sehr kleiner Bereich (nur letzte Verse von Suren)', async () => {
 });
 
 test('Quiz: keine mehrdeutigen Fragen (Kehrvers in Sure 55)', async () => {
-  for (const kind of ['next', 'trans']) {
-    const st = { quizModes: [kind], quizLists: [{ id: 'x', name: 'Rahman', ranges: [{ t: 's', a: 55, b: 55 }] }], quizActive: 'x' };
+  for (const kind of ['next', 'prev', 'trans', 'end', 'meaning']) {
+    const st = { quizKnown: ['cloze','end','next','prev','trans','meaning','surah','order','words','listen'], quizModes: [kind], quizLists: [{ id: 'x', name: 'Rahman', ranges: [{ t: 's', a: 55, b: 55 }] }], quizActive: 'x' };
     const { ctx, pg } = await openApp('/learn', { init: `localStorage.setItem('quran-app/v1', ${JSON.stringify(JSON.stringify(st))})` });
     await go(pg, '/learn/quiz');
     await pg.locator('#view select').first().selectOption('20');
@@ -326,11 +331,34 @@ test('Quiz: keine mehrdeutigen Fragen (Kehrvers in Sure 55)', async () => {
         return { prompt: prompt ? prompt.innerText.trim() : '', opts };
       });
       assert(new Set(r.opts).size === r.opts.length, kind + ': zwei Antworten mit gleichem Wortlaut');
-      if (kind === 'next') assert(r.prompt !== refrain, 'next: der Kehrvers ist als Frage mehrdeutig');
+      if (kind === 'next' || kind === 'prev') assert(r.prompt !== refrain, kind + ': der Kehrvers ist als Frage mehrdeutig');
       await answerQuiz(pg);
     }
     await ctx.close();
   }
+});
+
+test('Quiz: neue Fragearten werden bei alter Auswahl eingeschaltet; „Falsche nochmal üben“', async () => {
+  const { ctx, pg } = await openApp('/learn', { init: `localStorage.setItem('quran-app/v1', JSON.stringify({ quizModes: ['cloze', 'trans'] }))` });
+  await go(pg, '/learn/quiz');
+  const modes = await pg.evaluate(() => Q.Store.state.quizModes);
+  for (const m of ['end', 'prev', 'meaning']) assert(modes.includes(m), 'neue Frageart ' + m + ' ist nicht eingeschaltet');
+  assert(!modes.includes('surah'), 'abgewählte Frageart wurde wieder eingeschaltet');
+  // nur Bedeutung erkennen, immer falsch antworten
+  await setState(pg, (Q) => { Q.Store.state.quizModes = ['meaning']; });
+  await pg.reload(); await ready(pg); await go(pg, '/learn/quiz');
+  await pg.locator('#view select').first().selectOption('5');
+  await btn(pg, 'Quiz starten').click();
+  for (let k = 0; k < 5; k++) {
+    await pg.locator('#view .opts > .opt:not([data-v="' + (await pg.evaluate(() => Q.Store.state.quizRun.qn.correct)) + '"])').first().click();
+    await btn(pg, /^(Weiter|Ergebnis ansehen)/).click();
+  }
+  assert((await pg.locator('#view').innerText()).includes('0 von 5 richtig'), 'Ergebnis stimmt nicht');
+  await btn(pg, 'Falsche nochmal üben').click();
+  const pool = await pg.evaluate(() => Q.Store.state.quizRun && Q.Store.state.quizRun.qn.i);
+  assert(typeof pool === 'number', 'Übungsrunde startet nicht');
+  await sanity(pg, 'Falsche nochmal üben');
+  await ctx.close();
 });
 
 test('Quiz: Stand bleibt erhalten (Wechsel und Neustart der App)', async () => {
@@ -396,7 +424,7 @@ test('Dialoge: Tab-Taste bleibt im Fenster, Escape schließt', async () => {
 });
 
 test('Statistik: gelesene Verse, Quiz je Fragenart, Kalender', async () => {
-  const st = { quizModes: ['trans'] };
+  const st = { quizModes: ['trans'], quizKnown: ['cloze','end','next','prev','trans','meaning','surah','order','words','listen'] };
   const { ctx, pg } = await openApp('/stats', { init: `if (!localStorage.getItem('quran-app/v1')) localStorage.setItem('quran-app/v1', ${JSON.stringify(JSON.stringify(st))})` });
   await sanity(pg, 'Statistik leer');
   // Sure 112 lesen: oben zwei Verse, nach dem Blättern ans Ende die übrigen – jeder zählt nach gut 1,5 Sekunden

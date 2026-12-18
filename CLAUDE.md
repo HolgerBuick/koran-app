@@ -1,6 +1,6 @@
 # Koran-App – Projektnotizen und Übergabe für Claude Code
 
-Stand: 18. Dezember 2026 · Version 1.31.0 · Branch `main`
+Stand: 18. Dezember 2026 · Version 1.32.0 · Branch `main`
 
 ## 1. Worum es geht
 
@@ -59,7 +59,7 @@ Jede Ansicht ist eine Funktion `Q.Views.x()` und gibt `{el, title, mounted?, des
 `settings` (dazu `imgTheme`, `imgDe` fürs Vers-Bild), `bookmarks`, `notes`, `last`, `srs` (Karteikarten), `act` (Aktivität je Tag:
 l=Sekunden gehört, v, r, q, c, h), `quiz` (gespielt/Bestwert), `quizKinds` ({Art: [richtig, gesamt]}), `quizModes`, `quizLists`, `quizSel`,
 `quizActive`, `quizRun` (angefangenes Quiz), `read` (gelesene Verse als Bit-Liste, base64), `plan` ({start, days, from, bits, done}),
-`recent` (zuletzt gesucht).
+`recent` (zuletzt gesucht), `quizKnown` (bekannte Quiz-Arten).
 Gelesen: Ein Vers zählt, wenn er im Leser ~1,5 s größtenteils sichtbar war (`S.markRead`, erst ab Version 1.21 erfasst).
 
 **Audio:** Streaming per `<audio>` von `https://everyayah.com/data/<ordner>/<SSS><AAA>.mp3`. Offline-Speicher: `fetch` → Blob in IndexedDB,
@@ -75,8 +75,10 @@ Prüfen: Knopf „Alle gespeicherten Verse prüfen“ (`Offline.check()`) öffne
 erneutes Antippen spielt ihn nach dem Ende noch einmal. „Alles abspielen“ ist immer fortlaufend.
 
 **Lernen:** Leitner-Wiederholung, Stufen 0–8, Abstände `[0,1,3,7,14,30,60,120,240]` Tage; Hifz blendet Wörter deterministisch aus.
-Quiz-Arten: `cloze` (Wort ergänzen), `next` (nächster Vers), `trans` (Übersetzung), `surah` (Sure erkennen), `order` (Verse ordnen),
-`words` (Wörter ordnen), `listen` (Hörquiz). Fragen werden so gewählt, dass sie eindeutig sind (gleich lautende Verse werden vermieden);
+Quiz-Arten: `cloze` (Wort ergänzen), `end` (Vers weiterführen: Anfang gezeigt, Ende wählen), `next` (nächster Vers), `prev` (Vers davor),
+`trans` (Übersetzung → arabischer Vers), `meaning` (arabischer Vers → deutsche Bedeutung), `surah` (Sure erkennen), `order` (Verse ordnen),
+`words` (Wörter ordnen), `listen` (Hörquiz). Neue Arten werden bei gespeicherter Auswahl einmal automatisch eingeschaltet (`quizKnown` merkt,
+welche Arten es schon gab – Tests, die `quizModes` setzen, müssen `quizKnown` mitgeben). Im Ergebnis: „Falsche nochmal üben“ (`play(uniq)`). Fragen werden so gewählt, dass sie eindeutig sind (gleich lautende Verse werden vermieden);
 in sehr kleinen Bereichen fällt eine Frageart auf „Übersetzung“ zurück.
 
 **Leseplan:** 604 Seiten (ab Seite `from`) gleichmäßig auf `days` Tage verteilt, Tag k = Seiten `from+floor(n·(k-1)/d)` bis `from+floor(n·k/d)-1`.
