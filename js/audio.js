@@ -82,7 +82,7 @@
     const loadDbSizes = () => new Promise((res) => {
       sizes.clear();
       const c = tx('readonly').openCursor();
-      c.onsuccess = () => { const cur = c.result; if (cur) { sizes.set(cur.key, cur.value.size || 0); cur.continue(); } else res(); };
+      c.onsuccess = () => { const cur = c.result; if (cur) { if ((cur.value.size || 0) >= 300) sizes.set(cur.key, cur.value.size); cur.continue(); } else res(); }; // leere/kaputte Einträge zählen nicht
       c.onerror = () => res();
     });
     const pad = (n) => String(n).padStart(3, '0');
@@ -132,7 +132,7 @@
       (async () => {
         for (let k = 0; k < handles.length; k += 40) {
           if (my !== sizeJob) return;
-          await Promise.all(handles.slice(k, k + 40).map(async ([key, fh]) => { try { const f = await fh.getFile(); if (sizes.has(key)) sizes.set(key, f.size); } catch (e) { /* egal */ } }));
+          await Promise.all(handles.slice(k, k + 40).map(async ([key, fh]) => { try { const f = await fh.getFile(); if (!sizes.has(key)) return; if (f.size < 300) sizes.delete(key); else sizes.set(key, f.size); } catch (e) { /* egal */ } })); // leere/abgebrochene Dateien gelten als fehlend und werden neu geladen
           if (k % 800 === 0) notify();
         }
         notify();
@@ -266,6 +266,8 @@
         return m;
       },
       /* grobe Schätzung der Dateigröße einer Sure: ca. 0,25 s je Buchstabe + 1 s je Vers, mal Bitrate */
+      /* fehlende Verse einer Sure (für Größenschätzung und Download) */
+      surahMissing(folder, n) { const [a, b] = Q.Data.surahRange(n); return (b - a) - api.surahCount(folder, n); },
       estimateBytes(folder, n) {
         const [a, b] = Q.Data.surahRange(n); Q.Data.prepSearch();
         let letters = 0; for (let i = a; i < b; i++) letters += Q.Data._arN[i].length;

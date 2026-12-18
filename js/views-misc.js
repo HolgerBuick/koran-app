@@ -3,7 +3,7 @@
   'use strict';
   const Q = window.Q, h = Q.h, D = Q.Data, S = Q.Store, ui = Q.ui, O = Q.Offline;
   const V = (Q.Views = Q.Views || {});
-  Q.VERSION = '1.28.0'; // bei Änderungen zusammen mit VERSION in sw.js erhöhen
+  Q.VERSION = '1.29.0'; // bei Änderungen zusammen mit VERSION in sw.js erhöhen
 
   const pad3 = (n) => String(n).padStart(3, '0');
   const rangeOf = (n) => { const [a, b] = D.surahRange(n); const o = []; for (let i = a; i < b; i++) o.push(i); return o; };
@@ -212,6 +212,12 @@
   let dlEmit = null;
   const emitDl = () => { if (!dlEmit) dlEmit = setTimeout(() => { dlEmit = null; Q.bus.emit('dl'); }, 150); };
 
+  /* Unterbrochener Download: wird gemerkt und auf der Seite „Offline-Audio“ zum Fortsetzen angeboten */
+  const PKEY = 'koran-dl-pending';
+  const savePending = (o) => { try { localStorage.setItem(PKEY, JSON.stringify(o)); } catch (e) { /* egal */ } };
+  const clearPending = () => { try { localStorage.removeItem(PKEY); } catch (e) { /* egal */ } };
+  const getPending = () => { try { return JSON.parse(localStorage.getItem(PKEY) || 'null'); } catch (e) { return null; } };
+
   /* Beim allerersten Download einmal fragen, wo gespeichert werden soll (nur wo ein eigener Ordner möglich ist) */
   const askPlace = () => new Promise((resolve) => {
     let answer = null;
@@ -241,6 +247,12 @@
     }
     if (O.needsPermission) { Q.toast('Bitte tippe oben bei Schritt 1 auf „Zugriff erlauben“, damit die App deinen Ordner wieder benutzen darf.', { ms: 6000 }); return; }
     if (!O.writable) { Q.toast('Der Browser erlaubt hier kein Speichern (privater Modus?).', { ms: 5000 }); return; }
+    // Schon vollständige Suren überspringen – es wird nie etwas doppelt geladen
+    const needBsm = S.settings.basmala && !O.has(folder + '/0');
+    const todoS = surahs.filter((n) => O.surahMissing(folder, n) > 0 || (needBsm && n !== 1 && n !== 9));
+    if (!todoS.length) { Q.toast(label + ' ist schon vollständig gespeichert.'); clearPending(); return; }
+    surahs = todoS;
+    savePending({ folder, surahs, label });
     Object.assign(DL, { running: true, ctrl: new AbortController(), folder, cur: 0, curDone: 0, curTotal: 0, doneSurahs: 0, totalSurahs: surahs.length, label });
     O.persist();
     let failed = 0, blocked = false, offline = false, aborted = false;
@@ -260,11 +272,12 @@
       DL.doneSurahs++;
     }
     const finished = DL.doneSurahs;
+    if (!offline && !blocked && !failed) clearPending();   // sonst bleibt „Fortsetzen“ angeboten
     Object.assign(DL, { running: false, ctrl: null, cur: 0 });
     Q.bus.emit('dl'); Q.bus.emit('offline');
     if (blocked) Q.toast('Speichern nicht möglich – siehe Hinweis auf der Seite.', { ms: 7000 });
-    else if (offline) Q.toast('Du bist offline – Download pausiert. Er setzt beim nächsten Start dort fort, wo er aufgehört hat.', { ms: 6000 });
-    else if (aborted) Q.toast('Download abgebrochen. Bereits geladene Verse bleiben gespeichert.');
+    else if (offline) Q.toast('Du bist offline – Download pausiert. Unter „Offline-Audio“ kannst du ihn später fortsetzen; geladene Verse bleiben gespeichert.', { ms: 6000 });
+    else if (aborted) { clearPending(); Q.toast('Download abgebrochen. Bereits geladene Verse bleiben gespeichert.'); }
     else if (failed) Q.toast(finished + ' von ' + surahs.length + ' Suren fertig, ' + failed + ' Verse fehlgeschlagen – einfach nochmal starten.', { ms: 6000 });
     else Q.toast(label + ' ist jetzt offline verfügbar.');
   }
@@ -344,7 +357,9 @@
       let have = 0, all = 0; for (let n = 1; n <= 114; n++) { have += O.surahCount(f, n); all += D.S[n - 1].v; }
       const amma = []; for (let n = 78; n <= 114; n++) amma.push(n);
       const allS = []; for (let n = 1; n <= 114; n++) allS.push(n);
-      const est = (list) => list.reduce((a, n) => a + Math.max(0, O.estimateBytes(f, n) - O.surahBytes(f, n)), 0);
+      // Schätzung nur für die noch fehlenden Verse (im eigenen Ordner sind die Größen anfangs noch nicht bekannt)
+      const est = (list) => list.reduce((a, n) => a + O.estimateBytes(f, n) * O.surahMissing(f, n) / D.S[n - 1].v, 0);
+      const missing = (list) => list.reduce((a, n) => a + O.surahMissing(f, n), 0);
       const sel = ui.reciterSelect(f, (v) => { S.setSetting('reciter', v); });
       const busy = DL.running;
       const prog = busy ? h('div', { style: { marginTop: '12px' } },
@@ -362,11 +377,23 @@
             h('p.muted', { style: { fontSize: '13px', margin: '8px 0 0' } }, rec.name + (rec.note ? ' · ' + rec.note : '') + ' – ' + have + ' von ' + all + ' Versen gespeichert (' + Q.fmtBytes(mine) + ')'),
             meterBox,
             prog,
+            (() => { // unterbrochener Download?
+              const p = getPending();
+              if (busy || !p) return null;
+              const left = p.surahs.reduce((a, n) => a + O.surahMissing(p.folder, n), 0);
+              if (!left) { clearPending(); return null; }
+              return h('div.notice', { style: { marginTop: '12px' } }, Q.icon('info', 16), ' Ein Download wurde unterbrochen: ' + p.label + ' (' + Q.reciter(p.folder).name + '), noch ' + left + ' Verse. ',
+                h('div.row.gap-s', { style: { marginTop: '8px' } },
+                  h('button.btn.small.primary', { type: 'button', onclick: () => runDownloads(p.folder, p.surahs, p.label) }, Q.icon('download', 16), 'Fortsetzen'),
+                  h('button.btn.small', { type: 'button', onclick: () => { clearPending(); drawTop(); } }, 'Verwerfen')));
+            })(),
             blockedNote,
             busy ? null : h('div.row.gap-s', { style: { marginTop: '14px', flexWrap: 'wrap' } },
               h('button.btn.primary.grow', { type: 'button', onclick: () => runDownloads(f, amma, 'Juz Amma') }, Q.icon('download', 18), 'Juz Amma laden'),
-              h('button.btn.grow', { type: 'button', onclick: async () => { if (await Q.confirm('Der ganze Koran braucht mit diesem Rezitator ungefähr ' + Q.fmtBytes(est(allS)) + ' Speicherplatz und ein stabiles WLAN. Fortfahren?', { ok: 'Alles laden', title: 'Ganzen Koran laden?' })) runDownloads(f, allS, 'Der ganze Koran'); } }, 'Ganzen Koran laden')),
-            busy ? null : h('p.muted', { style: { fontSize: '13px', margin: '8px 0 0' } }, 'Noch zu laden: Juz Amma ca. ' + Q.fmtBytes(est(amma)) + ' · ganzer Koran ca. ' + Q.fmtBytes(est(allS)) + '. Einzelne Suren unten in der Liste.'))));
+              h('button.btn.grow', { type: 'button', onclick: async () => { if (await Q.confirm((missing(allS) < 6236 ? 'Es fehlen noch ' + missing(allS) + ' Verse – ungefähr ' : 'Der ganze Koran braucht mit diesem Rezitator ungefähr ') + Q.fmtBytes(est(allS)) + ' Speicherplatz und ein stabiles WLAN. Schon gespeicherte Verse werden übersprungen. Fortfahren?', { ok: 'Alles laden', title: 'Ganzen Koran laden?' })) runDownloads(f, allS, 'Der ganze Koran'); } }, 'Ganzen Koran laden')),
+            busy ? null : h('p.muted', { style: { fontSize: '13px', margin: '8px 0 0' } },
+              (missing(amma) ? 'Noch zu laden: Juz Amma ' + missing(amma) + ' Verse (ca. ' + Q.fmtBytes(est(amma)) + ')' : 'Juz Amma ist vollständig gespeichert')
+              + ' · ' + (missing(allS) ? 'ganzer Koran ' + missing(allS) + ' Verse (ca. ' + Q.fmtBytes(est(allS)) + ')' : 'der ganze Koran ist vollständig gespeichert') + '. Schon gespeicherte Verse werden nie doppelt geladen.'))));
       fillMeter();
     };
 
@@ -387,7 +414,8 @@
         shownN++;
         const have = O.surahCount(f, s.n), full = have === s.v, active = DL.running && DL.cur === s.n;
         const bytes = O.surahBytes(f, s.n);
-        const sub = full ? s.v + ' Verse · ' + Q.fmtBytes(bytes) : have ? have + ' / ' + s.v + ' Verse · ' + Q.fmtBytes(bytes) : s.v + ' Verse · ca. ' + Q.fmtBytes(O.estimateBytes(f, s.n));
+        const size = bytes ? ' · ' + Q.fmtBytes(bytes) : '';   // im eigenen Ordner werden die Größen erst nach und nach gelesen
+        const sub = full ? s.v + ' Verse gespeichert' + size : have ? have + ' / ' + s.v + ' Verse gespeichert' + size : s.v + ' Verse · ca. ' + Q.fmtBytes(O.estimateBytes(f, s.n));
         list.appendChild(h('div.dl-row',
           h('div.tx', h('b', s.n + '. ' + s.tr), h('small', sub), active ? ui.bar(DL.curTotal ? DL.curDone / DL.curTotal : 0) : (have && !full ? ui.bar(have / s.v) : null)),
           h('div.acts',
@@ -559,11 +587,11 @@
         h('li', 'Teilen per Link, QR-Code oder als schönes Vers-Bild'))),
       ui.sec('Was ist neu'),
       h('div.card', h('dl.news', ...[
+        ['1.29', 'Verse ordnen: Einen Vers genau auf einen anderen ziehen tauscht beide. Downloads: Schon gespeicherte Verse werden nie doppelt geladen, leere oder abgebrochene Dateien neu, ein unterbrochener Download lässt sich fortsetzen.'],
         ['1.28', 'Beim ersten Download fragt die App, wo gespeichert werden soll (Browser oder SD-Karte). Lesezeichen und Notizen lassen sich durchsuchen.'],
         ['1.27.1', 'Offline-Audio übersichtlicher: Schritt 1 „Wo speichern?“ (Browser oder eigener Ordner/SD-Karte) mit Schritt-für-Schritt-Anleitung, Schritt 2 Rezitator und Download.'],
         ['1.27', 'Offline-Audio im eigenen Ordner (SD-Karte): Dateien werden zuverlässig und schneller erkannt; nach der Ordnerwahl zeigt die App, was sie gefunden hat, und stellt den passenden Rezitator ein.'],
         ['1.26.4', 'Falls die gespeicherte Offline-Kopie kaputt ist, repariert sich die App mit Internet jetzt selbst, statt eine Fehlerseite zu zeigen.'],
-        ['1.26.3', 'Offline-Kopie der App: wird mit Internet automatisch geprüft und bei Lücken ergänzt; in den Einstellungen gibt es dafür auch den Knopf „Prüfen“.'],
       ].flatMap(([v, t]) => [h('dt', 'Version ' + v), h('dd', t)]))),
       ui.sec('Quellen & Lizenzen'),
       h('div.card', { style: { fontSize: '14.5px', lineHeight: 1.65 } },

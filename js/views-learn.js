@@ -615,7 +615,7 @@
           hintBox.appendChild(h('button.btn.small', { type: 'button', onclick: showHint }, Q.icon('eye', 16), 'Übersetzung anzeigen (dann kein Bonuspunkt)'));
         }
         const head = h('div.session-head', ui.bar((n - 1) / cfg.count), h('small', n + ' / ' + cfg.count));
-        const prompt = h('div.q-prompt', h('small', isWords ? 'Bringe die Wörter dieses Verses in die richtige Reihenfolge: Ziehe sie mit dem Finger nach oben oder unten und tippe dann auf „Prüfen“.' : 'Bringe die Verse in die richtige Reihenfolge: Ziehe sie mit dem Finger nach oben oder unten und tippe dann auf „Prüfen“.'),
+        const prompt = h('div.q-prompt', h('small', isWords ? 'Bringe die Wörter dieses Verses in die richtige Reihenfolge: Ziehe sie mit dem Finger nach oben oder unten und tippe dann auf „Prüfen“.' : 'Bringe die Verse in die richtige Reihenfolge: Ziehe sie mit dem Finger nach oben oder unten – oder genau auf einen anderen Vers, dann tauschen beide die Plätze. Tippe dann auf „Prüfen“.'),
           h('p.muted', { style: { fontSize: '13px', margin: '4px 0 0' } }, isWords ? 'Aus ' + su.tr + ' (' + su.n + '), Vers ' + r.a : 'Aus ' + su.tr + ' (' + su.n + ')'), isWords ? hintBox : null);
         const list = h('div.opts', isWords ? { style: { display: 'flex', flexWrap: 'wrap', direction: 'rtl', gap: '0', alignItems: 'stretch', position: 'relative' } } : null), fb = h('div'), actions = h('div');
         if (isWords) { list.appendChild(cursor); if (window.ResizeObserver) new ResizeObserver(placeCursor).observe(list); }
@@ -653,9 +653,11 @@
               const b = best.getBoundingClientRect(), lr = list.getBoundingClientRect();
               const before = isWords ? cx > (b.left + b.right) / 2 : cy < (b.top + b.bottom) / 2; // Wörter laufen von rechts nach links: „davor“ = rechts vom Nachbarn
               // Wort genau auf ein anderes gezogen (Mitte auf Mitte)? Dann werden beide vertauscht – der Rahmen mit ⇄ zeigt das an
-              const swap = isWords && Math.abs(cx - (b.left + b.right) / 2) < b.width * 0.28 && Math.abs(cy - (b.top + b.bottom) / 2) < b.height * 0.35;
+              // Verse: Karte mittig auf eine andere gezogen (mittlere Hälfte der Höhe) – ebenfalls tauschen
+              const swap = isWords ? Math.abs(cx - (b.left + b.right) / 2) < b.width * 0.28 && Math.abs(cy - (b.top + b.bottom) / 2) < b.height * 0.35
+                : Math.abs(cy - (b.top + b.bottom) / 2) < b.height * 0.25;
               drop = { sib: best, before, swap };
-              Object.assign(mark.style, swap ? { background: 'color-mix(in srgb, var(--primary) 20%, transparent)', border: '3px solid var(--primary)', borderRadius: '18px', boxShadow: 'none', display: 'flex', alignItems: 'center', justifyContent: 'center', color: 'var(--primary)', fontSize: '26px', fontWeight: 700, boxSizing: 'border-box' }
+              Object.assign(mark.style, swap ? { background: 'color-mix(in srgb, var(--primary) 20%, transparent)', border: '3px solid var(--primary)', borderRadius: isWords ? '18px' : '14px', boxShadow: 'none', display: 'flex', alignItems: 'center', justifyContent: 'center', color: 'var(--primary)', fontSize: '26px', fontWeight: 700, boxSizing: 'border-box' }
                 : { background: 'var(--primary)', border: '0', borderRadius: '3px', boxShadow: '0 0 0 2px color-mix(in srgb, var(--primary) 25%, transparent)', display: 'block', color: '' });
               mark.textContent = swap ? '⇄' : '';
               if (swap) { mark.style.width = b.width + 'px'; mark.style.height = b.height + 'px'; mark.style.left = b.left - lr.left + 'px'; mark.style.top = b.top - lr.top + 'px'; }
@@ -678,7 +680,7 @@
               const sibs = items().filter((x) => x !== row), old = new Map(sibs.map((x) => [x, x.getBoundingClientRect()]));
               const from = row.getBoundingClientRect(); row.style.transform = '';
               const order0 = items();
-              if (drop && drop.swap) { // beide Wörter tauschen ihre Plätze
+              if (drop && drop.swap) { // beide Wörter bzw. Verse tauschen ihre Plätze
                 const ord = order0.slice(), a = ord.indexOf(row), c = ord.indexOf(drop.sib);
                 ord[a] = drop.sib; ord[c] = row; ord.forEach((x) => list.appendChild(x));
               } else if (drop) list.insertBefore(row, drop.before ? drop.sib : drop.sib.nextElementSibling);
