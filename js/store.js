@@ -16,7 +16,8 @@
     autoScroll: true,       // beim Hören mitscrollen
     nextSurah: true,        // nach der Sure automatisch die nächste abspielen
     repeatVerse: 1,         // jeden Vers n-mal
-    wake: true              // Bildschirm beim Hören/Lernen anlassen
+    wake: true,             // Bildschirm beim Hören/Lernen anlassen
+    storeAsked: false       // beim ersten Download wurde nach dem Speicherort gefragt
   };
 
   const INTERVALS = [0, 1, 3, 7, 14, 30, 60, 120, 240]; // Tage je Lern-Stufe

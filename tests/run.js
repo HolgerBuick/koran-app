@@ -210,6 +210,25 @@ test('Player: fehlende Aufnahme offline meldet sich nur einmal', async () => {
   await ctx.close();
 });
 
+test('Lesezeichen & Notizen durchsuchen', async () => {
+  const { ctx, pg } = await openApp('/bookmarks');
+  await pg.evaluate(() => { const S = Q.Store, D = Q.Data; S.toggleBookmark(D.idx(2, 255)); S.toggleBookmark(D.idx(112, 1)); S.setNote(D.idx(36, 1), 'Lieblingsstelle vom Freitag'); S.setNote(D.idx(1, 1), 'Anfang'); });
+  await pg.evaluate(() => window.dispatchEvent(new HashChangeEvent('hashchange'))); await pg.waitForTimeout(300);
+  const q = pg.locator('#view input[aria-label="Lesezeichen und Notizen durchsuchen"]');
+  assert(await pg.locator('#view .result').count() === 2, 'Lesezeichen fehlen');
+  await q.fill('Ikhlas'); await pg.waitForTimeout(300);
+  assert(await pg.locator('#view .result').count() === 1, 'Suche nach Surenname filtert nicht');
+  await q.fill('2:255'); await pg.waitForTimeout(300);
+  assert(await pg.locator('#view .result').count() === 1, 'Suche nach Versangabe filtert nicht');
+  await pg.locator('#view .seg button', { hasText: 'Notizen' }).click();
+  await q.fill('freitag'); await pg.waitForTimeout(300);
+  assert(await pg.locator('#view .result').count() === 1, 'Suche im Notiztext filtert nicht');
+  await q.fill('xyzxyz'); await pg.waitForTimeout(300);
+  assert((await pg.locator('#view').innerText()).includes('Nichts gefunden'), 'Hinweis „Nichts gefunden“ fehlt');
+  await sanity(pg, 'Lesezeichen-Suche');
+  await ctx.close();
+});
+
 test('Suche: Vers-Sprung, Deutsch und Arabisch', async () => {
   const { ctx, pg } = await openApp('/search?q=2:255');
   assert(await pg.locator('#view a.item.cur').count() === 1, 'Sprung zu 2:255 fehlt');
@@ -517,6 +536,11 @@ test('Offline-Audio: Sure speichern, aus dem Speicher abspielen, ZIP, löschen',
   const f = await pg.evaluate(() => Q.Store.settings.reciter);
   await pg.locator('#view input[aria-label="Sure filtern"]').fill('112');
   await pg.locator('#view button[aria-label="Sure Al-Ikhlas laden"]').click();
+  // Beim ersten Download fragt die App einmal nach dem Speicherort (wo ein eigener Ordner möglich ist)
+  if (await pg.evaluate(() => Q.Offline.dirSupported)) {
+    await pg.locator('.sheet .place-opt', { hasText: 'Im Browser' }).click();
+    assert(await pg.evaluate(() => Q.Store.settings.storeAsked === true), 'Antwort auf die Speicherort-Frage wird nicht gemerkt');
+  }
   await pg.waitForFunction((x) => Q.Offline.surahCount(x, 112) === 4, f, { timeout: 15000 });
   // im Leser kommt die Aufnahme jetzt aus dem Gerätespeicher
   await go(pg, '/read/112');
