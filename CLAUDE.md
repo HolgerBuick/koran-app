@@ -1,6 +1,6 @@
 # Koran-App – Projektnotizen und Übergabe für Claude Code
 
-Stand: 12. Dezember 2026 · Version 1.27.1 · Branch `main`
+Stand: 12. Dezember 2026 · Version 1.28.0 · Branch `main`
 
 ## 1. Worum es geht
 
@@ -68,7 +68,7 @@ Al-Fatiha 1:1 (Index 0). Player-Kontexte (`opts.ctx`): `read`, `hifz`, `hifz-one
 `quiz`, `bm`, `votd`. Bei Kontexten, die mit `hifz`, `review`, `quiz` beginnen, wird der Mini-Player ausgeblendet.
 Offline-Kopie der App: `sw.js` hat `repair()` (fehlende Dateien aus `FILES` nachladen), ausgelöst per `Q.repairOffline()` (4 s nach dem Start mit Internet und per Knopf „Prüfen“ in den Einstellungen).
 Notfall: Findet der Service Worker für eine Seitenanfrage weder Cache noch Netz, liefert er `OFFLINE_PAGE`; ist das Gerät online, meldet diese Seite den Service Worker ab, leert die `koran-*`-Caches und lädt neu (einmal je Sitzung, Merker `sessionStorage['koran-reset']`). Ein neuer Worker überspringt das Warten, wenn keine brauchbare alte Kopie existiert.
-Offline-Audio: Speicherort entweder IndexedDB oder eigener Ordner (`showDirectoryPicker`, z. B. SD-Karte) mit Unterordnern je Rezitator (`<Ordner>/<Rezitator-ID>/SSSAAA.mp3`; `scanDir` erkennt auch andere Schreibweise und einen direkt gewählten Rezitator-Ordner; eine Datei zählt schon beim Auflisten als vorhanden, die Größen werden im Hintergrund gelesen; `afterScan()` stellt den Rezitator um, wenn für den gewählten nichts gefunden wurde). Nach Neustart fragt der Browser erneut nach der Erlaubnis: `Offline.askAccess()` wird beim Abspielen aufgerufen. `fail()` im Player meldet je Ladeversuch nur einmal (sonst Endlosschleife der Meldung).
+Offline-Audio: Speicherort entweder IndexedDB oder eigener Ordner (`showDirectoryPicker`, z. B. SD-Karte) mit Unterordnern je Rezitator (`<Ordner>/<Rezitator-ID>/SSSAAA.mp3`; `scanDir` erkennt auch andere Schreibweise und einen direkt gewählten Rezitator-Ordner; eine Datei zählt schon beim Auflisten als vorhanden, die Größen werden im Hintergrund gelesen; `afterScan()` stellt den Rezitator um, wenn für den gewählten nichts gefunden wurde). Beim ersten Download fragt `askPlace()` einmal nach dem Speicherort (Einstellung `storeAsked`). Nach Neustart fragt der Browser erneut nach der Erlaubnis: `Offline.askAccess()` wird beim Abspielen aufgerufen. `fail()` im Player meldet je Ladeversuch nur einmal (sonst Endlosschleife der Meldung).
 „Nur dieser Vers“: Im Leser hat jeder Vers neben dem Abspiel-Knopf (`.pbtn`) einen zweiten Knopf (`.obtn`), der mit `opts.single` nur diesen Vers spielt;
 erneutes Antippen spielt ihn nach dem Ende noch einmal. „Alles abspielen“ ist immer fortlaufend.
 
@@ -140,5 +140,5 @@ Auf GitHub laufen die Tests bei jedem Push/PR (Reiter „Actions“).
 - Weitere Übersetzungen (Englisch, Arabisch-Tafsir), Sprache der Oberfläche umschaltbar.
 - Mushaf-Seitenansicht (604 Seiten im Druckbild) mit Tadschwid-Farben.
 - Erinnerung an fällige Karteikarten oder den Leseplan (Benachrichtigung; im Web nur eingeschränkt möglich).
-- Lesezeichen in Ordnern/Farben; Notizen durchsuchen.
+- Lesezeichen in Ordnern/Farben (Durchsuchen gibt es seit 1.28).
 - Wort-für-Wort-Übersetzung (bräuchte zusätzliche Daten).

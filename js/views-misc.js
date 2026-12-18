@@ -3,7 +3,7 @@
   'use strict';
   const Q = window.Q, h = Q.h, D = Q.Data, S = Q.Store, ui = Q.ui, O = Q.Offline;
   const V = (Q.Views = Q.Views || {});
-  Q.VERSION = '1.27.1'; // bei Änderungen zusammen mit VERSION in sw.js erhöhen
+  Q.VERSION = '1.28.0'; // bei Änderungen zusammen mit VERSION in sw.js erhöhen
 
   const pad3 = (n) => String(n).padStart(3, '0');
   const rangeOf = (n) => { const [a, b] = D.surahRange(n); const o = []; for (let i = a; i < b; i++) o.push(i); return o; };
@@ -160,7 +160,17 @@
     let tab = 'bm';
     const list = h('div');
     const seg = ui.seg([{ v: 'bm', t: 'Lesezeichen' }, { v: 'notes', t: 'Notizen' }], tab, (v) => { tab = v; draw(); });
-    root.append(seg, h('div', { style: { height: '8px' } }), list);
+    // Durchsuchen: Notiztext, Übersetzung, Surenname und Versangabe (z. B. „2:255“)
+    let q = '';
+    const qIn = h('input.field', { type: 'search', placeholder: 'Durchsuchen …', 'aria-label': 'Lesezeichen und Notizen durchsuchen', autocomplete: 'off' });
+    qIn.addEventListener('input', Q.debounce(() => { q = qIn.value.trim(); draw(); }, 150));
+    const fold = (t) => D.foldDe(String(t || ''));
+    const hit = (i) => {
+      if (!q) return true;
+      const r = D.ref(i), s = D.S[r.s - 1], f = fold(q);
+      return [S.getNote(i), D.de[i], s.tr, s.de, r.s + ':' + r.a].some((t) => fold(t).includes(f));
+    };
+    root.append(seg, h('div', { style: { height: '8px' } }), qIn, h('div', { style: { height: '8px' } }), list);
 
     const row = (i) => {
       const words = D.words(i), note = S.getNote(i);
@@ -180,11 +190,13 @@
       if (tab === 'bm') {
         const arr = S.state.bookmarks;
         if (!arr.length) { list.appendChild(ui.empty('Noch keine Lesezeichen. Tippe im Leser auf das Lesezeichen-Symbol neben einem Vers.', 'bookmark')); return; }
-        list.appendChild(h('div.list', arr.map(row)));
+        const shown = arr.filter(hit);
+        list.appendChild(shown.length ? h('div.list', shown.map(row)) : ui.empty('Nichts gefunden für „' + q + '“.', 'search'));
       } else {
         const keys = Object.keys(S.notes).map(Number).sort((a, b) => a - b);
         if (!keys.length) { list.appendChild(ui.empty('Noch keine Notizen. Öffne im Leser das Menü eines Verses und wähle „Notiz hinzufügen“.', 'edit')); return; }
-        list.appendChild(h('div.list', keys.map(row)));
+        const shown = keys.filter(hit);
+        list.appendChild(shown.length ? h('div.list', shown.map(row)) : ui.empty('Nichts gefunden für „' + q + '“.', 'search'));
       }
     };
     draw();
@@ -200,8 +212,33 @@
   let dlEmit = null;
   const emitDl = () => { if (!dlEmit) dlEmit = setTimeout(() => { dlEmit = null; Q.bus.emit('dl'); }, 150); };
 
+  /* Beim allerersten Download einmal fragen, wo gespeichert werden soll (nur wo ein eigener Ordner möglich ist) */
+  const askPlace = () => new Promise((resolve) => {
+    let answer = null;
+    const choose = (v) => { answer = v; sh.close(); };
+    const tile = (v, icon, title, text) => h('button.place-opt', { type: 'button', onclick: () => choose(v) },
+      h('span.radio'), h('span.tx', h('b', Q.icon(icon, 18), ' ', title), h('small', text)));
+    const sh = Q.sheet({
+      title: 'Wo sollen die Aufnahmen gespeichert werden?',
+      body: [h('div.place-opts',
+        tile('db', 'cloud', 'Im Browser', 'Einfach, nichts einzustellen. Gut für einzelne Suren.'),
+        tile('dir', 'folder', 'Eigener Ordner / SD-Karte', 'Empfohlen für viele Suren. Die MP3-Dateien bleiben auf der Karte, auch wenn du die App neu installierst.')),
+        h('p.muted', { style: { fontSize: '13px', margin: '12px 0 0' } }, 'Du kannst das später jederzeit unter „Mehr → Offline-Audio“ ändern.')],
+      onClose: () => resolve(answer)
+    });
+  });
+
   async function runDownloads(folder, surahs, label) {
     if (DL.running) { Q.toast('Es läuft schon ein Download.'); return; }
+    if (O.dirSupported && O.mode !== 'dir' && !S.settings.storeAsked) {
+      const where = await askPlace();
+      if (!where) return;
+      S.setSetting('storeAsked', true);
+      if (where === 'dir') {
+        try { Q.toast('Ordner wird eingelesen …', { ms: 1500 }); await O.chooseDir(); if (S.settings.reciter !== folder) S.setSetting('reciter', folder); }
+        catch (e) { if (!e || e.name !== 'AbortError') Q.toast('Dieser Ordner lässt sich nicht verwenden. Lege auf der SD-Karte einen neuen Ordner an (z. B. „Koran“) und wähle genau diesen.', { ms: 7000 }); return; }
+      }
+    }
     if (O.needsPermission) { Q.toast('Bitte tippe oben bei Schritt 1 auf „Zugriff erlauben“, damit die App deinen Ordner wieder benutzen darf.', { ms: 6000 }); return; }
     if (!O.writable) { Q.toast('Der Browser erlaubt hier kein Speichern (privater Modus?).', { ms: 5000 }); return; }
     Object.assign(DL, { running: true, ctrl: new AbortController(), folder, cur: 0, curDone: 0, curTotal: 0, doneSurahs: 0, totalSurahs: surahs.length, label });
@@ -267,7 +304,7 @@
       else Q.toast('Gefunden: ' + foundText(r.counts) + (r.switched ? '. Rezitator auf „' + Q.reciter(r.switched).name + '“ umgestellt.' : '.'), { ms: 8000 });
     };
     const pick = async () => {
-      try { Q.toast('Ordner wird eingelesen …', { ms: 2000 }); report(await O.chooseDir()); }
+      try { Q.toast('Ordner wird eingelesen …', { ms: 2000 }); report(await O.chooseDir()); S.setSetting('storeAsked', true); }
       catch (e) { if (!e || e.name !== 'AbortError') Q.toast('Dieser Ordner lässt sich nicht verwenden. Lege auf der SD-Karte einen neuen Ordner an (z. B. „Koran“) und wähle genau diesen.', { ms: 7000 }); }
     };
     const opt = (on, icon, title, text, onclick, disabled) => h('button.place-opt' + (on ? '.on' : ''), { type: 'button', role: 'radio', 'aria-checked': on ? 'true' : 'false', disabled: !!disabled, onclick },
@@ -295,7 +332,7 @@
         h('h2.step', h('span.num', '1'), 'Wo sollen die Aufnahmen gespeichert werden?'),
         h('div.place-opts', { role: 'radiogroup', 'aria-label': 'Speicherort' },
           opt(!dirMode, 'cloud', 'Im Browser', 'Einfach, nichts einzustellen. Gut für einzelne Suren. Wird gelöscht, wenn du die Website-Daten löschst.',
-            async () => { if (dirMode) { await O.useBrowser(); Q.toast('Speicherort: Browser.'); } }),
+            async () => { S.setSetting('storeAsked', true); if (dirMode) { await O.useBrowser(); Q.toast('Speicherort: Browser.'); } }),
           opt(dirMode, 'folder', 'Eigener Ordner / SD-Karte', can ? 'Empfohlen für viele Suren oder den ganzen Koran. Die Dateien bleiben als MP3 auf der Karte, auch wenn du die App neu installierst.'
             : 'Geht nur in der installierten App mit Chrome oder Edge (Android oder Computer).', () => { if (!dirMode) pick(); }, !can)),
         status, howto);
@@ -327,8 +364,9 @@
             prog,
             blockedNote,
             busy ? null : h('div.row.gap-s', { style: { marginTop: '14px', flexWrap: 'wrap' } },
-              h('button.btn.primary.grow', { type: 'button', onclick: () => runDownloads(f, amma, 'Juz Amma') }, Q.icon('download', 18), 'Juz Amma (ca. ' + Q.fmtBytes(est(amma)) + ')'),
-              h('button.btn.grow', { type: 'button', onclick: async () => { if (await Q.confirm('Der ganze Koran braucht mit diesem Rezitator ungefähr ' + Q.fmtBytes(est(allS)) + ' Speicherplatz und ein stabiles WLAN. Fortfahren?', { ok: 'Alles laden', title: 'Ganzen Koran laden?' })) runDownloads(f, allS, 'Der ganze Koran'); } }, 'Alles (ca. ' + Q.fmtBytes(est(allS)) + ')')))));
+              h('button.btn.primary.grow', { type: 'button', onclick: () => runDownloads(f, amma, 'Juz Amma') }, Q.icon('download', 18), 'Juz Amma laden'),
+              h('button.btn.grow', { type: 'button', onclick: async () => { if (await Q.confirm('Der ganze Koran braucht mit diesem Rezitator ungefähr ' + Q.fmtBytes(est(allS)) + ' Speicherplatz und ein stabiles WLAN. Fortfahren?', { ok: 'Alles laden', title: 'Ganzen Koran laden?' })) runDownloads(f, allS, 'Der ganze Koran'); } }, 'Ganzen Koran laden')),
+            busy ? null : h('p.muted', { style: { fontSize: '13px', margin: '8px 0 0' } }, 'Noch zu laden: Juz Amma ca. ' + Q.fmtBytes(est(amma)) + ' · ganzer Koran ca. ' + Q.fmtBytes(est(allS)) + '. Einzelne Suren unten in der Liste.'))));
       fillMeter();
     };
 
@@ -521,11 +559,11 @@
         h('li', 'Teilen per Link, QR-Code oder als schönes Vers-Bild'))),
       ui.sec('Was ist neu'),
       h('div.card', h('dl.news', ...[
+        ['1.28', 'Beim ersten Download fragt die App, wo gespeichert werden soll (Browser oder SD-Karte). Lesezeichen und Notizen lassen sich durchsuchen.'],
         ['1.27.1', 'Offline-Audio übersichtlicher: Schritt 1 „Wo speichern?“ (Browser oder eigener Ordner/SD-Karte) mit Schritt-für-Schritt-Anleitung, Schritt 2 Rezitator und Download.'],
         ['1.27', 'Offline-Audio im eigenen Ordner (SD-Karte): Dateien werden zuverlässig und schneller erkannt; nach der Ordnerwahl zeigt die App, was sie gefunden hat, und stellt den passenden Rezitator ein.'],
         ['1.26.4', 'Falls die gespeicherte Offline-Kopie kaputt ist, repariert sich die App mit Internet jetzt selbst, statt eine Fehlerseite zu zeigen.'],
         ['1.26.3', 'Offline-Kopie der App: wird mit Internet automatisch geprüft und bei Lücken ergänzt; in den Einstellungen gibt es dafür auch den Knopf „Prüfen“.'],
-        ['1.26.2', 'Offline-Audio: fehlende Aufnahmen melden sich nur noch einmal statt in einer Endlosschleife; die Erlaubnis für den Speicher-Ordner (SD-Karte) wird beim Abspielen gleich angefragt; Ordner werden auch bei anderer Schreibweise oder direkt gewähltem Rezitator-Ordner erkannt.'],
       ].flatMap(([v, t]) => [h('dt', 'Version ' + v), h('dd', t)]))),
       ui.sec('Quellen & Lizenzen'),
       h('div.card', { style: { fontSize: '14.5px', lineHeight: 1.65 } },
