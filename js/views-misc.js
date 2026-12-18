@@ -3,7 +3,7 @@
   'use strict';
   const Q = window.Q, h = Q.h, D = Q.Data, S = Q.Store, ui = Q.ui, O = Q.Offline;
   const V = (Q.Views = Q.Views || {});
-  Q.VERSION = '1.31.0'; // bei Änderungen zusammen mit VERSION in sw.js erhöhen
+  Q.VERSION = '1.32.0'; // bei Änderungen zusammen mit VERSION in sw.js erhöhen
 
   const pad3 = (n) => String(n).padStart(3, '0');
   const rangeOf = (n) => { const [a, b] = D.surahRange(n); const o = []; for (let i = a; i < b; i++) o.push(i); return o; };
@@ -624,11 +624,11 @@
         h('li', 'Teilen per Link, QR-Code oder als schönes Vers-Bild'))),
       ui.sec('Was ist neu'),
       h('div.card', h('dl.news', ...[
+        ['1.32', 'Quiz: drei neue Fragearten – „Wie geht der Vers weiter?“, „Welcher Vers steht davor?“ und „Bedeutung erkennen“ (Arabisch → Deutsch). Nach dem Quiz lassen sich die falsch beantworteten Verse gleich nochmal üben.'],
         ['1.31', 'Offline-Audio aufgeräumt: oben eine Karte mit Rezitator, Stand, Speicherort und den Knöpfen zum Laden; Seltenes steht zusammengeklappt unter „Weitere Möglichkeiten“.'],
         ['1.30', 'Offline-Audio: Neuer Knopf „Alle gespeicherten Verse prüfen“ findet leere oder beschädigte Dateien und lädt sie auf Wunsch neu. Kommt im WLAN statt der Aufnahme eine Anmeldeseite, wird sie nicht gespeichert, sondern die App sagt Bescheid.'],
         ['1.29', 'Verse ordnen: Einen Vers genau auf einen anderen ziehen tauscht beide. Downloads: Schon gespeicherte Verse werden nie doppelt geladen, leere oder abgebrochene Dateien neu, ein unterbrochener Download lässt sich fortsetzen.'],
         ['1.28', 'Beim ersten Download fragt die App, wo gespeichert werden soll (Browser oder SD-Karte). Lesezeichen und Notizen lassen sich durchsuchen.'],
-        ['1.27', 'Offline-Audio im eigenen Ordner (SD-Karte): Dateien werden zuverlässig und schneller erkannt; nach der Ordnerwahl zeigt die App, was sie gefunden hat, und stellt den passenden Rezitator ein.'],
       ].flatMap(([v, t]) => [h('dt', 'Version ' + v), h('dd', t)]))),
       ui.sec('Quellen & Lizenzen'),
       h('div.card', { style: { fontSize: '14.5px', lineHeight: 1.65 } },

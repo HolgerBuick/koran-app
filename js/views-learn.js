@@ -446,6 +446,43 @@
       const opts = [i + 1, ...nearest(i + 1, P, 3, (x) => D.ar[x].length, [i])];
       return { kind, i, options: Q.shuffle(opts), correct: i + 1, ar: true, idxOpts: true };
     }
+    if (kind === 'prev') {
+      // nicht der erste Vers einer Sure, und ein Vers mit eindeutigem Wortlaut (sonst gäbe es mehrere richtige Vorgänger)
+      const hasPrev = (x) => D.ref(x).a > 1;
+      const i = pickI((x) => hasPrev(x) && unique(x) && D.ar[x - 1].length <= 190) ?? pickI((x) => hasPrev(x) && unique(x)) ?? pickI(hasPrev);
+      if (i == null) return makeQuestion('trans', pool); // Bereich enthält nur Anfangsverse
+      const opts = [i - 1, ...nearest(i - 1, P, 3, (x) => D.ar[x].length, [i])];
+      return { kind, i, options: Q.shuffle(opts), correct: i - 1, ar: true, idxOpts: true };
+    }
+    if (kind === 'end') {
+      // Vers in der Mitte teilen: Anfang zeigen, das passende Ende aussuchen
+      const i = pickI((x) => D.words(x).length >= 6 && D.words(x).length <= 26) ?? pickI((x) => D.words(x).length >= 4, true);
+      if (i == null) return makeQuestion('trans', pool);
+      const half = (x) => Math.ceil(D.words(x).length / 2);
+      const words = D.words(i), k = half(i);
+      const answer = words.slice(k).join(' '), headF = D.foldAr(words.slice(0, k).join(' '));
+      const opts = [answer], seen = new Set([D.foldAr(answer)]);
+      const take = (cands) => {
+        for (const x of cands) {
+          if (opts.length === 4) return;
+          const w = D.words(x); if (x === i || w.length < 4) continue;
+          if (D.foldAr(w.slice(0, half(x)).join(' ')) === headF) continue; // gleicher Anfang → wäre auch richtig
+          const e = w.slice(half(x)).join(' '), f = D.foldAr(e);
+          if (seen.has(f) || Math.abs(w.length - half(x) - (words.length - k)) > 3) continue;
+          seen.add(f); opts.push(e);
+        }
+      };
+      take(Q.shuffle(P.slice()).slice(0, 200));
+      take(Q.shuffle(Array.from({ length: 6236 }, (_, x) => x)).slice(0, 400));
+      return { kind, i, head: words.slice(0, k).join(' '), options: Q.shuffle(opts), correct: answer, ar: true };
+    }
+    if (kind === 'meaning') {
+      // umgekehrt zu „Übersetzung zuordnen“: arabischer Vers → welche deutsche Bedeutung?
+      const i = pickI((x) => D.de[x].length < 200) ?? pickI(null);
+      const opts = [i], seen = new Set([D.de[i]]);
+      for (const x of nearest(i, P.filter((y) => D.de[y].length < 260), 8, (y) => D.de[y].length)) { if (seen.has(D.de[x])) continue; seen.add(D.de[x]); opts.push(x); if (opts.length === 4) break; }
+      return { kind, i, options: Q.shuffle(opts), correct: i, idxOpts: true, deOpts: true };
+    }
     if (kind === 'trans') {
       const i = pickI((x) => D.de[x].length < 240) ?? pickI(null);
       const opts = [i, ...nearest(i, P, 3, (x) => D.ar[x].length)];
@@ -465,8 +502,16 @@
     root.appendChild(ui.topbar({ title: 'Quiz', sub: 'Teste dein Wissen', back: '/learn' }));
     const area = h('div');
     root.appendChild(area);
-    const KINDS = [['cloze', 'Wort ergänzen'], ['next', 'Welcher Vers folgt?'], ['trans', 'Übersetzung zuordnen'], ['surah', 'Sure erkennen'], ['order', 'Verse in Reihenfolge bringen'], ['words', 'Wörter eines Verses sortieren'], ['listen', 'Hörquiz (braucht Ton)']];
-    const cfg = { modes: (Array.isArray(S.state.quizModes) && S.state.quizModes.length ? S.state.quizModes : ['cloze', 'next', 'trans', 'surah', 'order', 'words']).filter((m) => KINDS.some((k) => k[0] === m)), count: 10 };
+    const KINDS = [['cloze', 'Wort ergänzen'], ['end', 'Wie geht der Vers weiter?'], ['next', 'Welcher Vers folgt?'], ['prev', 'Welcher Vers steht davor?'], ['trans', 'Übersetzung zuordnen'], ['meaning', 'Bedeutung erkennen (Arabisch → Deutsch)'], ['surah', 'Sure erkennen'], ['order', 'Verse in Reihenfolge bringen'], ['words', 'Wörter eines Verses sortieren'], ['listen', 'Hörquiz (braucht Ton)']];
+    const DEFAULT_MODES = ['cloze', 'end', 'next', 'prev', 'trans', 'meaning', 'surah', 'order', 'words'];
+    // Neue Fragearten bei bestehender Auswahl einmal mit einschalten (quizKnown = Arten, die es beim letzten Speichern schon gab)
+    if (Array.isArray(S.state.quizModes) && S.state.quizModes.length) {
+      const known = Array.isArray(S.state.quizKnown) ? S.state.quizKnown : ['cloze', 'next', 'trans', 'surah', 'order', 'words', 'listen'];
+      const fresh = DEFAULT_MODES.filter((m) => !known.includes(m) && !S.state.quizModes.includes(m));
+      if (fresh.length) S.state.quizModes = KINDS.map((k) => k[0]).filter((m) => S.state.quizModes.includes(m) || fresh.includes(m));
+    }
+    if (!Array.isArray(S.state.quizKnown) || S.state.quizKnown.length !== KINDS.length) { S.state.quizKnown = KINDS.map((k) => k[0]); S.touch(); }
+    const cfg = { modes: (Array.isArray(S.state.quizModes) && S.state.quizModes.length ? S.state.quizModes : DEFAULT_MODES).filter((m) => KINDS.some((k) => k[0] === m)), count: 10 };
     const draft = { type: 'v', a: 1, b: 1, surah: 2, va: 1, vb: 5 };
     /* Quizlisten: Alles, was man hinzufügt, landet in der gewählten Liste und bleibt dort gespeichert */
     const lists = () => (S.state.quizLists = S.state.quizLists || []);
@@ -553,7 +598,8 @@
 
     const play = (pool, rs) => { // rs: gemerkter Stand, wenn man aus dem Leser zum Quiz zurückkommt
       const oneSurah = new Set(pool.map((x) => D.sOf[x])).size === 1; // bei nur einer Sure wäre „Sure erkennen“ sinnlos
-      const kinds = rs ? rs.kinds : cfg.modes.filter((m) => !(oneSurah && (m === 'surah' || m === 'listen')));
+      let kinds = rs ? rs.kinds : cfg.modes.filter((m) => !(oneSurah && (m === 'surah' || m === 'listen')));
+      if (!kinds.length) kinds = ['trans', 'meaning'];   // z. B. „Falsche nochmal üben“ mit nur einer Sure und nur „Sure erkennen“
       let n = rs ? rs.n : 0, score = rs ? rs.score : 0, bonus = rs ? rs.bonus : 0; const wrong = rs ? rs.wrong.slice() : [];
       let cur = null; // aktuelle Frage samt Antwort – für „Zurück aus dem Leser“
       const order = rs ? rs.order : Q.shuffle(kinds.map((_, k) => k)).concat(Q.shuffle(kinds.map((_, k) => k)), Q.shuffle(kinds.map((_, k) => k)), Q.shuffle(kinds.map((_, k) => k)), Q.shuffle(kinds.map((_, k) => k)));
@@ -745,6 +791,12 @@
           prompt = h('div.q-prompt', h('small', 'Welches Wort fehlt?'), h('p.ar-big', { lang: 'ar', dir: 'rtl' }, qn.words.map((w, k) => (k === qn.k ? h('span.gap', w) : w)).flatMap((x) => [x, ' '])));
         } else if (qn.kind === 'next') {
           prompt = h('div.q-prompt', h('small', 'Welcher Vers folgt auf diesen?'), h('p.ar-big', { lang: 'ar', dir: 'rtl' }, D.ar[i]));
+        } else if (qn.kind === 'prev') {
+          prompt = h('div.q-prompt', h('small', 'Welcher Vers steht direkt vor diesem?'), h('p.ar-big', { lang: 'ar', dir: 'rtl' }, D.ar[i]));
+        } else if (qn.kind === 'end') {
+          prompt = h('div.q-prompt', h('small', 'Wie geht der Vers weiter?'), h('p.ar-big', { lang: 'ar', dir: 'rtl' }, qn.head + ' …'));
+        } else if (qn.kind === 'meaning') {
+          prompt = h('div.q-prompt', h('small', 'Was bedeutet dieser Vers?'), h('p.ar-big', { lang: 'ar', dir: 'rtl' }, D.ar[i]));
         } else if (qn.kind === 'trans') {
           prompt = h('div.q-prompt', h('small', 'Welcher Vers hat diese Bedeutung?'), h('p', { style: { fontSize: '19px', lineHeight: 1.5, marginTop: '8px' } }, '„' + D.de[i] + '“'));
         } else if (qn.kind === 'surah') {
@@ -754,15 +806,16 @@
             h('div.ctrl', h('button.btn.primary', { type: 'button', onclick: () => Q.Player.play([{ i }], { single: true, repeatVerse: 1, ctx: 'quiz' }) }, Q.icon('play', 18), 'Abspielen')));
           if (!view) Q.Player.play([{ i }], { single: true, repeatVerse: 1, ctx: 'quiz' }); // direkt im Antippen starten – so erlaubt es auch das iPhone
         }
-        if (qn.kind === 'cloze' || qn.kind === 'next' || qn.kind === 'surah') prompt.appendChild(listen([i]));
+        if (['cloze', 'next', 'prev', 'surah', 'meaning'].includes(qn.kind)) prompt.appendChild(listen([i]));
         const opts = h('div.opts');
         const fb = h('div');
         let replayAnswer = null;
         qn.options.forEach((o) => {
-          const label = qn.surahOpts ? D.S[o - 1].n + '. ' + D.S[o - 1].tr + ' · ' + D.S[o - 1].de : qn.idxOpts ? D.ar[o] : o;
+          const label = qn.surahOpts ? D.S[o - 1].n + '. ' + D.S[o - 1].tr + ' · ' + D.S[o - 1].de : qn.deOpts ? '„' + D.de[o] + '“' : qn.idxOpts ? D.ar[o] : o;
           const b = h('button.opt' + (qn.ar && !qn.surahOpts ? '.ar-opt' : ''), { type: 'button', lang: qn.ar && !qn.surahOpts ? 'ar' : undefined, dataset: { v: o } }, label);
           const answer = (replay) => {
             const ok = o === qn.correct;
+            const both = qn.kind === 'next' ? [i, i + 1] : qn.kind === 'prev' ? [i - 1, i] : [i];
             if (!replay) { if (ok) score++; else wrong.push(i); S.recordAnswer(qn.kind, ok); }
             cur = { qn, view: { chosen: o } }; save();
             Q.Player.opts.ctx === 'quiz' && Q.Player.stop();
@@ -770,8 +823,8 @@
             opts.querySelectorAll('.opt').forEach((x) => { x.disabled = true; if (+x.dataset.v === qn.correct || x.dataset.v === qn.correct) x.classList.add('ok'); });
             if (!ok) b.classList.add('bad');
             fb.replaceChildren(
-              h('div.notice' + (ok ? '' : '.warn'), { style: { marginTop: '12px' } }, h('b', ok ? 'Richtig! ' : 'Leider nicht. '), qn.kind === 'cloze' ? 'Vers ' : '', refLink([i], s.tr + ' ' + r.s + ':' + r.a), qn.kind === 'trans' || qn.kind === 'next' ? '' : ' – „' + D.shortText(i, 80) + '“'),
-              h('div.row.gap-s', { style: { flexWrap: 'wrap' } }, listen(qn.kind === 'next' ? [i, i + 1] : [i], qn.kind === 'next' ? 'Beide Verse anhören' : 'Vers anhören'), cardBtn(qn.kind === 'next' ? [i, i + 1] : [i])),
+              h('div.notice' + (ok ? '' : '.warn'), { style: { marginTop: '12px' } }, h('b', ok ? 'Richtig! ' : 'Leider nicht. '), qn.kind === 'cloze' ? 'Vers ' : '', refLink([i], s.tr + ' ' + r.s + ':' + r.a), qn.kind === 'trans' || qn.kind === 'next' || qn.kind === 'prev' ? '' : ' – „' + D.shortText(i, 80) + '“'),
+              h('div.row.gap-s', { style: { flexWrap: 'wrap' } }, listen(both, both.length > 1 ? 'Beide Verse anhören' : 'Vers anhören'), cardBtn(both)),
               h('button.btn.primary.block', { type: 'button', style: { marginTop: '12px' }, onclick: nextQ }, n >= cfg.count ? 'Ergebnis ansehen' : 'Weiter', Q.icon('right', 18)));
             if (!replay) fb.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
           };
@@ -793,8 +846,9 @@
           bonus ? h('p', { style: { fontWeight: 600, margin: '0 0 6px' } }, '⭐ ' + bonus + ' ' + Q.plural(bonus, 'Bonuspunkt', 'Bonuspunkte') + ' – Gesamt: ' + (score + bonus) + ' Punkte') : null,
           h('p.muted', pct >= 90 ? 'Ausgezeichnet! Māshā’Allāh.' : pct >= 60 ? 'Gut gemacht – weiter so!' : 'Übung macht den Meister – probier es gleich nochmal.')),
         h('div.stack', { style: { marginTop: '12px' } },
+          uniq.length ? h('button.btn.primary.block', { type: 'button', onclick: () => play(uniq) }, Q.icon('refresh', 18), 'Falsche nochmal üben (' + uniq.length + ' ' + Q.plural(uniq.length, 'Vers', 'Verse') + ')') : null,
           uniq.length ? h('button.btn.block', { type: 'button', onclick: () => { const k = S.addToLearn(uniq); Q.toast(k ? k + ' Verse zu den Karteikarten hinzugefügt.' : 'Schon in den Karteikarten.'); } }, Q.icon('layers', 18), 'Falsche Verse zu den Karteikarten (' + uniq.length + ')') : null,
-          h('button.btn.primary.block', { type: 'button', onclick: () => play(pool) }, Q.icon('refresh', 18), 'Nochmal spielen'),
+          h('button.btn' + (uniq.length ? '' : '.primary') + '.block', { type: 'button', onclick: () => play(pool) }, Q.icon('refresh', 18), 'Nochmal spielen'),
           h('button.btn.block.ghost', { type: 'button', onclick: setup }, 'Einstellungen ändern')));
       };
       if (rs) show(rs.qn, rs.view); else nextQ();
