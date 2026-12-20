@@ -70,8 +70,8 @@
 
     const open = () => new Promise((res, rej) => {
       if (!window.indexedDB) return rej(new Error('IndexedDB fehlt'));
-      const r = indexedDB.open('koran-offline', 2);
-      r.onupgradeneeded = () => { const d = r.result; if (!d.objectStoreNames.contains('audio')) d.createObjectStore('audio'); if (!d.objectStoreNames.contains('meta')) d.createObjectStore('meta'); };
+      const r = indexedDB.open('koran-offline', 3);
+      r.onupgradeneeded = () => { const d = r.result; for (const n of ['audio', 'meta', 'stage']) if (!d.objectStoreNames.contains(n)) d.createObjectStore(n); };
       r.onsuccess = () => res(r.result);
       r.onerror = () => rej(r.error);
     });
@@ -156,6 +156,7 @@
       sizes.clear();
       for (const [k, v] of found) sizes.set(k, v);
       for (const [k, v] of putsDuringScan) sizes.set(k, v);
+      for (const [k, v] of staged) sizes.set(k, v);
       real = newReal;
       scanInfo = { unknown: [...unknown] };
       // Dateigrößen im Hintergrund lesen; Fehler einzelner Dateien sind egal, die Datei zählt trotzdem als vorhanden
@@ -174,6 +175,48 @@
       return actual === '' ? dir : dir.getDirectoryHandle(actual, { create: !!create });
     }
 
+    /* ---- Zwischenlager für den eigenen Ordner ----
+       Auf Android ist Schreiben auf die SD-Karte oft sehr langsam (mehrere Sekunden je Datei, manchmal hängt es).
+       Deshalb landet jeder Download zuerst schnell im Browser-Speicher ('stage') – sofort abspielbar – und wird im
+       Hintergrund einzeln in den Ordner kopiert. Klappt das Kopieren nicht, bleiben die Verse trotzdem gespeichert. */
+    const staged = new Map();   // Schlüssel -> Größe
+    const stx = (m) => db.transaction('stage', m).objectStore('stage');
+    const loadStaged = () => new Promise((res) => {
+      staged.clear();
+      try {
+        const c = stx('readonly').openCursor();
+        c.onsuccess = () => { const cur = c.result; if (cur) { if ((cur.value.size || 0) >= 300) staged.set(cur.key, cur.value.size); cur.continue(); } else res(); };
+        c.onerror = () => res();
+      } catch (e) { res(); }
+    });
+    async function writeFile(key, blob) {
+      const { folder, i } = splitKey(key);
+      const fh = await (await subDir(folder, true)).getFileHandle(fileName(i), { create: true });
+      const w = await fh.createWritable(); await w.write(blob); await w.close();
+    }
+    let moving = false, moveFail = 0, moveErr = null, moved = 0;
+    async function mover() {
+      if (moving) return;
+      moving = true; notify();
+      try {
+        while (mode === 'dir' && dir && !needPerm && staged.size && moveFail < 3) {
+          if (scanP) { await scanP; continue; }
+          const key = staged.keys().next().value;
+          try {
+            const blob = await wrap(stx('readonly').get(key));
+            if (blob) await withTimeout(writeFile(key, blob), api.moveTimeout, 'Kopieren in den Ordner dauert zu lange');
+            await wrap(stx('readwrite').delete(key));
+            staged.delete(key); moved++; moveFail = 0; moveErr = null;
+          } catch (e) {
+            moveFail++; moveErr = e;
+            const v = staged.get(key); staged.delete(key); staged.set(key, v);   // später nochmal
+            await Q.sleep(1500 * moveFail);
+          }
+          notify();
+        }
+      } finally { moving = false; notify(); }
+    }
+
     async function init() {
       try {
         db = await open();
@@ -183,13 +226,14 @@
         } catch (e) { mode = 'db'; }
         if (mode === 'dir' && !dir) mode = 'db';
         if (mode === 'db') await loadDbSizes();
+        else { await loadStaged(); for (const [k, v] of staged) sizes.set(k, v); }
       } catch (e) { db = null; }
     }
     /* nach dem Laden der Koran-Daten: Ordner einlesen, falls gewählt und erlaubt */
     async function attach() {
       if (mode !== 'dir') return;
       needPerm = !(await dirOk(false));
-      if (!needPerm) scanDir().catch(() => { needPerm = true; notify(); });   // im Hintergrund – die App wartet nicht darauf
+      if (!needPerm) scanDir().then(mover).catch(() => { needPerm = true; notify(); });   // im Hintergrund – die App wartet nicht darauf
     }
     let pendingAccess = null;
     let notifyT = null;
@@ -199,7 +243,7 @@
       init,
       attach,
       get available() { return !!db; },
-      get writable() { return mode === 'dir' ? !!dir && !needPerm : !!db; },
+      get writable() { return mode === 'dir' ? !!dir && (!needPerm || !!db) : !!db; },
       get mode() { return mode; },
       get dirName() { return dir ? dir.name : ''; },
       get needsPermission() { return mode === 'dir' && needPerm; },
@@ -209,7 +253,7 @@
         const h = await window.showDirectoryPicker({ mode: 'readwrite', id: 'koran-audio' });
         dir = h; mode = 'dir'; needPerm = false;
         try { await wrap(metaStore('readwrite').put(h, 'dir')); await wrap(metaStore('readwrite').put('dir', 'mode')); } catch (e) { /* dann nur bis zum Neustart */ }
-        await scanDir(); notify();
+        await scanDir(); notify(); mover();
         return api.afterScan();
       },
       /* Ergebnis des Einlesens; passt den Rezitator an, wenn für den gewählten nichts, für einen anderen aber etwas gefunden wurde */
@@ -229,7 +273,7 @@
       async grantDir() {
         if (!(await dirOk(true))) return false;
         needPerm = false; notify();
-        scanDir().then(() => api.afterScan()).catch(() => {});   // Einlesen im Hintergrund – Abspielen/Laden müssen nicht darauf warten
+        scanDir().then(() => { api.afterScan(); mover(); }).catch(() => {});   // Einlesen im Hintergrund – Abspielen/Laden müssen nicht darauf warten
         return true;
       },
       fetchTimeout: 45000,   // ms je Aufnahme, danach neuer Versuch
@@ -255,24 +299,32 @@
       async useBrowser() {
         mode = 'db'; needPerm = false;
         await wrap(metaStore('readwrite').put('db', 'mode'));
+        // noch nicht kopierte Verse bleiben im Browser
+        for (const k of [...staged.keys()]) { try { const b = await wrap(stx('readonly').get(k)); if (b) await wrap(tx('readwrite').put(b, k)); await wrap(stx('readwrite').delete(k)); } catch (e) { /* egal */ } }
+        staged.clear();
         await loadDbSizes(); notify();
       },
       get blocked() { return blocked; },
       key: (folder, i) => folder + '/' + i,
       has: (key) => sizes.has(key),
+      get stagedCount() { return staged.size; },
+      get moving() { return moving; },
+      get moveError() { return moveFail >= 3 ? moveErr : null; },
+      moveTimeout: 120000,
+      retryMove() { moveFail = 0; moveErr = null; mover(); },
       async get(key) {
         if (mode !== 'dir') return wrap(tx('readonly').get(key));
+        if (staged.has(key) && db) { const b = await wrap(stx('readonly').get(key)); if (b) return b; }
         const { folder, i } = splitKey(key);
         return (await (await subDir(folder)).getFileHandle(fileName(i))).getFile();
       },
       async put(key, blob) {
-        if (mode === 'dir') {
+        if (mode === 'dir' && db) {   // erst ins Zwischenlager (schnell), der Kopierer bringt es in den Ordner
+          await withTimeout(wrap(stx('readwrite').put(blob, key)), 30000, 'Speichern dauert zu lange');
+          staged.set(key, blob.size); mover();
+        } else if (mode === 'dir') {
           if (!dir || needPerm) throw Object.assign(new Error('Ordner nicht erlaubt'), { code: 'nodb' });
-          const { folder, i } = splitKey(key);
-          await withTimeout((async () => {
-            const fh = await (await subDir(folder, true)).getFileHandle(fileName(i), { create: true });
-            const w = await fh.createWritable(); await w.write(blob); await w.close();
-          })(), 30000, 'Speichern dauert zu lange');
+          await withTimeout(writeFile(key, blob), 60000, 'Speichern dauert zu lange');
         } else await withTimeout(wrap(tx('readwrite').put(blob, key)), 30000, 'Speichern dauert zu lange');
         sizes.set(key, blob.size); if (scanP) putsDuringScan.set(key, blob.size); notify();
       },
@@ -281,6 +333,7 @@
           for (const k of keys) {
             const { folder, i } = splitKey(k);
             try { await (await subDir(folder)).removeEntry(fileName(i)); } catch (e) { /* fehlt schon */ }
+            if (staged.has(k)) { staged.delete(k); try { await wrap(stx('readwrite').delete(k)); } catch (e) { /* egal */ } }
             sizes.delete(k);
           }
           notify(); return;

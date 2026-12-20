@@ -781,6 +781,48 @@ test('Offline-Start über den Service Worker', async () => {
   await ctx.close();
 });
 
+test('Offline-Audio: langsame SD-Karte – Download geht trotzdem schnell, Kopieren im Hintergrund', async () => {
+  const { ctx, pg } = await openApp('/offline');
+  await pg.evaluate(() => {
+    // Nachgebauter Ordner, in den man schreiben kann – aber sehr langsam (oder gar nicht, solange window.__broken)
+    window.__slow = 400; window.__broken = true; window.__written = 0;
+    const mkFile = (name) => { let data = new Blob([]); return { kind: 'file', name, getFile: async () => new File([data], name),
+      createWritable: async () => { if (window.__broken) throw new Error('Schreiben verweigert'); const parts = []; return { write: async (b) => { parts.push(b); }, close: async () => { await new Promise((r) => setTimeout(r, window.__slow)); data = new Blob(parts); window.__written++; } }; } }; };
+    const mkDir = (name) => { const kids = new Map(); const d = { kind: 'directory', name, async *entries() { for (const [n, k] of kids) yield [n, k]; },
+      getDirectoryHandle: async (n, o) => { if (!kids.has(n)) { if (!(o && o.create)) throw new Error('fehlt'); kids.set(n, mkDir(n)); } return kids.get(n); },
+      getFileHandle: async (n, o) => { if (!kids.has(n)) { if (!(o && o.create)) throw new Error('fehlt'); kids.set(n, mkFile(n)); } return kids.get(n); },
+      removeEntry: async (n) => { kids.delete(n); },
+      queryPermission: async () => 'granted', requestPermission: async () => 'granted' }; return d; };
+    window.showDirectoryPicker = async () => mkDir('Koran');
+    Q.Offline.moveTimeout = 3000;
+    Q.Store.setSetting('reciter', 'Alafasy_128kbps'); Q.Store.setSetting('basmala', false);
+  });
+  await pg.locator('#view button[aria-label="Speicherort ändern"]').click();
+  await pg.locator('.sheet .place-opt', { hasText: 'Eigener Ordner' }).click();
+  await pg.waitForFunction(() => Q.Offline.mode === 'dir');
+  await pg.locator('#view button[aria-label="Sure Al-Ikhlas laden"]').click();
+  // gespeichert (im Zwischenlager), obwohl der Ordner das Schreiben verweigert
+  await pg.waitForFunction(() => Q.Offline.surahCount('Alafasy_128kbps', 112) === 4, null, { timeout: 8000 });
+  await pg.locator('.toast', { hasText: 'offline verfügbar' }).waitFor();
+  // abspielbar
+  await go(pg, '/read/112');
+  await pg.locator('#v6222 button[aria-label="Vers abspielen"]').click();
+  await pg.waitForFunction(() => Q.Player.active && /^blob:/.test(Q.Player.el.currentSrc || Q.Player.el.src), null, { timeout: 6000 });
+  await pg.evaluate(() => Q.Player.stop());
+  await go(pg, '/offline');
+  await pg.locator('#view .notice', { hasText: 'klappt gerade nicht' }).waitFor({ timeout: 15000 });
+  await sanity(pg, 'Kopieren klappt nicht');
+  // Ordner geht wieder: „Nochmal versuchen“ kopiert alles, das Zwischenlager wird leer
+  await pg.evaluate(() => { window.__broken = false; });
+  await btn(pg, 'Nochmal versuchen').click();
+  await pg.waitForFunction(() => Q.Offline.stagedCount === 0 && window.__written === 4, null, { timeout: 10000 });
+  assert(await pg.evaluate(() => Q.Offline.surahCount('Alafasy_128kbps', 112)) === 4, 'nach dem Kopieren fehlen Verse');
+  const size = await pg.evaluate(async () => (await Q.Offline.get('Alafasy_128kbps/6222')).size);
+  assert(size > 300, 'Datei im Ordner ist leer');
+  await pg.waitForFunction(() => !document.querySelector('#view').innerText.includes('Wird in den Ordner kopiert'));
+  await ctx.close();
+});
+
 test('Offline-Kopie: fehlende Teile werden erkannt und nachgeladen', async () => {
   const { ctx, pg } = await openApp('/', { sw: true });
   await pg.waitForFunction(() => navigator.serviceWorker && navigator.serviceWorker.controller, null, { timeout: 20000 }).catch(() => {});
