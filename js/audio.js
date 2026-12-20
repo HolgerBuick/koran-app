@@ -96,6 +96,11 @@
       c.onerror = () => res();
     });
     const pad = (n) => String(n).padStart(3, '0');
+    /* Nichts darf ewig hängen: nach ms Millisekunden gilt der Schritt als fehlgeschlagen */
+    const withTimeout = (p, ms, msg) => new Promise((res, rej) => {
+      const t = setTimeout(() => rej(Object.assign(new Error(msg || 'Zeitüberschreitung'), { code: 'timeout' })), ms);
+      p.then((v) => { clearTimeout(t); res(v); }, (e) => { clearTimeout(t); rej(e); });
+    });
     const splitKey = (key) => { const k = key.lastIndexOf('/'); return { folder: key.slice(0, k), i: +key.slice(k + 1) }; };
     const fileName = (i) => { const r = Q.Data.ref(i); return pad(r.s) + pad(r.a) + '.mp3'; };
     const dirOk = async (ask) => {
@@ -111,9 +116,20 @@
     let real = new Map();   // Rezitator-Ordner (wie in der App) -> tatsächlicher Name im Gerät ('' = der gewählte Ordner selbst)
     const canon = (name) => { const r = Q.RECITERS.find((x) => x.id.toLowerCase() === name.toLowerCase()); return r ? r.id : name; };
     let scanInfo = { unknown: [] };
-    let sizeJob = 0;
-    async function scanDir() {
-      sizes.clear(); real = new Map();
+    let sizeJob = 0, scanP = null, scanAgain = false;
+    const putsDuringScan = new Map();
+    /* Nur ein Einlesen gleichzeitig; wird währenddessen nochmal gefragt, folgt genau ein weiteres Einlesen */
+    function scanDir() {
+      if (scanP) { scanAgain = true; return scanP.then(() => (scanP ? scanP : null)); }
+      putsDuringScan.clear();
+      scanP = scanOnce().finally(() => {
+        scanP = null; notify();
+        if (scanAgain) { scanAgain = false; return scanDir(); }
+      });
+      return scanP;
+    }
+    async function scanOnce() {
+      const found = new Map(), newReal = new Map();
       const unknown = new Set(), handles = [];
       const scanEntries = async (handle, folder, actual) => {
         try {
@@ -122,10 +138,10 @@
             if (!m) continue;
             const sN = +m[1], a = +m[2];
             if (sN < 1 || sN > 114 || a < 1 || a > Q.Data.S[sN - 1].v) continue;
-            real.set(folder, actual);
+            if (!newReal.has(folder) || actual.toLowerCase() === folder.toLowerCase()) newReal.set(folder, actual);
             if (!Q.RECITERS.some((x) => x.id === folder)) unknown.add(actual || folder);
             const key = folder + '/' + Q.Data.idx(sN, a);
-            sizes.set(key, 0);   // vorhanden – die Größe wird im Hintergrund nachgetragen (auf Android ist das langsam)
+            found.set(key, 0);   // vorhanden – die Größe wird im Hintergrund nachgetragen (auf Android ist das langsam)
             handles.push([key, fh]);
           }
         } catch (e) { /* Ordner nicht lesbar – überspringen */ }
@@ -136,6 +152,11 @@
         if (sub.kind !== 'directory') continue;
         await scanEntries(sub, canon(fname), fname);
       }
+      // erst jetzt übernehmen; was während des Einlesens geladen wurde, bleibt erhalten
+      sizes.clear();
+      for (const [k, v] of found) sizes.set(k, v);
+      for (const [k, v] of putsDuringScan) sizes.set(k, v);
+      real = newReal;
       scanInfo = { unknown: [...unknown] };
       // Dateigrößen im Hintergrund lesen; Fehler einzelner Dateien sind egal, die Datei zählt trotzdem als vorhanden
       const my = ++sizeJob;
@@ -168,7 +189,7 @@
     async function attach() {
       if (mode !== 'dir') return;
       needPerm = !(await dirOk(false));
-      if (!needPerm) { try { await scanDir(); } catch (e) { needPerm = true; } }
+      if (!needPerm) scanDir().catch(() => { needPerm = true; notify(); });   // im Hintergrund – die App wartet nicht darauf
     }
     let pendingAccess = null;
     let notifyT = null;
@@ -207,7 +228,22 @@
       async rescan() { await scanDir(); notify(); return api.afterScan(); },
       async grantDir() {
         if (!(await dirOk(true))) return false;
-        needPerm = false; await scanDir(); notify(); api.afterScan(); return true;
+        needPerm = false; notify();
+        scanDir().then(() => api.afterScan()).catch(() => {});   // Einlesen im Hintergrund – Abspielen/Laden müssen nicht darauf warten
+        return true;
+      },
+      fetchTimeout: 45000,   // ms je Aufnahme, danach neuer Versuch
+      get scanning() { return !!scanP; },
+      whenScanned() { return scanP || Promise.resolve(); },
+      /* Ist die Datei da? Im eigenen Ordner wird direkt nachgesehen (auch wenn das Einlesen noch läuft oder sie übersehen hat) */
+      async exists(key) {
+        if (sizes.has(key)) return true;
+        if (mode !== 'dir' || !dir || needPerm) return false;
+        try {
+          const f = await api.get(key);
+          if (f && f.size >= 300) { sizes.set(key, f.size); if (scanP) putsDuringScan.set(key, f.size); notify(); return true; }
+        } catch (e) { /* nicht da */ }
+        return false;
       },
       /* beim Abspielen (also nach einem Tippen): fehlende Ordner-Erlaubnis gleich anfragen; load() wartet darauf */
       askAccess() {
@@ -233,10 +269,12 @@
         if (mode === 'dir') {
           if (!dir || needPerm) throw Object.assign(new Error('Ordner nicht erlaubt'), { code: 'nodb' });
           const { folder, i } = splitKey(key);
-          const fh = await (await subDir(folder, true)).getFileHandle(fileName(i), { create: true });
-          const w = await fh.createWritable(); await w.write(blob); await w.close();
-        } else await wrap(tx('readwrite').put(blob, key));
-        sizes.set(key, blob.size); notify();
+          await withTimeout((async () => {
+            const fh = await (await subDir(folder, true)).getFileHandle(fileName(i), { create: true });
+            const w = await fh.createWritable(); await w.write(blob); await w.close();
+          })(), 30000, 'Speichern dauert zu lange');
+        } else await withTimeout(wrap(tx('readwrite').put(blob, key)), 30000, 'Speichern dauert zu lange');
+        sizes.set(key, blob.size); if (scanP) putsDuringScan.set(key, blob.size); notify();
       },
       async del(keys) {
         if (mode === 'dir') {
@@ -291,9 +329,19 @@
         for (let t = 0; t < 3; t++) {
           if (signal && signal.aborted) { const e = new Error('abgebrochen'); e.code = 'abort'; throw e; }
           try {
-            const res = await fetch(url, { mode: 'cors', signal });
-            if (!res.ok) { const e = new Error('HTTP ' + res.status); e.code = 'http'; throw e; }
-            const blob = await res.blob();
+            // eigenes Zeitlimit: eine hängende Verbindung (schwaches Netz) würde sonst den ganzen Download blockieren
+            const ac = new AbortController(), onAbort = () => ac.abort();
+            if (signal) signal.addEventListener('abort', onAbort, { once: true });
+            const timer = setTimeout(() => ac.abort(), api.fetchTimeout);
+            let blob, res;
+            try {
+              res = await fetch(url, { mode: 'cors', signal: ac.signal });
+              if (!res.ok) { const e = new Error('HTTP ' + res.status); e.code = 'http'; throw e; }
+              blob = await res.blob();
+            } catch (e) {
+              if (ac.signal.aborted && !(signal && signal.aborted)) { const x = new Error('Zeitüberschreitung'); x.code = 'slow'; throw x; }
+              throw e;
+            } finally { clearTimeout(timer); if (signal) signal.removeEventListener('abort', onAbort); }
             if (blob.size < 300) { const e = new Error('Datei zu klein'); e.code = 'http'; throw e; }
             if (/text\/html/i.test(res.headers.get('content-type') || '') || looksLikePage(await headOf(blob))) { const e = new Error('keine Aufnahme, sondern eine Webseite'); e.code = 'portal'; throw e; }
             return blob.type && blob.type.startsWith('audio') ? blob : new Blob([blob], { type: 'audio/mpeg' });
@@ -301,6 +349,7 @@
             if (e.name === 'AbortError' || (signal && signal.aborted)) { const x = new Error('abgebrochen'); x.code = 'abort'; throw x; }
             lastErr = e;
             if (e.code === 'http' || e.code === 'portal') break;
+            if (e.code === 'slow') continue;   // nochmal versuchen
             if (navigator.onLine === false) { const x = new Error('offline'); x.code = 'offline'; throw x; }
             await Q.sleep(400 * (t + 1));
           }
@@ -313,7 +362,7 @@
       async download(folder, idxs, { onProgress, signal } = {}) {
         if (!api.writable) throw Object.assign(new Error('Speicher nicht verfügbar'), { code: 'nodb' });
         const todo = idxs.filter((i) => !sizes.has(folder + '/' + i));
-        const total = idxs.length; let done = total - todo.length, bytes = 0, failed = 0, firstErr = null;
+        const total = idxs.length; let done = total - todo.length, bytes = 0, failed = 0, firstErr = null, storeErr = null;
         onProgress && onProgress({ done, total, bytes });
         let next = 0;
         const worker = async () => {
@@ -321,8 +370,11 @@
             if (signal && signal.aborted) return;
             const i = todo[next++];
             try {
+              if (await api.exists(folder + '/' + i)) { done++; onProgress && onProgress({ done, total, bytes }); continue; }   // schon da (z. B. noch nicht eingelesen)
               const blob = await api.fetchVerse(folder, i, signal);
-              await api.put(folder + '/' + i, blob);
+              if (signal && signal.aborted) return;
+              try { await api.put(folder + '/' + i, blob); }
+              catch (e) { storeErr = storeErr || Object.assign(new Error(e && e.message ? e.message : 'Speichern fehlgeschlagen'), { code: 'store' }); next = todo.length; return; }
               bytes += blob.size; done++;
             } catch (e) {
               if (e.code === 'abort') return;
@@ -335,7 +387,7 @@
         };
         await Promise.all([worker(), worker(), worker()]);
         if (!(firstErr && firstErr.code === 'net' && done === total - todo.length)) blocked = false;
-        return { done, total, failed, error: firstErr, aborted: !!(signal && signal.aborted), blocked };
+        return { done, total, failed, error: storeErr || firstErr, aborted: !!(signal && signal.aborted), blocked };
       },
 
       /* Alle gespeicherten Verse prüfen: lässt sich die Datei lesen, ist sie nicht leer, ist es keine Webseite?
@@ -440,6 +492,7 @@
       setState('loading');
       Q.bus.emit('player:item', { item: it, rep, blk });
       let src = null;
+      if (!Offline.has(key) && Offline.mode === 'dir') { await Offline.exists(key); if (my !== token) return; }
       if (Offline.has(key)) {
         try {
           const blob = await Offline.get(key);
