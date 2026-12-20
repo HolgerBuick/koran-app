@@ -389,6 +389,20 @@ test('Hifz-Trainer: abspielen und Wörter verbergen', async () => {
   await ctx.close();
 });
 
+test('Quiz: „Anhören“ vor der Antwort – auch ein zweites Tippen während des Ladens startet die Wiedergabe', async () => {
+  const { ctx, pg } = await openApp('/learn', { init: `localStorage.setItem('quran-app/v1', JSON.stringify({ quizModes: ['surah'], quizKnown: ['cloze','end','next','prev','trans','meaning','surah','order','words','listen'] }))` });
+  await go(pg, '/learn/quiz');
+  await btn(pg, 'Quiz starten').click();
+  await pg.locator('#view .q-prompt button', { hasText: 'Anhören' }).waitFor();
+  await pg.evaluate(() => { const has = Q.Offline.has, get = Q.Offline.get; Q.Offline.has = () => true; Q.Offline.get = async (k) => { await Q.sleep(500); return get(k).catch(() => null); }; });
+  await pg.evaluate(() => { window.__played = false;   Q.Player.el.addEventListener('loadedmetadata', () => { if (!/^data:/.test(Q.Player.el.src)) window.__played = true; }); });
+  const b = pg.locator('#view .q-prompt button', { hasText: 'Anhören' });
+  await b.click(); await pg.waitForTimeout(150); await b.click();
+  await pg.waitForTimeout(2500);
+  assert(await pg.evaluate(() => window.__played), 'Der Vers wurde nach dem zweiten Tippen nicht abgespielt');
+  await ctx.close();
+});
+
 test('Hifz-Trainer: beginnt bei Vers 1 (auch bei langsamem Laden), schwebende Leiste, Pause zwischen den Versen', async () => {
   const { ctx, pg } = await openApp('/learn/hifz?s=112&from=1&to=3&go=1');
   // Laden künstlich verzögern (wie eine langsame SD-Karte): der kurze Entsperr-Ton darf nichts weiterschalten

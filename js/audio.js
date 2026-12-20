@@ -638,7 +638,7 @@
       setState('paused');
     }
     el.addEventListener('error', () => { if (state !== 'idle' && el.src && !el.src.startsWith('data:')) fail(); });
-    el.addEventListener('playing', () => { failCount = 0; if (state !== 'playing') setState('playing'); });
+    el.addEventListener('playing', () => { if (!el.src || el.src.startsWith('data:')) return; failCount = 0; if (state !== 'playing') setState('playing'); });   // der stumme Entsperr-Ton zählt nicht als „spielt“
     el.addEventListener('pause', () => { if (state === 'playing' && !el.ended) setState('paused'); });
     el.addEventListener('waiting', () => { if (state === 'playing') Q.bus.emit('player'); });
     el.addEventListener('timeupdate', () => Q.bus.emit('player:time', { t: el.currentTime, d: el.duration }));
