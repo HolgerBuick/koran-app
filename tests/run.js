@@ -628,10 +628,10 @@ test('Offline-Audio: Vorhandenes wird nicht doppelt geladen, kaputte Dateien neu
   assert(await pg.evaluate(() => Q.Offline.surahCount('Alafasy_128kbps', 112)) === 0, 'leere Datei wird als vorhanden gezählt');
   // Unterbrochener Download wird angeboten und lässt sich fortsetzen
   await go(pg, '/offline');
-  await pg.locator('#view .notice', { hasText: 'Ein Download wurde unterbrochen' }).waitFor();
-  await btn(pg, 'Fortsetzen').click();
+  await pg.locator('#view .notice', { hasText: 'Noch nicht fertig' }).waitFor();
+  await btn(pg, 'Weiter laden').click();
   await pg.waitForFunction((x) => Q.Offline.surahCount(x, 112) === 4 && Q.Offline.surahCount(x, 113) === 5, f, { timeout: 15000 });
-  await pg.waitForFunction(() => !document.querySelector('#view').innerText.includes('Ein Download wurde unterbrochen'));
+  await pg.waitForFunction(() => !document.querySelector('#view').innerText.includes('Noch nicht fertig'));
   assert(hits === 9, 'erwartet 9 geladene Verse, waren ' + hits);
   assert(await pg.evaluate(() => localStorage.getItem('koran-dl-pending')) === null, 'Merker für unterbrochenen Download bleibt stehen');
   // Juz Amma: nur die fehlenden Verse werden geladen, beim zweiten Mal gar nichts mehr
@@ -649,6 +649,37 @@ test('Offline-Audio: Vorhandenes wird nicht doppelt geladen, kaputte Dateien neu
   await pg.locator('#view button.dl-big').first().click({ force: true }); await pg.waitForTimeout(400);
   assert(hits === 0, 'schon vorhandene Verse wurden erneut geladen (' + hits + ')');
   await sanity(pg, 'Offline-Audio (vollständig)');
+  await ctx.close();
+});
+
+test('Offline-Audio: hängende Verbindung blockiert nicht, weitere Suren werden angehängt, „Weiter laden“', async () => {
+  const { ctx, pg } = await openApp('/');
+  await setState(pg, (Q) => { Q.Store.setSetting('reciter', 'Alafasy_128kbps'); Q.Store.setSetting('storeAsked', true); Q.Store.setSetting('basmala', false); });
+  await pg.evaluate(() => { Q.Offline.fetchTimeout = 1200; });
+  let hang = true;
+  await ctx.unroute('https://everyayah.com/**');
+  await ctx.route('https://everyayah.com/**', async (r) => {
+    if (hang && /112002\.mp3$/.test(r.request().url())) return;   // antwortet nie
+    await new Promise((x) => setTimeout(x, 150));
+    r.fulfill({ status: 200, contentType: 'audio/wav', headers: { 'access-control-allow-origin': '*' }, body: WAV });
+  });
+  await go(pg, '/offline');
+  await pg.locator('#view button[aria-label="Sure Al-Ikhlas laden"]').click();
+  await pg.waitForTimeout(200);
+  await pg.locator('#view button[aria-label="Sure Al-Falaq laden"]').click();   // während der erste läuft
+  await pg.locator('.toast', { hasText: 'wird danach geladen' }).waitFor();
+  await pg.waitForFunction(() => Q.Offline.surahCount('Alafasy_128kbps', 113) === 5, null, { timeout: 15000 });
+  await pg.locator('#view .notice', { hasText: 'Noch nicht fertig' }).waitFor({ timeout: 8000 });
+  assert(await pg.evaluate(() => Q.Offline.surahCount('Alafasy_128kbps', 112)) === 3, 'hängender Vers hat die Sure blockiert');
+  hang = false;
+  await btn(pg, 'Weiter laden').click();
+  await pg.waitForFunction(() => Q.Offline.surahCount('Alafasy_128kbps', 112) === 4, null, { timeout: 8000 });
+  await pg.waitForFunction(() => !document.querySelector('#view').innerText.includes('Noch nicht fertig'));
+  // Neuer Download möglich (nichts hängt)
+  await pg.locator('#view input[aria-label="Sure filtern"]').fill('114');
+  await pg.locator('#view button[aria-label="Sure An-Nas laden"]').click();
+  await pg.waitForFunction(() => Q.Offline.surahCount('Alafasy_128kbps', 114) === 6, null, { timeout: 8000 });
+  await sanity(pg, 'Offline-Audio (hängend)');
   await ctx.close();
 });
 
@@ -693,8 +724,9 @@ test('Offline-Audio: eigener Ordner (SD-Karte) wird erkannt, Rezitator passt sic
       getDirectoryHandle: async (n) => { const k = kids.find((x) => x.name === n && x.kind === 'directory'); if (!k) throw new Error('fehlt'); return k; },
       getFileHandle: async (n) => { const k = kids.find((x) => x.name === n); if (!k) throw new Error('fehlt'); return k; },
       queryPermission: async () => 'granted', requestPermission: async () => 'granted' });
+    window.__file = file; window.__hus = [1, 2, 3, 4, 5, 6, 7].map((a) => file('00100' + a + '.mp3')).concat([file('notiz.txt')]);
     const root = folder('Koran', [
-      folder('Husary_128kbps', [1, 2, 3, 4, 5, 6, 7].map((a) => file('00100' + a + '.mp3')).concat([file('notiz.txt')])),
+      folder('Husary_128kbps', window.__hus),
       folder('alafasy_128KBPS', [file('112001.mp3')]),
       folder('Fotos', [file('bild.jpg')])]);
     window.showDirectoryPicker = async () => root;
@@ -715,7 +747,17 @@ test('Offline-Audio: eigener Ordner (SD-Karte) wird erkannt, Rezitator passt sic
   await pg.locator('#view button[aria-label="Speicherort ändern"]').click();
   assert(await pg.locator('.sheet .place-opt.on', { hasText: 'Eigener Ordner' }).count() === 1, 'Auswahl „Eigener Ordner“ ist nicht markiert');
   assert((await pg.locator('.sheet .place-status').innerText()).includes('Mahmoud Khalil Al-Husary'), 'Gefundene Aufnahmen werden im Speicherort nicht angezeigt');
+  await pg.keyboard.press('Escape');
+  // Dateien, die erst nach dem Einlesen in den Ordner kamen, werden beim Laden erkannt statt neu geholt
+  let hits = 0;
+  await ctx.unroute('https://everyayah.com/**');
+  await ctx.route('https://everyayah.com/**', (r) => { hits++; r.fulfill({ status: 200, contentType: 'audio/wav', headers: { 'access-control-allow-origin': '*' }, body: WAV }); });
+  await pg.evaluate(() => { for (let a = 1; a <= 4; a++) window.__hus.push(window.__file('11200' + a + '.mp3')); Q.Store.setSetting('basmala', false); });
+  await pg.locator('#view button[aria-label="Sure Al-Ikhlas laden"]').click();
+  await pg.waitForFunction(() => Q.Offline.surahCount('Husary_128kbps', 112) === 4, null, { timeout: 5000 });
+  assert(hits === 0, 'vorhandene Dateien im Ordner wurden neu geladen (' + hits + ')');
   // Zurück auf Browser-Speicher
+  await pg.locator('#view button[aria-label="Speicherort ändern"]').click();
   await pg.locator('.sheet .place-opt', { hasText: 'Im Browser' }).click();
   await pg.waitForFunction(() => Q.Offline.mode === 'db');
   await sanity(pg, 'Ordner');
@@ -794,7 +836,7 @@ test('Offline-Kopie: kaputter Service Worker repariert sich selbst (online)', as
     ran++;
     const s = Date.now();
     try { await t.fn(); console.log('  ✓ ' + t.name + '  (' + ((Date.now() - s) / 1000).toFixed(1) + ' s)'); }
-    catch (e) { failed++; console.log('  ✗ ' + t.name + '\n      ' + String(e && e.message || e).split('\n')[0]); }
+    catch (e) { failed++; console.log('  ✗ ' + t.name + '\n      ' + String(e && e.message || e).split('\n')[0] + (process.env.STACK ? '\n' + e.stack : '')); }
   }
   await browser.close(); srv.close();
   console.log('\n' + (failed ? failed + ' von ' + ran + ' Tests fehlgeschlagen' : 'Alle ' + ran + ' Tests bestanden') + ' (' + ((Date.now() - t0) / 1000).toFixed(0) + ' s)');
