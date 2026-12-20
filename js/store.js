@@ -11,6 +11,7 @@
     showDe: true,           // Deutsche Übersetzung zeigen
     showTr: false,          // Umschrift (Lautschrift) zeigen
     reciter: 'Alafasy_128kbps',
+    hifzGap: '0',           // Hifz-Trainer: Pause nach jedem Vers (Sekunden oder 'verse')
     speed: 1,
     basmala: true,          // Basmala vor jeder Sure mitsprechen
     autoScroll: true,       // beim Hören mitscrollen

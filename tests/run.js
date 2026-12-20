@@ -381,11 +381,40 @@ test('Quiz: Stand bleibt erhalten (Wechsel und Neustart der App)', async () => {
 
 test('Hifz-Trainer: abspielen und Wörter verbergen', async () => {
   const { ctx, pg } = await openApp('/learn/hifz?s=1&from=1&to=3&go=1');
-  await pg.locator('#view button[aria-label="Play/Pause"]').click();
+  await pg.locator('.hifz-float button[aria-label="Play/Pause"]').click();
   await pg.waitForFunction(() => Q.Player.opts.ctx === 'hifz' && document.querySelector('#view .verse.playing'), null, { timeout: 8000 });
   await btn(pg, 'Mehr').click(); await btn(pg, 'Mehr').click();
   assert(await pg.locator('#view .w.hid').count() > 3, 'Wörter werden nicht verborgen');
   await sanity(pg, 'Hifz');
+  await ctx.close();
+});
+
+test('Hifz-Trainer: beginnt bei Vers 1 (auch bei langsamem Laden), schwebende Leiste, Pause zwischen den Versen', async () => {
+  const { ctx, pg } = await openApp('/learn/hifz?s=112&from=1&to=3&go=1');
+  // Laden künstlich verzögern (wie eine langsame SD-Karte): der kurze Entsperr-Ton darf nichts weiterschalten
+  await pg.evaluate(() => { const has = Q.Offline.has, get = Q.Offline.get; const slow = (k) => /Alafasy_128kbps\/622[1-3]$/.test(k); Q.Offline.has = (k) => slow(k) || has(k); Q.Offline.get = async (k) => { if (!slow(k)) return get(k); await new Promise((r) => setTimeout(r, 400)); const r = await fetch('https://everyayah.com/x.mp3'); return r.blob(); }; });
+  await pg.evaluate(() => { window.__seq = []; Q.bus.on('player:item', ({ item }) => { if (item && !item.bsm) window.__seq.push(Q.Data.ref(item.i).a); }); });
+  // Leiste ist fest am unteren Rand sichtbar, auch nach dem Scrollen
+  await pg.evaluate(() => scrollTo(0, 99999));
+  const box = await pg.locator('.hifz-float .mini').boundingBox();
+  assert(box && box.y + box.height <= 844 && box.y > 400, 'Leiste liegt nicht unten im Bild');
+  await pg.locator('.hifz-float button[aria-label="Play/Pause"]').click();
+  await pg.waitForFunction(() => Q.Player.state === 'playing' && !/^data:/.test(Q.Player.el.src), null, { timeout: 8000 });
+  const first = await pg.evaluate(() => Q.Player.item && Q.Data.ref(Q.Player.item.i).a);
+  assert(first === 1, 'Training beginnt nicht bei Vers 1, sondern bei ' + first);
+  await pg.evaluate(() => Q.Player.stop());
+  // Pause nach jedem Vers: 1 Sekunde, Anhalten und Weiter mitten in der Pause
+  await pg.locator('#hifz-gap').selectOption('2');
+  assert(await pg.evaluate(() => Q.Store.settings.hifzGap) === '2', 'Pause wird nicht gespeichert');
+  await pg.evaluate(() => { window.__seq = []; });
+  await pg.locator('.hifz-float button[aria-label="Play/Pause"]').click();
+  await pg.waitForFunction(() => window.__seq.length >= 1, null, { timeout: 8000 });
+  await pg.waitForFunction(() => Q.Player.el.ended || Q.Player.el.paused || Q.Player.el.currentTime > 0.2, null, { timeout: 5000 });
+  const t0 = Date.now();
+  await pg.waitForFunction(() => window.__seq.length >= 2, null, { timeout: 12000 });
+  assert(Date.now() - t0 >= 1500, 'keine Pause zwischen den Versen (' + (Date.now() - t0) + ' ms)');
+  await pg.evaluate(() => { Q.Player.stop(); });
+  await sanity(pg, 'Hifz mit Pause');
   await ctx.close();
 });
 

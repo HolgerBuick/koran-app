@@ -242,6 +242,8 @@
       rv: 3, rb: 2, level: 0, showDe: true
     };
     let offs = [];
+    const GAPS = [['0', 'Keine Pause'], ['1', '1 Sekunde'], ['2', '2 Sekunden'], ['3', '3 Sekunden'], ['5', '5 Sekunden'], ['8', '8 Sekunden'], ['verse', 'So lang wie der Vers (zum Nachsprechen)']];
+    const gapOf = () => { const g = String(S.settings.hifzGap || '0'); return g === 'verse' ? 'verse' : +g || 0; };
 
     const setup = () => {
       offs.forEach((f) => f()); offs = [];
@@ -251,13 +253,14 @@
       const sel = (opts, cur) => { const e = h('select.field', opts.map((v) => h('option', { value: v }, v + '×'))); e.value = cur; return e; };
       const rv = sel([1, 2, 3, 5, 7, 10, 20], cfg.rv), rb = sel([1, 2, 3, 5, 10], cfg.rb);
       const lvl = h('select.field', ['Alles sichtbar', 'Ein Drittel der Wörter verbergen', 'Zwei Drittel der Wörter verbergen', 'Alles verbergen (nur Hören)'].map((t, k) => h('option', { value: k }, t))); lvl.value = cfg.level;
+      const gapSel = h('select.field', GAPS.map(([v, t]) => h('option', { value: v }, t))); gapSel.value = String(S.settings.hifzGap || '0');
       const sync = () => { const n = D.S[+sSel.value - 1].v; from.max = to.max = n; if (+to.value > n) to.value = n; if (+from.value > n) from.value = 1; };
       sSel.addEventListener('change', () => { from.value = 1; to.value = Math.min(5, D.S[+sSel.value - 1].v); sync(); });
       sync();
       const go = () => {
         const n = D.S[+sSel.value - 1].v;
         cfg.s = +sSel.value; cfg.from = clamp(num(from.value, 1), 1, n); cfg.to = clamp(num(to.value, cfg.from), cfg.from, n);
-        cfg.rv = +rv.value; cfg.rb = +rb.value; cfg.level = +lvl.value;
+        cfg.rv = +rv.value; cfg.rb = +rb.value; cfg.level = +lvl.value; S.setSetting('hifzGap', gapSel.value);
         if (cfg.to - cfg.from > 79) { Q.toast('Bitte höchstens 80 Verse auf einmal wählen.'); return; }
         session();
       };
@@ -268,6 +271,7 @@
             h('div.full', h('label', 'Sure'), sSel),
             h('div', h('label', 'von Vers'), from), h('div', h('label', 'bis Vers'), to),
             h('div', h('label', 'Jeder Vers'), rv), h('div', h('label', 'Ganzer Abschnitt'), rb),
+            h('div.full', h('label', 'Pause nach jedem Vers'), gapSel),
             h('div.full', h('label', 'Text'), lvl),
             h('div.full', h('label', 'Rezitator'), ui.reciterSelect(S.settings.reciter, (v) => S.setSetting('reciter', v))))),
         h('div.row.gap-s', { style: { marginTop: '14px' } },
@@ -295,21 +299,24 @@
       const lvlLabel = h('b', LV[level]);
       const setLevel = (l) => { level = clamp(l, 0, 3); lvlLabel.textContent = LV[level]; drawList(); };
 
-      const ppBtn = h('button.icon-btn.primary.big', { type: 'button', 'aria-label': 'Play/Pause', onclick: () => { if (Q.Player.active && Q.Player.opts.ctx === 'hifz') Q.Player.toggle(); else start(); } });
-      const start = () => Q.Player.play(idxs.map((i) => ({ i })), { repeatVerse: cfg.rv, repeatRange: cfg.rb, ctx: 'hifz' });
+      // Steuerung als schwebende Leiste unten (wie der Mini-Player im Leser): bleibt beim Scrollen erreichbar
+      const floatTitle = h('b', 'Hifz-Training'), floatSub = h('small', '');
+      const ppBtn = h('button.icon-btn.play', { type: 'button', 'aria-label': 'Play/Pause', onclick: () => { if (Q.Player.active && Q.Player.opts.ctx === 'hifz') Q.Player.toggle(); else start(); } });
+      const start = () => Q.Player.play(idxs.map((i) => ({ i })), { repeatVerse: cfg.rv, repeatRange: cfg.rb, ctx: 'hifz', gap: gapOf() });
       let hl = null;
       function sync() {
         const P = Q.Player, mine = P.active && P.opts.ctx === 'hifz';
         const playing = mine && (P.state === 'playing' || P.state === 'loading');
-        ppBtn.replaceChildren(Q.icon(playing ? 'pause' : 'play', 28));
+        ppBtn.replaceChildren(Q.icon(playing ? 'pause' : 'play', 24));
         if (hl) { hl.classList.remove('playing'); hl = null; }
         if (P.active && P.opts.ctx === 'hifz-cmp' && P.item) { // Vergleich mit der eigenen Aufnahme
           hl = els[P.item.i]; if (hl) hl.classList.add('playing');
           stat.textContent = 'Vergleich: Vers ' + D.ref(P.item.i).a + ' vom Rezitator – danach deine Aufnahme';
           return;
         }
-        if (!mine || !P.item) { stat.textContent = 'Bereit: ' + idxs.length + ' ' + Q.plural(idxs.length, 'Vers', 'Verse') + ' · jeder ' + cfg.rv + '× · Abschnitt ' + cfg.rb + '×'; return; }
+        if (!mine || !P.item) { stat.textContent = 'Bereit: ' + idxs.length + ' ' + Q.plural(idxs.length, 'Vers', 'Verse') + ' · jeder ' + cfg.rv + '× · Abschnitt ' + cfg.rb + '×'; floatTitle.textContent = D.S[s - 1].tr + ' ' + s + ':' + from + (to > from ? '–' + to : ''); floatSub.textContent = 'Tippe auf Play zum Starten'; return; }
         const i = P.item.i; hl = els[i]; if (hl) hl.classList.add('playing');
+        floatTitle.textContent = 'Vers ' + D.ref(i).a + ' (' + (P.pos + 1) + '/' + P.length + ')'; floatSub.textContent = 'Wiederholung ' + (P.rep + 1) + '/' + cfg.rv + ' · Abschnitt ' + (P.blk + 1) + '/' + cfg.rb;
         stat.replaceChildren(h('span', 'Vers ' + D.ref(i).a + ' (' + (P.pos + 1) + '/' + P.length + ')'), h('span', 'Wiederholung ' + (P.rep + 1) + '/' + cfg.rv), h('span', 'Abschnitt ' + (P.blk + 1) + '/' + cfg.rb));
       }
       offs.push(Q.bus.on('player', sync));
@@ -332,16 +339,22 @@
           h('div.row.between', h('div', h('b', D.S[s - 1].tr + ' · Vers ' + from + (to > from ? '–' + to : '')), h('div.muted', { style: { fontSize: '13px' } }, D.S[s - 1].de)),
             h('button.btn.small', { type: 'button', onclick: () => { Q.Player.stop(); setup(); } }, 'Ändern')),
           stat,
-          h('div.ctrl',
-            Q.iconBtn('prev', 'Vorheriger Vers', () => Q.Player.prev()), ppBtn, Q.iconBtn('next', 'Nächster Vers', () => Q.Player.next())),
           h('div.row.gap-s', { style: { marginTop: '14px', alignItems: 'center' } },
             h('button.btn.small', { type: 'button', 'aria-label': 'Weniger verbergen', onclick: () => setLevel(level - 1) }, Q.icon('eye', 16), 'Weniger'),
             h('div.grow', { style: { textAlign: 'center', fontSize: '14px' } }, lvlLabel),
             h('button.btn.small', { type: 'button', 'aria-label': 'Mehr verbergen', onclick: () => setLevel(level + 1) }, Q.icon('eye-off', 16), 'Mehr')),
+          h('div.setrow', h('label.lbl', { for: 'hifz-gap' }, 'Pause nach jedem Vers'), (() => {
+            const g = h('select.field', { id: 'hifz-gap', style: { maxWidth: '58%' } }, GAPS.map(([v, t]) => h('option', { value: v }, t))); g.value = String(S.settings.hifzGap || '0');
+            g.addEventListener('change', () => { S.setSetting('hifzGap', g.value); if (Q.Player.opts.ctx === 'hifz') Q.Player.opts.gap = gapOf(); }); return g;
+          })()),
           h('label.setrow', { style: { borderBottom: 0, paddingBottom: 0 } }, h('div.lbl', 'Übersetzung zeigen'), (() => { const i = h('input.switch', { type: 'checkbox', checked: showDe }); i.addEventListener('change', () => { showDe = i.checked; cfg.showDe = showDe; list.classList.toggle('hide-de', !showDe); }); return i; })()),
           h('p.muted', { style: { fontSize: '12.5px' } }, 'Tippe auf ein unscharfes Wort, um es kurz aufzudecken.')),
         h('div', { style: { height: '10px' } }), recCard.el,
-        h('div', { style: { height: '10px' } }), list);
+        h('div', { style: { height: '10px' } }), list, h('div', { style: { height: '90px' } }));
+      const bar = h('div.hifz-float', h('div.mini',
+        h('div.mini-main', floatTitle, floatSub),
+        Q.iconBtn('prev', 'Vorheriger Vers', () => Q.Player.prev()), ppBtn, Q.iconBtn('next', 'Nächster Vers', () => Q.Player.next())));
+      document.body.appendChild(bar); offs.push(() => bar.remove());
       drawList();
     };
     setup();

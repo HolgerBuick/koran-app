@@ -240,6 +240,9 @@ input[type=range] { accent-color: var(--primary); width: 160px; }
 .mini-main { flex: 1; min-width: 0; text-align: left; background: none; border: 0; padding: 4px 0; }
 .mini-main b { display: block; font-family: var(--head-font); font-size: 16px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .mini-main small { display: block; color: var(--muted); font-size: 12.5px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.hifz-float { position: fixed; z-index: 39; left: 0; right: 0; bottom: calc(var(--nav-h) + env(safe-area-inset-bottom) + 8px); display: flex; justify-content: center; padding: 0 10px; pointer-events: none; }
+@media (min-width: 900px) { .hifz-float { left: 96px; bottom: 14px; } }
+.hifz-float .mini-main { cursor: default; }
 .mini .icon-btn.play { width: 48px; height: 48px; background: var(--primary); color: var(--on-primary); }
 
 /* ===== Sheet / Toast ===== */

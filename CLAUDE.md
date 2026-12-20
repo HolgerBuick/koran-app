@@ -1,6 +1,6 @@
 # Koran-App – Projektnotizen und Übergabe für Claude Code
 
-Stand: 18. Dezember 2026 · Version 1.36.0 · Branch `main`
+Stand: 20. Dezember 2026 · Version 1.37.0 · Branch `main`
 
 ## 1. Worum es geht
 
@@ -74,6 +74,8 @@ Seit 1.33 (Holger: „hängt irgendwo, erkennt Dateien nicht“): `fetch` je Auf
 Prüfen: Knopf „Alle gespeicherten Verse prüfen“ (`Offline.check()`) öffnet jede Datei; als beschädigt gelten nur unlesbare, leere (< 300 Byte) oder Webseiten/Text (beginnt mit „<“ oder „{“, `looksLikePage`) – diese werden entfernt, „Beschädigte Verse neu laden“ lädt die betroffenen Suren nach. Beim Download wird eine Webseite (WLAN-Anmeldeseite, `code 'portal'`) nicht gespeichert, der Download stoppt mit Hinweis.
 „Nur dieser Vers“: Im Leser hat jeder Vers neben dem Abspiel-Knopf (`.pbtn`) einen zweiten Knopf (`.obtn`), der mit `opts.single` nur diesen Vers spielt;
 erneutes Antippen spielt ihn nach dem Ende noch einmal. „Alles abspielen“ ist immer fortlaufend.
+
+**Hifz (seit 1.37):** Play/Pause und Vor/Zurück liegen in einer festen Leiste `.hifz-float` (an `body`, wird beim Verlassen entfernt). Pause nach jedem Vers: Einstellung `hifzGap` ('0','1','2','3','5','8' Sekunden oder 'verse' = Verslänge), an den Player als `opts.gap` (kein Gap bei Basmala, Einzelvers, letztem Durchlauf; `gapT`/`afterGap`/`clearGap()`). `advance()` ignoriert `ended` des kurzen `data:`-Entsperrtons (Verdacht auf „startet bei Vers 2“).
 
 **Lernen:** Leitner-Wiederholung, Stufen 0–8, Abstände `[0,1,3,7,14,30,60,120,240]` Tage; Hifz blendet Wörter deterministisch aus.
 Quiz-Arten: `cloze` (Wort ergänzen), `end` (Vers weiterführen: Anfang gezeigt, Ende wählen), `next` (nächster Vers), `prev` (Vers davor),
