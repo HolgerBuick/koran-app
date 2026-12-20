@@ -3,7 +3,7 @@
   'use strict';
   const Q = window.Q, h = Q.h, D = Q.Data, S = Q.Store, ui = Q.ui, O = Q.Offline;
   const V = (Q.Views = Q.Views || {});
-  Q.VERSION = '1.37.0'; // bei Änderungen zusammen mit VERSION in sw.js erhöhen
+  Q.VERSION = '1.37.1'; // bei Änderungen zusammen mit VERSION in sw.js erhöhen
 
   const pad3 = (n) => String(n).padStart(3, '0');
   const rangeOf = (n) => { const [a, b] = D.surahRange(n); const o = []; for (let i = a; i < b; i++) o.push(i); return o; };
@@ -698,11 +698,11 @@
         h('li', 'Teilen per Link, QR-Code oder als schönes Vers-Bild'))),
       ui.sec('Was ist neu'),
       h('div.card', h('dl.news', ...[
+        ['1.37.1', 'Beim Antippen eines Verses hört man nicht mehr kurz ein Stück vom vorigen Vers oder einen abgebrochenen Anfang.'],
         ['1.37', 'Hifz-Trainer: beginnt wieder sicher bei Vers 1, Abspielen/Pause liegt jetzt als feste Leiste unten (wie beim Lesen) und die Pause nach jedem Vers lässt sich einstellen.'],
         ['1.36', 'Abspielen und Löschen repariert: Leere oder kaputte gespeicherte Aufnahmen werden erkannt und stattdessen gestreamt, Löschen wirkt sofort in der Anzeige (die Dateien auf der Karte folgen) und gelöschte Verse tauchen nicht wieder auf.'],
         ['1.35', 'Anhören geht schneller: Verse, die noch nicht gespeichert sind, werden jetzt beim Anhören nebenbei behalten (zweites Mal sofort) und kommen auf der SD-Karte zuerst dran. Läuft ein Download, wartet der Player nicht mehr auf die Karte.'],
         ['1.34', 'SD-Karte: Downloads landen zuerst schnell im Gerät und sind sofort abspielbar; auf die Karte kopiert die App sie danach in Ruhe im Hintergrund. Klappt das Kopieren nicht, gibt es „Nochmal versuchen“.'],
-        ['1.33', 'Downloads zuverlässiger: Nichts bleibt mehr hängen (Zeitlimit bei schwachem Netz), Dateien im eigenen Ordner werden immer erkannt, weitere Suren lassen sich während eines Downloads einfach dazunehmen, „Weiter laden“ holt nur die fehlenden Verse.'],
       ].flatMap(([v, t]) => [h('dt', 'Version ' + v), h('dd', t)]))),
       ui.sec('Quellen & Lizenzen'),
       h('div.card', { style: { fontSize: '14.5px', lineHeight: 1.65 } },
