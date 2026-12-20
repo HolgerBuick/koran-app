@@ -729,6 +729,45 @@ test('Offline-Audio: Anhören geht schnell, während auf die SD-Karte kopiert wi
   await ctx.close();
 });
 
+test('Offline-Audio (Ordner): leere Datei spielt trotzdem (gestreamt), Löschen wirkt sofort und bleibt gelöscht', async () => {
+  const { ctx, pg } = await openApp('/offline');
+  await pg.evaluate(() => {
+    window.__slow = 600; window.__files = new Map();
+    const mkFile = (name, size) => { let data = new Blob([new Uint8Array(size)]); return { kind: 'file', name, getFile: async () => new File([data], name),
+      createWritable: async () => { const parts = []; return { write: async (b) => { parts.push(b); }, close: async () => { data = new Blob(parts); } }; } }; };
+    const kids = new Map([['112001.mp3', mkFile('112001.mp3', 0)], ['112002.mp3', mkFile('112002.mp3', 5000)], ['112003.mp3', mkFile('112003.mp3', 5000)]]);
+    const sub = { kind: 'directory', name: 'Alafasy_128kbps', async *entries() { for (const [n, k] of kids) yield [n, k]; },
+      getDirectoryHandle: async () => { throw new Error('x'); }, getFileHandle: async (n, o) => { if (!kids.has(n)) { if (!(o && o.create)) throw Object.assign(new Error('fehlt'), { name: 'NotFoundError' }); kids.set(n, mkFile(n, 0)); } return kids.get(n); },
+      removeEntry: async (n) => { await new Promise((r) => setTimeout(r, window.__slow)); kids.delete(n); }, queryPermission: async () => 'granted', requestPermission: async () => 'granted' };
+    window.__kids = kids;
+    const root = { kind: 'directory', name: 'Koran', async *entries() { yield ['Alafasy_128kbps', sub]; }, getDirectoryHandle: async (n) => { if (n !== 'Alafasy_128kbps') throw new Error('fehlt'); return sub; },
+      getFileHandle: async () => { throw new Error('x'); }, queryPermission: async () => 'granted', requestPermission: async () => 'granted' };
+    window.showDirectoryPicker = async () => root;
+    Q.Store.setSetting('reciter', 'Alafasy_128kbps'); Q.Store.setSetting('basmala', false);
+  });
+  await pg.locator('#view button[aria-label="Speicherort ändern"]').click();
+  await pg.locator('.sheet .place-opt', { hasText: 'Eigener Ordner' }).click();
+  await pg.waitForFunction(() => Q.Offline.mode === 'dir' && Q.Offline.surahCount('Alafasy_128kbps', 112) >= 2);
+  // 112:1 ist eine leere Datei: Abspielen darf nicht hängen, sondern streamt
+  await go(pg, '/read/112');
+  await pg.locator('#v6221 button[aria-label="Vers abspielen"]').click();
+  await pg.waitForFunction(() => Q.Player.active && Q.Player.state === 'playing' && !/^blob:/.test(Q.Player.el.currentSrc || Q.Player.el.src), null, { timeout: 8000 });
+  assert(!pg.errors.length, 'Fehler beim Abspielen: ' + pg.errors.join(' | '));
+  await pg.evaluate(() => Q.Player.stop());
+  // Löschen: Anzeige sofort leer, Datei auf der Karte verschwindet (langsam), taucht nach dem Einlesen nicht wieder auf
+  await go(pg, '/offline');
+  await pg.locator('#view input[aria-label="Sure filtern"]').fill('112');
+  await pg.locator('#view button[aria-label="Gespeicherte Verse löschen"]').click();
+  const t0 = Date.now();
+  await pg.locator('.sheet button', { hasText: /^Löschen$/ }).click();
+  await pg.waitForFunction(() => Q.Offline.surahCount('Alafasy_128kbps', 112) === 0, null, { timeout: 3000 });
+  assert(Date.now() - t0 < 1500, 'Anzeige wartet auf die SD-Karte');
+  await pg.waitForFunction(() => [...window.__kids.keys()].filter((n) => /^112/.test(n)).length === 0, null, { timeout: 15000 });
+  await pg.evaluate(() => Q.Offline.rescan());
+  assert(await pg.evaluate(() => Q.Offline.surahCount('Alafasy_128kbps', 112)) === 0, 'gelöschte Verse sind nach dem Einlesen wieder da');
+  await ctx.close();
+});
+
 test('Offline-Audio: alle gespeicherten Verse prüfen, Beschädigte neu laden, WLAN-Anmeldeseite erkannt', async () => {
   const { ctx, pg } = await openApp('/');
   await setState(pg, (Q) => { Q.Store.setSetting('reciter', 'Alafasy_128kbps'); Q.Store.setSetting('storeAsked', true); Q.Store.setSetting('basmala', false); });
