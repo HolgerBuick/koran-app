@@ -1,6 +1,6 @@
 # Koran-App – Projektnotizen und Übergabe für Claude Code
 
-Stand: 20. Dezember 2026 · Version 1.37.1 · Branch `main`
+Stand: 20. Dezember 2026 · Version 1.37.2 · Branch `main`
 
 ## 1. Worum es geht
 
@@ -75,7 +75,7 @@ Prüfen: Knopf „Alle gespeicherten Verse prüfen“ (`Offline.check()`) öffne
 „Nur dieser Vers“: Im Leser hat jeder Vers neben dem Abspiel-Knopf (`.pbtn`) einen zweiten Knopf (`.obtn`), der mit `opts.single` nur diesen Vers spielt;
 erneutes Antippen spielt ihn nach dem Ende noch einmal. „Alles abspielen“ ist immer fortlaufend.
 
-**Hifz (seit 1.37):** Play/Pause und Vor/Zurück liegen in einer festen Leiste `.hifz-float` (an `body`, wird beim Verlassen entfernt). Pause nach jedem Vers: Einstellung `hifzGap` ('0','1','2','3','5','8' Sekunden oder 'verse' = Verslänge), an den Player als `opts.gap` (kein Gap bei Basmala, Einzelvers, letztem Durchlauf; `gapT`/`afterGap`/`clearGap()`). `advance()` ignoriert `ended` des kurzen `data:`-Entsperrtons (Verdacht auf „startet bei Vers 2“). Seit 1.37.1: `play()` setzt den stummen Ton nur beim ersten Mal (`unlocked`), sonst `el.pause()` – gegen ein abgebrochenes Stück Stimme beim Antippen.
+**Hifz (seit 1.37):** Play/Pause und Vor/Zurück liegen in einer festen Leiste `.hifz-float` (an `body`, wird beim Verlassen entfernt). Pause nach jedem Vers: Einstellung `hifzGap` ('0','1','2','3','5','8' Sekunden oder 'verse' = Verslänge), an den Player als `opts.gap` (kein Gap bei Basmala, Einzelvers, letztem Durchlauf; `gapT`/`afterGap`/`clearGap()`). `advance()` ignoriert `ended` des kurzen `data:`-Entsperrtons (Verdacht auf „startet bei Vers 2“). Seit 1.37.1: `play()` setzt den stummen Ton nur beim ersten Mal (`unlocked`), sonst `el.pause()` – gegen ein abgebrochenes Stück Stimme beim Antippen. Seit 1.37.2: das `playing`-Ereignis des stummen `data:`-Tons setzt den Zustand nicht mehr auf „spielt“ (sonst stoppte ein zweites Tippen im Quiz `playToggle` mitten im Laden; `playToggle` stoppt nur noch bei echtem Abspielen).
 
 **Lernen:** Leitner-Wiederholung, Stufen 0–8, Abstände `[0,1,3,7,14,30,60,120,240]` Tage; Hifz blendet Wörter deterministisch aus.
 Quiz-Arten: `cloze` (Wort ergänzen), `end` (Vers weiterführen: Anfang gezeigt, Ende wählen), `next` (nächster Vers), `prev` (Vers davor),

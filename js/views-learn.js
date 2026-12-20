@@ -626,7 +626,7 @@
       // zweites Antippen beendet das Abspielen wieder
       const playToggle = (idxs) => {
         const P = Q.Player;
-        if ((P.state === 'playing' || P.state === 'loading') && P.opts.ctx === 'quiz' && P.item && P.item.i === idxs[0] && !P.item.bsm) { P.stop(); return; } // nur während des Abspielens beendet das Antippen
+        if (P.state === 'playing' && !P.el.paused && P.opts.ctx === 'quiz' && P.item && P.item.i === idxs[0] && !P.item.bsm) { P.stop(); return; } // nur während des Abspielens beendet das Antippen (beim Laden startet es neu – sonst wirkt ein zweites Tippen wie „geht nicht“)
         P.play(idxs.map((i) => ({ i })), { single: idxs.length === 1, repeatVerse: 1, ctx: 'quiz' });
       };
       // Stand merken: beim Wiederöffnen des Quiz (über das Menü unten, Zurück oder nach einem Neustart der App) geht es genau hier weiter
