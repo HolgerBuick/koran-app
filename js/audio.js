@@ -194,6 +194,7 @@
       const fh = await (await subDir(folder, true)).getFileHandle(fileName(i), { create: true });
       const w = await fh.createWritable(); await w.write(blob); await w.close();
     }
+    const prio = new Set(), listenJobs = new Set();
     let moving = false, moveFail = 0, moveErr = null, moved = 0;
     async function mover() {
       if (moving) return;
@@ -201,12 +202,13 @@
       try {
         while (mode === 'dir' && dir && !needPerm && staged.size && moveFail < 3) {
           if (scanP) { await scanP; continue; }
-          const key = staged.keys().next().value;
+          let key = staged.keys().next().value;
+          for (const k of prio) { if (staged.has(k)) { key = k; break; } prio.delete(k); }   // angehörte Verse zuerst auf die Karte
           try {
             const blob = await wrap(stx('readonly').get(key));
             if (blob) await withTimeout(writeFile(key, blob), api.moveTimeout, 'Kopieren in den Ordner dauert zu lange');
             await wrap(stx('readwrite').delete(key));
-            staged.delete(key); moved++; moveFail = 0; moveErr = null;
+            staged.delete(key); prio.delete(key); moved++; moveFail = 0; moveErr = null;
           } catch (e) {
             moveFail++; moveErr = e;
             const v = staged.get(key); staged.delete(key); staged.set(key, v);   // später nochmal
@@ -318,10 +320,25 @@
         const { folder, i } = splitKey(key);
         return (await (await subDir(folder)).getFileHandle(fileName(i))).getFile();
       },
-      async put(key, blob) {
+      /* Beim Anhören gestreamte Verse nebenbei behalten (zweites Anhören sofort, danach auf die Karte) */
+      cacheLater(folder, idx) {
+        const key = folder + '/' + idx;
+        if (sizes.has(key) || listenJobs.has(key) || listenJobs.size >= 2 || !api.writable || navigator.onLine === false) return;
+        if (mode === 'dir' && !db) return;
+        listenJobs.add(key);
+        (async () => {
+          try {
+            const blob = await api.fetchVerse(folder, idx);
+            if (sizes.has(key)) return;
+            await api.put(key, blob, { prio: true });
+          } catch (e) { /* egal – das Anhören hat ja geklappt */ }
+          finally { listenJobs.delete(key); }
+        })();
+      },
+      async put(key, blob, o = {}) {
         if (mode === 'dir' && db) {   // erst ins Zwischenlager (schnell), der Kopierer bringt es in den Ordner
           await withTimeout(wrap(stx('readwrite').put(blob, key)), 30000, 'Speichern dauert zu lange');
-          staged.set(key, blob.size); mover();
+          staged.set(key, blob.size); if (o.prio) prio.add(key); mover();
         } else if (mode === 'dir') {
           if (!dir || needPerm) throw Object.assign(new Error('Ordner nicht erlaubt'), { code: 'nodb' });
           await withTimeout(writeFile(key, blob), 60000, 'Speichern dauert zu lange');
@@ -545,7 +562,10 @@
       setState('loading');
       Q.bus.emit('player:item', { item: it, rep, blk });
       let src = null;
-      if (!Offline.has(key) && Offline.mode === 'dir') { await Offline.exists(key); if (my !== token) return; }
+      // Im Ordner kurz nachsehen (höchstens 1,5 s) – nicht, solange gerade eingelesen oder kopiert wird: die SD-Karte antwortet dann zu langsam
+      if (!Offline.has(key) && Offline.mode === 'dir' && !Offline.scanning && !Offline.moving) {
+        await Promise.race([Offline.exists(key), Q.sleep(1500)]); if (my !== token) return;
+      }
       if (Offline.has(key)) {
         try {
           const blob = await Offline.get(key);
@@ -554,7 +574,7 @@
         } catch (e) { /* Netzwerk-Fallback */ }
       }
       if (my !== token) return;
-      if (!src) { revoke(); src = Q.audioUrl(folder, aIdx); }
+      if (!src) { revoke(); src = Q.audioUrl(folder, aIdx); Offline.cacheLater(folder, aIdx); }
       el.src = src;
       el.playbackRate = settings().speed;
       el.defaultPlaybackRate = settings().speed;

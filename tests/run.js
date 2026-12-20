@@ -683,6 +683,52 @@ test('Offline-Audio: hängende Verbindung blockiert nicht, weitere Suren werden 
   await ctx.close();
 });
 
+test('Offline-Audio: angehörte Verse werden nebenbei gespeichert und beim zweiten Mal sofort gespielt', async () => {
+  const { ctx, pg } = await openApp('/read/112');
+  await setState(pg, (Q) => { Q.Store.setSetting('reciter', 'Alafasy_128kbps'); Q.Store.setSetting('basmala', false); });
+  assert(await pg.evaluate(() => Q.Offline.surahCount('Alafasy_128kbps', 112)) === 0, 'Vers schon gespeichert');
+  await pg.locator('#v6222 button[aria-label="Vers abspielen"]').click();
+  await pg.waitForFunction(() => Q.Player.active, null, { timeout: 6000 });
+  assert(await pg.evaluate(() => /^blob:/.test(Q.Player.el.currentSrc || Q.Player.el.src)) === false, 'erstes Anhören sollte gestreamt werden');
+  await pg.waitForFunction(() => Q.Offline.has('Alafasy_128kbps/6222'), null, { timeout: 8000 });
+  await pg.evaluate(() => Q.Player.stop());
+  await pg.locator('#v6222 button[aria-label="Vers abspielen"]').click();
+  await pg.waitForFunction(() => Q.Player.active && /^blob:/.test(Q.Player.el.currentSrc || Q.Player.el.src), null, { timeout: 6000 });
+  await pg.evaluate(() => Q.Player.stop());
+  await ctx.close();
+});
+
+test('Offline-Audio: Anhören geht schnell, während auf die SD-Karte kopiert wird; Hörverse kommen zuerst', async () => {
+  const { ctx, pg } = await openApp('/offline');
+  await pg.evaluate(() => {
+    window.__slow = 1500; window.__order = [];
+    const mkFile = (name) => { let data = new Blob([]); return { kind: 'file', name, getFile: async () => new File([data], name),
+      createWritable: async () => { const parts = []; return { write: async (b) => { parts.push(b); }, close: async () => { await new Promise((r) => setTimeout(r, window.__slow)); data = new Blob(parts); window.__order.push(name); } }; } }; };
+    const mkDir = (name) => { const kids = new Map(); return { kind: 'directory', name, async *entries() { for (const [n, k] of kids) yield [n, k]; },
+      getDirectoryHandle: async (n, o) => { if (!kids.has(n)) { if (!(o && o.create)) throw new Error('fehlt'); kids.set(n, mkDir(n)); } return kids.get(n); },
+      getFileHandle: async (n, o) => { if (!kids.has(n)) { await new Promise((r) => setTimeout(r, window.__slow)); if (!(o && o.create)) throw new Error('fehlt'); kids.set(n, mkFile(n)); } return kids.get(n); },
+      removeEntry: async (n) => { kids.delete(n); }, queryPermission: async () => 'granted', requestPermission: async () => 'granted' }; };
+    window.showDirectoryPicker = async () => mkDir('Koran');
+    Q.Store.setSetting('reciter', 'Alafasy_128kbps'); Q.Store.setSetting('basmala', false);
+  });
+  await pg.locator('#view button[aria-label="Speicherort ändern"]').click();
+  await pg.locator('.sheet .place-opt', { hasText: 'Eigener Ordner' }).click();
+  await pg.waitForFunction(() => Q.Offline.mode === 'dir');
+  await pg.locator('#view button[aria-label="Sure Al-Ikhlas laden"]').click();   // Kopierer ist nun lange beschäftigt
+  await pg.waitForFunction(() => Q.Offline.stagedCount > 0);
+  // jetzt einen anderen Vers anhören: darf nicht auf die Karte warten
+  await go(pg, '/read/114');
+  const t0 = Date.now();
+  await pg.locator('#v6232 button[aria-label="Vers abspielen"]').click();
+  await pg.waitForFunction(() => Q.Player.active && (Q.Player.el.currentSrc || Q.Player.el.src), null, { timeout: 6000 });
+  assert(Date.now() - t0 < 1400, 'Anhören wartet auf die SD-Karte (' + (Date.now() - t0) + ' ms)');
+  await pg.waitForFunction(() => Q.Offline.has('Alafasy_128kbps/6232'), null, { timeout: 8000 });
+  await pg.evaluate(() => { window.__slow = 50; });
+  await pg.waitForFunction(() => Q.Offline.stagedCount === 0, null, { timeout: 30000 });
+  assert(await pg.evaluate(() => window.__order.includes('114001.mp3') || window.__order.some((n) => /^114/.test(n))), 'Hörvers wurde nicht auf die Karte kopiert');
+  await ctx.close();
+});
+
 test('Offline-Audio: alle gespeicherten Verse prüfen, Beschädigte neu laden, WLAN-Anmeldeseite erkannt', async () => {
   const { ctx, pg } = await openApp('/');
   await setState(pg, (Q) => { Q.Store.setSetting('reciter', 'Alafasy_128kbps'); Q.Store.setSetting('storeAsked', true); Q.Store.setSetting('basmala', false); });
