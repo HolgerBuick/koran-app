@@ -154,7 +154,7 @@
       }
       // erst jetzt übernehmen; was während des Einlesens geladen wurde, bleibt erhalten
       sizes.clear();
-      for (const [k, v] of found) sizes.set(k, v);
+      for (const [k, v] of found) if (!gone.has(k)) sizes.set(k, v);
       for (const [k, v] of putsDuringScan) sizes.set(k, v);
       for (const [k, v] of staged) sizes.set(k, v);
       real = newReal;
@@ -195,6 +195,7 @@
       const w = await fh.createWritable(); await w.write(blob); await w.close();
     }
     const prio = new Set(), listenJobs = new Set();
+    const gone = new Set();   // Schlüssel, die gerade gelöscht werden: Einlesen und Kopierer dürfen sie nicht wieder auftauchen lassen
     let moving = false, moveFail = 0, moveErr = null, moved = 0;
     async function mover() {
       if (moving) return;
@@ -205,8 +206,9 @@
           let key = staged.keys().next().value;
           for (const k of prio) { if (staged.has(k)) { key = k; break; } prio.delete(k); }   // angehörte Verse zuerst auf die Karte
           try {
-            const blob = await wrap(stx('readonly').get(key));
+            const blob = gone.has(key) ? null : await wrap(stx('readonly').get(key));
             if (blob) await withTimeout(writeFile(key, blob), api.moveTimeout, 'Kopieren in den Ordner dauert zu lange');
+            if (gone.has(key)) { const { folder, i } = splitKey(key); try { await (await subDir(folder)).removeEntry(fileName(i)); } catch (e) { /* war nicht da */ } }
             await wrap(stx('readwrite').delete(key));
             staged.delete(key); prio.delete(key); moved++; moveFail = 0; moveErr = null;
           } catch (e) {
@@ -284,7 +286,7 @@
       /* Ist die Datei da? Im eigenen Ordner wird direkt nachgesehen (auch wenn das Einlesen noch läuft oder sie übersehen hat) */
       async exists(key) {
         if (sizes.has(key)) return true;
-        if (mode !== 'dir' || !dir || needPerm) return false;
+        if (gone.has(key) || mode !== 'dir' || !dir || needPerm) return false;
         try {
           const f = await api.get(key);
           if (f && f.size >= 300) { sizes.set(key, f.size); if (scanP) putsDuringScan.set(key, f.size); notify(); return true; }
@@ -318,7 +320,8 @@
         if (mode !== 'dir') return wrap(tx('readonly').get(key));
         if (staged.has(key) && db) { const b = await wrap(stx('readonly').get(key)); if (b) return b; }
         const { folder, i } = splitKey(key);
-        return (await (await subDir(folder)).getFileHandle(fileName(i))).getFile();
+        const f = await (await (await subDir(folder)).getFileHandle(fileName(i))).getFile();
+        return f.type && f.type.startsWith('audio') ? f : new Blob([f], { type: 'audio/mpeg' });   // manche SD-Karten melden keinen Typ
       },
       /* Beim Anhören gestreamte Verse nebenbei behalten (zweites Anhören sofort, danach auf die Karte) */
       cacheLater(folder, idx) {
@@ -336,6 +339,7 @@
         })();
       },
       async put(key, blob, o = {}) {
+        gone.delete(key);
         if (mode === 'dir' && db) {   // erst ins Zwischenlager (schnell), der Kopierer bringt es in den Ordner
           await withTimeout(wrap(stx('readwrite').put(blob, key)), 30000, 'Speichern dauert zu lange');
           staged.set(key, blob.size); if (o.prio) prio.add(key); mover();
@@ -345,23 +349,50 @@
         } else await withTimeout(wrap(tx('readwrite').put(blob, key)), 30000, 'Speichern dauert zu lange');
         sizes.set(key, blob.size); if (scanP) putsDuringScan.set(key, blob.size); notify();
       },
+      /* Löschen: In der Anzeige sofort weg; die Dateien auf der Karte folgen (mehrere gleichzeitig, mit Zeitlimit).
+         Liefert die Zahl der Dateien, die sich nicht löschen ließen. */
       async del(keys) {
-        if (mode === 'dir') {
-          for (const k of keys) {
-            const { folder, i } = splitKey(k);
-            try { await (await subDir(folder)).removeEntry(fileName(i)); } catch (e) { /* fehlt schon */ }
-            if (staged.has(k)) { staged.delete(k); try { await wrap(stx('readwrite').delete(k)); } catch (e) { /* egal */ } }
-            sizes.delete(k);
-          }
-          notify(); return;
-        }
-        if (!db) return;
-        const t = db.transaction('audio', 'readwrite'), st = t.objectStore('audio');
-        keys.forEach((k) => st.delete(k));
-        await new Promise((res, rej) => { t.oncomplete = res; t.onerror = () => rej(t.error); });
-        keys.forEach((k) => sizes.delete(k));
+        keys = [...new Set(keys)];
+        for (const k of keys) { gone.add(k); sizes.delete(k); prio.delete(k); staged.delete(k); }
         notify();
+        if (db) {   // Zwischenlager und Browser-Speicher in einem Rutsch
+          try {
+            const names = ['stage', 'audio'], t = db.transaction(names, 'readwrite');
+            for (const n of names) { const st = t.objectStore(n); keys.forEach((k) => st.delete(k)); }
+            await new Promise((res, rej) => { t.oncomplete = res; t.onerror = () => rej(t.error); t.onabort = () => rej(t.error); });
+          } catch (e) { /* weiter mit dem Ordner */ }
+        }
+        let failed = 0;
+        if (mode === 'dir' && dir) {
+          if (needPerm && (await dirOk(true))) needPerm = false;
+          if (needPerm) { failed = keys.length; }
+          else {
+            const cache = new Map();
+            const dirOf = (folder) => { if (!cache.has(folder)) cache.set(folder, subDir(folder).catch(() => null)); return cache.get(folder); };
+            let next = 0;
+            const worker = async () => {
+              while (next < keys.length) {
+                const k = keys[next++], { folder, i } = splitKey(k);
+                let ok = false;
+                for (let t = 0; t < 2 && !ok; t++) {
+                  try {
+                    const d = await dirOf(folder);
+                    if (!d) { ok = true; break; }   // Ordner gibt es nicht → Datei auch nicht
+                    await withTimeout(d.removeEntry(fileName(i)), 20000, 'Löschen dauert zu lange');
+                    ok = true;
+                  } catch (e) { ok = !!(e && e.name === 'NotFoundError'); }
+                }
+                if (ok) gone.delete(k); else failed++;
+              }
+            };
+            await Promise.all([worker(), worker(), worker(), worker()]);
+          }
+        } else for (const k of keys) gone.delete(k);
+        notify();
+        return failed;
       },
+      /* eine unbrauchbare Datei (leer/kaputt) vergessen und im Hintergrund entfernen */
+      forget(key) { api.del([key]).catch(() => {}); },
       /* wie viele Verse einer Sure sind für den Rezitator gespeichert? */
       surahCount(folder, n) {
         const [a, b] = Q.Data.surahRange(n); let c = 0;
@@ -561,7 +592,7 @@
       if (it.bsm && !Offline.has(key) && navigator.onLine === false && pos + 1 < queue.length) { pos++; return load(); }
       setState('loading');
       Q.bus.emit('player:item', { item: it, rep, blk });
-      let src = null;
+      let src = null; storedKey = null;
       // Im Ordner kurz nachsehen (höchstens 1,5 s) – nicht, solange gerade eingelesen oder kopiert wird: die SD-Karte antwortet dann zu langsam
       if (!Offline.has(key) && Offline.mode === 'dir' && !Offline.scanning && !Offline.moving) {
         await Promise.race([Offline.exists(key), Q.sleep(1500)]); if (my !== token) return;
@@ -570,8 +601,9 @@
         try {
           const blob = await Offline.get(key);
           if (my !== token) return;
-          if (blob) { revoke(); objUrl = URL.createObjectURL(blob); src = objUrl; }
-        } catch (e) { /* Netzwerk-Fallback */ }
+          if (blob && blob.size >= 300) { revoke(); objUrl = URL.createObjectURL(blob); src = objUrl; storedKey = key; }
+          else { Offline.forget(key); }   // leere/kaputte Datei: weg damit, es wird gestreamt (und danach neu gespeichert)
+        } catch (e) { Offline.forget(key); /* Netzwerk-Fallback */ }
       }
       if (my !== token) return;
       if (!src) { revoke(); src = Q.audioUrl(folder, aIdx); Offline.cacheLater(folder, aIdx); }
@@ -586,10 +618,11 @@
         else if (e && e.name !== 'AbortError') fail();
       }
     }
-    let failCount = 0, failedTok = 0;
+    let failCount = 0, failedTok = 0, storedKey = null;
     function fail() {
       const it = cur();
-      if (!it || failedTok === token) return;   // je Ladeversuch nur einmal (Fehler-Ereignis und abgelehntes play() melden sonst doppelt → Endlosschleife)
+      if (!it || failedTok === token) return;
+      if (storedKey) { const k = storedKey; storedKey = null; Offline.forget(k); setTimeout(() => { if (cur() === it && state !== 'idle') load(); }, 50); return; }   // die gespeicherte Datei war kaputt → neu streamen   // je Ladeversuch nur einmal (Fehler-Ereignis und abgelehntes play() melden sonst doppelt → Endlosschleife)
       failedTok = token;
       if (failCount++ < 1 && navigator.onLine !== false) { setTimeout(() => { if (cur() === it && state !== 'idle') load(); }, 600); return; }
       failCount = 0;

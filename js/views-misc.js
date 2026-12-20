@@ -3,7 +3,7 @@
   'use strict';
   const Q = window.Q, h = Q.h, D = Q.Data, S = Q.Store, ui = Q.ui, O = Q.Offline;
   const V = (Q.Views = Q.Views || {});
-  Q.VERSION = '1.35.0'; // bei Änderungen zusammen mit VERSION in sw.js erhöhen
+  Q.VERSION = '1.36.0'; // bei Änderungen zusammen mit VERSION in sw.js erhöhen
 
   const pad3 = (n) => String(n).padStart(3, '0');
   const rangeOf = (n) => { const [a, b] = D.surahRange(n); const o = []; for (let i = a; i < b; i++) o.push(i); return o; };
@@ -447,6 +447,7 @@
     const filterIn = h('input.field', { type: 'search', placeholder: 'Sure suchen …', 'aria-label': 'Sure filtern', autocomplete: 'off' });
     filterIn.addEventListener('input', () => { filter = filterIn.value; drawRows(); });
     rows.append(ui.sec('Suren'), h('div.search-box', Q.icon('search', 18), filterIn), h('div', { style: { height: '8px' } }), listHolder);
+    const delDone = (failed) => Q.toast(failed ? failed + ' ' + Q.plural(failed, 'Datei', 'Dateien') + ' ' + (failed === 1 ? 'ließ' : 'ließen') + ' sich nicht von der Karte löschen (Zugriff? Ordner neu wählen unter „Ändern“). Nach dem nächsten Einlesen tauchen sie wieder auf.' : 'Gelöscht.', { ms: failed ? 8000 : 2500 });
     const listCard = h('div.card', { style: { padding: '4px 14px' } });
     listHolder.appendChild(listCard);
     let rowCache = new Map(), listKey = '';
@@ -463,7 +464,7 @@
             : (!full ? Q.iconBtn('download', 'Sure ' + s.tr + ' laden', () => runDownloads(folder(), [s.n], s.tr)) : null),
           have && !active ? Q.iconBtn('trash', 'Gespeicherte Verse löschen', async () => {
             const cnt = O.surahCount(folder(), s.n);
-            if (await Q.confirm(s.tr + ': ' + cnt + ' gespeicherte Verse von diesem Rezitator löschen?', { ok: 'Löschen', danger: true })) { await O.del(rangeOf(s.n).map((i) => folder() + '/' + i)); Q.toast('Gelöscht.'); }
+            if (await Q.confirm(s.tr + ': ' + cnt + ' gespeicherte Verse von diesem Rezitator löschen?', { ok: 'Löschen', danger: true })) { delDone(await O.del(rangeOf(s.n).map((i) => folder() + '/' + i))); }
           }) : null));
       return { el, sub, bar, subTxt };
     };
@@ -547,7 +548,7 @@
         h('div.acts', Q.iconBtn('trash', 'Alles von diesem Rezitator löschen', async () => {
           if (await Q.confirm('Alle gespeicherten Aufnahmen von ' + Q.reciter(k).name + ' löschen (' + cnt[k] + ' Verse)?', { ok: 'Alles löschen', danger: true })) {
             const keys = []; for (let i = 0; i < 6236; i++) if (O.has(k + '/' + i)) keys.push(k + '/' + i);
-            await O.del(keys); Q.toast('Gelöscht.');
+            delDone(await O.del(keys));
           }
         })))))] : [txt('Noch nichts gespeichert.')]));
       const est = O.mode === 'dir' ? null : await O.estimate();
@@ -697,11 +698,11 @@
         h('li', 'Teilen per Link, QR-Code oder als schönes Vers-Bild'))),
       ui.sec('Was ist neu'),
       h('div.card', h('dl.news', ...[
+        ['1.36', 'Abspielen und Löschen repariert: Leere oder kaputte gespeicherte Aufnahmen werden erkannt und stattdessen gestreamt, Löschen wirkt sofort in der Anzeige (die Dateien auf der Karte folgen) und gelöschte Verse tauchen nicht wieder auf.'],
         ['1.35', 'Anhören geht schneller: Verse, die noch nicht gespeichert sind, werden jetzt beim Anhören nebenbei behalten (zweites Mal sofort) und kommen auf der SD-Karte zuerst dran. Läuft ein Download, wartet der Player nicht mehr auf die Karte.'],
         ['1.34', 'SD-Karte: Downloads landen zuerst schnell im Gerät und sind sofort abspielbar; auf die Karte kopiert die App sie danach in Ruhe im Hintergrund. Klappt das Kopieren nicht, gibt es „Nochmal versuchen“.'],
         ['1.33', 'Downloads zuverlässiger: Nichts bleibt mehr hängen (Zeitlimit bei schwachem Netz), Dateien im eigenen Ordner werden immer erkannt, weitere Suren lassen sich während eines Downloads einfach dazunehmen, „Weiter laden“ holt nur die fehlenden Verse.'],
         ['1.32', 'Quiz: drei neue Fragearten – „Wie geht der Vers weiter?“, „Welcher Vers steht davor?“ und „Bedeutung erkennen“ (Arabisch → Deutsch). Nach dem Quiz lassen sich die falsch beantworteten Verse gleich nochmal üben.'],
-        ['1.31', 'Offline-Audio aufgeräumt: oben eine Karte mit Rezitator, Stand, Speicherort und den Knöpfen zum Laden; Seltenes steht zusammengeklappt unter „Weitere Möglichkeiten“.'],
       ].flatMap(([v, t]) => [h('dt', 'Version ' + v), h('dd', t)]))),
       ui.sec('Quellen & Lizenzen'),
       h('div.card', { style: { fontSize: '14.5px', lineHeight: 1.65 } },
