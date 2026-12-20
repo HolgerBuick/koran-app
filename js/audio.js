@@ -672,10 +672,15 @@
     }
     function stopKeep() { el.pause(); setState('paused'); }
 
+    let unlocked = false;
+    el.addEventListener('playing', () => { if (el.src && !el.src.startsWith('data:')) unlocked = true; });
     function play(items, o = {}) {
       if (!items || !items.length) return;
       // Entsperren innerhalb der Nutzer-Geste (iOS)
-      try { el.src = SILENT; const p = el.play(); p && p.catch(() => {}); } catch (e) { /* ignore */ }
+      try {
+        // Alte Wiedergabe sofort anhalten (sonst hört man noch ein Stück vom vorigen Vers). Der stumme Entsperr-Ton ist nur beim allerersten Mal nötig.
+        if (unlocked) el.pause(); else { el.src = SILENT; const p = el.play(); p && p.catch(() => {}); }
+      } catch (e) { /* ignore */ }
       Offline.askAccess();   // nur nach Tippen möglich: Erlaubnis für den Speicher-Ordner einholen
       queue = items; pos = Math.min(o.start || 0, items.length - 1); rep = 0; blk = 0; failCount = 0;
       clearGap();
