@@ -644,20 +644,31 @@
     el.addEventListener('timeupdate', () => Q.bus.emit('player:time', { t: el.currentTime, d: el.duration }));
     el.addEventListener('ended', advance);
 
+    let gapT = null, afterGap = null;
+    const clearGap = () => { clearTimeout(gapT); gapT = null; afterGap = null; };
     function advance() {
+      if (!el.src || el.src.startsWith('data:')) return;   // Ende des kurzen Entsperr-Tons (iOS) – kein echtes Versende
       const it = cur();
-      if (it && !it.bsm && ++rep < opts.repeatVerse) return load();
-      rep = 0;
-      if (opts.single) { stopKeep(); return; }
-      if (pos + 1 < queue.length) { pos++; return load(); }
-      if (++blk < opts.repeatRange) { pos = 0; return load(); }
-      blk = 0;
-      if (opts.extend) {
-        const more = opts.extend();
-        if (more && more.length) { queue = more; pos = 0; return load(); }
-      }
-      Q.bus.emit('player:done');
-      stop();
+      const go = () => {
+        gapT = null; afterGap = null;
+        if (it && !it.bsm && ++rep < opts.repeatVerse) return load();
+        rep = 0;
+        if (opts.single) { stopKeep(); return; }
+        if (pos + 1 < queue.length) { pos++; return load(); }
+        if (++blk < opts.repeatRange) { pos = 0; return load(); }
+        blk = 0;
+        if (opts.extend) {
+          const more = opts.extend();
+          if (more && more.length) { queue = more; pos = 0; return load(); }
+        }
+        Q.bus.emit('player:done');
+        stop();
+      };
+      // Pause zwischen den Versen (Hifz): feste Sekunden oder „so lang wie der Vers“ zum Nachsprechen; nach dem allerletzten Vers keine
+      const last = pos + 1 >= queue.length && rep + 1 >= opts.repeatVerse && blk + 1 >= opts.repeatRange && !opts.extend;
+      const gap = opts.gap === 'verse' ? Math.round(Math.min(Math.max((el.duration || 2) * 1000, 800), 30000)) : (+opts.gap || 0) * 1000;
+      if (!gap || !it || it.bsm || opts.single || last) return go();
+      clearTimeout(gapT); afterGap = go; gapT = setTimeout(go, gap);
     }
     function stopKeep() { el.pause(); setState('paused'); }
 
@@ -667,30 +678,31 @@
       try { el.src = SILENT; const p = el.play(); p && p.catch(() => {}); } catch (e) { /* ignore */ }
       Offline.askAccess();   // nur nach Tippen möglich: Erlaubnis für den Speicher-Ordner einholen
       queue = items; pos = Math.min(o.start || 0, items.length - 1); rep = 0; blk = 0; failCount = 0;
-      opts = { repeatVerse: o.repeatVerse || settings().repeatVerse || 1, repeatRange: o.repeatRange || 1, extend: o.extend || null, single: !!o.single, ctx: o.ctx || '' };
+      clearGap();
+      opts = { repeatVerse: o.repeatVerse || settings().repeatVerse || 1, repeatRange: o.repeatRange || 1, extend: o.extend || null, single: !!o.single, ctx: o.ctx || '', gap: o.gap || 0 };
       startListenTimer();
       load();
     }
-    function pause() { el.pause(); if (state !== 'idle') setState('paused'); }
-    function resume() { if (!cur()) return; if (!el.src || el.src.startsWith('data:')) load(); else el.play().catch(() => load()); }
+    function pause() { if (gapT) { clearTimeout(gapT); gapT = null; } el.pause(); if (state !== 'idle') setState('paused'); }   // afterGap bleibt für „Weiter“ erhalten
+    function resume() { if (afterGap) { const f = afterGap; afterGap = null; setState('playing'); f(); return; } if (!cur()) return; if (!el.src || el.src.startsWith('data:')) load(); else el.play().catch(() => load()); }
     function toggle() {
       if (state === 'playing' || state === 'loading') pause();
       else if (state === 'paused') resume();
     }
     function next() {
       if (!queue.length) return;
-      rep = 0;
+      clearGap(); rep = 0;
       if (pos + 1 < queue.length) { pos++; load(); }
       else if (opts.extend) { const more = opts.extend(); if (more && more.length) { queue = more; pos = 0; load(); } }
     }
     function prev() {
       if (!queue.length) return;
-      rep = 0;
+      clearGap(); rep = 0;
       if (el.currentTime > 3) { el.currentTime = 0; return; }
       if (pos > 0) { pos--; load(); }
     }
     function stop() {
-      token++; el.pause(); try { el.removeAttribute('src'); el.load(); } catch (e) { /* ignore */ }
+      clearGap(); token++; el.pause(); try { el.removeAttribute('src'); el.load(); } catch (e) { /* ignore */ }
       revoke(); queue = []; pos = -1; rep = 0; blk = 0; clearInterval(listenT); listenT = null;
       setSleep(0); setState('idle'); Q.bus.emit('player:item', { item: null });
     }
