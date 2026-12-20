@@ -3,7 +3,7 @@
   'use strict';
   const Q = window.Q, h = Q.h, D = Q.Data, S = Q.Store, ui = Q.ui, O = Q.Offline;
   const V = (Q.Views = Q.Views || {});
-  Q.VERSION = '1.33.0'; // bei Änderungen zusammen mit VERSION in sw.js erhöhen
+  Q.VERSION = '1.34.0'; // bei Änderungen zusammen mit VERSION in sw.js erhöhen
 
   const pad3 = (n) => String(n).padStart(3, '0');
   const rangeOf = (n) => { const [a, b] = D.surahRange(n); const o = []; for (let i = a; i < b; i++) o.push(i); return o; };
@@ -367,16 +367,18 @@
     const progText = () => (DL.cur ? D.S[DL.cur - 1].tr + ': ' + DL.curDone + ' / ' + DL.curTotal + ' Verse' : 'Starte …');
     const haveText = (have, mine) => (O.needsPermission ? 'Ordner noch nicht freigegeben – gespeicherte Verse werden danach angezeigt'
       : O.scanning ? 'Ordner wird eingelesen … bisher ' + have + ' Verse gefunden' : have + ' von 6236 Versen gespeichert' + (mine ? ' · ' + Q.fmtBytes(mine) : ''));
+    const stageText = () => 'Wird in den Ordner kopiert: noch ' + O.stagedCount + ' ' + Q.plural(O.stagedCount, 'Vers', 'Verse') + '. Anhören geht schon jetzt.';
     /* Während eines Downloads ändern sich nur Zahlen und Balken – die Knöpfe bleiben stehen, damit Antippen sicher ankommt */
     const drawTop = () => {
       const f = folder();
       let have = 0; for (let n = 1; n <= 114; n++) have += O.surahCount(f, n);
       const mine = O.totalBytes(f);
       const pend = getPending();
-      const sig = JSON.stringify([f, DL.running, DL.label, O.mode, O.dirName, O.needsPermission, O.scanning, DL.running ? null : pend, O.blocked, DL.running ? 0 : have, DL.running ? 0 : mine, O.dirSupported]);
+      const sig = JSON.stringify([f, DL.running, DL.label, O.mode, O.dirName, O.needsPermission, O.scanning, DL.running ? null : pend, O.blocked, DL.running ? 0 : have, DL.running ? 0 : mine, O.dirSupported, O.mode === 'dir' && O.stagedCount > 0, !!O.moveError]);
       if (sig === topSig && topRefs) {
         topRefs.have.textContent = haveText(have, mine);
         topRefs.haveBar.firstChild.style.width = Math.round((have / 6236) * 100) + '%';
+        if (topRefs.stage) topRefs.stage.textContent = stageText();
         if (topRefs.count) { topRefs.count.textContent = DL.doneSurahs + ' / ' + DL.totalSurahs + ' Suren'; topRefs.pbar.firstChild.style.width = Math.round(progFrac() * 100) + '%'; topRefs.ptext.textContent = progText(); }
         return;
       }
@@ -393,6 +395,16 @@
         O.dirSupported || dirMode ? h('button.btn.small', { type: 'button', 'aria-label': 'Speicherort ändern', onclick: () => placeSheet() }, 'Ändern') : null);
       const perm = O.needsPermission ? h('div.notice.warn', { style: { marginTop: '12px' } }, Q.icon('info', 16), ' Nach einem Neustart fragt das Handy noch einmal, ob die App den Ordner „' + O.dirName + '“ benutzen darf.',
         h('button.btn.small.primary', { type: 'button', style: { marginTop: '8px' }, onclick: async () => { Q.toast(await O.grantDir() ? 'Zugriff erlaubt.' : 'Zugriff nicht erlaubt.'); } }, Q.icon('check', 16), 'Zugriff erlauben')) : null;
+      // Zwischenlager: Verse sind schon gespeichert, werden aber noch auf die SD-Karte kopiert
+      let stage = null;
+      if (dirMode && O.stagedCount > 0) {
+        stage = O.moveError
+          ? h('div.notice.warn', { style: { marginTop: '12px' } }, Q.icon('info', 16), ' ' + O.stagedCount + ' Verse sind im Browser gespeichert und abspielbar, aber das Kopieren in den Ordner „' + O.dirName + '“ klappt gerade nicht (' + (O.moveError.message || 'Fehler') + ').',
+            h('div.row.gap-s', { style: { marginTop: '8px', flexWrap: 'wrap' } },
+              h('button.btn.small.primary', { type: 'button', onclick: () => { O.retryMove(); topSig = ''; drawTop(); } }, Q.icon('refresh', 16), 'Nochmal versuchen'),
+              h('button.btn.small', { type: 'button', onclick: () => placeSheet() }, 'Anderen Ordner wählen')))
+          : h('p.muted', { style: { fontSize: '13px', margin: '10px 0 0' } }, topRefs.stage = h('span', stageText()));
+      }
       let prog = null;
       if (busy) {
         topRefs.count = h('small.muted', DL.doneSurahs + ' / ' + DL.totalSurahs + ' Suren'); topRefs.pbar = ui.bar(progFrac()); topRefs.ptext = h('small.muted', progText());
@@ -421,7 +433,7 @@
           h('label', { style: { fontWeight: 600, fontSize: '14px' } }, 'Rezitator'), sel,
           h('p', { style: { fontSize: '14px', margin: '12px 0 6px', fontWeight: 600 } }, topRefs.have = h('span', haveText(have, mine))),
           topRefs.haveBar = ui.bar(have / 6236),
-          place, perm, prog, resume, blockedNote,
+          place, perm, stage, prog, resume, blockedNote,
           busy ? null : h('div.row.gap-s', { style: { marginTop: '14px' } },
             bigBtn(true, 'Juz Amma', amma, () => runDownloads(f, amma, 'Juz Amma')),
             bigBtn(false, 'Ganzer Koran', allS, async () => {
@@ -685,11 +697,11 @@
         h('li', 'Teilen per Link, QR-Code oder als schönes Vers-Bild'))),
       ui.sec('Was ist neu'),
       h('div.card', h('dl.news', ...[
+        ['1.34', 'SD-Karte: Downloads landen zuerst schnell im Gerät und sind sofort abspielbar; auf die Karte kopiert die App sie danach in Ruhe im Hintergrund. Klappt das Kopieren nicht, gibt es „Nochmal versuchen“.'],
         ['1.33', 'Downloads zuverlässiger: Nichts bleibt mehr hängen (Zeitlimit bei schwachem Netz), Dateien im eigenen Ordner werden immer erkannt, weitere Suren lassen sich während eines Downloads einfach dazunehmen, „Weiter laden“ holt nur die fehlenden Verse.'],
         ['1.32', 'Quiz: drei neue Fragearten – „Wie geht der Vers weiter?“, „Welcher Vers steht davor?“ und „Bedeutung erkennen“ (Arabisch → Deutsch). Nach dem Quiz lassen sich die falsch beantworteten Verse gleich nochmal üben.'],
         ['1.31', 'Offline-Audio aufgeräumt: oben eine Karte mit Rezitator, Stand, Speicherort und den Knöpfen zum Laden; Seltenes steht zusammengeklappt unter „Weitere Möglichkeiten“.'],
         ['1.30', 'Offline-Audio: Neuer Knopf „Alle gespeicherten Verse prüfen“ findet leere oder beschädigte Dateien und lädt sie auf Wunsch neu. Kommt im WLAN statt der Aufnahme eine Anmeldeseite, wird sie nicht gespeichert, sondern die App sagt Bescheid.'],
-        ['1.29', 'Verse ordnen: Einen Vers genau auf einen anderen ziehen tauscht beide. Downloads: Schon gespeicherte Verse werden nie doppelt geladen, leere oder abgebrochene Dateien neu, ein unterbrochener Download lässt sich fortsetzen.'],
       ].flatMap(([v, t]) => [h('dt', 'Version ' + v), h('dd', t)]))),
       ui.sec('Quellen & Lizenzen'),
       h('div.card', { style: { fontSize: '14.5px', lineHeight: 1.65 } },
