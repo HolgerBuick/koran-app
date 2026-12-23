@@ -3,7 +3,7 @@
   'use strict';
   const Q = window.Q, h = Q.h, D = Q.Data, S = Q.Store, ui = Q.ui, O = Q.Offline;
   const V = (Q.Views = Q.Views || {});
-  Q.VERSION = '1.41.0'; // bei Änderungen zusammen mit VERSION in sw.js erhöhen
+  Q.VERSION = '1.42.0'; // bei Änderungen zusammen mit VERSION in sw.js erhöhen
 
   const pad3 = (n) => String(n).padStart(3, '0');
   const rangeOf = (n) => { const [a, b] = D.surahRange(n); const o = []; for (let i = a; i < b; i++) o.push(i); return o; };
@@ -77,7 +77,7 @@
           const i = hit.i, r = D.ref(i), s = D.S[r.s - 1], words = D.words(i);
           const arPart = hit.f === 'ar' ? D.highlight(D.ar[i], res.tokens, 'ar') : words.slice(0, 9).join(' ') + (words.length > 9 ? ' …' : '');
           return h('a.result', { href: verseHref(i) },
-            h('div.rh', h('span', s.tr + ' ' + r.s + ':' + r.a), S.isBookmarked(i) ? Q.icon('bookmark-f', 14) : null),
+            h('div.rh', h('span', s.tr + ' ' + r.s + ':' + r.a), S.isBookmarked(i) ? ui.bmIcon(i, 14) : null),
             h('p.ar-line', { lang: 'ar', dir: 'rtl' }, arPart),
             h('p.tx-line', hit.f === 'de' ? D.highlight(D.de[i], res.tokens, 'de') : D.de[i]),
             hit.f === 'tr' && D.tr ? h('p.tr-line', D.highlight(D.tr[i], res.ttr || [], 'tr')) : null);
@@ -172,9 +172,18 @@
     };
     root.append(seg, h('div', { style: { height: '8px' } }), qIn, h('div', { style: { height: '8px' } }), list);
 
+    let group = -1, sorted = false;   // gewählte Farbe (-1 = alle), Reihenfolge
+    const rename = (g) => {
+      const inp = h('input.field', { type: 'text', value: S.bmName(g), maxlength: 30, 'aria-label': 'Name für diese Farbe' });
+      const ok = () => { S.setBmName(g, inp.value.trim()); sh.close(); };
+      inp.addEventListener('keydown', (e) => { if (e.key === 'Enter') ok(); });
+      const sh = Q.sheet({ title: 'Farbe umbenennen', cls: 'small', body: [inp],
+        footer: [h('button.btn.ghost', { type: 'button', onclick: () => sh.close() }, 'Abbrechen'), h('button.btn.primary', { type: 'button', onclick: ok }, 'Speichern')] });
+      setTimeout(() => { inp.focus(); inp.select(); }, 100);
+    };
     const row = (i) => {
       const words = D.words(i), note = S.getNote(i);
-      const bmBtn = Q.iconBtn(S.isBookmarked(i) ? 'bookmark-f' : 'bookmark', S.isBookmarked(i) ? 'Lesezeichen entfernen' : 'Lesezeichen setzen', () => S.toggleBookmark(i));
+      const bmBtn = h('button.icon-btn', { type: 'button', 'aria-label': 'Lesezeichen entfernen', title: 'Lesezeichen entfernen', onclick: () => ui.bmTap(i) }, ui.bmIcon(i));
       return h('div.result',
         h('div.rh', h('a', { href: verseHref(i), style: { flex: 1 } }, D.label(i)),
           Q.iconBtn('play', 'Vers anhören', () => playOne(i, 'bm')),
@@ -183,14 +192,25 @@
         h('a', { href: verseHref(i), style: { display: 'block' } },
           h('p.ar-line', { lang: 'ar', dir: 'rtl' }, words.slice(0, 12).join(' ') + (words.length > 12 ? ' …' : '')),
           h('p.tx-line', D.shortText(i, 170))),
-        note ? h('div.notice', { style: { marginTop: '6px', whiteSpace: 'pre-wrap' } }, note) : null);
+        note ? h('div.notice', { style: { marginTop: '6px', whiteSpace: 'pre-wrap' } }, note) : null,
+        tab === 'bm' ? h('button.bm-tag', { type: 'button', 'aria-label': 'Farbe ändern, jetzt: ' + S.bmName(S.bmGroup(i)), onclick: () => ui.bmSheet(i) }, h('i.bm-dot', { style: { background: 'var(--bm' + S.bmGroup(i) + ')' } }), S.bmName(S.bmGroup(i))) : null);
     };
     const draw = () => {
       list.replaceChildren();
       if (tab === 'bm') {
         const arr = S.state.bookmarks;
         if (!arr.length) { list.appendChild(ui.empty('Noch keine Lesezeichen. Tippe im Leser auf das Lesezeichen-Symbol neben einem Vers.', 'bookmark')); return; }
-        const shown = arr.filter(hit);
+        const count = Q.BM_NAMES.map((_, g) => arr.filter((i) => S.bmGroup(i) === g).length);
+        if (group >= 0 && !count[group]) group = -1;
+        if (count.filter(Boolean).length > 1 || group >= 0) list.appendChild(h('div.chips.bm-filter',
+          h('button.chip' + (group < 0 ? '.on' : ''), { type: 'button', 'aria-pressed': group < 0, onclick: () => { group = -1; draw(); } }, 'Alle ' + arr.length),
+          count.map((c, g) => (c ? h('button.chip' + (group === g ? '.on' : ''), { type: 'button', 'aria-pressed': group === g, onclick: () => { group = g; draw(); } }, h('i.bm-dot', { style: { background: 'var(--bm' + g + ')' } }), S.bmName(g) + ' ' + c) : null))));
+        let shown = arr.filter((i) => hit(i) && (group < 0 || S.bmGroup(i) === group));
+        if (sorted) shown = shown.slice().sort((x, y) => x - y);
+        if (shown.length) list.appendChild(h('div.row.gap-s.bm-tools',
+          h('button.btn.small', { type: 'button', onclick: () => Q.Player.play(shown.map((i) => ({ i })), { repeatVerse: 1, repeatRange: 1, ctx: 'bm' }) }, Q.icon('play', 16), shown.length > 1 ? 'Alle anhören' : 'Anhören'),
+          h('button.btn.small', { type: 'button', onclick: () => { sorted = !sorted; draw(); } }, sorted ? 'Reihenfolge: Koran' : 'Reihenfolge: Neueste'),
+          group >= 0 ? h('button.btn.small', { type: 'button', onclick: () => rename(group) }, Q.icon('edit', 16), 'Umbenennen') : null));
         list.appendChild(shown.length ? h('div.list', shown.map(row)) : ui.empty('Nichts gefunden für „' + q + '“.', 'search'));
       } else {
         const keys = Object.keys(S.notes).map(Number).sort((a, b) => a - b);
@@ -698,11 +718,11 @@
         h('li', 'Teilen per Link, QR-Code oder als schönes Vers-Bild'))),
       ui.sec('Was ist neu'),
       h('div.card', h('dl.news', ...[
+        ['1.42', 'Farbige Lesezeichen mit eigenen Namen (zum Beispiel „Bittgebete“), nach Farbe filtern und alle nacheinander anhören. Versehentlich gelöschte Lesezeichen holst du mit „Rückgängig“ zurück. Der Vers des Tages stammt jetzt aus einer ausgesuchten Liste.'],
         ['1.41', 'Quiz „Auswendiges prüfen“: Fragen nur aus Versen, die du auswendig kannst – Fehler kommen von selbst in die Karteikarten. Dazu eine übersichtlichere Quiz-Seite, eine schönere Startseite mit islamischem Datum und klarere Listen.'],
         ['1.40', 'Auswendiglernen: Der Hifz-Trainer merkt sich, wo du warst („Weiter“ auf der Startseite), schlägt den nächsten Abschnitt vor und verbirgt auf Wunsch nach jedem Durchgang mehr Wörter. Neu unter „Lernen“: die Übersicht „Auswendig gelernt“.'],
         ['1.39', 'Lesen „Wie im Buch“: fortlaufender arabischer Text Seite für Seite wie im gedruckten Koran. Tippe auf einen Vers für Übersetzung und Abspielen. Außerdem: „Zurück“ führt an die alte Stelle der Liste, und die Zurück-Taste schließt offene Fenster.'],
         ['1.38', 'Viel Feinschliff: Der nächste Vers wird schon im Voraus geholt (weniger Lücken), Pause wirkt auch beim Laden, ein neuer Rezitator übernimmt sofort, der Schlaf-Timer hält erst am Ende des Verses an und kann auch „Ende der Sure“. Dazu eine Fortschrittslinie beim Lesen und aufgeräumte Darstellung.'],
-        ['1.37', 'Hifz-Trainer: beginnt wieder sicher bei Vers 1, Abspielen/Pause liegt jetzt als feste Leiste unten (wie beim Lesen) und die Pause nach jedem Vers lässt sich einstellen.'],
       ].flatMap(([v, t]) => [h('dt', 'Version ' + v), h('dd', t)]))),
       ui.sec('Quellen & Lizenzen'),
       h('div.card', { style: { fontSize: '14.5px', lineHeight: 1.65 } },

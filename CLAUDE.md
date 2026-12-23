@@ -1,6 +1,6 @@
 # Koran-App – Projektnotizen und Übergabe für Claude Code
 
-Stand: 23. Dezember 2026 · Version 1.41.0 · Branch `main`
+Stand: 23. Dezember 2026 · Version 1.42.0 · Branch `main`
 
 ## 1. Worum es geht
 
@@ -60,7 +60,8 @@ Jede Ansicht ist eine Funktion `Q.Views.x()` und gibt `{el, title, mounted?, des
 `settings` (dazu `imgTheme`, `imgDe` fürs Vers-Bild), `bookmarks`, `notes`, `last`, `srs` (Karteikarten), `act` (Aktivität je Tag:
 l=Sekunden gehört, v, r, q, c, h), `quiz` (gespielt/Bestwert), `quizKinds` ({Art: [richtig, gesamt]}), `quizModes`, `quizLists`, `quizSel`,
 `quizActive`, `quizRun` (angefangenes Quiz), `read` (gelesene Verse als Bit-Liste, base64), `plan` ({start, days, from, bits, done}),
-`recent` (zuletzt gesucht), `quizKnown` (bekannte Quiz-Arten), `known` (auswendig gelernte Verse als Bit-Liste), `hifz` (letzter Hifz-Abschnitt samt Stelle).
+`recent` (zuletzt gesucht), `quizKnown` (bekannte Quiz-Arten), `known` (auswendig gelernte Verse als Bit-Liste), `hifz` (letzter Hifz-Abschnitt samt Stelle),
+`bmGroups` ({Versindex: Farbe 1–5}, 0 = Standard steht nicht drin), `bmNames` (eigene Namen der Farben).
 Gelesen: Ein Vers zählt, wenn er im Leser ~1,5 s größtenteils sichtbar war (`S.markRead`, erst ab Version 1.21 erfasst).
 
 **Audio:** Streaming per `<audio>` von `https://everyayah.com/data/<ordner>/<SSS><AAA>.mp3`. Offline-Speicher: `fetch` → Blob in IndexedDB,
@@ -94,6 +95,9 @@ in sehr kleinen Bereichen fällt eine Frageart auf „Übersetzung“ zurück.
 
 **Auswendiges prüfen (seit 1.41):** `testKnown()` im Quiz spielt nur mit `S.knownList()`; `quizRun.known` merkt das über Neustarts. Fehler gehen sofort über `S.recall()` in die Karteikarten (neu oder heute fällig). Quizlisten kennen dafür den Bereich `{t:'k'}`. Ein angefangenes Quiz hat auch hier Vorrang.
 **Aussehen (seit 1.41):** Startseite mit Datum samt islamischem Datum (`dateLine()`, berechnet über `Intl`, Umm-al-Qura), Sternmuster in `.hero`/`.surah-banner`, Trennlinien in Listen per `::after`.
+
+**Lesezeichen (seit 1.42):** sechs feste Farben (`--bm0`…`--bm5`, Namen `Q.BM_NAMES`, umbenennbar). Antippen setzt sofort (`ui.bmTap`, Meldung mit „Farbe wählen“), Entfernen mit „Rückgängig“ (`S.dropBookmark` liefert die Umkehrung); Farbe über `ui.bmSheet(i)`.
+**Vers des Tages (seit 1.42):** ausgesuchte Liste `VOTD` in `views-core.js` (116 Verse, die für sich allein verständlich sind); die Schrittweite 47 muss teilerfremd zur Länge bleiben.
 
 **Leseplan:** 604 Seiten (ab Seite `from`) gleichmäßig auf `days` Tage verteilt, Tag k = Seiten `from+floor(n·(k-1)/d)` bis `from+floor(n·k/d)-1`.
 Eine Seite gilt als geschafft, wenn alle ihre Verse seit Planstart gelesen wurden (eigene Bit-Liste `plan.bits`). Abhaken (`S.markRange`) ist
@@ -158,5 +162,4 @@ Auf GitHub laufen die Tests bei jedem Push/PR (Reiter „Actions“).
 - Weitere Übersetzungen (Englisch, Arabisch-Tafsir), Sprache der Oberfläche umschaltbar.
 - Tadschwid-Farben in der Ansicht „Wie im Buch“ (bräuchte geprüfte Daten).
 - Erinnerung an fällige Karteikarten oder den Leseplan (Benachrichtigung; im Web nur eingeschränkt möglich).
-- Lesezeichen in Ordnern/Farben (Durchsuchen gibt es seit 1.28).
 - Wort-für-Wort-Übersetzung (bräuchte zusätzliche Daten).

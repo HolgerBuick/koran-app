@@ -310,6 +310,40 @@ test('Schlaf-Timer: hält am Ende der Sure an, Weiter macht mit der nächsten we
   await ctx.close();
 });
 
+test('Lesezeichen: Farben, Umbenennen, Filter, alle anhören, Rückgängig, Sicherung', async () => {
+  const { ctx, pg } = await openApp('/read/112');
+  const at = (a) => pg.locator('#v' + (6221 + a - 1));
+  assert(await pg.evaluate(() => Q.Data.idx(112, 1)) === 6221, 'Index');
+  await at(1).locator('.bm').click();
+  await pg.locator('.toast button', { hasText: 'Farbe wählen' }).click();
+  await pg.locator('.sheet button', { hasText: 'Bittgebete' }).click();
+  await at(2).locator('.bm').click(); await at(3).locator('.bm').click();
+  assert(await pg.evaluate(() => Q.Store.bmGroup(6221) === 2 && Q.Store.bookmarks.length === 3), 'Farbe nicht gespeichert');
+  // Entfernen und Rückgängig erhält Farbe und Platz
+  const before = await pg.evaluate(() => JSON.stringify([Q.Store.bookmarks, Q.Store.state.bmGroups]));
+  await at(1).locator('.bm').click();
+  assert(await at(1).locator('.bm.on').count() === 0, 'nicht entfernt');
+  await pg.locator('.toast button', { hasText: 'Rückgängig' }).click();
+  assert(await pg.evaluate(() => JSON.stringify([Q.Store.bookmarks, Q.Store.state.bmGroups])) === before, 'Rückgängig stellt nicht alles wieder her');
+  await go(pg, '/bookmarks');
+  await pg.locator('.bm-filter .chip', { hasText: 'Bittgebete' }).click();
+  assert(await pg.locator('#view .result').count() === 1, 'Filter falsch');
+  await btn(pg, 'Umbenennen').click();
+  await pg.locator('.sheet input').fill('Freitag'); await pg.locator('.sheet button', { hasText: 'Speichern' }).click();
+  await pg.locator('.bm-filter .chip', { hasText: 'Freitag 1' }).waitFor();
+  await pg.locator('.bm-filter .chip', { hasText: 'Alle 3' }).click();
+  await btn(pg, 'Reihenfolge: Neueste').click();
+  assert((await pg.locator('#view .result .rh').first().innerText()).includes('112:1'), 'Koran-Reihenfolge falsch');
+  await btn(pg, 'Alle anhören').click();
+  await pg.waitForFunction(() => Q.Player.item && Q.Player.item.i === 6223, null, { timeout: 20000 });
+  assert(await pg.evaluate(() => { const d = Q.Store.exportJSON(); Q.Store.reset(); const e = Q.Store.bmName(2); Q.Store.importJSON(d); return e === 'Bittgebete' && Q.Store.bmName(2) === 'Freitag' && Q.Store.bmGroup(6221) === 2; }), 'Sicherung vergisst Farben');
+  await sanity(pg, 'Farbige Lesezeichen');
+  // Vers des Tages: alle Einträge gültig, jeder kommt dran
+  const n = await pg.evaluate(() => { const o = Q.dayNum, set = new Set(); for (let d = 20000; d < 20400; d++) { Q.dayNum = () => d; const v = Q.Views.home(); const a = v.el.querySelector('.votd a.btn').getAttribute('href'); if (/undefined|NaN/.test(v.el.querySelector('.votd').textContent)) return -1; set.add(a); if (v.destroy) v.destroy(); } Q.dayNum = o; return set.size; });
+  assert(n > 100, 'Vers des Tages: nur ' + n + ' verschiedene');
+  await ctx.close();
+});
+
 test('Lesezeichen & Notizen durchsuchen', async () => {
   const { ctx, pg } = await openApp('/bookmarks');
   await pg.evaluate(() => { const S = Q.Store, D = Q.Data; S.toggleBookmark(D.idx(2, 255)); S.toggleBookmark(D.idx(112, 1)); S.setNote(D.idx(36, 1), 'Lieblingsstelle vom Freitag'); S.setNote(D.idx(1, 1), 'Anfang'); });
@@ -772,6 +806,7 @@ test('Barrierefreiheit (axe): alle Seiten in Hell, Dunkel und Sepia', async () =
   const found = [];
   for (const theme of ['light', 'dark', 'sepia']) {
     await setState(pg, (Q, t) => Q.Store.setSetting('theme', t), theme);
+    await setState(pg, (Q) => [0, 1, 2, 3, 4, 5].forEach((g) => Q.Store.setBmGroup(6200 + g, g)));   // Lesezeichen in allen Farben
     for (const x of [...ROUTES, 'Buch /page/604']) {
       const r = x.replace('Buch ', '');
       await go(pg, r);
