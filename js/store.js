@@ -70,6 +70,8 @@
   window.addEventListener('pagehide', flush);
   document.addEventListener('visibilitychange', () => { if (document.hidden) flush(); });
 
+  Q.BM_NAMES = ['Lesezeichen', 'Zum Nachdenken', 'Bittgebete', 'Trost und Hoffnung', 'Zum Lernen', 'Zum Teilen'];
+
   const Store = (Q.Store = {
     get settings() { return S.settings; },
     setSetting(k, v) { S.settings[k] = v; save(); Q.bus.emit('settings', k); },
@@ -81,11 +83,28 @@
     isBookmarked(i) { return S.bookmarks.includes(i); },
     toggleBookmark(i) {
       const p = S.bookmarks.indexOf(i);
-      if (p >= 0) S.bookmarks.splice(p, 1); else S.bookmarks.unshift(i);
+      if (p >= 0) { S.bookmarks.splice(p, 1); if (S.bmGroups) delete S.bmGroups[i]; } else S.bookmarks.unshift(i);
       save(); Q.bus.emit('bookmarks', i);
       return p < 0;
     },
     get bookmarks() { return S.bookmarks; },
+    /* Farbe eines Lesezeichens (0–5, 0 = Standard) und eigene Namen dafür */
+    bmGroup(i) { return (S.bmGroups && S.bmGroups[i]) || 0; },
+    setBmGroup(i, g) {
+      S.bmGroups = S.bmGroups || {};
+      if (g) S.bmGroups[i] = g; else delete S.bmGroups[i];
+      if (!S.bookmarks.includes(i)) S.bookmarks.unshift(i);
+      save(); Q.bus.emit('bookmarks', i);
+    },
+    bmName(g) { return (S.bmNames && S.bmNames[g]) || Q.BM_NAMES[g]; },
+    setBmName(g, name) { S.bmNames = S.bmNames || {}; if (name && name !== Q.BM_NAMES[g]) S.bmNames[g] = name; else delete S.bmNames[g]; save(); Q.bus.emit('bookmarks'); },
+    /* Entfernen; das Ergebnis macht es mit einem Aufruf rückgängig */
+    dropBookmark(i) {
+      const p = S.bookmarks.indexOf(i), g = Store.bmGroup(i); if (p < 0) return () => {};
+      S.bookmarks.splice(p, 1); if (S.bmGroups) delete S.bmGroups[i];
+      save(); Q.bus.emit('bookmarks', i);
+      return () => { if (S.bookmarks.includes(i)) return; S.bookmarks.splice(Math.min(p, S.bookmarks.length), 0, i); Store.setBmGroup(i, g); };
+    },
 
     /* ----- Notizen ----- */
     getNote(i) { return S.notes[i] || ''; },

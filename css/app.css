@@ -244,6 +244,7 @@ input[type=range] { accent-color: var(--primary); width: 160px; }
 .fv.playing { background: var(--accent-soft); }
 .fv.sel .end, .fv.playing .end { color: var(--text); }
 .fv.bm .end, .fv.nt .end { border-bottom: 3px solid var(--accent); }
+.fv.bm .end { border-bottom-color: var(--bm, var(--accent)); }
 .fv.flash { animation: flash 1.8s ease; }
 .flow-page .surah-banner { margin: 6px 0 4px; padding: 4px 12px 12px; border-radius: 14px; }
 .flow-page .surah-banner::before, .flow-page .surah-banner::after { inset: 4px; border-radius: 11px; }
@@ -547,3 +548,15 @@ body.has-card { padding-bottom: 32vh; }
 @keyframes pop { 50% { transform: scale(1.02); } }
 .quiz-start .form-grid { grid-template-columns: 5fr 7fr; }
 .quiz-start select { text-overflow: ellipsis; }
+
+/* ===== Farbige Lesezeichen ===== */
+:root { --bm0: #a87b1c; --bm1: #2b6cb8; --bm2: #1c8a5a; --bm3: #c0476e; --bm4: #7a50b5; --bm5: #c65d21; }
+:root[data-theme='dark'] { --bm0: #d8b255; --bm1: #6aa9ee; --bm2: #4cc58f; --bm3: #ec86a6; --bm4: #b391ea; --bm5: #f0955c; }
+.bm-dot { display: inline-block; flex: none; width: 12px; height: 12px; border-radius: 50%; box-shadow: 0 0 0 1.5px var(--surface); }
+.menu-list .bm-dot { width: 20px; height: 20px; }
+.menu-list button > .bm-dot + div { flex: 1; }
+.bm-tag { display: inline-flex; align-items: center; gap: 7px; margin: 4px 0 2px; padding: 5px 0; border: 0; background: none; font-size: 13px; color: var(--muted); }
+.bm-filter { margin: 4px 0 10px; }
+.bm-tools { flex-wrap: wrap; margin-bottom: 6px; }
+/* Suren-Liste auf breiten Bildschirmen zweispaltig */
+@media (min-width: 900px) { .list.two { display: grid; grid-template-columns: 1fr 1fr; column-gap: 24px; } .list.two > :not(.item) { grid-column: 1 / -1; } }

@@ -87,6 +87,22 @@
   };
 
   /* ---------- Vers-Menü ---------- */
+  /* ---------- Lesezeichen ---------- */
+  ui.bmIcon = (i, size = 20) => { const on = Q.Store.isBookmarked(i), ic = Q.icon(on ? 'bookmark-f' : 'bookmark', size); if (on) ic.style.color = 'var(--bm' + Q.Store.bmGroup(i) + ')'; return ic; };
+  /* Antippen: setzen (mit Angebot, eine Farbe zu wählen) oder entfernen (mit Rückgängig) */
+  ui.bmTap = (i) => {
+    const S = Q.Store;
+    if (S.isBookmarked(i)) { const undo = S.dropBookmark(i); Q.toast('Lesezeichen entfernt.', { action: { label: 'Rückgängig', fn: undo } }); }
+    else { S.toggleBookmark(i); Q.toast('Lesezeichen gesetzt.', { action: { label: 'Farbe wählen', fn: () => ui.bmSheet(i) } }); }
+  };
+  ui.bmSheet = (i) => {
+    const S = Q.Store, cur = S.isBookmarked(i) ? S.bmGroup(i) : -1;
+    const sh = Q.sheet({ title: 'Lesezeichen für ' + Q.Data.label(i), cls: 'small', body: h('div.menu-list', Q.BM_NAMES.map((_, g) =>
+      h('button', { type: 'button', 'aria-pressed': g === cur, onclick: () => { S.setBmGroup(i, g); sh.close(); } },
+        h('i.bm-dot', { style: { background: 'var(--bm' + g + ')' } }), h('div', S.bmName(g)), g === cur ? Q.icon('check', 20) : null))) });
+    return sh;
+  };
+
   ui.verseMenu = (i) => {
     const r = Q.Data.ref(i);
     const items = [];
@@ -94,6 +110,7 @@
     add('copy', 'Vers kopieren', 'Arabisch, Übersetzung und Quelle', async () => { await Q.copyText(Q.Data.plain(i)); Q.toast('Kopiert.'); });
     add('share', 'Vers teilen', 'Text und Link zu dieser Stelle', () => Q.share({ sheetTitle: 'Vers teilen', title: Q.Data.label(i), text: Q.Data.plain(i), url: Q.appUrl() + '#/read/' + r.s + '/' + r.a }));
     add('image', 'Als Bild teilen', 'Schön gestaltet – für WhatsApp & Co.', () => ui.verseImage(i));
+    add(Q.Store.isBookmarked(i) ? 'bookmark-f' : 'bookmark', Q.Store.isBookmarked(i) ? 'Farbe des Lesezeichens' : 'Farbiges Lesezeichen', Q.Store.isBookmarked(i) ? Q.Store.bmName(Q.Store.bmGroup(i)) : 'Zum Beispiel „Bittgebete“ oder „Zum Nachdenken“', () => ui.bmSheet(i));
     add('edit', Q.Store.getNote(i) ? 'Notiz bearbeiten' : 'Notiz hinzufügen', null, () => ui.noteSheet(i));
     const inL = Q.Store.inLearn(i);
     add('layers', inL ? 'Aus den Karteikarten entfernen' : 'Als Karteikarte hinzufügen', inL ? null : 'Wird mit Wiederholungsplan abgefragt', () => {

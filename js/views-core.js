@@ -9,15 +9,12 @@
   /* ====================================================================
      START
      ==================================================================== */
-  let votdCache = null;
+  /* ausgesuchte Verse, die auch für sich allein verständlich sind; alle kommen einmal dran, bevor sich einer wiederholt */
+  const VOTD = '2:45 2:152 2:153 2:155 2:186 2:201 2:261 2:263 2:269 3:8 3:92 3:134 3:190 3:191 4:36 4:58 4:86 4:110 5:8 6:59 6:160 6:162 7:23 7:31 7:55 7:56 7:204 8:2 9:71 9:119 9:129 10:57 10:62 11:6 11:115 12:86 12:87 13:28 14:7 14:24 14:40 14:41 15:49 16:18 16:90 16:97 16:128 17:9 17:23 17:24 17:36 17:37 17:70 17:80 17:82 18:10 18:46 18:109 19:96 20:46 20:114 21:35 21:83 21:87 21:107 23:118 25:63 25:70 25:74 27:19 27:62 28:77 29:69 30:21 30:22 31:17 31:18 31:27 33:41 33:56 33:70 35:3 35:15 35:34 39:10 39:53 40:44 40:60 41:30 41:34 42:19 42:25 42:43 49:10 49:13 50:16 51:56 55:60 57:4 59:18 59:22 59:23 62:10 63:9 64:11 64:16 65:3 67:2 67:15 73:8 76:9 93:5 94:5 94:6 95:4 99:7'.split(' ');
   function verseOfDay() {
-    const day = Q.dayNum();
-    if (votdCache && votdCache.day === day) return votdCache.i;
-    const ok = [];
-    for (let i = 0; i < 6236; i++) { const l = D.ar[i].length; if (l > 45 && l < 220 && D.de[i].length < 260) ok.push(i); }
-    const i = ok[Q.hash32('votd' + day) % ok.length];
-    votdCache = { day, i };
-    return i;
+    const day = Q.dayNum(), n = VOTD.length;   // 47 ist teilerfremd zur Anzahl: jeder Vers genau einmal je Runde, benachbarte Tage weit auseinander
+    const [s, a] = VOTD[(day * 47) % n].split(':').map(Number);
+    return D.idx(s, a);
   }
 
   /* Datum, dazu das islamische Datum (nach dem Umm-al-Qura-Kalender berechnet), wenn der Browser es kennt */
@@ -135,7 +132,7 @@
     if (tab === 'surah') {
       const lastS = S.last != null ? D.sOf[S.last] : 0;
       const inp = h('input.field', { type: 'search', placeholder: 'Sure suchen (Name oder Nummer) …', 'aria-label': 'Sure suchen', autocomplete: 'off' });
-      const list = h('div.list');
+      const list = h('div.list.two');
       body.append(h('div.search-box', Q.icon('search', 18), inp), h('div', { style: { height: '6px' } }), list);
       const draw = () => {
         const q = inp.value.trim();
@@ -290,7 +287,7 @@
       pb.append(ip, ipp);
       const ob = Q.iconBtn('one', 'Nur diesen Vers abspielen', () => onPlay(i, true));
       ob.classList.add('obtn');
-      const bm = h('button.icon-btn.bm' + (S.isBookmarked(i) ? '.on' : ''), { type: 'button', 'aria-label': 'Lesezeichen', onclick: () => { const on = S.toggleBookmark(i); Q.toast(on ? 'Lesezeichen gesetzt.' : 'Lesezeichen entfernt.'); } }, Q.icon(S.isBookmarked(i) ? 'bookmark-f' : 'bookmark', 20));
+      const bm = h('button.icon-btn.bm' + (S.isBookmarked(i) ? '.on' : ''), { type: 'button', 'aria-label': 'Lesezeichen', onclick: () => ui.bmTap(i) }, ui.bmIcon(i));
       return h('div.v-actions', pb, ob, bm, Q.iconBtn('menu', 'Mehr', () => ui.verseMenu(i)));
     };
 
@@ -311,7 +308,7 @@
 
     /* Ansicht „Wie im Buch“: Seiten der Medina-Ausgabe mit fortlaufendem Text; Antippen eines Verses öffnet unten seine Karte */
     let card = null, cardI = -1;
-    const markFlow = (i) => { els[i].classList.toggle('bm', S.isBookmarked(i)); els[i].classList.toggle('nt', !!S.getNote(i)); };
+    const markFlow = (i) => { els[i].style.setProperty('--bm', 'var(--bm' + S.bmGroup(i) + ')'); els[i].classList.toggle('bm', S.isBookmarked(i)); els[i].classList.toggle('nt', !!S.getNote(i)); };
     const closeCard = () => { if (!card) return; els[cardI].classList.remove('sel'); card.remove(); card = null; cardI = -1; document.body.classList.remove('has-card'); };
     const openCard = (i) => {
       closeCard();
@@ -433,7 +430,7 @@
     offs.push(Q.bus.on('bookmarks', (i) => {
       const el = flow ? (els[i] && markFlow(i), card && i === cardI && card) : els[i]; if (!el) return;
       const btn = el.querySelector('.icon-btn.bm'), on = S.isBookmarked(i);
-      btn.classList.toggle('on', on); btn.replaceChildren(Q.icon(on ? 'bookmark-f' : 'bookmark', 20));
+      btn.classList.toggle('on', on); btn.replaceChildren(ui.bmIcon(i));
     }));
     offs.push(Q.bus.on('notes', (i) => {
       const el = flow ? (els[i] && markFlow(i), card && i === cardI && card.querySelector('.fc-text')) : els[i]; if (!el) return;
