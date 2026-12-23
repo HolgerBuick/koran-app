@@ -3,7 +3,7 @@
   'use strict';
   const Q = window.Q, h = Q.h, D = Q.Data, S = Q.Store, ui = Q.ui, O = Q.Offline;
   const V = (Q.Views = Q.Views || {});
-  Q.VERSION = '1.40.0'; // bei Änderungen zusammen mit VERSION in sw.js erhöhen
+  Q.VERSION = '1.41.0'; // bei Änderungen zusammen mit VERSION in sw.js erhöhen
 
   const pad3 = (n) => String(n).padStart(3, '0');
   const rangeOf = (n) => { const [a, b] = D.surahRange(n); const o = []; for (let i = a; i < b; i++) o.push(i); return o; };
@@ -125,7 +125,7 @@
       body.appendChild(h('a.card', { href: '#/stats', style: { display: 'block' } },
         h('div.row.between', h('h2', 'Deine Statistik'), Q.icon('right', 20)),
         h('div.stat-row',
-          h('div.stat', h('b', rd ? Math.max(1, Math.round((100 * rd) / 6236)) + ' %' : '0 %'), h('small', 'vom Koran gelesen')),
+          h('div.stat', h('b', rd ? Math.max(1, Math.round((100 * rd) / 6236)) + ' %' : '0 %'), h('small', 'gelesen')),
           h('div.stat', h('b', Math.round((t.l || 0) / 60)), h('small', 'Minuten gehört')),
           h('div.stat', h('b', st.solid), h('small', 'Verse gefestigt')))));
       if (Q.canInstall()) body.appendChild(h('div.card.row', h('div.grow', h('b', 'Als App installieren'), h('p.muted', { style: { fontSize: '14px' } }, 'Startet wie eine normale App und funktioniert offline.')), h('button.btn.primary', { type: 'button', onclick: () => Q.install() }, Q.icon('download', 18), 'Installieren')));
@@ -144,7 +144,7 @@
         item('#/offline', 'cloud', 'Offline-Audio', (Q.Offline.mode === 'dir' ? 'Ordner „' + Q.Offline.dirName + '“' + (stored ? ' · ' : '') : '') + (stored ? Q.fmtBytes(stored) + ' gespeichert' : (Q.Offline.mode === 'dir' ? '' : 'Rezitationen für unterwegs speichern'))),
         item('#/settings', 'sliders', 'Einstellungen', 'Darstellung, Wiedergabe, Sicherung'),
         item('#/about', 'info', 'Über die App & Quellen', 'Version ' + Q.VERSION))));
-      body.appendChild(h('p.muted', { style: { textAlign: 'center', fontSize: '13px', marginTop: '6px' } }, 'Tastenkürzel: Leertaste = Pause · ← → = Vers wechseln · / = Suche'));
+      body.appendChild(h('p.muted.keys-hint', { style: { textAlign: 'center', fontSize: '13px', marginTop: '6px' } }, 'Tastenkürzel: Leertaste = Pause · ← → = Vers wechseln · / = Suche'));
     };
     draw();
     const offs = [Q.bus.on('install', draw), Q.bus.on('bookmarks', draw), Q.bus.on('notes', draw), Q.bus.on('srs', draw), Q.bus.on('offline', draw)];
@@ -698,10 +698,10 @@
         h('li', 'Teilen per Link, QR-Code oder als schönes Vers-Bild'))),
       ui.sec('Was ist neu'),
       h('div.card', h('dl.news', ...[
+        ['1.41', 'Quiz „Auswendiges prüfen“: Fragen nur aus Versen, die du auswendig kannst – Fehler kommen von selbst in die Karteikarten. Dazu eine übersichtlichere Quiz-Seite, eine schönere Startseite mit islamischem Datum und klarere Listen.'],
         ['1.40', 'Auswendiglernen: Der Hifz-Trainer merkt sich, wo du warst („Weiter“ auf der Startseite), schlägt den nächsten Abschnitt vor und verbirgt auf Wunsch nach jedem Durchgang mehr Wörter. Neu unter „Lernen“: die Übersicht „Auswendig gelernt“.'],
         ['1.39', 'Lesen „Wie im Buch“: fortlaufender arabischer Text Seite für Seite wie im gedruckten Koran. Tippe auf einen Vers für Übersetzung und Abspielen. Außerdem: „Zurück“ führt an die alte Stelle der Liste, und die Zurück-Taste schließt offene Fenster.'],
         ['1.38', 'Viel Feinschliff: Der nächste Vers wird schon im Voraus geholt (weniger Lücken), Pause wirkt auch beim Laden, ein neuer Rezitator übernimmt sofort, der Schlaf-Timer hält erst am Ende des Verses an und kann auch „Ende der Sure“. Dazu eine Fortschrittslinie beim Lesen und aufgeräumte Darstellung.'],
-        ['1.37.2', 'Quiz: „Anhören“ funktioniert jetzt auch vor der Antwort zuverlässig – ein zweites Tippen während des Ladens stoppt den Vers nicht mehr.'],
         ['1.37', 'Hifz-Trainer: beginnt wieder sicher bei Vers 1, Abspielen/Pause liegt jetzt als feste Leiste unten (wie beim Lesen) und die Pause nach jedem Vers lässt sich einstellen.'],
       ].flatMap(([v, t]) => [h('dt', 'Version ' + v), h('dd', t)]))),
       ui.sec('Quellen & Lizenzen'),
