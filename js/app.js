@@ -77,34 +77,36 @@
   /* ---------- Mini-Player ---------- */
   function buildMini() {
     const box = Q.$('#mini');
-    let fill = null;
     const P = Q.Player;
+    /* Die Leiste wird einmal gebaut und danach nur aktualisiert – so geht kein Tippen verloren und nichts flackert */
+    const fill = h('i'), name = h('b'), sub = h('small');
+    const bar = h('div.mini-bar', { onclick: (e) => { const rc = e.currentTarget.getBoundingClientRect(); P.seek((e.clientX - rc.left) / rc.width); } }, h('span', fill));
+    const pp = h('button.icon-btn.play', { type: 'button', onclick: () => P.toggle() });
+    const el = h('div.mini', bar,
+      h('button.mini-main', { type: 'button', onclick: () => { const it = P.item; if (!it) return; const r = D.ref(it.i); Q.go('/read/' + r.s + '/' + (it.bsm ? 1 : r.a)); } }, name, sub),
+      Q.iconBtn('sliders', 'Wiedergabe-Optionen', () => Q.ui.playerSheet()),
+      Q.iconBtn('prev', 'Zurück', () => P.prev()),
+      pp,
+      Q.iconBtn('next', 'Weiter', () => P.next()),
+      Q.iconBtn('x', 'Player schließen', () => P.stop()));
+    let shown = null;
     const draw = () => {
       // In Lern-Ansichten (Hifz, Wiederholen, Quiz) gibt es eigene Bedienelemente – dort kein Mini-Player
       const own = /^(hifz|review|quiz)/.test(P.opts.ctx || '');
-      if (!P.active || !P.item || own) { box.replaceChildren(); document.body.classList.remove('has-mini'); fill = null; return; }
-      document.body.classList.add('has-mini');
+      if (!P.active || !P.item || own) { el.remove(); document.body.classList.remove('has-mini'); shown = null; return; }
       const it = P.item, r = D.ref(it.i), s = D.S[r.s - 1];
-      const rec = Q.reciter(S.settings.reciter);
-      const subs = [rec.name, S.settings.speed !== 1 ? S.settings.speed + '×' : null, P.opts.repeatVerse > 1 && !it.bsm ? 'Wdh. ' + (P.rep + 1) + '/' + P.opts.repeatVerse : null, P.opts.repeatRange > 1 ? 'Block ' + (P.blk + 1) + '/' + P.opts.repeatRange : null, P.sleepEnd ? 'Timer' : null].filter(Boolean);
-      const busy = P.state === 'loading';
-      const pp = h('button.icon-btn.play', { type: 'button', 'aria-label': P.state === 'playing' || busy ? 'Pause' : 'Play', onclick: () => P.toggle() }, Q.icon(P.state === 'playing' || busy ? 'pause' : 'play', 24));
-      const bar = h('div.mini-bar', { onclick: (e) => { const rc = e.currentTarget.getBoundingClientRect(); P.seek((e.clientX - rc.left) / rc.width); } }, h('i'));
-      fill = bar.firstChild;
-      const el = h('div.mini', bar,
-        h('button.mini-main', { type: 'button', onclick: () => { const rr = D.ref(it.i); Q.go('/read/' + rr.s + '/' + (it.bsm ? 1 : rr.a)); } },
-          h('b', s.tr + ' · ' + (it.bsm ? 'Basmala' : r.s + ':' + r.a)), h('small', subs.join(' · '))),
-        Q.iconBtn('sliders', 'Wiedergabe-Optionen', () => Q.ui.playerSheet()),
-        Q.iconBtn('prev', 'Zurück', () => P.prev()),
-        pp,
-        Q.iconBtn('next', 'Weiter', () => P.next()),
-        Q.iconBtn('x', 'Player schließen', () => P.stop()));
-      box.replaceChildren(el);
+      if (shown !== it) { shown = it; fill.style.width = '0'; }
+      name.textContent = s.tr + ' · ' + (it.bsm ? 'Basmala' : r.s + ':' + r.a);
+      sub.textContent = [Q.reciter(S.settings.reciter).name, S.settings.speed !== 1 ? Q.fmtX(S.settings.speed) : null,
+        P.opts.repeatVerse > 1 && !it.bsm ? 'Wdh. ' + (P.rep + 1) + '/' + P.opts.repeatVerse : null,
+        P.opts.repeatRange > 1 ? 'Block ' + (P.blk + 1) + '/' + P.opts.repeatRange : null, P.sleep ? 'Timer' : null].filter(Boolean).join(' · ');
+      Q.playState(pp, P.state);
+      if (!el.isConnected) { document.body.classList.add('has-mini'); box.replaceChildren(el); }
     };
     Q.bus.on('player', draw);
     Q.bus.on('player:item', draw);
     Q.bus.on('settings', (k) => { if (k === 'speed' || k === 'reciter' || k === '*') draw(); });
-    Q.bus.on('player:time', ({ t, d }) => { if (fill && d > 0) fill.style.width = Math.min(100, (t / d) * 100) + '%'; });
+    Q.bus.on('player:time', ({ t, d }) => { if (d > 0) fill.style.width = Math.min(100, (t / d) * 100) + '%'; });
     draw();
   }
 
@@ -160,7 +162,7 @@
     if (t && (/^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName) || t.isContentEditable)) return;
     if (e.ctrlKey || e.metaKey || e.altKey) return;
     if (document.body.classList.contains('modal-open')) return;
-    if (e.key === ' ' && Q.Player.active) { e.preventDefault(); Q.Player.toggle(); }
+    if (e.key === ' ' && Q.Player.active && !(t && t.closest && t.closest('button, a, summary'))) { e.preventDefault(); Q.Player.toggle(); }
     else if (e.key === 'ArrowRight' && Q.Player.active) { Q.Player.next(); }
     else if (e.key === 'ArrowLeft' && Q.Player.active) { Q.Player.prev(); }
     else if (e.key === '/') { e.preventDefault(); Q.go('/search'); }

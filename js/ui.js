@@ -66,7 +66,7 @@
       ui.switchRow('Umschrift (Lautschrift)', 'Arabisch in lateinischen Buchstaben', 'showTr', async (on) => { if (on) { try { await Q.Data.loadTr(); } catch (e) { Q.toast('Umschrift konnte nicht geladen werden.'); } Q.bus.emit('settings', 'tr-loaded'); } }),
       ui.rangeRow('Arabisch', 'arSize', 22, 60, 1, (v) => v + ' px'),
       ui.rangeRow('Übersetzung', 'deSize', 13, 24, 1, (v) => v + ' px'),
-      h('div.setrow', h('div.lbl', 'Farbschema'), themeSeg),
+      h('div.setrow', { style: { flexWrap: 'wrap' } }, h('div.lbl', { style: { flex: '1 0 auto' } }, 'Farbschema'), themeSeg),
       ui.switchRow('Beim Hören mitscrollen', null, 'autoScroll'));
     return Q.sheet({ title: 'Darstellung', body });
   };
@@ -115,10 +115,10 @@
     };
     const sleepMin = P.sleepEnd ? Math.max(1, Math.round((P.sleepEnd - Date.now()) / 60000)) : 0;
     const body = h('div.stack',
-      h('div', h('div.sec-title', { style: { marginTop: 0 } }, 'Geschwindigkeit'), chipRow(speeds, S.speed, (v) => v + '×', (v) => P.setSpeed(v))),
+      h('div', h('div.sec-title', { style: { marginTop: 0 } }, 'Geschwindigkeit'), chipRow(speeds, S.speed, Q.fmtX, (v) => P.setSpeed(v))),
       h('div', h('div.sec-title', { style: { marginTop: '14px' } }, 'Jeden Vers wiederholen'), chipRow([1, 2, 3, 5, 10], S.repeatVerse, (v) => v + '×', (v) => { Q.Store.setSetting('repeatVerse', v); P.opts.repeatVerse = v; Q.bus.emit('player'); })),
-      h('div', h('div.sec-title', { style: { marginTop: '14px' } }, 'Schlaf-Timer' + (sleepMin ? ' · noch ca. ' + sleepMin + ' Min.' : '')), chipRow([0, 5, 15, 30, 60], 0, (v) => (v ? v + ' Min.' : 'Aus'), (v) => { P.setSleep(v); if (v) Q.toast('Wiedergabe stoppt in ' + v + ' Minuten.'); })),
-      h('div', h('div.sec-title', { style: { marginTop: '14px' } }, 'Rezitator'), ui.reciterSelect(S.reciter, (v) => { Q.Store.setSetting('reciter', v); const was = P.item; if (was && P.state !== 'idle') { P.pause(); Q.toast('Rezitator gewechselt – Wiedergabe mit Play fortsetzen.'); } })),
+      h('div', h('div.sec-title', { style: { marginTop: '14px' } }, 'Schlaf-Timer' + (sleepMin ? ' · noch ca. ' + sleepMin + ' Min.' : '')), chipRow([0, 5, 15, 30, 60, 'surah'], P.sleep, (v) => (v === 'surah' ? 'Ende der Sure' : v ? v + ' Min.' : 'Aus'), (v) => { P.setSleep(v); if (v) Q.toast(v === 'surah' ? 'Wiedergabe stoppt am Ende dieser Sure.' : 'Wiedergabe stoppt in ' + v + ' Minuten, am Ende des Verses.'); })),
+      h('div', h('div.sec-title', { style: { marginTop: '14px' } }, 'Rezitator'), ui.reciterSelect(S.reciter, (v) => Q.Store.setSetting('reciter', v))),
       h('div', ui.switchRow('Basmala vor jeder Sure', 'Spielt die Aufnahme von Al-Fatiha 1:1 davor ab', 'basmala'), ui.switchRow('Danach nächste Sure abspielen', null, 'nextSurah')));
     return Q.sheet({ title: 'Wiedergabe', body });
   };

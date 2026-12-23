@@ -307,7 +307,7 @@
       function sync() {
         const P = Q.Player, mine = P.active && P.opts.ctx === 'hifz';
         const playing = mine && (P.state === 'playing' || P.state === 'loading');
-        ppBtn.replaceChildren(Q.icon(playing ? 'pause' : 'play', 24));
+        ppBtn.replaceChildren(Q.icon(playing ? 'pause' : 'play', 24)); ppBtn.classList.toggle('busy', mine && P.state === 'loading');
         if (hl) { hl.classList.remove('playing'); hl = null; }
         if (P.active && P.opts.ctx === 'hifz-cmp' && P.item) { // Vergleich mit der eigenen Aufnahme
           hl = els[P.item.i]; if (hl) hl.classList.add('playing');
@@ -349,8 +349,8 @@
           })()),
           h('label.setrow', { style: { borderBottom: 0, paddingBottom: 0 } }, h('div.lbl', 'Übersetzung zeigen'), (() => { const i = h('input.switch', { type: 'checkbox', checked: showDe }); i.addEventListener('change', () => { showDe = i.checked; cfg.showDe = showDe; list.classList.toggle('hide-de', !showDe); }); return i; })()),
           h('p.muted', { style: { fontSize: '12.5px' } }, 'Tippe auf ein unscharfes Wort, um es kurz aufzudecken.')),
-        h('div', { style: { height: '10px' } }), recCard.el,
-        h('div', { style: { height: '10px' } }), list, h('div', { style: { height: '90px' } }));
+        h('div', { style: { height: '10px' } }), list,
+        h('div', { style: { height: '14px' } }), recCard.el, h('div', { style: { height: '90px' } }));
       const bar = h('div.hifz-float', h('div.mini',
         h('div.mini-main', floatTitle, floatSub),
         Q.iconBtn('prev', 'Vorheriger Vers', () => Q.Player.prev()), ppBtn, Q.iconBtn('next', 'Nächster Vers', () => Q.Player.next())));

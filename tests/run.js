@@ -210,6 +210,52 @@ test('Player: fehlende Aufnahme offline meldet sich nur einmal', async () => {
   await ctx.close();
 });
 
+// Ladezeit und Verslänge künstlich setzen: jeder Vers ist gespeichert, braucht 400 ms zum Laden und dauert `sec` Sekunden
+const slowAudio = (pg, sec) => pg.evaluate((sec) => {
+  const n = 8000 * sec, b = new DataView(new ArrayBuffer(44 + n)), w = (o, t) => [...t].forEach((c, k) => b.setUint8(o + k, c.charCodeAt(0)));
+  w(0, 'RIFF'); b.setUint32(4, 36 + n, true); w(8, 'WAVEfmt '); b.setUint32(16, 16, true); b.setUint16(20, 1, true); b.setUint16(22, 1, true); b.setUint32(24, 8000, true); b.setUint32(28, 8000, true); b.setUint16(32, 1, true); b.setUint16(34, 8, true); w(36, 'data'); b.setUint32(40, n, true);
+  for (let k = 0; k < n; k++) b.setUint8(44 + k, 128);
+  const blob = new Blob([b], { type: 'audio/wav' });
+  window.__get = []; Q.Offline.has = () => true;
+  Q.Offline.get = async (k) => { window.__get.push(k); await Q.sleep(400); return blob; };
+}, sec);
+const playsNow = (pg) => pg.waitForFunction(() => Q.Player.state === 'playing' && !Q.Player.el.paused && /^blob:/.test(Q.Player.el.src));
+
+test('Player: Pause beim Laden, Weiter spielt den richtigen Vers, alter Vers verstummt sofort', async () => {
+  const { ctx, pg } = await openApp('/read/112'); await slowAudio(pg, 20);
+  await pg.locator('button.pbtn').nth(0).click(); await playsNow(pg);
+  const old = await pg.evaluate(() => Q.Player.el.src);
+  // Weiterschalten: der alte Vers darf nicht weiterlaufen, während der neue lädt
+  await pg.evaluate(() => { Q.Player.next(); Q.Player.next(); });
+  assert(await pg.evaluate(() => Q.Player.el.paused), 'Der alte Vers läuft beim Weiterschalten weiter');
+  assert(await pg.locator('#mini .play.busy').count() === 1, 'Lade-Ring fehlt');
+  await pg.locator('#mini .play').click();
+  await pg.waitForTimeout(900);
+  assert(await pg.evaluate(() => Q.Player.state === 'paused' && Q.Player.el.paused), 'Pause während des Ladens wird ignoriert');
+  await pg.locator('#mini .play').click(); await playsNow(pg);
+  assert(await pg.evaluate((o) => Q.Player.el.src !== o && Q.Data.ref(Q.Player.item.i).a === 3, old), 'Weiter spielt nicht den gewählten Vers');
+  // der nächste Vers wird schon im Voraus geholt
+  await pg.waitForFunction(() => window.__get.some((k) => k.endsWith('/' + Q.Data.idx(112, 4))));
+  // anderer Rezitator übernimmt sofort denselben Vers
+  await pg.evaluate(() => { window.__get.length = 0; Q.Store.setSetting('reciter', Q.RECITERS.find((r) => r.id !== Q.Store.settings.reciter).id); });
+  await pg.waitForFunction(() => window.__get.includes(Q.Store.settings.reciter + '/' + Q.Data.idx(112, 3))); await playsNow(pg);
+  await sanity(pg, 'Player Pause/Weiter');
+  await ctx.close();
+});
+
+test('Schlaf-Timer: hält am Ende der Sure an, Weiter macht mit der nächsten weiter', async () => {
+  const { ctx, pg } = await openApp('/read/112/4'); await slowAudio(pg, 2);
+  await pg.locator('button.pbtn').nth(3).click(); await playsNow(pg);
+  await pg.locator('#mini button[aria-label="Wiedergabe-Optionen"]').click();
+  await btn(pg, 'Ende der Sure').click(); await pg.keyboard.press('Escape');
+  assert((await pg.locator('#mini').innerText()).includes('Timer'), 'Timer wird nicht angezeigt');
+  await pg.waitForFunction(() => Q.Player.state === 'paused');
+  assert(await pg.evaluate(() => Q.Data.sOf[Q.Player.item.i] === 112 && Q.Player.sleep === 0), 'hält nicht in Sure 112 an');
+  await pg.locator('#mini .play').click();
+  await pg.waitForFunction(() => Q.Player.item && Q.Data.sOf[Q.Player.item.i] === 113);
+  await ctx.close();
+});
+
 test('Lesezeichen & Notizen durchsuchen', async () => {
   const { ctx, pg } = await openApp('/bookmarks');
   await pg.evaluate(() => { const S = Q.Store, D = Q.Data; S.toggleBookmark(D.idx(2, 255)); S.toggleBookmark(D.idx(112, 1)); S.setNote(D.idx(36, 1), 'Lieblingsstelle vom Freitag'); S.setNote(D.idx(1, 1), 'Anfang'); });
@@ -1000,8 +1046,10 @@ test('Offline-Kopie: kaputter Service Worker repariert sich selbst (online)', as
   BASE = 'http://127.0.0.1:' + srv.address().port;
   browser = await chromium.launch({ args: ['--autoplay-policy=no-user-gesture-required', '--use-fake-ui-for-media-stream', '--use-fake-device-for-media-stream'] }); // Mikrofon wird simuliert
   let failed = 0, ran = 0;
+  const [part, parts] = (process.env.TEIL || '1/1').split('/').map(Number);   // TEIL=1/3: nur jeden dritten Test (zum gleichzeitigen Ausführen)
   const t0 = Date.now();
-  for (const t of tests) {
+  for (const [k, t] of tests.entries()) {
+    if (k % parts !== part - 1) continue;
     if (filter && !t.name.toLowerCase().includes(filter)) continue;
     ran++;
     const s = Date.now();

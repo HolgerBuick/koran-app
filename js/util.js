@@ -126,6 +126,13 @@
     if (n < 1024 * 1024 * 1024) return (n / 1048576).toFixed(n < 10485760 ? 1 : 0).replace('.', ',') + ' MB';
     return (n / 1073741824).toFixed(2).replace('.', ',') + ' GB';
   };
+  Q.fmtX = (v) => String(v).replace('.', ',') + '×';
+  /* Play/Pause-Knopf passend zum Zustand des Players (mit Lade-Ring) */
+  Q.playState = (btn, st) => {
+    const on = st === 'playing' || st === 'loading';
+    if (btn.dataset.on !== String(on)) { btn.dataset.on = on; btn.replaceChildren(Q.icon(on ? 'pause' : 'play', 24)); btn.setAttribute('aria-label', on ? 'Pause' : 'Play'); }
+    btn.classList.toggle('busy', st === 'loading');
+  };
   Q.fmtTime = (s) => {
     s = Math.max(0, Math.round(s));
     const m = Math.floor(s / 60);
