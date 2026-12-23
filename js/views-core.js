@@ -72,7 +72,7 @@
       h('p.de', D.de[vi]),
       h('div.row.gap-s', { style: { marginTop: '12px' } },
         h('button.btn.small', { type: 'button', onclick: () => Q.Player.play(Q.Player.items(vi, vi + 1, { bsmFirst: false }), { single: true, ctx: 'votd' }) }, Q.icon('play', 16), 'Anhören'),
-        h('a.btn.small', { href: '#/read/' + vr.s + '/' + vr.a }, 'In der Sure lesen'),
+        h('a.btn.small', { href: '#/read/' + vr.s + '/' + vr.a }, 'Zur Sure'),
         h('button.btn.small.ghost', { type: 'button', 'aria-label': 'Als Bild teilen', title: 'Als Bild teilen', onclick: () => ui.verseImage(vi) }, Q.icon('image', 16)),
         h('button.btn.small.ghost', { type: 'button', 'aria-label': 'Kopieren', title: 'Kopieren', onclick: async () => { await Q.copyText(D.plain(vi)); Q.toast('Kopiert.'); } }, Q.icon('copy', 16))));
     stack.appendChild(votd);
@@ -132,7 +132,7 @@
           if (q && !(String(s.n) === q || (fq && (D.foldLa(s.tr).includes(fq) || D.foldLa(s.de).includes(fq))) || (aq && /[؀-ۿ]/.test(q) && D.foldAr(s.ar).includes(aq)))) continue;
           n++;
           const complete = Q.Offline.surahCount(folder, s.n) === s.v;
-          list.appendChild(h('a.item' + (s.n === lastS ? '.cur' : ''), { href: '#/read/' + s.n },
+          list.appendChild(h('a.item.wrap' + (s.n === lastS ? '.cur' : ''), { href: '#/read/' + s.n },
             ui.rosette(s.n),
             h('div.tx', h('b', s.tr), h('small', s.de + ' · ' + revLabel(s) + ' · ' + s.v + ' Verse')),
             h('span.marks', complete ? h('span', { title: 'Offline verfügbar' }, Q.icon('cloud', 16)) : null),
@@ -146,22 +146,24 @@
       const list = h('div.list');
       for (let n = 1; n <= 30; n++) {
         const [a] = D.juzRange(n), r = D.ref(a), s = D.S[r.s - 1];
-        list.appendChild(h('a.item', { href: '#/juz/' + n },
+        list.appendChild(h('a.item.wrap', { href: '#/juz/' + n },
           ui.rosette(n),
-          h('div.tx', h('b', 'Juz ' + n), h('small', 'ab ' + s.tr + ' ' + r.s + ':' + r.a + ' · Seite ' + D.pageOf(a))),
-          h('span.arn', { lang: 'ar', style: { fontSize: '20px', maxWidth: '40%', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' } }, D.words(a).slice(0, 3).join(' '))));
+          h('div.tx', h('b', 'Juz ' + n), h('small', 'ab ' + s.tr + ' ' + r.s + ':' + r.a + ' · Seite\u00a0' + D.pageOf(a))),
+          h('span.arn', { lang: 'ar', dir: 'rtl', style: { fontSize: '20px', whiteSpace: 'nowrap' } }, D.words(a).filter((w) => w !== '۞').slice(0, 2).join(' ').replace(/۞/g, ''))));
       }
       body.appendChild(list);
     } else {
       const inp = h('input.field.num-input', { type: 'number', min: 1, max: 604, inputmode: 'numeric', placeholder: '1–604', 'aria-label': 'Seitenzahl' });
       const go = () => { const n = +inp.value; if (n >= 1 && n <= 604) Q.go('/page/' + n); else Q.toast('Bitte eine Seite von 1 bis 604 eingeben.'); };
       inp.addEventListener('keydown', (e) => { if (e.key === 'Enter') go(); });
+      const lastP = S.last != null ? D.pageOf(S.last) : 0;
       const grid = h('div.page-grid');
-      for (let n = 1; n <= 604; n++) grid.appendChild(h('a', { href: '#/page/' + n }, n));
-      body.append(
+      for (let n = 1; n <= 604; n++) grid.appendChild(h('a' + (n === lastP ? '.on' : ''), { href: '#/page/' + n }, n));
+      body.append(...[
         h('p.muted', { style: { marginBottom: '10px', fontSize: '14px' } }, 'Seitenzählung der Medina-Ausgabe (Mushaf, 604 Seiten).'),
         h('div.row.gap-s', inp, h('button.btn.primary', { type: 'button', onclick: go }, 'Seite öffnen')),
-        h('details', { style: { marginTop: '14px' } }, h('summary.muted', { style: { cursor: 'pointer' } }, 'Alle Seiten anzeigen'), grid));
+        lastP ? h('a.btn.block', { href: '#/page/' + lastP, style: { marginTop: '12px' } }, Q.icon('book', 18), 'Weiterlesen auf Seite ' + lastP) : null,
+        ui.sec('Alle Seiten'), grid].filter(Boolean));
     }
     return { el: root, title: 'Koran' };
   };
@@ -239,7 +241,9 @@
     const acts = [playBtn];
     if (kind === 'surah' && D.S[n - 1].v > 15) acts.push(Q.iconBtn('jump', 'Zu Vers springen', () => jumpSheet()));
     acts.push(Q.iconBtn('type', 'Darstellung', () => ui.quickSettings()));
-    root.appendChild(ui.topbar({ title, sub, back: kind === 'surah' ? '/quran' : '/quran/' + kind, actions: acts }));
+    const top = ui.topbar({ title, sub, back: kind === 'surah' ? '/quran' : '/quran/' + kind, actions: acts });
+    const prog = h('i'); top.appendChild(h('div.read-prog', { 'aria-hidden': 'true' }, prog));   // feine Linie: wie weit man in der Sure ist
+    root.appendChild(top);
     const syncPlayBtn = () => {
       const on = Q.Player.active && Q.Player.opts.ctx === 'read' && inView(Q.Player.item) && (Q.Player.state === 'playing' || Q.Player.state === 'loading');
       playBtn.replaceChildren(Q.icon(on ? 'pause' : 'play'));
@@ -351,6 +355,8 @@
       if (scroll && set.autoScroll) { const r = el.getBoundingClientRect(); if (r.top < 90 || r.bottom > innerHeight - 140) el.scrollIntoView({ block: 'center', behavior: 'smooth' }); }
     };
     const offs = [];
+    const drawProg = Q.throttle(() => { const r = list.getBoundingClientRect(), span = r.height - innerHeight * 0.6; prog.style.transform = 'scaleX(' + (span > 0 ? Math.max(0, Math.min(1, (60 - r.top) / span)) : 0) + ')'; }, 80);
+    window.addEventListener('scroll', drawProg, { passive: true }); offs.push(() => window.removeEventListener('scroll', drawProg));
     offs.push(Q.bus.on('player', () => sync(false)));
     offs.push(Q.bus.on('player:item', ({ item }) => {
       if (item && followable && kind === 'surah' && Q.Player.opts.ctx === 'read' && D.sOf[item.i] !== n && set.autoScroll) { const r = D.ref(item.i); Q.replace('/read/' + r.s + '/' + (item.bsm ? 1 : r.a)); return; }

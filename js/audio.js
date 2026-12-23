@@ -573,7 +573,7 @@
     el.preload = 'auto';
     let queue = [], pos = -1, rep = 0, blk = 0, token = 0, state = 'idle';
     let opts = { repeatVerse: 1, repeatRange: 1, extend: null, single: false, ctx: '' };
-    let objUrl = null, sleepT = null, sleepEnd = 0, listenT = null, wakeLock = null;
+    let objUrl = null, sleepT = null, sleepEnd = 0, sleep = 0, sleepDue = false, listenT = null, wakeLock = null;
 
     const settings = () => Q.Store.settings;
     const revoke = () => { if (objUrl) { URL.revokeObjectURL(objUrl); objUrl = null; } };
@@ -584,8 +584,10 @@
       const it = cur();
       if (!it) return;
       const my = ++token;
+      needLoad = false;
+      if (!el.paused && el.src && !el.src.startsWith('data:')) { setState('loading'); el.pause(); }   // der bisherige Vers läuft nicht weiter, während der neue geladen wird
       if (Offline.accessPending) { setState('loading'); await Offline.accessPending; if (my !== token) return; }
-      const folder = settings().reciter;
+      const folder = (loadedReciter = settings().reciter);
       const aIdx = it.bsm ? 0 : it.i;
       const key = folder + '/' + aIdx;
       // Basmala nicht gespeichert und kein Netz: einfach überspringen statt abzubrechen
@@ -599,7 +601,8 @@
       }
       if (Offline.has(key)) {
         try {
-          const blob = await Offline.get(key);
+          let blob = ahead.key === key ? await ahead.p : null;   // schon im Voraus geholt?
+          if (!blob) blob = await Offline.get(key);
           if (my !== token) return;
           if (blob && blob.size >= 300) { revoke(); objUrl = URL.createObjectURL(blob); src = objUrl; storedKey = key; }
           else { Offline.forget(key); }   // leere/kaputte Datei: weg damit, es wird gestreamt (und danach neu gespeichert)
@@ -619,12 +622,27 @@
       }
     }
     let failCount = 0, failedTok = 0, storedKey = null;
+    let needLoad = false;       // „Weiter“ muss den Vers erst (neu) laden
+    let loadedReciter = null;   // Rezitator des zuletzt geladenen Verses
+    /* Nächsten Vers schon holen, während der aktuelle läuft – so entsteht keine Lücke */
+    let ahead = { key: null, p: null };
+    function prefetch() {
+      if (opts.single) return;
+      const nx = queue[pos + 1] || (blk + 1 < opts.repeatRange ? queue[0] : null);
+      if (!nx) return;
+      const idx = nx.bsm ? 0 : nx.i, key = loadedReciter + '/' + idx;
+      if (ahead.key === key) return;
+      if (Offline.has(key)) ahead = { key, p: Offline.get(key).catch(() => null) };
+      else Offline.cacheLater(loadedReciter, idx);
+    }
+    // nach einem Fehler neu laden – aber nicht, wenn inzwischen angehalten oder weitergeschaltet wurde
+    function retry(ms) { const t = token; setState('loading'); setTimeout(() => { if (t === token && state === 'loading') load(); }, ms); }
     function fail() {
       const it = cur();
       if (!it || failedTok === token) return;
-      if (storedKey) { const k = storedKey; storedKey = null; Offline.forget(k); setTimeout(() => { if (cur() === it && state !== 'idle') load(); }, 50); return; }   // die gespeicherte Datei war kaputt → neu streamen   // je Ladeversuch nur einmal (Fehler-Ereignis und abgelehntes play() melden sonst doppelt → Endlosschleife)
+      if (storedKey) { const k = storedKey; storedKey = null; Offline.forget(k); retry(50); return; }   // die gespeicherte Datei war kaputt → neu streamen   // je Ladeversuch nur einmal (Fehler-Ereignis und abgelehntes play() melden sonst doppelt → Endlosschleife)
       failedTok = token;
-      if (failCount++ < 1 && navigator.onLine !== false) { setTimeout(() => { if (cur() === it && state !== 'idle') load(); }, 600); return; }
+      if (failCount++ < 1 && navigator.onLine !== false) { retry(600); return; }
       failCount = 0;
       let hint;
       if (Offline.needsPermission) hint = 'Der Speicher-Ordner ist noch nicht freigegeben. Tippe unter „Mehr → Offline-Audio“ auf „Zugriff erlauben“.';
@@ -638,7 +656,7 @@
       setState('paused');
     }
     el.addEventListener('error', () => { if (state !== 'idle' && el.src && !el.src.startsWith('data:')) fail(); });
-    el.addEventListener('playing', () => { if (!el.src || el.src.startsWith('data:')) return; failCount = 0; if (state !== 'playing') setState('playing'); });   // der stumme Entsperr-Ton zählt nicht als „spielt“
+    el.addEventListener('playing', () => { if (!el.src || el.src.startsWith('data:')) return; failCount = 0; if (state !== 'playing') setState('playing'); syncPos(); prefetch(); });   // der stumme Entsperr-Ton zählt nicht als „spielt“
     el.addEventListener('pause', () => { if (state === 'playing' && !el.ended) setState('paused'); });
     el.addEventListener('waiting', () => { if (state === 'playing') Q.bus.emit('player'); });
     el.addEventListener('timeupdate', () => Q.bus.emit('player:time', { t: el.currentTime, d: el.duration }));
@@ -648,6 +666,7 @@
     const clearGap = () => { clearTimeout(gapT); gapT = null; afterGap = null; };
     function advance() {
       if (!el.src || el.src.startsWith('data:')) return;   // Ende des kurzen Entsperr-Tons (iOS) – kein echtes Versende
+      if (state === 'loading') return;   // Ende des alten Verses, während schon der nächste geladen wird
       const it = cur();
       const go = () => {
         gapT = null; afterGap = null;
@@ -664,6 +683,12 @@
         Q.bus.emit('player:done');
         stop();
       };
+      // Schlaf-Timer: erst am Ende des Verses (oder der Sure) anhalten, nie mitten im Satz; „Weiter“ macht mit dem nächsten Vers weiter
+      if (sleep && it && !it.bsm && !opts.single) {
+        const nx = queue[pos + 1];
+        const surahEnd = rep + 1 >= opts.repeatVerse && (!nx || Q.Data.sOf[nx.i] !== Q.Data.sOf[it.i]);
+        if (sleepDue || (sleep === 'surah' && surahEnd)) { setSleep(0); clearTimeout(gapT); gapT = null; afterGap = go; setState('paused'); Q.toast('Schlaf-Timer: Wiedergabe angehalten.'); return; }
+      }
       // Pause zwischen den Versen (Hifz): feste Sekunden oder „so lang wie der Vers“ zum Nachsprechen; nach dem allerletzten Vers keine
       const last = pos + 1 >= queue.length && rep + 1 >= opts.repeatVerse && blk + 1 >= opts.repeatRange && !opts.extend;
       const gap = opts.gap === 'verse' ? Math.round(Math.min(Math.max((el.duration || 2) * 1000, 800), 30000)) : (+opts.gap || 0) * 1000;
@@ -688,8 +713,21 @@
       startListenTimer();
       load();
     }
-    function pause() { if (gapT) { clearTimeout(gapT); gapT = null; } el.pause(); if (state !== 'idle') setState('paused'); }   // afterGap bleibt für „Weiter“ erhalten
-    function resume() { if (afterGap) { const f = afterGap; afterGap = null; setState('playing'); f(); return; } if (!cur()) return; if (!el.src || el.src.startsWith('data:')) load(); else el.play().catch(() => load()); }
+    function pause() {
+      if (gapT) { clearTimeout(gapT); gapT = null; }
+      if (state === 'loading') { token++; needLoad = true; }   // laufendes Laden abbrechen, sonst spielt der Vers trotz Pause los
+      el.pause();
+      if (state !== 'idle') setState('paused');
+    }   // afterGap bleibt für „Weiter“ erhalten
+    function resume() { if (afterGap) { const f = afterGap; afterGap = null; setState('playing'); f(); return; } if (!cur()) return;
+      if (needLoad || !el.src || el.src.startsWith('data:')) load();
+      else el.play().catch((e) => { if (!e || e.name !== 'AbortError') load(); });
+    }
+    /* anderer Rezitator: denselben Vers gleich mit der neuen Stimme spielen */
+    Q.bus.on('settings', () => {
+      if (state === 'idle' || !cur() || loadedReciter === settings().reciter) return;
+      if (state === 'paused') needLoad = true; else if (!gapT) load();
+    });
     function toggle() {
       if (state === 'playing' || state === 'loading') pause();
       else if (state === 'paused') resume();
@@ -708,14 +746,15 @@
     }
     function stop() {
       clearGap(); token++; el.pause(); try { el.removeAttribute('src'); el.load(); } catch (e) { /* ignore */ }
-      revoke(); queue = []; pos = -1; rep = 0; blk = 0; clearInterval(listenT); listenT = null;
+      revoke(); ahead = { key: null, p: null }; needLoad = false; queue = []; pos = -1; rep = 0; blk = 0; clearInterval(listenT); listenT = null;
       setSleep(0); setState('idle'); Q.bus.emit('player:item', { item: null });
     }
     function seek(frac) { if (el.duration) el.currentTime = frac * el.duration; }
     function setSpeed(v) { Q.Store.setSetting('speed', v); el.playbackRate = v; el.defaultPlaybackRate = v; }
+    /* min: Minuten, 0 = aus, 'surah' = am Ende der laufenden Sure */
     function setSleep(min) {
-      clearTimeout(sleepT); sleepT = null; sleepEnd = 0;
-      if (min > 0) { sleepEnd = Date.now() + min * 60000; sleepT = setTimeout(() => { pause(); sleepEnd = 0; Q.toast('Schlaf-Timer: Wiedergabe angehalten.'); Q.bus.emit('player'); }, min * 60000); }
+      clearTimeout(sleepT); sleepT = null; sleepEnd = 0; sleep = min; sleepDue = false;
+      if (min > 0) { sleepEnd = Date.now() + min * 60000; sleepT = setTimeout(() => { sleepEnd = 0; if (state === 'playing' && !gapT && !opts.single) { sleepDue = true; Q.bus.emit('player'); } else { sleep = 0; pause(); Q.toast('Schlaf-Timer: Wiedergabe angehalten.'); } }, min * 60000); }
       Q.bus.emit('player');
     }
     function startListenTimer() {
@@ -760,8 +799,13 @@
     }
     if ('mediaSession' in navigator) {
       const set = (a, f) => { try { navigator.mediaSession.setActionHandler(a, f); } catch (e) { /* ignore */ } };
-      set('play', () => toggle()); set('pause', () => toggle());
+      set('play', () => { if (state === 'paused') resume(); }); set('pause', () => { if (state !== 'idle') pause(); }); set('stop', () => stop());
+      set('seekto', (d) => { if (el.duration && d.seekTime != null) { el.currentTime = d.seekTime; syncPos(); } });
       set('nexttrack', () => next()); set('previoustrack', () => prev());
+    }
+
+    function syncPos() {
+      try { if (el.duration > 0 && isFinite(el.duration)) navigator.mediaSession.setPositionState({ duration: el.duration, playbackRate: el.playbackRate, position: Math.min(el.currentTime, el.duration) }); } catch (e) { /* nicht überall vorhanden */ }
     }
 
     /* Bildschirm wach halten */
@@ -784,6 +828,7 @@
       get blk() { return blk; },
       get opts() { return opts; },
       get sleepEnd() { return sleepEnd; },
+      get sleep() { return sleep; },
       get active() { return state !== 'idle'; },
       isPlayingVerse(i) { const it = cur(); return !!it && !it.bsm && it.i === i && (state === 'playing' || state === 'loading'); }
     };

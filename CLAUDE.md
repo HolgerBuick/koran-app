@@ -1,6 +1,6 @@
 # Koran-App – Projektnotizen und Übergabe für Claude Code
 
-Stand: 20. Dezember 2026 · Version 1.37.2 · Branch `main`
+Stand: 23. Dezember 2026 · Version 1.38.0 · Branch `main`
 
 ## 1. Worum es geht
 
@@ -77,6 +77,8 @@ erneutes Antippen spielt ihn nach dem Ende noch einmal. „Alles abspielen“ is
 
 **Hifz (seit 1.37):** Play/Pause und Vor/Zurück liegen in einer festen Leiste `.hifz-float` (an `body`, wird beim Verlassen entfernt). Pause nach jedem Vers: Einstellung `hifzGap` ('0','1','2','3','5','8' Sekunden oder 'verse' = Verslänge), an den Player als `opts.gap` (kein Gap bei Basmala, Einzelvers, letztem Durchlauf; `gapT`/`afterGap`/`clearGap()`). `advance()` ignoriert `ended` des kurzen `data:`-Entsperrtons (Verdacht auf „startet bei Vers 2“). Seit 1.37.1: `play()` setzt den stummen Ton nur beim ersten Mal (`unlocked`), sonst `el.pause()` – gegen ein abgebrochenes Stück Stimme beim Antippen. Seit 1.37.2: das `playing`-Ereignis des stummen `data:`-Tons setzt den Zustand nicht mehr auf „spielt“ (sonst stoppte ein zweites Tippen im Quiz `playToggle` mitten im Laden; `playToggle` stoppt nur noch bei echtem Abspielen).
 
+**Player (seit 1.38):** `load()` hält den alten Vers sofort an; `pause()` während des Ladens bricht das Laden ab (`needLoad`, „Weiter“ lädt dann neu); `retry()` lädt nach Fehlern nur, wenn noch geladen wird. `prefetch()` holt beim Abspielen den nächsten Vers im Voraus (gespeichert: `ahead`, sonst `Offline.cacheLater`). Rezitatorwechsel übernimmt sofort denselben Vers (`settings`-Ereignis). Schlaf-Timer: `P.sleep` = Minuten oder `'surah'`; angehalten wird in `advance()` am Versende. Der Mini-Player wird einmal gebaut und nur noch aktualisiert (`Q.playState` = Symbol + Lade-Ring `.busy`), damit kein Tippen verloren geht. Leser: Fortschrittslinie `.read-prog`.
+
 **Lernen:** Leitner-Wiederholung, Stufen 0–8, Abstände `[0,1,3,7,14,30,60,120,240]` Tage; Hifz blendet Wörter deterministisch aus.
 Quiz-Arten: `cloze` (Wort ergänzen), `end` (Vers weiterführen: Anfang gezeigt, Ende wählen), `next` (nächster Vers), `prev` (Vers davor),
 `trans` (Übersetzung → arabischer Vers), `meaning` (arabischer Vers → deutsche Bedeutung), `surah` (Sure erkennen), `order` (Verse ordnen),
@@ -115,7 +117,7 @@ mit Rückgängig möglich.
 
 ## 4. Tests
 
-`node tests/run.js` (oder `node tests/run.js leseplan` für einzelne Tests). Das Skript startet einen eigenen kleinen Webserver, öffnet die App mit
+`node tests/run.js` (oder `node tests/run.js leseplan` für einzelne Tests; schneller in drei Teilen gleichzeitig: `TEIL=1/3`, `2/3`, `3/3` davorsetzen). Das Skript startet einen eigenen kleinen Webserver, öffnet die App mit
 Playwright/Chromium (Handy- und Desktop-Größe), ersetzt everyayah.com durch eine stille WAV-Datei und simuliert das Mikrofon. Geprüft werden u. a.:
 alle Seiten (hell und dunkel, keine Fehler, kein „undefined/NaN“, nichts steht seitlich über), Leser (Wischen, Lesezeichen, Notiz), Player,
 Suche (mit Verlauf), Karteikarten, jede Quiz-Art, sehr kleine Bereiche, eindeutige Fragen, Quiz-Fortsetzung nach Neustart, Hifz (auch Aufnahme),
