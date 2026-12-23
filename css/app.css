@@ -510,3 +510,14 @@ body.has-card { padding-bottom: 32vh; }
 .howto summary { cursor: pointer; font-weight: 600; font-size: 14px; color: var(--primary); padding: 4px 0; }
 .howto ol { margin: 8px 0 0; padding-left: 22px; font-size: 14px; line-height: 1.55; }
 .howto li { margin-bottom: 6px; }
+
+/* ===== Auswendig gelernt ===== */
+.known-open { background: none; border: 0; padding: 4px 0; text-align: left; }
+.known-open b { font-size: 16px; }
+.known-tick { flex: none; width: 40px; height: 40px; display: grid; place-items: center; border-radius: 50%; border: 2px solid var(--border); background: transparent; color: var(--muted); }
+.known-tick .ic { opacity: .35; }
+.known-tick.on { background: var(--primary); border-color: var(--primary); color: var(--on-primary); }
+.known-tick.on .ic { opacity: 1; }
+.known-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(46px, 1fr)); gap: 6px; }
+.known-grid button { min-height: 42px; border-radius: 10px; border: 1px solid var(--border); background: var(--surface); font-variant-numeric: tabular-nums; }
+.known-grid button.on { background: var(--primary); border-color: var(--primary); color: var(--on-primary); font-weight: 700; }

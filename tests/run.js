@@ -120,7 +120,7 @@ async function setState(pg, fn, arg) {
    ===================================================================== */
 const ROUTES = ['/', '/quran', '/quran/juz', '/quran/page', '/read/1', '/read/2/255', '/read/9', '/read/114', '/juz/30', '/page/1', '/page/604',
   '/learn', '/learn/list', '/learn/review', '/learn/hifz', '/learn/hifz?s=1&from=1&to=7&go=1', '/learn/quiz',
-  '/search', '/search?q=Geduld', '/search?q=2:255', '/more', '/bookmarks', '/offline', '/settings', '/about', '/stats', '/plan', '/gibt-es-nicht'];
+  '/search', '/search?q=Geduld', '/search?q=2:255', '/more', '/bookmarks', '/offline', '/settings', '/about', '/stats', '/plan', '/learn/known', '/gibt-es-nicht'];
 
 test('Alle Seiten öffnen (Handy)', async () => {
   const { ctx, pg } = await openApp('/');
@@ -529,6 +529,55 @@ test('Hifz-Trainer: beginnt bei Vers 1 (auch bei langsamem Laden), schwebende Le
   assert(Date.now() - t0 >= 1500, 'keine Pause zwischen den Versen (' + (Date.now() - t0) + ' ms)');
   await pg.evaluate(() => { Q.Player.stop(); });
   await sanity(pg, 'Hifz mit Pause');
+  await ctx.close();
+});
+
+test('Hifz-Trainer: merkt sich die Stelle, Weiterlernen, schrittweise verbergen, nächster Abschnitt', async () => {
+  const { ctx, pg } = await openApp('/learn/hifz?s=112&from=1&to=2');
+  await pg.locator('#view .setrow', { hasText: 'Schritt für Schritt' }).locator('input').click();
+  await btn(pg, 'Training starten').click();
+  await pg.evaluate(() => { window.__hid = []; Q.bus.on('player:item', () => { window.__hid[Q.Player.blk] = document.querySelectorAll('#view .w.hid').length; }); });
+  await pg.locator('.hifz-float button[aria-label="Play/Pause"]').click();
+  await pg.waitForFunction(() => Q.Player.blk === 1 && Q.Player.pos === 1, null, { timeout: 25000 });
+  assert(await pg.locator('#view .w.hid').count() > 0, 'Im zweiten Durchgang ist nichts verborgen');
+  // App verlassen und neu laden: Startseite bietet genau diese Stelle an
+  await go(pg, '/'); await pg.waitForTimeout(400); await pg.reload();
+  const card = pg.locator('#view .hifz-resume'); await card.waitFor();
+  assert(/Vers 2, Durchgang 2 von 2/.test(await card.innerText()), 'Stelle nicht gemerkt: ' + await card.innerText());
+  await card.click();
+  await pg.locator('.hifz-float button[aria-label="Play/Pause"]').click();
+  await pg.waitForFunction(() => Q.Player.item && Q.Player.active);
+  assert(await pg.evaluate(() => Q.Player.pos === 1 && Q.Player.blk === 1), 'Training geht nicht an der alten Stelle weiter');
+  // Ende: als auswendig eintragen und mit dem nächsten Abschnitt weitermachen
+  await pg.locator('.sheet').getByText('Abschnitt geschafft').waitFor({ timeout: 20000 });
+  await pg.locator('.sheet button', { hasText: 'Kann ich auswendig' }).click();
+  assert(await pg.evaluate(() => Q.Store.knownCount()) === 2, 'Verse nicht eingetragen');
+  await pg.locator('.sheet button', { hasText: 'Weiter mit 3–4' }).click();
+  await pg.waitForFunction(() => document.querySelector('#h' + Q.Data.idx(112, 3)) && !document.querySelector('#h' + Q.Data.idx(112, 1)));
+  assert(await pg.locator('.hifz-float').count() === 1, 'Leiste doppelt oder fehlt');
+  await go(pg, '/');
+  assert(/Vers 3–4/.test(await pg.locator('#view .hifz-resume').innerText()), 'Nächster Abschnitt fehlt auf der Startseite');
+  await sanity(pg, 'Startseite mit Hifz');
+  await ctx.close();
+});
+
+test('Auswendig gelernt: Suren abhaken, Rückgängig, einzelne Verse, Üben', async () => {
+  const { ctx, pg } = await openApp('/learn/known');
+  const row = pg.locator('.dl-row', { hasText: '112. ' });
+  await row.locator('.known-tick').click();
+  assert(await pg.evaluate(() => Q.Store.knownCount()) === 4, 'Sure nicht eingetragen');
+  assert(/1 ganze Sure/.test(await pg.locator('#view').innerText()), 'Zusammenfassung falsch');
+  await pg.locator('.toast button', { hasText: 'Rückgängig' }).click();
+  assert(await pg.evaluate(() => Q.Store.knownCount()) === 0, 'Rückgängig klappt nicht');
+  await row.locator('.known-open').click();
+  await pg.locator('.sheet .known-grid button').nth(0).click(); await pg.locator('.sheet .known-grid button').nth(1).click();
+  await pg.locator('.sheet button', { hasText: 'Zum Wiederholen vormerken' }).click();
+  assert(await pg.evaluate(() => Q.Store.learnStats().total) === 2, 'Karteikarten fehlen');
+  await pg.reload(); await row.waitFor();
+  assert(/2 von 4 Versen/.test(await row.innerText()), 'Nach Neustart vergessen');
+  await row.locator('a[aria-label$="üben"]').click();
+  await pg.waitForFunction(() => document.querySelector('#h' + Q.Data.idx(112, 3)) && !document.querySelector('#h' + Q.Data.idx(112, 2)));
+  await sanity(pg, 'Auswendig');
   await ctx.close();
 });
 

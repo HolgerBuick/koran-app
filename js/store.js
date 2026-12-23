@@ -12,6 +12,7 @@
     flow: false,            // Leser: fortlaufender Text wie im gedruckten Koran
     showTr: false,          // Umschrift (Lautschrift) zeigen
     reciter: 'Alafasy_128kbps',
+    hifzAuto: false,        // Hifz-Trainer: nach jedem Durchgang mehr verbergen
     hifzGap: '0',           // Hifz-Trainer: Pause nach jedem Vers (Sekunden oder 'verse')
     speed: 1,
     basmala: true,          // Basmala vor jeder Sure mitsprechen
@@ -28,7 +29,7 @@
   let S;
 
   function fresh() {
-    return { v: 1, settings: { ...DEFAULT_SETTINGS }, bookmarks: [], notes: {}, last: null, srs: {}, act: {}, quiz: { played: 0, best: 0, correct: 0, total: 0 }, quizKinds: {}, read: '' };
+    return { v: 1, settings: { ...DEFAULT_SETTINGS }, bookmarks: [], notes: {}, last: null, srs: {}, act: {}, quiz: { played: 0, best: 0, correct: 0, total: 0 }, quizKinds: {}, read: '', known: '', hifz: null };
   }
   function load() {
     const base = fresh();
@@ -55,7 +56,8 @@
   let readBits = unpackBits(S.read);
   // Leseplan: eigene Bit-Liste der Verse, die seit dem Start des Plans gelesen wurden
   let planBits = S.plan ? unpackBits(S.plan.bits) : null;
-  const derive = () => { readBits = unpackBits(S.read); planBits = S.plan ? unpackBits(S.plan.bits) : null; };
+  let knownBits = unpackBits(S.known);   // auswendig gelernte Verse
+  const derive = () => { readBits = unpackBits(S.read); knownBits = unpackBits(S.known); planBits = S.plan ? unpackBits(S.plan.bits) : null; };
   const has = (u, i) => !!u && !!(u[i >> 3] & (1 << (i & 7)));
 
   let timer = null;
@@ -188,6 +190,19 @@
       if (S.plan && snap.plan != null) S.plan.bits = snap.plan;
       derive(); save(); Q.bus.emit('read', { a: 0, b: NV, plan: !!S.plan });
     },
+
+    /* ----- Auswendig gelernt ----- */
+    get known() { return S.known || ''; },
+    isKnown(i) { return has(knownBits, i); },
+    setKnown(a, b, on) {
+      for (let i = a; i < b; i++) { const m = 1 << (i & 7); if (on) knownBits[i >> 3] |= m; else knownBits[i >> 3] &= ~m; }
+      S.known = packBits(knownBits); save(); Q.bus.emit('known');
+    },
+    restoreKnown(str) { S.known = str; derive(); save(); Q.bus.emit('known'); },
+    knownCount(a = 0, b = NV) { let n = 0; for (let i = a; i < b; i++) if (has(knownBits, i)) n++; return n; },
+    /* zuletzt geübter Abschnitt im Hifz-Trainer: {s, from, to, rv, rb, level, pos, blk, done, day} */
+    get hifz() { return S.hifz || null; },
+    setHifz(o) { S.hifz = Object.assign({ pos: 0, blk: 0, done: false }, S.hifz, o, { day: Q.dayNum() }); save(); },
 
     /* ----- Leseplan: den ganzen Koran in einer gewählten Zahl von Tagen lesen ----- */
     get plan() { return S.plan || null; },

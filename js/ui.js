@@ -100,6 +100,8 @@
       if (inL) { Q.Store.removeFromLearn([i]); Q.toast('Aus den Karteikarten entfernt.'); } else { Q.Store.addToLearn([i]); Q.toast('Zu den Karteikarten hinzugefügt.'); }
       Q.bus.emit('srs');
     });
+    const kn = Q.Store.isKnown(i);
+    add('check', kn ? 'Nicht mehr als auswendig zählen' : 'Kann ich auswendig', kn ? null : 'Trägt den Vers in deine Übersicht ein', () => { Q.Store.setKnown(i, i + 1, !kn); Q.toast(kn ? 'Ausgetragen.' : 'Als auswendig eingetragen.'); });
     add('target', 'Hifz-Training ab hier', 'Verse anhören, wiederholen und ausblenden', () => Q.go('/learn/hifz?s=' + r.s + '&from=' + r.a + '&to=' + Math.min(Q.Data.S[r.s - 1].v, r.a + 4)));
     const s = Q.sheet({ title: Q.Data.label(i), body: h('div.menu-list', items) });
     return s;
