@@ -27,13 +27,27 @@
   let current = null, navCount = 0, replacing = false, runToken = 0;
   Q.go = (path) => { location.hash = '#' + path; };
   Q.replace = (path) => { replacing = true; location.replace('#' + path); };
+  Q.rerender = () => { replacing = true; run(); };   // aktuelle Seite neu aufbauen
   Q.back = (fallback = '/') => { if (history.length > 1 && navCount > 1) history.back(); else Q.go(fallback); };
 
   function setNav(id) {
     Q.$$('#nav a').forEach((a) => { const on = a.dataset.id === id; a.classList.toggle('on', on); if (on) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current'); });
   }
+  /* Scrollstelle je Verlaufseintrag: „Zurück“ führt wieder an die Stelle, an der man war */
+  const scrolls = new Map();
+  let entry = null;
+  try { history.scrollRestoration = 'manual'; } catch (e) { /* egal */ }
+  function trackEntry() {
+    if (entry) scrolls.set(entry, window.scrollY);
+    const was = entry;
+    entry = history.state && history.state.k;
+    if (!entry) { entry = Date.now().toString(36) + Math.random().toString(36).slice(2, 7); try { history.replaceState({ k: entry }, ''); } catch (e) { /* egal */ } return null; }
+    return entry !== was && scrolls.has(entry) ? scrolls.get(entry) : null;
+  }
   async function run() {
     const view = Q.$('#view');
+    const backTo = trackEntry();
+    if (!replacing) Q.closeSheets();   // offene Fenster gehören zur alten Seite
     const raw = location.hash.slice(1) || '/';
     const [path, qs] = raw.split('?');
     const query = new URLSearchParams(qs || '');
@@ -59,6 +73,7 @@
     const h1 = navCount > 1 && view.querySelector('h1');
     if (h1 && !view.contains(document.activeElement)) { h1.tabIndex = -1; h1.focus({ preventScroll: true }); }
     res.mounted && res.mounted();
+    if (backTo != null) window.scrollTo({ top: backTo, behavior: 'instant' });
   }
 
   /* ---------- Navigation ---------- */
@@ -128,6 +143,9 @@
     navigator.serviceWorker.addEventListener('controllerchange', () => { if (reloading) return; if (Q.sw.updating) { reloading = true; location.reload(); } });
     navigator.serviceWorker.register('sw.js').then((reg) => {
       Q.sw.reg = reg;
+      // Bleibt die App lange offen: beim Zurückkommen (höchstens stündlich) nach einer neuen Version sehen
+      let checked = Date.now();
+      document.addEventListener('visibilitychange', () => { if (document.hidden || Q.sw.waiting || Date.now() - checked < 3600000 || navigator.onLine === false) return; checked = Date.now(); reg.update().catch(() => {}); });
       const onWaiting = (w) => {
         Q.sw.waiting = w; Q.bus.emit('sw-update');
         Q.toast('Neue Version der App verfügbar.', { action: { label: 'Aktualisieren', fn: () => Q.applyUpdate() }, ms: 12000 });
@@ -177,7 +195,7 @@
   Q.route(/^\/?$/, 'home', () => V.home());
   Q.route(/^\/quran(?:\/(juz|page))?$/, 'quran', (m) => V.library(m[1] || 'surah'));
   Q.route(/^\/read\/(\d+)(?:\/(\d+))?$/, 'quran', (m) => V.reader({ kind: 'surah', n: +m[1], ayah: +m[2] || 0 }));
-  Q.route(/^\/juz\/(\d+)$/, 'quran', (m) => V.reader({ kind: 'juz', n: +m[1] }));
+  Q.route(/^\/juz\/(\d+)(?:\/(\d+))?$/, 'quran', (m) => V.reader({ kind: 'juz', n: +m[1], ayah: +m[2] || 0 }));
   Q.route(/^\/page\/(\d+)(?:\/(\d+))?$/, 'quran', (m) => V.reader({ kind: 'page', n: +m[1], ayah: +m[2] || 0 })); // 2. Zahl: Vers auf der Seite
   Q.route(/^\/plan$/, 'quran', () => V.plan());
   Q.route(/^\/learn$/, 'learn', () => V.learn());
@@ -214,6 +232,8 @@
     // Beschriftungen von Formularen nach jeder Änderung mit ihren Feldern verbinden
     if (window.MutationObserver) new MutationObserver(Q.debounce(() => Q.linkLabels(), 60)).observe(document.body, { childList: true, subtree: true });
     window.addEventListener('hashchange', run);
+    // Erst die arabische Schrift laden (höchstens 1,5 s): sonst verschiebt sich der Text danach und der Sprung zum Vers sitzt falsch
+    try { await Promise.race([document.fonts.load('30px "Amiri Quran"', 'ا'), Q.sleep(1500)]); } catch (e) { /* egal */ }
     await run();
     try { sessionStorage.removeItem('koran-reset'); } catch (e) { /* ignorieren */ }   // Notfall-Rücksetzung hat geklappt
     // Mit Internet: im Hintergrund prüfen, ob die Offline-Kopie vollständig ist (und fehlende Teile nachladen)

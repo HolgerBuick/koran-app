@@ -3,7 +3,7 @@
   'use strict';
   const Q = window.Q, h = Q.h, D = Q.Data, S = Q.Store, ui = Q.ui, O = Q.Offline;
   const V = (Q.Views = Q.Views || {});
-  Q.VERSION = '1.38.0'; // bei Änderungen zusammen mit VERSION in sw.js erhöhen
+  Q.VERSION = '1.39.0'; // bei Änderungen zusammen mit VERSION in sw.js erhöhen
 
   const pad3 = (n) => String(n).padStart(3, '0');
   const rangeOf = (n) => { const [a, b] = D.surahRange(n); const o = []; for (let i = a; i < b; i++) o.push(i); return o; };
@@ -687,7 +687,7 @@
       h('div.row.gap-s', h('button.btn.primary.grow', { type: 'button', onclick: () => Q.share() }, Q.icon('share', 18), 'App teilen'), h('button.btn.grow', { type: 'button', onclick: () => Q.share({ sheet: true }) }, Q.icon('qr', 18), 'QR-Code')),
       ui.sec('Was drin ist'),
       h('div.card', h('ul', { style: { margin: 0, paddingLeft: '18px', lineHeight: 1.75, fontSize: '15px' } },
-        h('li', 'Alle 114 Suren – nach Sure, Juz und Seite lesbar'),
+        h('li', 'Alle 114 Suren – nach Sure, Juz und Seite lesbar, Vers für Vers oder wie im gedruckten Koran'),
         h('li', 'Rezitation Vers für Vers mit über 30 Rezitatoren, Wiederholung, Schlaf-Timer, Sperrbildschirm-Steuerung'),
         h('li', 'Offline-Audio: Suren auf dem Gerät speichern'),
         h('li', 'Leseplan: den ganzen Koran in deinem Tempo lesen'),
@@ -698,11 +698,11 @@
         h('li', 'Teilen per Link, QR-Code oder als schönes Vers-Bild'))),
       ui.sec('Was ist neu'),
       h('div.card', h('dl.news', ...[
+        ['1.39', 'Lesen „Wie im Buch“: fortlaufender arabischer Text Seite für Seite wie im gedruckten Koran. Tippe auf einen Vers für Übersetzung und Abspielen. Außerdem: „Zurück“ führt an die alte Stelle der Liste, und die Zurück-Taste schließt offene Fenster.'],
         ['1.38', 'Viel Feinschliff: Der nächste Vers wird schon im Voraus geholt (weniger Lücken), Pause wirkt auch beim Laden, ein neuer Rezitator übernimmt sofort, der Schlaf-Timer hält erst am Ende des Verses an und kann auch „Ende der Sure“. Dazu eine Fortschrittslinie beim Lesen und aufgeräumte Darstellung.'],
         ['1.37.2', 'Quiz: „Anhören“ funktioniert jetzt auch vor der Antwort zuverlässig – ein zweites Tippen während des Ladens stoppt den Vers nicht mehr.'],
         ['1.37.1', 'Beim Antippen eines Verses hört man nicht mehr kurz ein Stück vom vorigen Vers oder einen abgebrochenen Anfang.'],
         ['1.37', 'Hifz-Trainer: beginnt wieder sicher bei Vers 1, Abspielen/Pause liegt jetzt als feste Leiste unten (wie beim Lesen) und die Pause nach jedem Vers lässt sich einstellen.'],
-        ['1.36', 'Abspielen und Löschen repariert: Leere oder kaputte gespeicherte Aufnahmen werden erkannt und stattdessen gestreamt, Löschen wirkt sofort in der Anzeige (die Dateien auf der Karte folgen) und gelöschte Verse tauchen nicht wieder auf.'],
       ].flatMap(([v, t]) => [h('dt', 'Version ' + v), h('dd', t)]))),
       ui.sec('Quellen & Lizenzen'),
       h('div.card', { style: { fontSize: '14.5px', lineHeight: 1.65 } },

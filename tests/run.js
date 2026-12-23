@@ -243,6 +243,60 @@ test('Player: Pause beim Laden, Weiter spielt den richtigen Vers, alter Vers ver
   await ctx.close();
 });
 
+test('Leser „Wie im Buch“: umschalten, Vers antippen, abspielen, Lesezeichen, Notiz, gelesen', async () => {
+  const { ctx, pg } = await openApp('/read/2/255');
+  await pg.waitForFunction(() => !document.getElementById('splash'));   // sonst verschiebt das Test-Werkzeug beim Tippen selbst die Seite
+  const y0 = await pg.evaluate(() => scrollY);
+  await pg.locator('button[aria-label="Darstellung"]').click(); await pg.waitForTimeout(350);
+  assert(Math.abs(await pg.evaluate(() => scrollY) - y0) < 5, 'Die Seite verschiebt sich beim Öffnen des Fensters');
+  await pg.locator('.sheet label', { hasText: 'Wie im gedruckten Koran' }).locator('input').click();
+  await pg.waitForFunction(() => document.querySelectorAll('.flow-page').length === 48);
+  const near = await pg.evaluate(() => { const r = document.getElementById('v' + Q.Data.idx(2, 255)).getBoundingClientRect(); return r.top < innerHeight && r.bottom > 0; });
+  assert(near, 'Umschalten verliert die Stelle in der Sure: ' + await pg.evaluate(() => location.hash + ' ' + scrollY));
+  await setState(pg, (Q) => Q.Store.setSetting('flow', false)); await pg.waitForSelector('article.verse');
+  assert(await pg.evaluate(() => location.hash) === '#/read/2/255', 'Zurückschalten verliert die Stelle');
+  await setState(pg, (Q) => Q.Store.setSetting('flow', true));
+  await pg.keyboard.press('Escape');
+  await go(pg, '/page/604');
+  assert(await pg.locator('.flow-page .surah-banner').count() === 3 && await pg.locator('.fv').count() === 15, 'Seite 604 unvollständig');
+  const text = await pg.evaluate(() => { const [a, b] = Q.Data.pageRange(604); for (let i = a; i < b; i++) if (!document.getElementById('v' + i).textContent.startsWith(Q.Data.ar[i])) return i; return -1; });
+  assert(text === -1, 'Verstext stimmt nicht: ' + text);
+  const tap = (s, a) => pg.evaluate(([s, a]) => document.getElementById('v' + Q.Data.idx(s, a)).click(), [s, a]);
+  await tap(112, 2);
+  assert((await pg.locator('.flow-card').innerText()).includes('Allah, der Überlegene'), 'Übersetzung fehlt in der Karte');
+  await pg.locator('.flow-card .icon-btn.bm').click();
+  assert(await pg.locator('.fv.bm.sel').count() === 1 && await pg.locator('.flow-card .icon-btn.bm.on').count() === 1, 'Lesezeichen wird nicht angezeigt');
+  await pg.evaluate(() => Q.Store.setNote(Q.Data.idx(112, 2), 'Meine Notiz'));
+  assert((await pg.locator('.flow-card').innerText()).includes('Meine Notiz'), 'Notiz fehlt in der Karte');
+  // beim Hören wandern Markierung und Karte mit
+  await slowAudio(pg, 1);
+  await pg.locator('.flow-card .pbtn').click(); await playsNow(pg);
+  assert(await pg.locator('.fv.playing.sel').count() === 1 && await pg.locator('.flow-card .verse[data-ps]').count() === 1, 'laufender Vers nicht markiert');
+  await pg.waitForFunction(() => /112:3/.test(document.querySelector('.flow-card').innerText));
+  await pg.evaluate(() => Q.Player.stop());
+  await pg.waitForFunction(() => Q.Store.isRead(Q.Data.idx(112, 1)));
+  await tap(112, 3);
+  assert(await pg.locator('.flow-card').count() === 0, 'zweites Antippen schließt die Karte nicht');
+  await tap(112, 3); await go(pg, '/quran');
+  assert(await pg.locator('.flow-card').count() === 0, 'Karte bleibt nach dem Verlassen stehen');
+  await sanity(pg, 'Wie im Buch');
+  await ctx.close();
+});
+
+test('Zurück führt an die alte Stelle, offene Fenster schließen beim Seitenwechsel', async () => {
+  const { ctx, pg } = await openApp('/quran');
+  await pg.evaluate(() => scrollTo(0, 3000)); await pg.waitForTimeout(150);
+  const y = await pg.evaluate(() => scrollY);
+  await go(pg, '/read/36');
+  assert(await pg.evaluate(() => scrollY) < 50, 'neue Seite beginnt nicht oben');
+  await pg.locator('button[aria-label="Darstellung"]').click(); await pg.waitForSelector('.sheet');
+  await pg.goBack(); await pg.waitForFunction((y) => Math.abs(scrollY - y) < 5, y);
+  await pg.waitForFunction(() => !document.querySelector('.sheet'));
+  await go(pg, '/quran/juz');
+  assert(await pg.evaluate(() => scrollY) < 50, 'Juz-Liste beginnt nicht oben');
+  await ctx.close();
+});
+
 test('Schlaf-Timer: hält am Ende der Sure an, Weiter macht mit der nächsten weiter', async () => {
   const { ctx, pg } = await openApp('/read/112/4'); await slowAudio(pg, 2);
   await pg.locator('button.pbtn').nth(3).click(); await playsNow(pg);
@@ -646,14 +700,17 @@ test('Barrierefreiheit (axe): alle Seiten in Hell, Dunkel und Sepia', async () =
   const found = [];
   for (const theme of ['light', 'dark', 'sepia']) {
     await setState(pg, (Q, t) => Q.Store.setSetting('theme', t), theme);
-    for (const r of ROUTES) {
+    for (const x of [...ROUTES, 'Buch /page/604']) {
+      const r = x.replace('Buch ', '');
       await go(pg, r);
-      await pg.waitForTimeout(80);
+      if (x !== r) { await setState(pg, (Q) => Q.Store.setSetting('flow', true)); await pg.waitForSelector('.fv'); await pg.evaluate(() => document.querySelector('.fv').click()); }   // Ansicht „Wie im Buch“ mit offener Karte
+      await pg.waitForTimeout(x !== r ? 300 : 80);
       if (!(await pg.evaluate(() => !!window.axe))) await pg.addScriptTag({ content: AXE });
       const v = await pg.evaluate(async () => (await axe.run(document, { runOnly: { type: 'tag', values: ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa'] } }))
         .violations.map((x) => x.id + ': ' + x.nodes.slice(0, 2).map((n) => n.target.join(' ')).join(', ')));
       for (const x of v) found.push(theme + ' ' + r + ' → ' + x);
     }
+    await setState(pg, (Q) => Q.Store.setSetting('flow', false));
   }
   assert(!found.length, found.length + ' Probleme: ' + found.slice(0, 12).join(' | '));
   await ctx.close();

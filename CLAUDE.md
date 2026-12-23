@@ -1,6 +1,6 @@
 # Koran-App – Projektnotizen und Übergabe für Claude Code
 
-Stand: 23. Dezember 2026 · Version 1.38.0 · Branch `main`
+Stand: 23. Dezember 2026 · Version 1.39.0 · Branch `main`
 
 ## 1. Worum es geht
 
@@ -50,7 +50,7 @@ tests/run.js          automatische Tests (Playwright), siehe Abschnitt 4
 .github/workflows/tests.yml  führt die Tests bei jedem Push/PR auf GitHub aus
 ```
 
-**Routen:** `/`, `/quran[/juz|/page]`, `/read/<sure>[/<vers>]`, `/juz/<n>`, `/page/<n>[/<k>]` (k = k-ter Vers der Seite),
+**Routen:** `/`, `/quran[/juz|/page]`, `/read/<sure>[/<vers>]`, `/juz/<n>[/<k>]`, `/page/<n>[/<k>]` (k = k-ter Vers der Seite),
 `/learn`, `/learn/review`, `/learn/hifz?s=&from=&to=&go=1`, `/learn/quiz`, `/learn/list`, `/stats`, `/plan`,
 `/search?q=`, `/more`, `/bookmarks`, `/offline`, `/settings`, `/about`.
 Jede Ansicht ist eine Funktion `Q.Views.x()` und gibt `{el, title, mounted?, destroy?, noScrollReset?}` zurück.
@@ -78,6 +78,9 @@ erneutes Antippen spielt ihn nach dem Ende noch einmal. „Alles abspielen“ is
 **Hifz (seit 1.37):** Play/Pause und Vor/Zurück liegen in einer festen Leiste `.hifz-float` (an `body`, wird beim Verlassen entfernt). Pause nach jedem Vers: Einstellung `hifzGap` ('0','1','2','3','5','8' Sekunden oder 'verse' = Verslänge), an den Player als `opts.gap` (kein Gap bei Basmala, Einzelvers, letztem Durchlauf; `gapT`/`afterGap`/`clearGap()`). `advance()` ignoriert `ended` des kurzen `data:`-Entsperrtons (Verdacht auf „startet bei Vers 2“). Seit 1.37.1: `play()` setzt den stummen Ton nur beim ersten Mal (`unlocked`), sonst `el.pause()` – gegen ein abgebrochenes Stück Stimme beim Antippen. Seit 1.37.2: das `playing`-Ereignis des stummen `data:`-Tons setzt den Zustand nicht mehr auf „spielt“ (sonst stoppte ein zweites Tippen im Quiz `playToggle` mitten im Laden; `playToggle` stoppt nur noch bei echtem Abspielen).
 
 **Player (seit 1.38):** `load()` hält den alten Vers sofort an; `pause()` während des Ladens bricht das Laden ab (`needLoad`, „Weiter“ lädt dann neu); `retry()` lädt nach Fehlern nur, wenn noch geladen wird. `prefetch()` holt beim Abspielen den nächsten Vers im Voraus (gespeichert: `ahead`, sonst `Offline.cacheLater`). Rezitatorwechsel übernimmt sofort denselben Vers (`settings`-Ereignis). Schlaf-Timer: `P.sleep` = Minuten oder `'surah'`; angehalten wird in `advance()` am Versende. Der Mini-Player wird einmal gebaut und nur noch aktualisiert (`Q.playState` = Symbol + Lade-Ring `.busy`), damit kein Tippen verloren geht. Leser: Fortschrittslinie `.read-prog`.
+
+**Leser „Wie im Buch“ (seit 1.39):** Einstellung `flow`; `buildFlow()` in `V.reader` baut je Medina-Seite einen Rahmen `.flow-page` mit fortlaufendem Text, jeder Vers ist ein `span.fv` in `els[i]` (gleiche Funktionen wie sonst: Gelesen, Mitscrollen, Markierung). Antippen öffnet unten die Karte `.flow-card` (Übersetzung, Knöpfe, Notiz); sie wandert beim Hören mit. Umschalter über dem Text und im Fenster „Darstellung“. Die Zeilen brechen je nach Schriftgröße um, sind also nicht zeilengleich mit dem Druck.
+**Router (seit 1.39):** `trackEntry()` merkt die Scrollstelle je Verlaufseintrag (`history.state.k`), „Zurück“ stellt sie wieder her; `Q.rerender()` baut die aktuelle Seite neu auf; offene Fenster schließen beim Seitenwechsel (nicht bei `Q.replace`), auf Android auch per Zurück-Taste (`CloseWatcher`). Nach neuer Version wird beim Zurückkommen in die App höchstens stündlich gesehen. `cacheLater` pausiert nach 3 Fehlern 10 Minuten.
 
 **Lernen:** Leitner-Wiederholung, Stufen 0–8, Abstände `[0,1,3,7,14,30,60,120,240]` Tage; Hifz blendet Wörter deterministisch aus.
 Quiz-Arten: `cloze` (Wort ergänzen), `end` (Vers weiterführen: Anfang gezeigt, Ende wählen), `next` (nächster Vers), `prev` (Vers davor),
@@ -147,7 +150,7 @@ Auf GitHub laufen die Tests bei jedem Push/PR (Reiter „Actions“).
 
 - Auf dem Handy die offenen Punkte aus Abschnitt 4 prüfen und danach Fehler beheben.
 - Weitere Übersetzungen (Englisch, Arabisch-Tafsir), Sprache der Oberfläche umschaltbar.
-- Mushaf-Seitenansicht (604 Seiten im Druckbild) mit Tadschwid-Farben.
+- Tadschwid-Farben in der Ansicht „Wie im Buch“ (bräuchte geprüfte Daten).
 - Erinnerung an fällige Karteikarten oder den Leseplan (Benachrichtigung; im Web nur eingeschränkt möglich).
 - Lesezeichen in Ordnern/Farben (Durchsuchen gibt es seit 1.28).
 - Wort-für-Wort-Übersetzung (bräuchte zusätzliche Daten).

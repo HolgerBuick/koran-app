@@ -9,6 +9,7 @@
     arSize: 34,             // Schriftgröße Arabisch (px)
     deSize: 16,             // Schriftgröße Übersetzung (px)
     showDe: true,           // Deutsche Übersetzung zeigen
+    flow: false,            // Leser: fortlaufender Text wie im gedruckten Koran
     showTr: false,          // Umschrift (Lautschrift) zeigen
     reciter: 'Alafasy_128kbps',
     hifzGap: '0',           // Hifz-Trainer: Pause nach jedem Vers (Sekunden oder 'verse')

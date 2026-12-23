@@ -230,6 +230,31 @@ input[type=range] { accent-color: var(--primary); width: 160px; }
 .verse .note { margin-top: 8px; padding: 8px 12px; border-radius: 10px; background: var(--surface2); font-size: 14px; border-left: 3px solid var(--accent); white-space: pre-wrap; cursor: pointer; }
 .hide-de .de-text, .hide-tr .tr-text { display: none; }
 .verse .tr-text:empty { display: none; }
+/* ----- Ansicht „Wie im Buch“ ----- */
+.view-switch { max-width: 420px; margin: 0 auto 12px; }
+.flow-page { position: relative; margin: 0 -8px 18px; padding: 12px 16px 8px; border-radius: 16px; background: var(--surface); border: 1px solid var(--accent); box-shadow: inset 0 0 0 4px var(--surface), inset 0 0 0 5px color-mix(in srgb, var(--accent) 45%, transparent), var(--shadow); }
+.fp-head { display: flex; justify-content: space-between; gap: 10px; font-size: 12.5px; color: var(--muted); padding: 0 2px 4px; }
+.fp-foot { text-align: center; font-size: 13px; color: var(--accent-text); font-variant-numeric: tabular-nums; padding: 4px 0 2px; }
+.flow { margin: 0; font-family: var(--ar-font); font-size: calc(var(--ar-size) * .88); line-height: 2.2; direction: rtl; text-align: justify; text-align-last: center; }
+.fv { cursor: pointer; border-radius: 8px; scroll-margin-top: 96px; -webkit-box-decoration-break: clone; box-decoration-break: clone; transition: background .2s; }
+.fv .end { font-size: .78em; color: var(--accent-text); }
+.fv.sel { background: var(--surface2); }
+.fv.playing { background: var(--accent-soft); }
+.fv.sel .end, .fv.playing .end { color: var(--text); }
+.fv.bm .end, .fv.nt .end { border-bottom: 3px solid var(--accent); }
+.fv.flash { animation: flash 1.8s ease; }
+.flow-page .surah-banner { margin: 6px 0 4px; padding: 4px 12px 12px; border-radius: 14px; }
+.flow-page .surah-banner::before, .flow-page .surah-banner::after { inset: 4px; border-radius: 11px; }
+.flow-page .surah-banner .ar { font-size: 32px; }
+.flow-page .surah-banner h2 { font-size: 17px; }
+.flow-page .basmala { font-size: calc(var(--ar-size) * .9); padding: 2px 8px 4px; }
+.flow-card { position: fixed; z-index: 38; left: 0; right: 0; bottom: calc(var(--nav-h) + env(safe-area-inset-bottom) + 8px + var(--mini-h, 0px)); padding: 0 10px; pointer-events: none; }
+.flow-card .verse { pointer-events: auto; max-width: 780px; margin: 0 auto; padding: 8px 8px 12px 16px; border: 1px solid var(--border); border-radius: 20px; background: var(--surface); box-shadow: 0 8px 30px rgba(0, 0, 0, .18); animation: rise .2s ease; }
+.flow-card .v-head { gap: 0; }
+.flow-card .v-head b { flex: 1; min-width: 0; font-family: var(--head-font); font-size: 16px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.flow-card .fc-text { max-height: 24vh; overflow-y: auto; padding-right: 8px; }
+body.has-card { padding-bottom: 32vh; }
+@media (min-width: 900px) { .flow-card { left: 96px; bottom: calc(14px + var(--mini-h, 0px)); } .flow-page { padding: 18px 40px 12px; } }
 .reader-nav { display: flex; gap: 10px; margin: 22px 0 8px; }
 .reader-nav .btn { flex: 1; }
 .w.hid { filter: blur(7px); cursor: pointer; user-select: none; transition: filter .2s; }

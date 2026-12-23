@@ -172,7 +172,7 @@
      LESER (Sure / Juz / Seite)
      ==================================================================== */
   V.reader = ({ kind, n, ayah }) => {
-    const set = S.settings;
+    const set = S.settings, flow = !!set.flow;   // flow: fortlaufender Text wie im gedruckten Koran
     let a, b, title, sub, prevHref = null, nextHref = null, prevTxt = '', nextTxt = '';
     if (kind === 'surah') {
       if (!(n >= 1 && n <= 114)) return V.notFound();
@@ -229,7 +229,7 @@
       if (Q.Player.active && it && !it.bsm && it.i === i && Q.Player.opts.single === want) { Q.Player.toggle(); return; }
       startFrom(i, false, want);
     };
-    const topIdx = () => { let best = a; const y = 90; for (let i = a; i < b; i++) { const r = els[i].getBoundingClientRect(); if (r.bottom > y) { best = i; break; } } return best; };
+    const topIdx = () => { let best = a; const y = flow ? 96 + set.arSize * 2.4 : 90;   /* im Fließtext endet der vorige Vers oft in derselben Zeile */ for (let i = a; i < b; i++) { const r = els[i].getBoundingClientRect(); if (r.bottom > y) { best = i; break; } } return best; };
     const playAll = () => {
       if (Q.Player.active && Q.Player.opts.ctx === 'read' && inView(Q.Player.item)) { Q.Player.toggle(); return; }
       const st = window.scrollY < 120 ? a : topIdx();
@@ -255,21 +255,21 @@
     const classes = () => { list.classList.toggle('hide-de', !set.showDe); list.classList.toggle('hide-tr', !set.showTr); };
     classes();
 
-    const banner = (sn) => {
+    const banner = (sn, box = list) => {
       const s = D.surah(sn);
-      list.appendChild(h('div.surah-banner',
+      box.appendChild(h('div.surah-banner',
         h('div.ar', { lang: 'ar' }, 'سورة ' + s.ar),
         h('h2', s.n + '. ' + s.tr), h('p', s.de + ' · ' + revLabel(s) + ' · ' + s.v + ' Verse')));
       if (sn !== 1 && sn !== 9) {
         const bs = h('div.basmala.ar', { lang: 'ar', id: 'bsm' + sn }, D.ar[0]);
-        bsmEls[sn] = bs; list.appendChild(bs);
+        bsmEls[sn] = bs; box.appendChild(bs);
       }
     };
 
     const buildNote = (i) => { const t = S.getNote(i); return t ? h('div.note', { title: 'Notiz bearbeiten', onclick: () => ui.noteSheet(i) }, t) : null; };
 
-    const buildVerse = (i) => {
-      const { s, a: ay } = D.ref(i);
+    /* Knöpfe eines Verses: Abspielen, nur dieser Vers, Lesezeichen, Mehr */
+    const verseActions = (i) => {
       const pb = h('button.icon-btn.pbtn', { type: 'button', 'aria-label': 'Vers abspielen', onclick: () => onPlay(i) });
       const ip = Q.icon('play', 20); ip.classList.add('i-play');
       const ipp = Q.icon('pause', 20); ipp.classList.add('i-pause');
@@ -277,11 +277,16 @@
       const ob = Q.iconBtn('one', 'Nur diesen Vers abspielen', () => onPlay(i, true));
       ob.classList.add('obtn');
       const bm = h('button.icon-btn.bm' + (S.isBookmarked(i) ? '.on' : ''), { type: 'button', 'aria-label': 'Lesezeichen', onclick: () => { const on = S.toggleBookmark(i); Q.toast(on ? 'Lesezeichen gesetzt.' : 'Lesezeichen entfernt.'); } }, Q.icon(S.isBookmarked(i) ? 'bookmark-f' : 'bookmark', 20));
+      return h('div.v-actions', pb, ob, bm, Q.iconBtn('menu', 'Mehr', () => ui.verseMenu(i)));
+    };
+
+    const buildVerse = (i) => {
+      const { s, a: ay } = D.ref(i);
       const el = h('article.verse', { id: 'v' + i, dataset: { i } },
         h('div.v-head',
           h('span.v-num', kind === 'surah' ? String(ay) : s + ':' + ay),
           h('span.v-tags', D.isSajda(i) ? h('span', { title: 'Sadschda – Niederwerfung' }, '۩') : null, S.inLearn(i) ? h('span', { title: 'In den Karteikarten' }, Q.icon('layers', 14)) : null),
-          h('div.v-actions', pb, ob, bm, Q.iconBtn('menu', 'Mehr', () => ui.verseMenu(i)))),
+          verseActions(i)),
         h('p.ar-text', { lang: 'ar', dir: 'rtl' }, D.ar[i] + ' ', h('span.end', '۝' + Q.toAI(ay))),
         h('p.tr-text'),
         h('p.de-text', D.de[i]),
@@ -290,7 +295,50 @@
       return el;
     };
 
-    for (let i = a; i < b; i++) {
+    /* Ansicht „Wie im Buch“: Seiten der Medina-Ausgabe mit fortlaufendem Text; Antippen eines Verses öffnet unten seine Karte */
+    let card = null, cardI = -1;
+    const markFlow = (i) => { els[i].classList.toggle('bm', S.isBookmarked(i)); els[i].classList.toggle('nt', !!S.getNote(i)); };
+    const closeCard = () => { if (!card) return; els[cardI].classList.remove('sel'); card.remove(); card = null; cardI = -1; document.body.classList.remove('has-card'); };
+    const openCard = (i) => {
+      closeCard();
+      cardI = i; els[i].classList.add('sel');
+      const { s, a: ay } = D.ref(i);
+      const tr = set.showTr ? h('p.tr-text', D.tr ? D.tr[i] : '') : null;
+      if (tr && !D.tr) D.loadTr().then(() => { tr.textContent = D.tr[i]; }).catch(() => {});
+      card = h('section.flow-card', { 'aria-label': 'Ausgewählter Vers' },
+        h('article.verse', { dataset: { i } },
+          h('div.v-head', h('b', D.S[s - 1].tr + ' ' + s + ':' + ay), verseActions(i), Q.iconBtn('x', 'Schließen', closeCard)),
+          h('div.fc-text', tr, h('p.de-text', D.de[i]), buildNote(i))));
+      document.body.appendChild(card); document.body.classList.add('has-card');
+      sync(false);
+    };
+    const buildFlow = () => {
+      let i = a;
+      while (i < b) {
+        const p = D.pageOf(i), end = Math.min(b, D.pageRange(p)[1]);
+        const box = h('section.flow-page', { 'aria-label': 'Seite ' + p },
+          h('div.fp-head', h('span', 'Juz ' + D.juzOf(i)), h('span', D.surahOf(i).tr)));
+        let par = null;
+        for (; i < end; i++) {
+          const ay = D.ref(i).a;
+          if (ay === 1) { banner(D.sOf[i], box); par = null; }
+          if (!par) { par = h('p.flow', { lang: 'ar', dir: 'rtl' }); box.appendChild(par); }
+          els[i] = h('span.fv', { id: 'v' + i, dataset: { i } }, D.ar[i] + '\u00a0', h('span.end', '۝' + Q.toAI(ay)));
+          markFlow(i);
+          par.append(els[i], ' ');
+        }
+        box.appendChild(h('div.fp-foot', p));
+        list.appendChild(box);
+      }
+      list.addEventListener('click', (e) => {
+        const el = e.target.closest('.fv'); if (!el) return;
+        const k = +el.dataset.i; if (k === cardI) closeCard(); else openCard(k);
+      });
+    };
+
+    root.appendChild(h('div.view-switch', ui.seg([{ v: 'v', t: 'Vers für Vers' }, { v: 'f', t: 'Wie im Buch' }], flow ? 'f' : 'v', (v) => S.setSetting('flow', v === 'f'))));
+    if (flow) { list.classList.add('is-flow'); buildFlow(); }
+    else for (let i = a; i < b; i++) {
       if (D.ref(i).a === 1) banner(D.sOf[i]);
       list.appendChild(buildVerse(i));
     }
@@ -316,7 +364,7 @@
 
     /* Umschrift nachladen */
     const fillTr = () => {
-      if (!D.tr) return;
+      if (!D.tr || flow) return;
       for (let i = a; i < b; i++) { const p = els[i].querySelector('.tr-text'); if (p && !p.textContent) p.textContent = D.tr[i]; }
     };
     if (set.showTr) D.loadTr().then(fillTr).catch(() => {});
@@ -345,6 +393,7 @@
     let hl = null, followable = false;
     const sync = (scroll) => {
       if (hl) { hl.classList.remove('playing'); hl.removeAttribute('data-ps'); hl = null; }
+      const cv = card && card.firstChild; if (cv) cv.removeAttribute('data-ps');
       const it = Q.Player.item, st = Q.Player.state;
       syncPlayBtn();
       if (!it || st === 'idle') return;
@@ -352,7 +401,8 @@
       if (!el) { followable = false; return; }
       followable = true;
       el.classList.add('playing'); el.dataset.ps = st; hl = el;
-      if (scroll && set.autoScroll) { const r = el.getBoundingClientRect(); if (r.top < 90 || r.bottom > innerHeight - 140) el.scrollIntoView({ block: 'center', behavior: 'smooth' }); }
+      if (cv && !it.bsm && it.i === cardI) cv.dataset.ps = st;
+      if (scroll && set.autoScroll) { const r = el.getBoundingClientRect(); if (r.top < 90 || r.bottom > innerHeight - (card ? card.offsetHeight : 0) - 140) el.scrollIntoView({ block: card || r.height > innerHeight * .6 ? 'start' : 'center', behavior: 'smooth' }); }
     };
     const offs = [];
     const drawProg = Q.throttle(() => { const r = list.getBoundingClientRect(), span = r.height - innerHeight * 0.6; prog.style.transform = 'scaleX(' + (span > 0 ? Math.max(0, Math.min(1, (60 - r.top) / span)) : 0) + ')'; }, 80);
@@ -360,23 +410,33 @@
     offs.push(Q.bus.on('player', () => sync(false)));
     offs.push(Q.bus.on('player:item', ({ item }) => {
       if (item && followable && kind === 'surah' && Q.Player.opts.ctx === 'read' && D.sOf[item.i] !== n && set.autoScroll) { const r = D.ref(item.i); Q.replace('/read/' + r.s + '/' + (item.bsm ? 1 : r.a)); return; }
+      // offene Vers-Karte wandert beim Hören mit – so liest man die Übersetzung zum laufenden Vers
+      if (card && item && !item.bsm && els[item.i] && item.i !== cardI && Q.Player.opts.ctx === 'read') openCard(item.i);
       sync(true);
     }));
+    offs.push(closeCard);
     if (kind === 'page') { const dp = Q.debounce(drawPlan, 200); offs.push(Q.bus.on('read', dp), Q.bus.on('plan', dp)); }
     offs.push(Q.bus.on('bookmarks', (i) => {
-      const el = els[i]; if (!el) return;
-      const btn = el.querySelector('.bm'), on = S.isBookmarked(i);
+      const el = flow ? (els[i] && markFlow(i), card && i === cardI && card) : els[i]; if (!el) return;
+      const btn = el.querySelector('.icon-btn.bm'), on = S.isBookmarked(i);
       btn.classList.toggle('on', on); btn.replaceChildren(Q.icon(on ? 'bookmark-f' : 'bookmark', 20));
     }));
     offs.push(Q.bus.on('notes', (i) => {
-      const el = els[i]; if (!el) return;
+      const el = flow ? (els[i] && markFlow(i), card && i === cardI && card.querySelector('.fc-text')) : els[i]; if (!el) return;
       const old = el.querySelector('.note'); if (old) old.remove();
       const nn = buildNote(i); if (nn) el.appendChild(nn);
     }));
     offs.push(Q.bus.on('srs', () => {
+      if (flow) return;
       for (let i = a; i < b; i++) { const tag = els[i].querySelector('.v-tags'); const want = S.inLearn(i); const has = !!tag.querySelector('.ic'); if (want !== has) { tag.querySelector('.ic')?.parentNode.remove(); if (want) tag.appendChild(h('span', { title: 'In den Karteikarten' }, Q.icon('layers', 14))); } }
     }));
     offs.push(Q.bus.on('settings', (k) => {
+      if (k === 'flow') {   // andere Ansicht: an derselben Stelle neu aufbauen
+        const path = '/' + (kind === 'surah' ? 'read' : kind) + '/' + n + (window.scrollY < 120 ? '' : '/' + (topIdx() - a + 1));
+        if (location.hash === '#' + path) Q.rerender(); else Q.replace(path);
+        return;
+      }
+      if (k === 'showTr' && card) openCard(cardI);
       if (k === 'showDe' || k === 'showTr' || k === '*') classes();
       if (k === 'showTr' || k === 'tr-loaded' || k === '*') { if (set.showTr) D.loadTr().then(fillTr).catch(() => {}); }
     }));
