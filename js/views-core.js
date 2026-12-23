@@ -20,6 +20,16 @@
     return i;
   }
 
+  /* Datum, dazu das islamische Datum (nach dem Umm-al-Qura-Kalender berechnet), wenn der Browser es kennt */
+  function dateLine() {
+    const d = new Date(), out = [d.toLocaleDateString('de-DE', { weekday: 'long', day: 'numeric', month: 'long' })];
+    try {
+      const f = new Intl.DateTimeFormat('de-DE-u-ca-islamic-umalqura', { day: 'numeric', month: 'long', year: 'numeric' });
+      if (/^islamic/.test(f.resolvedOptions().calendar)) { const p = {}; f.formatToParts(d).forEach((x) => { p[x.type] = x.value; }); if (p.day && p.month && p.year) out.push(p.day + '. ' + p.month + ' ' + p.year); }
+    } catch (e) { /* dann nur das gewöhnliche Datum */ }
+    return out.join('  ·  ');
+  }
+
   V.home = () => {
     const root = h('div');
     const last = S.last;
@@ -29,7 +39,8 @@
     root.appendChild(h('section.hero',
       h('div.row',
         h('div', h('h1', 'Koran'), h('p', 'Lesen · Hören · Lernen')),
-        h('div.ar', { lang: 'ar' }, 'القرآن الكريم'))));
+        h('div.ar', { lang: 'ar' }, 'القرآن الكريم')),
+      h('p.hero-date', dateLine())));
 
     const stack = h('div.stack', { style: { marginTop: '14px' } });
     root.appendChild(stack);

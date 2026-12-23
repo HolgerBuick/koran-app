@@ -109,6 +109,12 @@
       if (n) { save(); Q.bus.emit('srs'); }
       return n;
     },
+    /* Fehler bei auswendig gelernten Versen: als Karteikarte anlegen oder heute wieder fällig machen */
+    recall(idxs) {
+      const t = Q.dayNum();
+      for (const i of idxs) { if (!S.srs[i]) S.srs[i] = [0, t]; else if (S.srs[i][1] > t) S.srs[i][1] = t; }
+      save(); Q.bus.emit('srs');
+    },
     removeFromLearn(idxs) {
       let n = 0;
       for (const i of idxs) if (S.srs[i]) { delete S.srs[i]; n++; }
@@ -199,6 +205,7 @@
       S.known = packBits(knownBits); save(); Q.bus.emit('known');
     },
     restoreKnown(str) { S.known = str; derive(); save(); Q.bus.emit('known'); },
+    knownList() { const o = []; for (let i = 0; i < NV; i++) if (has(knownBits, i)) o.push(i); return o; },
     knownCount(a = 0, b = NV) { let n = 0; for (let i = a; i < b; i++) if (has(knownBits, i)) n++; return n; },
     /* zuletzt geübter Abschnitt im Hifz-Trainer: {s, from, to, rv, rb, level, pos, blk, done, day} */
     get hifz() { return S.hifz || null; },

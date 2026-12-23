@@ -1,6 +1,6 @@
 # Koran-App – Projektnotizen und Übergabe für Claude Code
 
-Stand: 23. Dezember 2026 · Version 1.40.0 · Branch `main`
+Stand: 23. Dezember 2026 · Version 1.41.0 · Branch `main`
 
 ## 1. Worum es geht
 
@@ -52,7 +52,7 @@ tests/run.js          automatische Tests (Playwright), siehe Abschnitt 4
 ```
 
 **Routen:** `/`, `/quran[/juz|/page]`, `/read/<sure>[/<vers>]`, `/juz/<n>[/<k>]`, `/page/<n>[/<k>]` (k = k-ter Vers der Seite),
-`/learn`, `/learn/review`, `/learn/hifz?s=&from=&to=&go=1`, `/learn/hifz?weiter=1`, `/learn/known`, `/learn/quiz`, `/learn/list`, `/stats`, `/plan`,
+`/learn`, `/learn/review`, `/learn/hifz?s=&from=&to=&go=1`, `/learn/hifz?weiter=1`, `/learn/known`, `/learn/quiz[?auswendig=1]`, `/learn/list`, `/stats`, `/plan`,
 `/search?q=`, `/more`, `/bookmarks`, `/offline`, `/settings`, `/about`.
 Jede Ansicht ist eine Funktion `Q.Views.x()` und gibt `{el, title, mounted?, destroy?, noScrollReset?}` zurück.
 
@@ -91,6 +91,9 @@ Quiz-Arten: `cloze` (Wort ergänzen), `end` (Vers weiterführen: Anfang gezeigt,
 `words` (Wörter ordnen), `listen` (Hörquiz). Neue Arten werden bei gespeicherter Auswahl einmal automatisch eingeschaltet (`quizKnown` merkt,
 welche Arten es schon gab – Tests, die `quizModes` setzen, müssen `quizKnown` mitgeben). Im Ergebnis: „Falsche nochmal üben“ (`play(uniq)`). Fragen werden so gewählt, dass sie eindeutig sind (gleich lautende Verse werden vermieden);
 in sehr kleinen Bereichen fällt eine Frageart auf „Übersetzung“ zurück.
+
+**Auswendiges prüfen (seit 1.41):** `testKnown()` im Quiz spielt nur mit `S.knownList()`; `quizRun.known` merkt das über Neustarts. Fehler gehen sofort über `S.recall()` in die Karteikarten (neu oder heute fällig). Quizlisten kennen dafür den Bereich `{t:'k'}`. Ein angefangenes Quiz hat auch hier Vorrang.
+**Aussehen (seit 1.41):** Startseite mit Datum samt islamischem Datum (`dateLine()`, berechnet über `Intl`, Umm-al-Qura), Sternmuster in `.hero`/`.surah-banner`, Trennlinien in Listen per `::after`.
 
 **Leseplan:** 604 Seiten (ab Seite `from`) gleichmäßig auf `days` Tage verteilt, Tag k = Seiten `from+floor(n·(k-1)/d)` bis `from+floor(n·k/d)-1`.
 Eine Seite gilt als geschafft, wenn alle ihre Verse seit Planstart gelesen wurden (eigene Bit-Liste `plan.bits`). Abhaken (`S.markRange`) ist

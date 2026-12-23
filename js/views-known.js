@@ -66,8 +66,10 @@
     const root = h('div');
     root.appendChild(ui.topbar({ title: 'Auswendig gelernt', sub: 'Welche Suren du schon kannst', back: '/learn' }));
     const head = h('div.card'), list = h('div.card', { style: { padding: '4px 14px' } });
+    const test = h('a.btn.block', { href: '#/learn/quiz?auswendig=1' }, Q.icon('help', 18), 'Auswendiges prüfen (Quiz)');
     const { fmtN, pctLabel } = Q.viz;
     const drawHead = () => {
+      test.hidden = S.knownCount() < 4;
       const c = S.knownCount(), full = D.S.filter((s) => S.knownCount(s.start, s.start + s.v) === s.v).length;
       head.replaceChildren(
         h('div.hero-num', pctLabel(c, 6236)),
@@ -99,7 +101,7 @@
     };
     drawHead(); drawList();
     const cont = Q.hifzCard();
-    root.append(h('div.stack', head, ...(cont ? [cont] : []),
+    root.append(h('div.stack', head, test, ...(cont ? [cont] : []),
       ui.seg([{ v: 'amma', t: 'Juz Amma' }, { v: 'all', t: 'Alle' }, { v: 'some', t: 'Meine' }], filter, (v) => { filter = v; drawList(); }),
       h('p.muted', { style: { fontSize: '13.5px', margin: '0 2px' } }, 'Haken = die ganze Sure kann ich. Für einzelne Verse tippe auf den Namen.'),
       list));

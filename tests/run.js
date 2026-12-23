@@ -581,6 +581,29 @@ test('Auswendig gelernt: Suren abhaken, Rückgängig, einzelne Verse, Üben', as
   await ctx.close();
 });
 
+test('Quiz: „Auswendiges prüfen“ fragt nur eigene Verse, Fehler werden Karteikarten (auch nach Neustart)', async () => {
+  const { ctx, pg } = await openApp('/learn/quiz', { init: `if (!localStorage.getItem('quran-app/v1')) localStorage.setItem('quran-app/v1', JSON.stringify({ quizModes: ['meaning'], quizKnown: ['cloze','end','next','prev','trans','meaning','surah','order','words','listen'] }))` });
+  await btn(pg, 'Verse eintragen').waitFor();
+  const [a, b] = await pg.evaluate(() => { const a = Q.Data.idx(105, 1), b = Q.Data.idx(107, 1); Q.Store.setKnown(a, b, true); Q.Store.setKnown(a, a + 1, true); Q.Store.recall([a]); Q.Store.srs[a] = [3, Q.dayNum() + 9]; Q.Store.flush(); return [a, b]; });
+  await go(pg, '/learn/known');
+  await pg.locator('#view a', { hasText: 'Auswendiges prüfen' }).click();
+  const o = pg.locator('#view .opts > button.opt');
+  for (let k = 0; k < 10; k++) {
+    await o.first().waitFor();
+    const i = await pg.evaluate(() => Q.Store.state.quizRun.qn.i);
+    assert(i >= a && i < b, 'Frage außerhalb der auswendig gelernten Verse: ' + i);
+    const n = await o.count();
+    await o.nth(k % n).click();
+    if (k === 4) { await pg.evaluate(() => Q.Store.flush()); await pg.reload(); await btn(pg, /^Weiter/).waitFor(); }
+    await btn(pg, /^(Weiter|Ergebnis ansehen)/).click();
+  }
+  await pg.locator('.score-ring').waitFor();
+  const res = await pg.evaluate(() => { const t = document.querySelector('#view').innerText; return { right: +/(\d+) von 10 richtig/.exec(t)[1], note: t.includes('liegen jetzt in deinen Karteikarten'), again: +(/Falsche nochmal üben \((\d+)/.exec(t) || [0, 0])[1], due: Q.Store.dueList().length }; });
+  assert(res.right === 10 || (res.note && res.due === res.again), 'Fehler nicht in den Karteikarten: ' + JSON.stringify(res));
+  await sanity(pg, 'Auswendiges prüfen');
+  await ctx.close();
+});
+
 test('Hifz-Trainer: selbst aufnehmen, anhören, vergleichen', async () => {
   const { ctx, pg } = await openApp('/learn/hifz?s=112&from=1&to=4&go=1');
   await btn(pg, 'Aufnahme starten').click();
