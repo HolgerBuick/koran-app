@@ -3,7 +3,7 @@
   'use strict';
   const Q = window.Q, h = Q.h, D = Q.Data, S = Q.Store, ui = Q.ui, O = Q.Offline;
   const V = (Q.Views = Q.Views || {});
-  Q.VERSION = '1.39.0'; // bei Änderungen zusammen mit VERSION in sw.js erhöhen
+  Q.VERSION = '1.40.0'; // bei Änderungen zusammen mit VERSION in sw.js erhöhen
 
   const pad3 = (n) => String(n).padStart(3, '0');
   const rangeOf = (n) => { const [a, b] = D.surahRange(n); const o = []; for (let i = a; i < b; i++) o.push(i); return o; };
@@ -698,10 +698,10 @@
         h('li', 'Teilen per Link, QR-Code oder als schönes Vers-Bild'))),
       ui.sec('Was ist neu'),
       h('div.card', h('dl.news', ...[
+        ['1.40', 'Auswendiglernen: Der Hifz-Trainer merkt sich, wo du warst („Weiter“ auf der Startseite), schlägt den nächsten Abschnitt vor und verbirgt auf Wunsch nach jedem Durchgang mehr Wörter. Neu unter „Lernen“: die Übersicht „Auswendig gelernt“.'],
         ['1.39', 'Lesen „Wie im Buch“: fortlaufender arabischer Text Seite für Seite wie im gedruckten Koran. Tippe auf einen Vers für Übersetzung und Abspielen. Außerdem: „Zurück“ führt an die alte Stelle der Liste, und die Zurück-Taste schließt offene Fenster.'],
         ['1.38', 'Viel Feinschliff: Der nächste Vers wird schon im Voraus geholt (weniger Lücken), Pause wirkt auch beim Laden, ein neuer Rezitator übernimmt sofort, der Schlaf-Timer hält erst am Ende des Verses an und kann auch „Ende der Sure“. Dazu eine Fortschrittslinie beim Lesen und aufgeräumte Darstellung.'],
         ['1.37.2', 'Quiz: „Anhören“ funktioniert jetzt auch vor der Antwort zuverlässig – ein zweites Tippen während des Ladens stoppt den Vers nicht mehr.'],
-        ['1.37.1', 'Beim Antippen eines Verses hört man nicht mehr kurz ein Stück vom vorigen Vers oder einen abgebrochenen Anfang.'],
         ['1.37', 'Hifz-Trainer: beginnt wieder sicher bei Vers 1, Abspielen/Pause liegt jetzt als feste Leiste unten (wie beim Lesen) und die Pause nach jedem Vers lässt sich einstellen.'],
       ].flatMap(([v, t]) => [h('dt', 'Version ' + v), h('dd', t)]))),
       ui.sec('Quellen & Lizenzen'),

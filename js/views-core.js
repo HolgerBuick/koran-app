@@ -48,6 +48,9 @@
         Q.icon('right', 22)));
     }
 
+    /* zuletzt auswendig gelernt */
+    const hc = Q.hifzCard(14); if (hc) stack.appendChild(hc);
+
     /* Leseplan */
     stack.appendChild(Q.Plan.homeCard());
 

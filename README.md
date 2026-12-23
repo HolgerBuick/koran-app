@@ -76,6 +76,7 @@ js/audio.js           Rezitatoren, Player, Offline-Audio (IndexedDB), ZIP
 js/ui.js              wiederverwendbare Oberflächenteile
 js/views-core.js      Start, Suren-Liste, Leser
 js/views-learn.js     Lernen: Karteikarten, Hifz, Quiz, Lernliste
+js/views-known.js     Übersicht „Auswendig gelernt“, „Weiterlernen“
 js/views-misc.js      Suche, Mehr, Lesezeichen, Offline-Audio, Einstellungen, Über
 js/views-stats.js     Statistik
 js/views-plan.js      Leseplan

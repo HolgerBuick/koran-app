@@ -1,6 +1,6 @@
 # Koran-App – Projektnotizen und Übergabe für Claude Code
 
-Stand: 23. Dezember 2026 · Version 1.39.0 · Branch `main`
+Stand: 23. Dezember 2026 · Version 1.40.0 · Branch `main`
 
 ## 1. Worum es geht
 
@@ -38,6 +38,7 @@ js/audio.js           Q.RECITERS, Q.Player, Q.Offline (IndexedDB "koran-offline"
 js/ui.js              Q.ui: topbar, seg, Einstellungszeilen, Vers-Menü, Player-Sheet, Teilen (Q.share, ui.shareSheet)
 js/views-core.js      Q.Views: home, library, reader (inkl. Lese-Erfassung und Leseplan-Hinweis)
 js/views-learn.js     review (Karteikarten abfragen), hifz (mit „Selbst aufsagen“), quiz, learnList (Karteikarten-Bereich), learn (Übersicht)
+js/views-known.js     known (Übersicht „Auswendig gelernt“); Q.hifzCard/hifzNext/hifzFirst (Weiterlernen, nächster Abschnitt)
 js/views-misc.js      search (mit „Zuletzt gesucht“), more, bookmarks, offline (Download-Verwaltung), settings, about
 js/views-stats.js     stats (Statistik); stellt Q.viz bereit (Diagramm-Helfer, auch vom Leseplan genutzt)
 js/views-plan.js      Q.Plan (Rechnen) und Views.plan (Leseplan); Q.Plan.homeCard() für die Startseite
@@ -51,7 +52,7 @@ tests/run.js          automatische Tests (Playwright), siehe Abschnitt 4
 ```
 
 **Routen:** `/`, `/quran[/juz|/page]`, `/read/<sure>[/<vers>]`, `/juz/<n>[/<k>]`, `/page/<n>[/<k>]` (k = k-ter Vers der Seite),
-`/learn`, `/learn/review`, `/learn/hifz?s=&from=&to=&go=1`, `/learn/quiz`, `/learn/list`, `/stats`, `/plan`,
+`/learn`, `/learn/review`, `/learn/hifz?s=&from=&to=&go=1`, `/learn/hifz?weiter=1`, `/learn/known`, `/learn/quiz`, `/learn/list`, `/stats`, `/plan`,
 `/search?q=`, `/more`, `/bookmarks`, `/offline`, `/settings`, `/about`.
 Jede Ansicht ist eine Funktion `Q.Views.x()` und gibt `{el, title, mounted?, destroy?, noScrollReset?}` zurück.
 
@@ -59,7 +60,7 @@ Jede Ansicht ist eine Funktion `Q.Views.x()` und gibt `{el, title, mounted?, des
 `settings` (dazu `imgTheme`, `imgDe` fürs Vers-Bild), `bookmarks`, `notes`, `last`, `srs` (Karteikarten), `act` (Aktivität je Tag:
 l=Sekunden gehört, v, r, q, c, h), `quiz` (gespielt/Bestwert), `quizKinds` ({Art: [richtig, gesamt]}), `quizModes`, `quizLists`, `quizSel`,
 `quizActive`, `quizRun` (angefangenes Quiz), `read` (gelesene Verse als Bit-Liste, base64), `plan` ({start, days, from, bits, done}),
-`recent` (zuletzt gesucht), `quizKnown` (bekannte Quiz-Arten).
+`recent` (zuletzt gesucht), `quizKnown` (bekannte Quiz-Arten), `known` (auswendig gelernte Verse als Bit-Liste), `hifz` (letzter Hifz-Abschnitt samt Stelle).
 Gelesen: Ein Vers zählt, wenn er im Leser ~1,5 s größtenteils sichtbar war (`S.markRead`, erst ab Version 1.21 erfasst).
 
 **Audio:** Streaming per `<audio>` von `https://everyayah.com/data/<ordner>/<SSS><AAA>.mp3`. Offline-Speicher: `fetch` → Blob in IndexedDB,
@@ -76,6 +77,8 @@ Prüfen: Knopf „Alle gespeicherten Verse prüfen“ (`Offline.check()`) öffne
 erneutes Antippen spielt ihn nach dem Ende noch einmal. „Alles abspielen“ ist immer fortlaufend.
 
 **Hifz (seit 1.37):** Play/Pause und Vor/Zurück liegen in einer festen Leiste `.hifz-float` (an `body`, wird beim Verlassen entfernt). Pause nach jedem Vers: Einstellung `hifzGap` ('0','1','2','3','5','8' Sekunden oder 'verse' = Verslänge), an den Player als `opts.gap` (kein Gap bei Basmala, Einzelvers, letztem Durchlauf; `gapT`/`afterGap`/`clearGap()`). `advance()` ignoriert `ended` des kurzen `data:`-Entsperrtons (Verdacht auf „startet bei Vers 2“). Seit 1.37.1: `play()` setzt den stummen Ton nur beim ersten Mal (`unlocked`), sonst `el.pause()` – gegen ein abgebrochenes Stück Stimme beim Antippen. Seit 1.37.2: das `playing`-Ereignis des stummen `data:`-Tons setzt den Zustand nicht mehr auf „spielt“ (sonst stoppte ein zweites Tippen im Quiz `playToggle` mitten im Laden; `playToggle` stoppt nur noch bei echtem Abspielen).
+
+**Weiterlernen (seit 1.40):** Bei jedem Vers merkt sich der Trainer Abschnitt, Vers und Durchgang (`S.setHifz`), `play()` steigt mit `opts.start` und `opts.block` dort wieder ein. `Q.hifzCard(maxDays)` zeigt „weiter“ oder den nächsten Abschnitt (Startseite: 14 Tage). Einstellung `hifzAuto`: je Durchgang eine Stufe mehr verbergen. Eintragen als auswendig macht immer der Nutzer selbst, nie die App.
 
 **Player (seit 1.38):** `load()` hält den alten Vers sofort an; `pause()` während des Ladens bricht das Laden ab (`needLoad`, „Weiter“ lädt dann neu); `retry()` lädt nach Fehlern nur, wenn noch geladen wird. `prefetch()` holt beim Abspielen den nächsten Vers im Voraus (gespeichert: `ahead`, sonst `Offline.cacheLater`). Rezitatorwechsel übernimmt sofort denselben Vers (`settings`-Ereignis). Schlaf-Timer: `P.sleep` = Minuten oder `'surah'`; angehalten wird in `advance()` am Versende. Der Mini-Player wird einmal gebaut und nur noch aktualisiert (`Q.playState` = Symbol + Lade-Ring `.busy`), damit kein Tippen verloren geht. Leser: Fortschrittslinie `.read-prog`.
 

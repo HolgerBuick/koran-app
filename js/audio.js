@@ -709,7 +709,7 @@
         if (unlocked) el.pause(); else { el.src = SILENT; const p = el.play(); p && p.catch(() => {}); }
       } catch (e) { /* ignore */ }
       Offline.askAccess();   // nur nach Tippen möglich: Erlaubnis für den Speicher-Ordner einholen
-      queue = items; pos = Math.min(o.start || 0, items.length - 1); rep = 0; blk = 0; failCount = 0;
+      queue = items; pos = Math.min(o.start || 0, items.length - 1); rep = 0; blk = Math.min(o.block || 0, (o.repeatRange || 1) - 1); failCount = 0;
       clearGap();
       opts = { repeatVerse: o.repeatVerse || settings().repeatVerse || 1, repeatRange: o.repeatRange || 1, extend: o.extend || null, single: !!o.single, ctx: o.ctx || '', gap: o.gap || 0 };
       startListenTimer();

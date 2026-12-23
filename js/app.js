@@ -201,6 +201,7 @@
   Q.route(/^\/learn$/, 'learn', () => V.learn());
   Q.route(/^\/learn\/review$/, 'learn', () => V.review());
   Q.route(/^\/learn\/hifz$/, 'learn', (m, q) => V.hifz(q));
+  Q.route(/^\/learn\/known$/, 'learn', () => V.known());
   Q.route(/^\/learn\/quiz$/, 'learn', (m, q) => V.quiz(q));
   Q.route(/^\/learn\/list$/, 'learn', () => V.learnList());
   Q.route(/^\/stats$/, 'learn', () => V.stats());
