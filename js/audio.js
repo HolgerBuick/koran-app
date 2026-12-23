@@ -195,6 +195,7 @@
       const w = await fh.createWritable(); await w.write(blob); await w.close();
     }
     const prio = new Set(), listenJobs = new Set();
+    let listenFail = 0, listenPause = 0;
     const gone = new Set();   // Schlüssel, die gerade gelöscht werden: Einlesen und Kopierer dürfen sie nicht wieder auftauchen lassen
     let moving = false, moveFail = 0, moveErr = null, moved = 0;
     async function mover() {
@@ -326,7 +327,7 @@
       /* Beim Anhören gestreamte Verse nebenbei behalten (zweites Anhören sofort, danach auf die Karte) */
       cacheLater(folder, idx) {
         const key = folder + '/' + idx;
-        if (sizes.has(key) || listenJobs.has(key) || listenJobs.size >= 2 || !api.writable || navigator.onLine === false) return;
+        if (sizes.has(key) || listenJobs.has(key) || listenJobs.size >= 2 || Date.now() < listenPause || !api.writable || navigator.onLine === false) return;
         if (mode === 'dir' && !db) return;
         listenJobs.add(key);
         (async () => {
@@ -334,7 +335,8 @@
             const blob = await api.fetchVerse(folder, idx);
             if (sizes.has(key)) return;
             await api.put(key, blob, { prio: true });
-          } catch (e) { /* egal – das Anhören hat ja geklappt */ }
+            listenFail = 0;
+          } catch (e) { if (++listenFail >= 3) { listenFail = 0; listenPause = Date.now() + 600000; } }   // klappt es mehrmals nicht: 10 Minuten nicht mehr versuchen (spart Datenvolumen)
           finally { listenJobs.delete(key); }
         })();
       },

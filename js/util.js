@@ -157,7 +157,8 @@
     const m = new Map();
     return {
       on(ev, fn) { if (!m.has(ev)) m.set(ev, new Set()); m.get(ev).add(fn); return () => m.get(ev).delete(fn); },
-      emit(ev, d) { (m.get(ev) || []).forEach((f) => { try { f(d); } catch (e) { console.error(e); } }); }
+      // nur an die, die beim Auslösen schon zuhören (und noch zuhören) – eine dabei neu aufgebaute Seite bekommt dasselbe Ereignis nicht nochmal
+      emit(ev, d) { const set = m.get(ev); if (set) for (const f of [...set]) { if (!set.has(f)) continue; try { f(d); } catch (e) { console.error(e); } } }
     };
   })();
 
@@ -210,7 +211,7 @@
     const back = h('div.sheet-back', { onclick: (e) => { if (e.target === back) api.close(); } }, el);
     const onKey = (e) => {
       if (openSheets[openSheets.length - 1] !== api) return;
-      if (e.key === 'Escape') { e.stopPropagation(); api.close(); return; }
+      if (e.key === 'Escape') { e.stopPropagation(); e.preventDefault(); api.close(); return; }
       if (e.key !== 'Tab') return;
       // Tab-Taste bleibt im Fenster (Bedienung mit der Tastatur)
       const f = Q.$$('button, [href], input, select, textarea, [tabindex]:not([tabindex="-1"])', el).filter((x) => !x.disabled && x.getClientRects().length);
@@ -223,11 +224,12 @@
     document.body.appendChild(back);
     document.body.classList.add('modal-open');
     requestAnimationFrame(() => back.classList.add('open'));
-    let closed = false;
+    let closed = false, watcher = null;
     const api = {
       el, body: bodyEl,
       close(result) {
         if (closed) return; closed = true;
+        if (watcher) { watcher.onclose = null; watcher.destroy(); }
         const k = openSheets.indexOf(api); if (k >= 0) openSheets.splice(k, 1);
         document.removeEventListener('keydown', onKey, true);
         back.classList.remove('open');
@@ -237,10 +239,14 @@
       }
     };
     openSheets.push(api);
+    // Zurück-Taste/-Geste auf Android schließt das Fenster statt die Seite zu verlassen
+    if (window.CloseWatcher) { try { watcher = new CloseWatcher(); watcher.onclose = () => { watcher = null; api.close(); }; } catch (e) { watcher = null; } }
     // erstes Feld bekommt den Fokus (oder das ausdrücklich genannte, z. B. damit auf dem Handy nicht gleich die Tastatur aufgeht)
     setTimeout(() => { const f = focus || el.querySelector('input,select,textarea,button.primary') || closeBtn; f && f.focus && f.focus({ preventScroll: true }); }, 60);
     return api;
   };
+
+  Q.closeSheets = () => { for (const s of openSheets.slice().reverse()) s.close(); };
 
   Q.confirm = function confirm(text, { ok = 'OK', cancel = 'Abbrechen', danger = false, title = 'Bist du sicher?' } = {}) {
     return new Promise((resolve) => {
