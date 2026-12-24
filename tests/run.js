@@ -120,7 +120,7 @@ async function setState(pg, fn, arg) {
    ===================================================================== */
 const ROUTES = ['/', '/quran', '/quran/juz', '/quran/page', '/read/1', '/read/2/255', '/read/9', '/read/114', '/juz/30', '/page/1', '/page/604',
   '/learn', '/learn/list', '/learn/review', '/learn/hifz', '/learn/hifz?s=1&from=1&to=7&go=1', '/learn/quiz',
-  '/search', '/search?q=Geduld', '/search?q=2:255', '/more', '/bookmarks', '/offline', '/settings', '/about', '/stats', '/plan', '/learn/known', '/gibt-es-nicht'];
+  '/search', '/search?q=Geduld', '/search?q=2:255', '/more', '/bookmarks', '/offline', '/settings', '/about', '/stats', '/plan', '/learn/known', '/learn/arabic', '/learn/arabic/lektion/1', '/learn/arabic/wiederholen', '/learn/arabic/sure/1', '/learn/arabic/sure/2', '/learn/arabic/sure/112/lernen', '/gibt-es-nicht'];
 
 test('Alle Seiten öffnen (Handy)', async () => {
   const { ctx, pg } = await openApp('/');
@@ -1198,6 +1198,83 @@ test('Offline-Kopie: kaputter Service Worker repariert sich selbst (online)', as
   await pg.reload();
   await pg.waitForSelector('#nav a', { timeout: 15000 });
   assert(await pg.locator('#nav a').count() > 0, 'App öffnet sich nach der Notfall-Rücksetzung nicht');
+  await ctx.close();
+});
+
+/* eine Übung in „Arabisch verstehen“ bis zum Ende spielen; wrong = so oft absichtlich falsch antworten */
+async function playWords(pg, wrong = 0) {
+  for (let k = 0; k < 90; k++) {
+    await pg.waitForSelector('#view .word-card, #view .opt:not([disabled]), #view .big-num');
+    if (await pg.locator('#view .big-num').count()) return;
+    if (await pg.locator('#view .word-card').count()) { await btn(pg, 'Weiter').click(); continue; }
+    const before = await pg.locator('.ar-step').elementHandle();
+    const ok = wrong <= 0; wrong--;
+    const right = await pg.evaluate(() => {
+      const A = window.Q.Arabic, t = document.querySelector('.q-prompt .ar-big, .q-prompt .w-de').textContent, tr = document.querySelector('.q-prompt [lang="ar-Latn"]');
+      for (let k = 0; k < A.size; k++) { const w = A.voc(k); if (tr ? w.ar === t && w.tr === tr.textContent : w.de === t) { const n = [...document.querySelectorAll('.opt')].findIndex((o) => o.textContent === (tr ? w.de : w.ar)); if (n >= 0) return n; } }
+      return -1;
+    });
+    assert(right >= 0, 'Die richtige Antwort steht nicht zur Auswahl');
+    assert(await pg.locator('#view .opt').count() === 4, 'Es sollten vier Antworten sein');
+    await pg.locator('#view .opt').nth(ok ? right : (right + 1) % 4).click();
+    if (!ok) { assert(/heißt/.test(await pg.locator('.ar-res').innerText()), 'Lösung fehlt'); await btn(pg, 'Weiter').click(); }
+    await pg.waitForFunction((e) => !e.isConnected, before);
+  }
+  throw new Error('Übung endet nicht');
+}
+
+test('Arabisch verstehen: Lektion lernen, wiederholen, Sicherung', async () => {
+  const { ctx, pg } = await openApp('/learn');
+  await pg.locator('.lcard', { hasText: 'Arabisch verstehen' }).click();
+  await btn(pg, 'Lektion 1 beginnen').click();
+  await playWords(pg, 2);
+  assert(await pg.evaluate(() => Q.Store.wordCount()) === 10, 'Nach Lektion 1 sollten 10 Wörter gelernt sein');
+  await btn(pg, 'Zur Übersicht').click();
+  await pg.waitForSelector('.ar-top .big-num');
+  const p = parseInt(await pg.locator('.ar-top .big-num').innerText(), 10);
+  assert(p >= 15 && p <= 35, 'Anteil nach 10 Wörtern unglaubwürdig: ' + p);
+  assert(await btn(pg, 'Lektion 2').count() === 1, 'Lektion 2 wird nicht vorgeschlagen');
+  // fällige Wörter: einmal falsch → zurück auf Stufe 1, sonst eine Stufe weiter
+  await setState(pg, (Q) => { for (const k in Q.Store.words) Q.Store.words[k][1] = Q.dayNum(); });
+  await go(pg, '/');
+  await pg.locator('#view a', { hasText: '10 Wörter wiederholen' }).click();
+  await playWords(pg, 1);
+  assert(/9 \/ 10/.test(await pg.locator('.big-num').innerText()), 'Ergebnis sollte 9 / 10 sein');
+  const box = await pg.evaluate(() => Object.values(Q.Store.words).map((w) => w[0]).sort().join(''));
+  assert(box === '1222222222', 'Stufen falsch: ' + box);
+  assert(await pg.evaluate(() => { const j = Q.Store.exportJSON(); Q.Store.reset(); const n = Q.Store.wordCount(); Q.Store.importJSON(j); return n === 0 && Q.Store.wordCount() === 10; }), 'Wörter fehlen in der Sicherung');
+  assert(!pg.errors.length, pg.errors.join(' | '));
+  await ctx.close();
+});
+
+test('Arabisch verstehen: Sure Wort für Wort und Erklärung im Leser', async () => {
+  const { ctx, pg } = await openApp('/learn/arabic/sure/112');
+  await pg.waitForSelector('.wt');
+  assert((await pg.locator('.wbw-card').first().locator('.wd').allInnerTexts()).join('|') === 'sag!|er|Allah|einer', 'Erklärung von 112:1 falsch');
+  await btn(pg, 'Neue Wörter lernen').click();
+  await playWords(pg);
+  await btn(pg, 'Weiter mit den nächsten').click();
+  await pg.waitForFunction(() => !document.querySelector('.big-num'));
+  await playWords(pg);
+  await btn(pg, 'Wort für Wort lesen').click();
+  await pg.waitForSelector('.wt');
+  assert(await pg.locator('.wt.new').count() === 0, 'Es sollten keine neuen Wörter mehr markiert sein');
+  // alle angebotenen Suren sind lückenlos erklärt, und kein Vers im Koran macht Schwierigkeiten
+  const bad = await pg.evaluate(() => {
+    const A = Q.Arabic, D = Q.Data, out = [];
+    for (const n of [1, 94, 97, 103, 104, 105, 106, 107, 108, 109, 110, 111, 112, 113, 114]) { const [a, b] = D.surahRange(n); for (let i = a; i < b; i++) D.words(i).forEach((_, k) => { if (!A.word(i, k).short) out.push(i + '/' + k); }); }
+    for (let i = 0; i < 6236; i++) { if (A.ids(i).length !== D.words(i).length) out.push('Länge ' + i); D.words(i).forEach((_, k) => { if (/undefined|null|NaN/.test(JSON.stringify(A.word(i, k)))) out.push('Text ' + i); }); }
+    return out;
+  });
+  assert(!bad.length, 'Lücken: ' + bad.slice(0, 5).join(', '));
+  await go(pg, '/read/1');
+  await pg.evaluate(() => Q.ui.verseMenu(4));
+  await btn(pg, 'Wort für Wort').click();
+  await pg.locator('.sheet .wt').first().click();
+  assert(/nur, allein/.test(await pg.locator('.wbw-info').innerText()), 'Erklärung zum Wort fehlt');
+  await pg.locator('.sheet [aria-label="Nächster Vers"]').click();
+  assert(/leite uns!/.test(await pg.locator('.sheet .wt-row').innerText()), 'Nächster Vers wird nicht gezeigt');
+  assert(!pg.errors.length, pg.errors.join(' | '));
   await ctx.close();
 });
 

@@ -58,6 +58,7 @@
 
     /* zuletzt auswendig gelernt */
     const hc = Q.hifzCard(14); if (hc) stack.appendChild(hc);
+    const ac = Q.arabicCard(); if (ac) stack.appendChild(ac);
 
     /* Leseplan */
     stack.appendChild(Q.Plan.homeCard());

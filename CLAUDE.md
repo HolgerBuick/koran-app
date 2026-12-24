@@ -1,6 +1,6 @@
 # Koran-App – Projektnotizen und Übergabe für Claude Code
 
-Stand: 23. Dezember 2026 · Version 1.42.0 · Branch `main`
+Stand: 24. Dezember 2026 · Version 1.43.0 · Branch `main`
 
 ## 1. Worum es geht
 
@@ -34,11 +34,13 @@ js/util.js            Q.h (DOM-Helfer), Symbole (Q.icon/iconBtn), Formatierer, b
 js/vendor/qrcode.js   qrcode-generator (MIT) – nur fürs Teilen
 js/store.js           Q.Store: Einstellungen, Lesezeichen, Notizen, Lernstand, gelesene Verse, Leseplan (localStorage "quran-app/v1")
 js/data.js            Q.Data: Koran-Daten laden, Suche (Falten von Arabisch/Umschrift/Deutsch), Hervorhebung
+js/arabic.js          Q.Arabic: Wortschatz, Lektionen, Erklärung einzelner Wörter (data/words.json, erst bei Bedarf geladen)
 js/audio.js           Q.RECITERS, Q.Player, Q.Offline (IndexedDB "koran-offline"), ZIP-Export
 js/ui.js              Q.ui: topbar, seg, Einstellungszeilen, Vers-Menü, Player-Sheet, Teilen (Q.share, ui.shareSheet)
 js/views-core.js      Q.Views: home, library, reader (inkl. Lese-Erfassung und Leseplan-Hinweis)
 js/views-learn.js     review (Karteikarten abfragen), hifz (mit „Selbst aufsagen“), quiz, learnList (Karteikarten-Bereich), learn (Übersicht)
 js/views-known.js     known (Übersicht „Auswendig gelernt“); Q.hifzCard/hifzNext/hifzFirst (Weiterlernen, nächster Abschnitt)
+js/views-arabic.js    arabic (Übersicht), arabicLesson, arabicReview, arabicSura; ui.wordSheet(i), Q.arabicCard()
 js/views-misc.js      search (mit „Zuletzt gesucht“), more, bookmarks, offline (Download-Verwaltung), settings, about
 js/views-stats.js     stats (Statistik); stellt Q.viz bereit (Diagramm-Helfer, auch vom Leseplan genutzt)
 js/views-plan.js      Q.Plan (Rechnen) und Views.plan (Leseplan); Q.Plan.homeCard() für die Startseite
@@ -52,7 +54,8 @@ tests/run.js          automatische Tests (Playwright), siehe Abschnitt 4
 ```
 
 **Routen:** `/`, `/quran[/juz|/page]`, `/read/<sure>[/<vers>]`, `/juz/<n>[/<k>]`, `/page/<n>[/<k>]` (k = k-ter Vers der Seite),
-`/learn`, `/learn/review`, `/learn/hifz?s=&from=&to=&go=1`, `/learn/hifz?weiter=1`, `/learn/known`, `/learn/quiz[?auswendig=1]`, `/learn/list`, `/stats`, `/plan`,
+`/learn`, `/learn/review`, `/learn/hifz?s=&from=&to=&go=1`, `/learn/hifz?weiter=1`, `/learn/known`, `/learn/quiz[?auswendig=1]`, `/learn/list`,
+`/learn/arabic`, `/learn/arabic/lektion/<n>`, `/learn/arabic/sure/<n>[/lernen]`, `/learn/arabic/wiederholen`, `/stats`, `/plan`,
 `/search?q=`, `/more`, `/bookmarks`, `/offline`, `/settings`, `/about`.
 Jede Ansicht ist eine Funktion `Q.Views.x()` und gibt `{el, title, mounted?, destroy?, noScrollReset?}` zurück.
 
@@ -61,6 +64,7 @@ Jede Ansicht ist eine Funktion `Q.Views.x()` und gibt `{el, title, mounted?, des
 l=Sekunden gehört, v, r, q, c, h), `quiz` (gespielt/Bestwert), `quizKinds` ({Art: [richtig, gesamt]}), `quizModes`, `quizLists`, `quizSel`,
 `quizActive`, `quizRun` (angefangenes Quiz), `read` (gelesene Verse als Bit-Liste, base64), `plan` ({start, days, from, bits, done}),
 `recent` (zuletzt gesucht), `quizKnown` (bekannte Quiz-Arten), `known` (auswendig gelernte Verse als Bit-Liste), `hifz` (letzter Hifz-Abschnitt samt Stelle),
+`words` (Arabisch: {Nummer im Wortschatz: [Stufe, fällig am Tag]}),
 `bmGroups` ({Versindex: Farbe 1–5}, 0 = Standard steht nicht drin), `bmNames` (eigene Namen der Farben).
 Gelesen: Ein Vers zählt, wenn er im Leser ~1,5 s größtenteils sichtbar war (`S.markRead`, erst ab Version 1.21 erfasst).
 
@@ -98,6 +102,8 @@ in sehr kleinen Bereichen fällt eine Frageart auf „Übersetzung“ zurück.
 
 **Lesezeichen (seit 1.42):** sechs feste Farben (`--bm0`…`--bm5`, Namen `Q.BM_NAMES`, umbenennbar). Antippen setzt sofort (`ui.bmTap`, Meldung mit „Farbe wählen“), Entfernen mit „Rückgängig“ (`S.dropBookmark` liefert die Umkehrung); Farbe über `ui.bmSheet(i)`.
 **Vers des Tages (seit 1.42):** ausgesuchte Liste `VOTD` in `views-core.js` (116 Verse, die für sich allein verständlich sind); die Schrittweite 47 muss teilerfremd zur Länge bleiben.
+
+**Arabisch verstehen (seit 1.43, Holgers Wunsch „Koran-Arabisch lernen, um zu verstehen“):** `tools/build_words.py` erzeugt `data/words.json` aus dem Quranic Arabic Corpus und `tools/arabisch/woerter.tsv` (Bedeutungen, eigene Arbeit). **Die Zeilennummer in der TSV ist die gespeicherte Nummer des Worts: nie umsortieren oder löschen, neue Wörter nur vor den `=`-Zeilen anhängen.** Gruppe `h` = häufig (30 Lektionen, nach Häufigkeit sortiert), `s` = nur für die kurzen Suren. Spalte 7 = deutsche Formen; daraus bildet `verb()` in `js/arabic.js` „wir versorgten sie“. Das Bauskript bricht ab, wenn in den angebotenen Suren (`SURAS`) eine Bedeutung fehlt. Die Suren-Seite zeigt sofort alles Wort für Wort, neue Wörter lernt man zu je 8. Etwa 24 % der Wörter im Koran haben noch keine Bedeutung (Kachel „–“). Die Bedeutungen hat noch keine Fachperson geprüft.
 
 **Leseplan:** 604 Seiten (ab Seite `from`) gleichmäßig auf `days` Tage verteilt, Tag k = Seiten `from+floor(n·(k-1)/d)` bis `from+floor(n·k/d)-1`.
 Eine Seite gilt als geschafft, wenn alle ihre Verse seit Planstart gelesen wurden (eigene Bit-Liste `plan.bits`). Abhaken (`S.markRange`) ist
@@ -151,6 +157,7 @@ Auf GitHub laufen die Tests bei jedem Push/PR (Reiter „Actions“).
 
 - Arabisch (Hafs): King-Fahd-Komplex über fawazahmed0/quran-api; Deutsch (Bubenheim & Elyas) und Umschrift von Tanzil.net;
   Schrift Amiri Quran (SIL OFL 1.1, im Repository); QR-Code: qrcode-generator (MIT). Programmcode: MIT.
+- Wortanalyse (`data/words.json`): Quranic Arabic Corpus, Kais Dukes, <http://corpus.quran.com>, GNU GPL – Quelle und Link müssen in der App genannt bleiben (steht in „Über die App“).
 - **Das Repository ist öffentlich.** Für Text, Übersetzung und Aufnahmen gelten die Bedingungen der Anbieter; sie wurden im README erwähnt,
   aber **nicht im Einzelnen geprüft** (besonders Tanzil-Übersetzung und Weitergabe der Daten). Das sollte vor einer breiteren Verbreitung nachgeholt werden.
   Das Vers-Bild nennt Quelle und Übersetzung (Bubenheim & Elyas) unten im Bild.
@@ -160,6 +167,7 @@ Auf GitHub laufen die Tests bei jedem Push/PR (Reiter „Actions“).
 
 - Auf dem Handy die offenen Punkte aus Abschnitt 4 prüfen und danach Fehler beheben.
 - Weitere Übersetzungen (Englisch, Arabisch-Tafsir), Sprache der Oberfläche umschaltbar.
+- „Arabisch verstehen“: weitere Bedeutungen (Rang 301–600), mehr kurze Suren (Juz Amma), kleine Grammatik-Lektionen, Bedeutungen fachlich prüfen lassen.
 - Tadschwid-Farben in der Ansicht „Wie im Buch“ (bräuchte geprüfte Daten).
 - Erinnerung an fällige Karteikarten oder den Leseplan (Benachrichtigung; im Web nur eingeschränkt möglich).
 - Wort-für-Wort-Übersetzung (bräuchte zusätzliche Daten).
