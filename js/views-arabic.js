@@ -9,7 +9,7 @@
   const play = (i) => Q.Player.play([{ i }], { single: true, repeatVerse: 1, ctx: 'quiz-wort' });
   const stopAudio = () => { if (Q.Player.opts && Q.Player.opts.ctx === 'quiz-wort') Q.Player.stop(); };
   /* kurze Suren (und der Thronvers), deren Wörter alle erklärt sind: [Sure, von, bis] */
-  const SURAS = [[1], [112], [114], [113], [110], [108], [103], [111], [109], [106], [107], [105], [97], [94], [104], [2, 255, 255]];
+  const SURAS = [[1], [112], [114], [113], [110], [108], [103], [111], [109], [106], [107], [105], [97], [94], [104], [102], [99], [95], [93], [101], [100], [2, 255, 255]];
   const suraOf = (n) => SURAS.find((x) => x[0] === n);
   const range = ([n, a, b]) => (a ? [D.idx(n, a), D.idx(n, b) + 1] : D.surahRange(n));
   const suraName = ([n, a]) => (a ? 'Thronvers (' + n + ':' + a + ')' : D.S[n - 1].tr);
@@ -88,10 +88,14 @@
     const next = les.findIndex((l) => lessonDone(l) < l.length);
     const row = (href, name, sub, done, all) => h('a.item.wrap.ar-row', { href }, h('div.tx', h('b', name), h('small', sub), done && done < all ? ui.bar(done / all) : null),
       done === all ? h('span.ar-ok', { 'aria-label': 'geschafft', role: 'img' }, Q.icon('check', 20)) : Q.icon('right', 20));
+    const lesRows = les.map((l, k) => {
+      const d = lessonDone(l);
+      return row('#/learn/arabic/lektion/' + (k + 1), 'Lektion ' + (k + 1), d === l.length ? 'Geschafft' : l.slice(0, 4).map((x) => A.voc(x).de.split(/,| · /)[0].replace(/ \(.*/, '')).join(', ') + ' …', d, l.length);
+    });
     area.replaceChildren(h('div.stack',
       h('div.card.ar-top',
         n ? h('div', h('div.big-num', pct(cov) + ' %'), h('p', 'der Wörter im Koran erkennst du schon – mit nur ' + n + ' ' + Q.plural(n, 'Wort', 'Wörtern') + '.'), ui.bar(cov))
-          : h('div', h('h2', 'Mit 300 Wörtern verstehst du etwa drei Viertel aller Wörter im Koran.'), h('p.muted', 'Du lernst sie in kleinen Lektionen, die häufigsten zuerst – jedes mit einem Vers als Beispiel.')),
+          : h('div', h('h2', 'Mit 300 Wörtern erkennst du etwa drei Viertel aller Wörter im Koran, mit 600 schon über 80 %.'), h('p.muted', 'Du lernst sie in kleinen Lektionen, die häufigsten zuerst – jedes mit einem Vers als Beispiel.')),
         h('div.row.gap-s.wrap', { style: { marginTop: '14px' } },
           due ? h('a.btn.primary.grow', { href: '#/learn/arabic/wiederholen' }, Q.icon('refresh', 18), nWords(due) + ' wiederholen') : null,
           next >= 0 ? h('a.btn.grow' + (due ? '' : '.primary'), { href: '#/learn/arabic/lektion/' + (next + 1) }, Q.icon('learn', 18), (lessonDone(les[next]) ? 'Weiter mit Lektion ' : 'Lektion ') + (next + 1) + (n ? '' : ' beginnen')) : null)),
@@ -99,11 +103,9 @@
         const ids = A.idsIn(...range(s)), d = lessonDone(ids);
         return row('#/learn/arabic/sure/' + s[0], suraName(s), d === ids.length ? 'Alle ' + nWords(d) + ' gelernt' : s[1] || !D.S[s[0] - 1].de ? 'Der bekannteste Vers · ' + d + ' von ' + ids.length + ' Wörtern' : D.S[s[0] - 1].de + ' · ' + d + ' von ' + ids.length + ' Wörtern', d, ids.length);
       }))),
-      h('div', ui.sec('Die häufigsten Wörter'), h('div.list', les.map((l, k) => {
-        const d = lessonDone(l);
-        return row('#/learn/arabic/lektion/' + (k + 1), 'Lektion ' + (k + 1), d === l.length ? 'Geschafft' : l.slice(0, 4).map((x) => A.voc(x).de.split(/,| · /)[0].replace(/ \(.*/, '')).join(', ') + ' …', d, l.length);
-      }))),
-      h('p.muted.small-note', 'Die Bedeutungen sind kurze Grundbedeutungen, mit KI-Hilfe geschrieben und noch nicht von einer Fachperson geprüft. Sie ersetzen keine Übersetzung. Im Leser findest du jeden Vers so erklärt: Tippe beim Vers auf die drei Punkte und dann auf „Wort für Wort“.')));
+      h('div', ui.sec('Die häufigsten Wörter'), h('div.list', lesRows.slice(0, A.baseLessons))),
+      h('details.card.more-box', { open: next >= A.baseLessons }, h('summary', h('span', 'Aufbau: 300 weitere Wörter'), h('small', 'Lektion ' + (A.baseLessons + 1) + ' bis ' + les.length)), h('div.list', lesRows.slice(A.baseLessons))),
+      h('p.muted.small-note', 'Die Bedeutungen sind kurze Grundbedeutungen, mit KI-Hilfe geschrieben und mit der englischen Wort-für-Wort-Übersetzung von quran.com verglichen. Eine Fachperson hat sie noch nicht geprüft. Sie ersetzen keine Übersetzung. Im Leser findest du jeden Vers so erklärt: Tippe beim Vers auf die drei Punkte und dann auf „Wort für Wort“.')));
   });
 
   /* ---------- Üben: neue Wörter zeigen und abfragen ---------- */
@@ -163,9 +165,11 @@
     draw();
     return () => clearTimeout(timer);
   }
+  /* Abschluss einer Lektion: Achtstern wie bei den Suren-Nummern, mit Häkchen */
+  const star = () => h('div.rosette.done-star', { role: 'img', 'aria-label': 'Geschafft' }, h('span', Q.icon('check', 34)));
   const result = (head, text, ...btns) => h('div.card', { style: { textAlign: 'center' } }, h('div.big-num', head), h('p', text), h('div.stack', { style: { marginTop: '16px' } }, ...btns));
   const toOverview = () => h('a.btn.block', { href: '#/learn/arabic' }, 'Zur Übersicht');
-  const covText = () => 'Du erkennst jetzt etwa ' + pct(A.coverage()) + ' % der Wörter im Koran.';
+  const covText = () => 'Du erkennst jetzt etwa ' + pct(A.coverage()) + '\u00a0% der Wörter im Koran.';
 
   const wordList = (ids) => h('div.list', ids.map((k) => { const w = A.voc(k); return h('button.item.ar-w', { type: 'button', onclick: () => Q.sheet({ title: w.tr, body: wordCard(k) }) }, h('span.grow', w.de), h('span.wa', { lang: 'ar', dir: 'rtl' }, w.ar)); }));
 
@@ -173,7 +177,7 @@
     const les = A.lessons(), l = les[n - 1];
     if (!l) { area.replaceChildren(ui.empty('Diese Lektion gibt es nicht.'), toOverview()); return null; }
     const open = l.filter((k) => !S.words[k]); let stop = null;
-    if (open.length) return session(area, { ids: open, mode: 'new', finish: () => result('🎉', nWords(open.length) + ' gelernt. ' + covText() + ' Morgen fragen wir sie noch einmal ab.',
+    if (open.length) return session(area, { ids: open, mode: 'new', finish: () => result(star(), nWords(open.length) + ' gelernt. ' + covText() + ' Morgen fragen wir sie noch einmal ab.',
       n < les.length ? h('a.btn.primary.block', { href: '#/learn/arabic/lektion/' + (n + 1) }, 'Nächste Lektion') : null, toOverview()) });
     const list = () => area.replaceChildren(h('div.stack', h('button.btn.primary.block', { type: 'button', onclick: () => {
       stop = session(area, { ids: l, mode: 'again', finish: (r, a) => result(r + ' / ' + a, 'richtig beim ersten Mal', h('button.btn.primary.block', { type: 'button', onclick: list }, 'Zur Wörterliste'), toOverview()) });
@@ -201,7 +205,7 @@
         const ids = open.slice(0, 8);
         return session(area, { ids, mode: 'new', exIn: [a, b], finish: () => {
           const left = open.length - ids.length;
-          return result('🎉', left ? 'Noch ' + nWords(left) + ', dann kennst du alles in ' + name + '.' : 'Jetzt kennst du jedes Wort in ' + name + '. ' + covText(),
+          return result(star(), left ? 'Noch ' + nWords(left) + ', dann kennst du alles in ' + name + '.' : 'Jetzt kennst du jedes Wort in ' + name + '. ' + covText(),
             left ? h('button.btn.primary.block', { type: 'button', onclick: () => Q.rerender() }, 'Weiter mit den nächsten') : null,
             h('a.btn.block' + (left ? '' : '.primary'), { href: '#/learn/arabic/sure/' + n }, 'Wort für Wort lesen'));
         } });

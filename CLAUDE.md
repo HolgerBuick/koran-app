@@ -1,6 +1,6 @@
 # Koran-App – Projektnotizen und Übergabe für Claude Code
 
-Stand: 24. Dezember 2026 · Version 1.43.0 · Branch `main`
+Stand: 24. Dezember 2026 · Version 1.44.0 · Branch `main`
 
 ## 1. Worum es geht
 
@@ -103,7 +103,8 @@ in sehr kleinen Bereichen fällt eine Frageart auf „Übersetzung“ zurück.
 **Lesezeichen (seit 1.42):** sechs feste Farben (`--bm0`…`--bm5`, Namen `Q.BM_NAMES`, umbenennbar). Antippen setzt sofort (`ui.bmTap`, Meldung mit „Farbe wählen“), Entfernen mit „Rückgängig“ (`S.dropBookmark` liefert die Umkehrung); Farbe über `ui.bmSheet(i)`.
 **Vers des Tages (seit 1.42):** ausgesuchte Liste `VOTD` in `views-core.js` (116 Verse, die für sich allein verständlich sind); die Schrittweite 47 muss teilerfremd zur Länge bleiben.
 
-**Arabisch verstehen (seit 1.43, Holgers Wunsch „Koran-Arabisch lernen, um zu verstehen“):** `tools/build_words.py` erzeugt `data/words.json` aus dem Quranic Arabic Corpus und `tools/arabisch/woerter.tsv` (Bedeutungen, eigene Arbeit). **Die Zeilennummer in der TSV ist die gespeicherte Nummer des Worts: nie umsortieren oder löschen, neue Wörter nur vor den `=`-Zeilen anhängen.** Gruppe `h` = häufig (30 Lektionen, nach Häufigkeit sortiert), `s` = nur für die kurzen Suren. Spalte 7 = deutsche Formen; daraus bildet `verb()` in `js/arabic.js` „wir versorgten sie“. Das Bauskript bricht ab, wenn in den angebotenen Suren (`SURAS`) eine Bedeutung fehlt. Die Suren-Seite zeigt sofort alles Wort für Wort, neue Wörter lernt man zu je 8. Etwa 24 % der Wörter im Koran haben noch keine Bedeutung (Kachel „–“). Die Bedeutungen hat noch keine Fachperson geprüft.
+**Arabisch verstehen (seit 1.43, Holgers Wunsch „Koran-Arabisch lernen, um zu verstehen“):** `tools/build_words.py` erzeugt `data/words.json` aus dem Quranic Arabic Corpus und `tools/arabisch/woerter.tsv` (Bedeutungen, eigene Arbeit). **Die Zeilennummer in der TSV ist die gespeicherte Nummer des Worts: nie umsortieren oder löschen, neue Wörter nur vor den `=`-Zeilen anhängen.** Gruppe `h` = häufig (30 Lektionen, nach Häufigkeit sortiert), `s` = nur für die kurzen Suren. Spalte 7 = deutsche Formen; daraus bildet `verb()` in `js/arabic.js` „wir versorgten sie“. Das Bauskript bricht ab, wenn in den angebotenen Suren (`SURAS`) eine Bedeutung fehlt. Die Suren-Seite zeigt sofort alles Wort für Wort, neue Wörter lernt man zu je 8. Eine Fachperson hat die Bedeutungen noch nicht geprüft.
+Seit 1.44 hat jedes Wort eine Bedeutung, verglichen mit der englischen Wort-für-Wort-Übersetzung von quran.com (npm `@kmaslesa/holy-quran-word-by-word-full-data`, nur zum Nachschlagen, nicht im Repository). Gruppe `m` = Aufbau (Lektionen 32–61, stehen immer hinter `h`, damit die ersten 31 Lektionen gleich bleiben). `tools/arabisch/weitere.tsv` = kurze Bedeutungen für alle Wörter ohne Lektion (Reihenfolge egal; wer ein Wort in `woerter.tsv` aufnimmt, löscht es dort). `stellen.tsv` = Wörter mit mehreren Bedeutungen, Stelle für Stelle (z. B. عين „Quelle“ statt „Auge“). `beugen.py` bildet die deutschen Zeitwort-Formen aus der Grundform, `umschrift.py` die Umschrift. Verwechselte Personen in der Quelle berichtigt `FIX` in `build_words.py`.
 
 **Leseplan:** 604 Seiten (ab Seite `from`) gleichmäßig auf `days` Tage verteilt, Tag k = Seiten `from+floor(n·(k-1)/d)` bis `from+floor(n·k/d)-1`.
 Eine Seite gilt als geschafft, wenn alle ihre Verse seit Planstart gelesen wurden (eigene Bit-Liste `plan.bits`). Abhaken (`S.markRange`) ist
@@ -167,7 +168,6 @@ Auf GitHub laufen die Tests bei jedem Push/PR (Reiter „Actions“).
 
 - Auf dem Handy die offenen Punkte aus Abschnitt 4 prüfen und danach Fehler beheben.
 - Weitere Übersetzungen (Englisch, Arabisch-Tafsir), Sprache der Oberfläche umschaltbar.
-- „Arabisch verstehen“: weitere Bedeutungen (Rang 301–600), mehr kurze Suren (Juz Amma), kleine Grammatik-Lektionen, Bedeutungen fachlich prüfen lassen.
+- „Arabisch verstehen“: mehr kurze Suren (Rest von Juz Amma), kleine Grammatik-Lektionen, Bedeutungen fachlich prüfen lassen.
 - Tadschwid-Farben in der Ansicht „Wie im Buch“ (bräuchte geprüfte Daten).
 - Erinnerung an fällige Karteikarten oder den Leseplan (Benachrichtigung; im Web nur eingeschränkt möglich).
-- Wort-für-Wort-Übersetzung (bräuchte zusätzliche Daten).
