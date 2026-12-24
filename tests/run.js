@@ -423,9 +423,10 @@ test('Quiz: Verse ordnen – auf einen Vers ziehen tauscht, an den Rand ziehen s
   const order = () => pg.evaluate(() => [...document.querySelectorAll('#view .opts > .opt[data-v]')].map((e) => +e.dataset.v));
   const drag = async (from, to, yFrac) => {
     const a = await rows.nth(from).boundingBox(), b = await rows.nth(to).boundingBox();
-    await pg.mouse.move(a.x + 30, a.y + a.height / 2); await pg.mouse.down();
-    const tx = b.x + 30, ty = b.y + b.height * yFrac;
-    for (let k = 1; k <= 8; k++) await pg.mouse.move(a.x + 30 + (tx - a.x - 30) * k / 8, a.y + a.height / 2 + (ty - a.y - a.height / 2) * k / 8);
+    const gx = a.width - 30;   // am Versanfang greifen: weiter links kann das Kopfhörer-Symbol sitzen, das spielt ab statt zu ziehen
+    await pg.mouse.move(a.x + gx, a.y + a.height / 2); await pg.mouse.down();
+    const tx = b.x + gx, ty = b.y + b.height * yFrac;
+    for (let k = 1; k <= 8; k++) await pg.mouse.move(a.x + gx + (tx - a.x - gx) * k / 8, a.y + a.height / 2 + (ty - a.y - a.height / 2) * k / 8);
     await pg.waitForTimeout(60); await pg.mouse.up(); await pg.waitForTimeout(300);
   };
   const o0 = await order();
