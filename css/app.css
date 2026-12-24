@@ -619,3 +619,7 @@ body.has-card { padding-bottom: 32vh; }
 .wbw-info > .icon-btn { float: right; margin: -4px -6px 0 8px; color: var(--primary); }
 .saying { color: var(--accent-text); }
 .icon-btn.saying { background: var(--surface); }
+
+.w.now { background: color-mix(in srgb, var(--accent) 42%, transparent); border-radius: 6px; }
+.btn.ohr { margin: 18px auto 10px; min-height: 56px; padding-inline: 28px; }
+.ohr-w { min-height: 48px; }

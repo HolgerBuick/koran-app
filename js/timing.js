@@ -44,9 +44,10 @@
   function paint(i, w) {
     const key = i + '/' + w; if (key === shown) return; shown = key;
     if (marks) marks.clear();
-    document.querySelectorAll('.wt.now').forEach((x) => x.classList.remove('now'));
+    document.querySelectorAll('.wt.now, .w.now').forEach((x) => x.classList.remove('now'));
     if (w < 0) return;
     document.querySelectorAll('.wbw[data-i="' + i + '"]').forEach((b) => { const x = b.querySelectorAll('.wt')[w]; if (x) x.classList.add('now'); });
+    const hz = document.getElementById('h' + i), hw = hz && hz.querySelectorAll('.w')[w]; if (hw) hw.classList.add('now');   // Hifz-Trainer: jedes Wort ist dort ein eigenes Element
     const v = marks && document.getElementById('v' + i), el = v && (v.querySelector('.ar-text') || (v.classList.contains('fv') ? v : null)), n = el && el.firstChild;
     if (!n || n.nodeType !== 3) return;
     const m = [...n.data.matchAll(/[^\s\u00a0]+/g)][w]; if (!m) return;
@@ -60,27 +61,33 @@
     for (const s of segs) { if (s[1] > t + 40) break; w = t < s[2] + 400 ? s[0] : -1; }
     paint(it.i, w);
   }
+  /* im Hintergrund laden; nach einem Fehler eine Minute Ruhe, sonst fragt jeder Vers aufs Neue */
+  let pauseTill = 0;
+  const warm = () => { if (Date.now() > pauseTill) T.load().then(null, () => { pauseTill = Date.now() + 60000; }); };
   function follow() {
     clearInterval(timer); timer = 0;
     if (!set().wordMark || !P.active) { paint(-1, -1); return; }
     if (P.state !== 'playing') { if (P.state === 'loading') paint(-1, -1); return; }   // angehalten: Markierung bleibt stehen
-    T.load().then(null, () => {});
+    warm();
     timer = setInterval(() => { if (!document.hidden) tick(); }, 50);
   }
   Q.bus.on('player', follow);
   Q.bus.on('settings', (k) => { if (k === 'wordMark' || k === 'reciter') { segsOf = ''; follow(); } });
-  Q.bus.on('dl', () => { if (navigator.onLine !== false) T.load().then(null, () => {}); });   // wer Suren speichert, soll das auch ohne Internet haben
+  Q.bus.on('dl', () => { if (navigator.onLine !== false) warm(); });   // wer Suren speichert, soll das auch ohne Internet haben
 
   /* ---------- ein einzelnes Wort vorspielen ---------- */
   const el = new Audio(); el.preload = 'auto';
   let run = 0, src = '', url = null, watch = 0, done = null;
   const finish = () => { clearInterval(watch); watch = 0; el.pause(); const f = done; done = null; if (f) f(); };
   T.hush = () => { run++; finish(); };
+  const unlock = () => { if (!src) { el.src = Q.SILENT; const p = el.play(); if (p) p.catch(() => {}); } };   // iOS: das Tippen gibt den Ton frei
+  T.unlock = unlock;
+  T.ready = (i) => navigator.onLine !== false || O.has(set().reciter + '/' + i) || O.has(FALLBACK + '/' + i);
   /* spielt Wort w aus Vers i; onEnd wird immer genau einmal gerufen */
   T.say = async (i, w, onEnd) => {
     T.hush(); const my = run; done = onEnd || null;
     if (P.state === 'playing' || P.state === 'loading') P.pause();
-    if (!src) { el.src = Q.SILENT; const p = el.play(); if (p) p.catch(() => {}); }   // iOS: das Tippen gibt den Ton frei
+    unlock();
     O.askAccess();
     const fail = (text) => { if (my !== run) return; Q.toast(text, { ms: 4000 }); T.hush(); };
     let rec = set().reciter, seg = null;
@@ -103,7 +110,8 @@
     const jump = () => { if (my === run) { try { el.currentTime = from; } catch (e) { /* spielt sich stumm bis dorthin vor */ } } };
     if (el.readyState >= 1) jump(); else el.addEventListener('loadedmetadata', jump, { once: true });
     const t0 = Date.now();
-    el.play().catch((e) => { if (e && e.name !== 'AbortError') { src = ''; fail(navigator.onLine === false ? 'Du bist offline und dieser Vers ist nicht gespeichert.' : 'Das Wort konnte nicht geladen werden.'); } });
+    el.play().catch((e) => { if (e && e.name === 'NotAllowedError') { if (my === run) T.hush(); return; }   // ohne Tippen nicht erlaubt: der Knopf bleibt
+      if (e && e.name !== 'AbortError') { src = ''; fail(navigator.onLine === false ? 'Du bist offline und dieser Vers ist nicht gespeichert.' : 'Das Wort konnte nicht geladen werden.'); } });
     watch = setInterval(() => {
       if (my !== run) return;
       if (el.readyState >= 2 && !el.seeking && el.currentTime >= from - 0.02) el.muted = false;

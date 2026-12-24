@@ -103,7 +103,7 @@
     const cont = Q.hifzCard();
     root.append(h('div.stack', head, test, ...(cont ? [cont] : []),
       ui.seg([{ v: 'amma', t: 'Juz Amma' }, { v: 'all', t: 'Alle' }, { v: 'some', t: 'Meine' }], filter, (v) => { filter = v; drawList(); }),
-      h('p.muted', { style: { fontSize: '13.5px', margin: '0 2px' } }, 'Haken = die ganze Sure kann ich. Für einzelne Verse tippe auf den Namen.'),
+      h('p.muted', { style: { fontSize: '13.5px', margin: '8px 2px 0' } }, 'Haken = die ganze Sure kann ich. Für einzelne Verse tippe auf den Namen.'),
       list));
     const off = Q.bus.on('known', () => { drawHead(); [...list.children].forEach((r) => r.draw && r.draw()); });
     return { el: root, title: 'Auswendig gelernt – Koran', destroy: off };

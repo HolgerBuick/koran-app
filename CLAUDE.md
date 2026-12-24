@@ -1,6 +1,6 @@
 # Koran-App – Projektnotizen und Übergabe für Claude Code
 
-Stand: 24. Dezember 2026 · Version 1.46.0 · Branch `main`
+Stand: 24. Dezember 2026 · Version 1.47.0 · Branch `main`
 
 ## 1. Worum es geht
 
@@ -109,6 +109,8 @@ in sehr kleinen Bereichen fällt eine Frageart auf „Übersetzung“ zurück.
 Seit 1.44 hat jedes Wort eine Bedeutung, verglichen mit der englischen Wort-für-Wort-Übersetzung von quran.com (npm `@kmaslesa/holy-quran-word-by-word-full-data`, nur zum Nachschlagen, nicht im Repository). Gruppe `m` = Aufbau (Lektionen 32–61, stehen immer hinter `h`, damit die ersten 31 Lektionen gleich bleiben). `tools/arabisch/weitere.tsv` = kurze Bedeutungen für alle Wörter ohne Lektion (Reihenfolge egal; wer ein Wort in `woerter.tsv` aufnimmt, löscht es dort). `stellen.tsv` = Wörter mit mehreren Bedeutungen, Stelle für Stelle (z. B. عين „Quelle“ statt „Auge“). `beugen.py` bildet die deutschen Zeitwort-Formen aus der Grundform, `umschrift.py` die Umschrift. Verwechselte Personen in der Quelle berichtigt `FIX` in `build_words.py`.
 
 **Wörter hören (seit 1.46, Holger: „baue das mit quran-align ein“):** `tools/build_timing.py` erzeugt `data/zeit/<Rezitator>.bin` (je gut 250 KB, erst bei Bedarf geladen, im Service-Worker-Speicher `zeiten-koran-1`, der neue Versionen überlebt; bei geänderten Dateien `TIMES` in `sw.js` hochzählen). Alafasy aus quran-align, alle anderen aus Quran Word Timings (beide CC BY 4.0, Nennung in „Über die App“ muss bleiben). Ohne Zeiten: Ibrahim Al-Akhdar, Ayman Suwaid und einzelne Suren (Quelle nutzte dort andere Aufnahmen) – dann keine Markierung, einzelne Wörter spricht Alafasy. Markiert wird per CSS Custom Highlight (`::highlight(wort)`, ohne Umbau des Texts; ältere Browser zeigen einfach nichts) und an den Kacheln mit `.now`. `T.say` spielt stumm bis zur Stelle, falls der Server kein Springen erlaubt. Einstellungen `wordMark`, `wordTap`. `grasp()` in `views-arabic.js` rechnet aus, wie viel man von einer Sure versteht; vorgeschlagen wird die mit den wenigsten fehlenden Wörtern.
+
+Seit 1.47: Markierung auch im Hifz-Trainer (`#h<i> .w`), „Ganze Sure hören“ auf der Suren-Seite, Fragen nach Gehör (`t: 'ohr'`, ohne Ton oder bei abgeschaltetem `wordTap` stattdessen Lesefrage), Übersicht zusammengeklappt, Statistik `wordsCard()`.
 
 **Online speichern (seit 1.45, Holgers Wunsch „auf Hetzner Server wie bei der Study-App“):** nutzt den vorhandenen Speicherdienst der Study-App (`https://insel.tsoo.de/api/lernstand`, Code `learning-app/server/lernstand.mjs` im Repository `colab-knowledge-graph`, eingerichtet mit dessen `install.sh`); am Server war nichts zu ändern. Freiwillig, 16-stelliger Code statt Konto, AES-GCM auf dem Gerät, eigene Kennung (`koran-id:`/`koran-key:`), daher getrennt von der Study-App. `C.pack()` macht aus dem Lernstand einzelne Einträge, `C.merge(l, r, b)` führt sie mit dem letzten gemeinsamen Stand `state.cloud.base` zusammen (steht bewusst im selben Speicher-Eintrag wie der Lernstand). Neue Felder in `Q.Store.state`, die mitwandern sollen, in `pack`, `unpack` und `OWN` eintragen. Nicht abgeglichen: Einstellungen, angefangenes Quiz, Suchverlauf. Zurücksetzen trennt die Verbindung; der Code steht nie in der Sicherungsdatei. Am echten Server und auf echten Handys noch nicht geprüft.
 
