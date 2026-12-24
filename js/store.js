@@ -61,13 +61,14 @@
   const has = (u, i) => !!u && !!(u[i >> 3] & (1 << (i & 7)));
 
   let timer = null;
-  function flush() {
+  function flush(quiet) {   // quiet: eigene Buchführung des Online-Speicherns, kein neuer Lernstand
     clearTimeout(timer); timer = null;
     try { localStorage.setItem(KEY, JSON.stringify(S)); }
     catch (e) { mem = S; }
+    if (quiet !== true) Q.bus.emit('saved');
   }
   function save() { if (!timer) timer = setTimeout(flush, 400); }
-  window.addEventListener('pagehide', flush);
+  window.addEventListener('pagehide', () => flush());
   document.addEventListener('visibilitychange', () => { if (document.hidden) flush(); });
 
   Q.BM_NAMES = ['Lesezeichen', 'Zum Nachdenken', 'Bittgebete', 'Trost und Hoffnung', 'Zum Lernen', 'Zum Teilen'];
@@ -268,14 +269,18 @@
     },
 
     /* ----- Sicherung ----- */
-    exportJSON() { flush(); return JSON.stringify({ app: 'koran-app', exportedAt: new Date().toISOString(), data: S }, null, 1); },
+    // der Code fürs Online-Speichern gehört nicht in die Datei: Wer ihn hat, kann den Lernstand lesen
+    exportJSON() { flush(); return JSON.stringify({ app: 'koran-app', exportedAt: new Date().toISOString(), data: { ...S, cloud: undefined } }, null, 1); },
     importJSON(text) {
       const o = JSON.parse(text);
       if (!o || o.app !== 'koran-app' || !o.data) throw new Error('Keine gültige Sicherungsdatei.');
-      const b = fresh();
+      const b = fresh(), cloud = S.cloud; delete o.data.cloud;
       S = Object.assign(b, o.data, { settings: { ...DEFAULT_SETTINGS, ...(o.data.settings || {}) } });
+      if (cloud) S.cloud = { code: cloud.code, ver: '', base: {}, at: cloud.at };   // ohne gemeinsamen Stand: die Datei löscht online nichts, beides wird zusammengeführt
       derive(); flush(); Q.bus.emit('settings', '*'); Q.bus.emit('bookmarks'); Q.bus.emit('srs'); Q.bus.emit('notes'); Q.bus.emit('plan');
     },
+    /* Lernstand vom Online-Speicher übernehmen (js/cloud.js meldet die Änderungen selbst) */
+    adopt(o) { Object.assign(S, o); if (!S.plan) delete S.plan; derive(); flush(true); },
     reset() { S = fresh(); derive(); flush(); Q.bus.emit('settings', '*'); Q.bus.emit('bookmarks'); Q.bus.emit('srs'); Q.bus.emit('notes'); Q.bus.emit('plan'); }
   });
   Q.INTERVALS = INTERVALS;

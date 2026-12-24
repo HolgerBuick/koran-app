@@ -1,6 +1,6 @@
 # Koran-App – Projektnotizen und Übergabe für Claude Code
 
-Stand: 24. Dezember 2026 · Version 1.44.0 · Branch `main`
+Stand: 24. Dezember 2026 · Version 1.45.0 · Branch `main`
 
 ## 1. Worum es geht
 
@@ -33,6 +33,7 @@ js/util.js            Q.h (DOM-Helfer), Symbole (Q.icon/iconBtn), Formatierer, b
                       Option focus), confirm, saveBlob, linkLabels (verbindet <label> mit dem folgenden Feld)
 js/vendor/qrcode.js   qrcode-generator (MIT) – nur fürs Teilen
 js/store.js           Q.Store: Einstellungen, Lesezeichen, Notizen, Lernstand, gelesene Verse, Leseplan (localStorage "quran-app/v1")
+js/cloud.js           Q.Cloud: Lernstand online speichern (Code, Verschlüsselung, Zusammenführen)
 js/data.js            Q.Data: Koran-Daten laden, Suche (Falten von Arabisch/Umschrift/Deutsch), Hervorhebung
 js/arabic.js          Q.Arabic: Wortschatz, Lektionen, Erklärung einzelner Wörter (data/words.json, erst bei Bedarf geladen)
 js/audio.js           Q.RECITERS, Q.Player, Q.Offline (IndexedDB "koran-offline"), ZIP-Export
@@ -56,7 +57,7 @@ tests/run.js          automatische Tests (Playwright), siehe Abschnitt 4
 **Routen:** `/`, `/quran[/juz|/page]`, `/read/<sure>[/<vers>]`, `/juz/<n>[/<k>]`, `/page/<n>[/<k>]` (k = k-ter Vers der Seite),
 `/learn`, `/learn/review`, `/learn/hifz?s=&from=&to=&go=1`, `/learn/hifz?weiter=1`, `/learn/known`, `/learn/quiz[?auswendig=1]`, `/learn/list`,
 `/learn/arabic`, `/learn/arabic/lektion/<n>`, `/learn/arabic/sure/<n>[/lernen]`, `/learn/arabic/wiederholen`, `/stats`, `/plan`,
-`/search?q=`, `/more`, `/bookmarks`, `/offline`, `/settings`, `/about`.
+`/search?q=`, `/more`, `/bookmarks`, `/offline`, `/settings`, `/online`, `/about`.
 Jede Ansicht ist eine Funktion `Q.Views.x()` und gibt `{el, title, mounted?, destroy?, noScrollReset?}` zurück.
 
 **Gespeicherter Zustand (`Q.Store.state`)** – alles lokal, kommt mit in die Sicherung:
@@ -105,6 +106,8 @@ in sehr kleinen Bereichen fällt eine Frageart auf „Übersetzung“ zurück.
 
 **Arabisch verstehen (seit 1.43, Holgers Wunsch „Koran-Arabisch lernen, um zu verstehen“):** `tools/build_words.py` erzeugt `data/words.json` aus dem Quranic Arabic Corpus und `tools/arabisch/woerter.tsv` (Bedeutungen, eigene Arbeit). **Die Zeilennummer in der TSV ist die gespeicherte Nummer des Worts: nie umsortieren oder löschen, neue Wörter nur vor den `=`-Zeilen anhängen.** Gruppe `h` = häufig (30 Lektionen, nach Häufigkeit sortiert), `s` = nur für die kurzen Suren. Spalte 7 = deutsche Formen; daraus bildet `verb()` in `js/arabic.js` „wir versorgten sie“. Das Bauskript bricht ab, wenn in den angebotenen Suren (`SURAS`) eine Bedeutung fehlt. Die Suren-Seite zeigt sofort alles Wort für Wort, neue Wörter lernt man zu je 8. Eine Fachperson hat die Bedeutungen noch nicht geprüft.
 Seit 1.44 hat jedes Wort eine Bedeutung, verglichen mit der englischen Wort-für-Wort-Übersetzung von quran.com (npm `@kmaslesa/holy-quran-word-by-word-full-data`, nur zum Nachschlagen, nicht im Repository). Gruppe `m` = Aufbau (Lektionen 32–61, stehen immer hinter `h`, damit die ersten 31 Lektionen gleich bleiben). `tools/arabisch/weitere.tsv` = kurze Bedeutungen für alle Wörter ohne Lektion (Reihenfolge egal; wer ein Wort in `woerter.tsv` aufnimmt, löscht es dort). `stellen.tsv` = Wörter mit mehreren Bedeutungen, Stelle für Stelle (z. B. عين „Quelle“ statt „Auge“). `beugen.py` bildet die deutschen Zeitwort-Formen aus der Grundform, `umschrift.py` die Umschrift. Verwechselte Personen in der Quelle berichtigt `FIX` in `build_words.py`.
+
+**Online speichern (seit 1.45, Holgers Wunsch „auf Hetzner Server wie bei der Study-App“):** nutzt den vorhandenen Speicherdienst der Study-App (`https://insel.tsoo.de/api/lernstand`, Code `learning-app/server/lernstand.mjs` im Repository `colab-knowledge-graph`, eingerichtet mit dessen `install.sh`); am Server war nichts zu ändern. Freiwillig, 16-stelliger Code statt Konto, AES-GCM auf dem Gerät, eigene Kennung (`koran-id:`/`koran-key:`), daher getrennt von der Study-App. `C.pack()` macht aus dem Lernstand einzelne Einträge, `C.merge(l, r, b)` führt sie mit dem letzten gemeinsamen Stand `state.cloud.base` zusammen (steht bewusst im selben Speicher-Eintrag wie der Lernstand). Neue Felder in `Q.Store.state`, die mitwandern sollen, in `pack`, `unpack` und `OWN` eintragen. Nicht abgeglichen: Einstellungen, angefangenes Quiz, Suchverlauf. Zurücksetzen trennt die Verbindung; der Code steht nie in der Sicherungsdatei. Am echten Server und auf echten Handys noch nicht geprüft.
 
 **Leseplan:** 604 Seiten (ab Seite `from`) gleichmäßig auf `days` Tage verteilt, Tag k = Seiten `from+floor(n·(k-1)/d)` bis `from+floor(n·k/d)-1`.
 Eine Seite gilt als geschafft, wenn alle ihre Verse seit Planstart gelesen wurden (eigene Bit-Liste `plan.bits`). Abhaken (`S.markRange`) ist
