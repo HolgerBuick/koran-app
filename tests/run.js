@@ -1211,7 +1211,8 @@ async function playWords(pg, wrong = 0) {
     const before = await pg.locator('.ar-step').elementHandle();
     const ok = wrong <= 0; wrong--;
     const right = await pg.evaluate(() => {
-      const A = window.Q.Arabic, t = document.querySelector('.q-prompt .ar-big, .q-prompt .w-de').textContent, tr = document.querySelector('.q-prompt [lang="ar-Latn"]');
+      const A = window.Q.Arabic, t = (document.querySelector('.q-prompt .ar-big, .q-prompt .w-de') || {}).textContent, tr = document.querySelector('.q-prompt [lang="ar-Latn"]');
+      const ohr = document.querySelector('.q-prompt .ohr'); if (ohr) { window.gehoert = (window.gehoert || 0) + 1; return [...document.querySelectorAll('.opt')].findIndex((o) => o.textContent === A.voc(+ohr.dataset.k).de); }
       for (let k = 0; k < A.size; k++) { const w = A.voc(k); if (tr ? w.ar === t && w.tr === tr.textContent : w.de === t) { const n = [...document.querySelectorAll('.opt')].findIndex((o) => o.textContent === (tr ? w.de : w.ar)); if (n >= 0) return n; } }
       return -1;
     });
@@ -1229,6 +1230,7 @@ test('Arabisch verstehen: Lektion lernen, wiederholen, Sicherung', async () => {
   await pg.locator('.lcard', { hasText: 'Arabisch verstehen' }).click();
   await btn(pg, 'Lektion 1 beginnen').click();
   await playWords(pg, 2);
+  assert(await pg.evaluate(() => window.gehoert) >= 3, 'Fragen nach Gehör fehlen');
   assert(await pg.evaluate(() => Q.Store.wordCount()) === 10, 'Nach Lektion 1 sollten 10 Wörter gelernt sein');
   await btn(pg, 'Zur Übersicht').click();
   await pg.waitForSelector('.ar-top .big-num');
@@ -1319,6 +1321,16 @@ test('Wörter hören: Wortzeiten, laufendes Wort markiert, einzelnes Wort, Vorsc
   await pg.waitForSelector('.sheet .wbw-info .saying'); await pg.waitForSelector('.sheet .wbw-info .saying', { state: 'detached' });
   await pg.locator('.sheet [aria-label="Vers anhören"]').click(); await pg.waitForSelector('.sheet .wt.now');
   await pg.keyboard.press('Escape'); await pg.waitForFunction(() => !Q.Player.active);
+  // ganze Sure Wort für Wort, Hifz-Trainer
+  await go(pg, '/learn/arabic/sure/112'); await btn(pg, 'Ganze Sure hören').click();
+  await pg.waitForSelector('.wbw-card .wt.now'); await pg.evaluate(() => Q.Player.next());
+  await pg.waitForFunction(() => { const x = document.querySelector('.wt.now'); return x && x.closest('.wbw').dataset.i === String(Q.Data.idx(112, 2)); });
+  await btn(pg, 'Pause').click(); await btn(pg, 'Weiter hören').waitFor();
+  await go(pg, '/learn/hifz?s=112&from=1&to=4&go=1'); await pg.locator('.hifz-float [aria-label="Play/Pause"]').click();
+  await pg.waitForSelector('.verse .w.now'); await pg.evaluate(() => Q.Player.stop());
+  assert(await pg.locator('.w.now').count() === 0, 'Markierung bleibt nach dem Anhalten stehen');
+  // Statistik kennt die gelernten Wörter
+  await pg.evaluate(() => Q.Store.learnWord(0)); await go(pg, '/stats'); await pg.locator('.words-card', { hasText: 'aller Wörter im Koran' }).waitFor();
   // Rezitator ohne Wortzeiten: die Ersatzstimme spricht
   const asked = []; pg.on('request', (r) => { if (/everyayah/.test(r.url())) asked.push(r.url()); });
   await pg.evaluate((r) => { Q.Store.setSetting('reciter', r); return new Promise((ok) => Q.Timing.say(Q.Data.idx(113, 2), 1, ok)); }, 'Ayman_Sowaid_64kbps');

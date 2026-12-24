@@ -168,6 +168,16 @@
   /* ====================================================================
      KARTEIKARTEN: Lernstufen und was in den nächsten zwei Wochen fällig wird
      ==================================================================== */
+  /* Arabisch: gelernte Wörter und wie viel vom Koran man damit erkennt */
+  function wordsCard() {
+    const n = S.wordCount(), due = S.dueWords().length;
+    if (!n) return h('div.card', h('p.muted', { style: { margin: 0 } }, 'Noch keine Wörter gelernt. ', h('a.inline-link', { href: '#/learn/arabic' }, 'Mit Lektion 1 beginnen')));
+    const firm = Object.values(S.words).filter((w) => w[0] >= 4).length, cov = h('p', { style: { margin: '0 0 12px' } });
+    Q.Arabic.load().then(() => { cov.append('Du erkennst etwa ', h('b', Math.round(100 * Q.Arabic.coverage()) + '\u00a0%'), ' aller Wörter im Koran.'); }).catch(() => cov.remove());
+    return h('div.card.words-card', cov, h('div.stat-row', { style: { marginTop: 0 } }, [[n, 'gelernt'], [firm, 'gefestigt'], [due, 'heute fällig']].map(([x, t]) => h('div.stat', h('b', fmtN(x)), h('small', t)))),
+      h('a.btn.block', { href: '#/learn/arabic' + (due ? '/wiederholen' : ''), style: { marginTop: '12px' } }, due ? 'Jetzt wiederholen' : 'Weiterlernen'));
+  }
+
   function cardsCard() {
     const srs = S.srs, keys = Object.keys(srs);
     if (!keys.length) return h('div.card', h('p.muted', { style: { margin: 0 } }, 'Noch keine Karteikarten. ', h('a.inline-link', { href: '#/learn/list' }, 'Verse hinzufügen')));
@@ -252,6 +262,7 @@
       ui.sec('Koran-Fortschritt'), progressCard(),
       ui.sec('Aktivität'), activityCard(),
       ui.sec('Karteikarten'), cardsCard(),
+      ui.sec('Arabisch verstehen'), wordsCard(),
       ui.sec('Quiz'), quizCard());
     return { el: root, title: 'Statistik – Koran' };
   };

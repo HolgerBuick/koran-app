@@ -108,6 +108,12 @@
       return row('#/learn/arabic/lektion/' + (k + 1), 'Lektion ' + (k + 1), d === l.length ? 'Geschafft' : l.slice(0, 4).map((x) => A.voc(x).de.split(/,| · /)[0].replace(/ \(.*/, '')).join(', ') + ' …', d, l.length);
     });
     const suras = SURAS.map(grasp), best = n >= 10 ? suras.filter((x) => x.open).sort((x, y) => x.open - y.open || y.part - x.part)[0] : null;
+    // erst sechs Suren, an denen noch etwas zu lernen ist; der Rest liegt zusammengeklappt darunter
+    const first = suras.filter((x) => x.open).slice(0, 6), others = suras.filter((x) => !first.includes(x)), ready = suras.length - suras.filter((x) => x.open).length, baseDone = les.slice(0, A.baseLessons).filter((l) => lessonDone(l) === l.length).length;
+    const suraRow = ({ s, part, open, all }) => {
+      const de = s[1] ? 'Der bekannteste Vers' : D.S[s[0] - 1].de;
+      return row('#/learn/arabic/sure/' + s[0], suraName(s), !open ? 'Alle ' + nWords(all) + ' gelernt' : de + ' · ' + (part ? pct(part) + ' % verstanden, noch ' + nWords(open) : nWords(open)), all - open, all);
+    };
     area.replaceChildren(h('div.stack',
       h('div.card.ar-top',
         n ? h('div', h('div.big-num', pct(cov) + ' %'), h('p', 'der Wörter im Koran erkennst du schon – mit nur ' + n + ' ' + Q.plural(n, 'Wort', 'Wörtern') + '.'), ui.bar(cov))
@@ -117,11 +123,9 @@
           next >= 0 ? h('a.btn.grow' + (due ? '' : '.primary'), { href: '#/learn/arabic/lektion/' + (next + 1) }, Q.icon('learn', 18), (lessonDone(les[next]) ? 'Weiter mit Lektion ' : 'Lektion ') + (next + 1) + (n ? '' : ' beginnen')) : null)),
       best ? h('a.card.resume.sura-next', { href: '#/learn/arabic/sure/' + best.s[0] }, h('div.plan-ic', Q.icon('book', 22)),
         h('div.rt.grow', h('small.muted', 'Passt jetzt gut zu dir'), h('div', h('b', suraName(best.s))), h('small.muted', 'Du verstehst schon ' + pct(best.part) + ' %, es ' + Q.plural(best.open, 'fehlt', 'fehlen') + ' nur noch ' + nWords(best.open) + '.')), Q.icon('right', 22)) : null,
-      h('div', ui.sec('Suren verstehen'), h('div.list', suras.map(({ s, part, open, all }) => {
-        const de = s[1] ? 'Der bekannteste Vers' : D.S[s[0] - 1].de;
-        return row('#/learn/arabic/sure/' + s[0], suraName(s), !open ? 'Alle ' + nWords(all) + ' gelernt' : de + ' · ' + (part ? pct(part) + ' % verstanden, noch ' + nWords(open) : nWords(open)), all - open, all);
-      }))),
-      h('div', ui.sec('Die häufigsten Wörter'), h('div.list', lesRows.slice(0, A.baseLessons))),
+      h('div', ui.sec('Suren verstehen'), first.length ? h('div.list', first.map(suraRow)) : h('p.notice', 'Du kennst jedes Wort in allen Suren hier.')),
+      others.length ? h('details.card.more-box', h('summary', h('span', 'Weitere Suren'), h('small', others.length + ' Stück' + (ready ? ', ' + ready + ' davon geschafft' : ''))), h('div.list', others.map(suraRow))) : null,
+      h('details.card.more-box', h('summary', h('span', 'Die häufigsten Wörter'), h('small', baseDone ? baseDone + ' von ' + A.baseLessons + ' Lektionen geschafft' : A.baseLessons + ' Lektionen')), h('div.list', lesRows.slice(0, A.baseLessons))),
       h('details.card.more-box', { open: next >= A.baseLessons }, h('summary', h('span', 'Aufbau: 300 weitere Wörter'), h('small', 'Lektion ' + (A.baseLessons + 1) + ' bis ' + les.length)), h('div.list', lesRows.slice(A.baseLessons))),
       h('p.muted.small-note', 'Die Bedeutungen sind kurze Grundbedeutungen, mit KI-Hilfe geschrieben und mit der englischen Wort-für-Wort-Übersetzung von quran.com verglichen. Eine Fachperson hat sie noch nicht geprüft. Sie ersetzen keine Übersetzung. Im Leser findest du jeden Vers so erklärt: Tippe beim Vers auf die drei Punkte und dann auf „Wort für Wort“.')));
   });
@@ -147,11 +151,12 @@
         const g = ids.slice(a, a + 5);
         steps.push(...g.map((k) => ({ k, t: 'card' })), ...Q.shuffle(g.slice()).map((k) => ({ k, t: 'de' })));
       }
-      steps.push(...Q.shuffle(ids.slice()).map((k) => ({ k, t: 'ar' })));
-    } else steps = Q.shuffle(ids.slice()).map((k, n) => ({ k, t: n % 2 ? 'ar' : 'de' }));
+      steps.push(...Q.shuffle(ids.slice()).map((k, n) => ({ k, t: n % 3 === 2 ? 'ohr' : 'ar' })));
+    } else steps = Q.shuffle(ids.slice()).map((k, n) => ({ k, t: ['de', 'ar', 'ohr'][n % 3] }));
     const total = steps.length;
     const ex = (k) => { if (!exIn) return null; for (let i = exIn[0]; i < exIn[1]; i++) if (A.ids(i).includes(k)) return i; return null; };
-    const hear = (k) => { const e = ex(k), i = e == null ? A.example(k) : e; return h('div', sayBtn(i, A.ids(i).indexOf(k), 'Anhören')); };
+    const at = (k) => { const e = ex(k), i = e == null ? A.example(k) : e; return [i, A.ids(i).indexOf(k)]; };
+    const hear = (k) => h('div', sayBtn(...at(k), 'Anhören'));
     const next = () => { clearTimeout(timer); steps.shift(); draw(); };
     const show = (...c) => { const p = h('div', { tabindex: '-1', class: 'ar-step' }, ...c); area.replaceChildren(h('div.session-head', ui.bar(done / total), h('small', Math.min(done + 1, total) + ' / ' + total)), p); window.scrollTo(0, 0); p.focus({ preventScroll: true }); };
     function draw() {
@@ -160,13 +165,15 @@
       if (!s) { area.replaceChildren(finish(right, asked)); window.scrollTo(0, 0); return; }
       const w = A.voc(s.k);
       if (s.t === 'card') { show(wordCard(s.k, ex(s.k)), h('button.btn.primary.block', { type: 'button', style: { marginTop: '12px' }, onclick: () => { done++; next(); } }, 'Weiter')); return; }
-      const toDe = s.t === 'de', foot = h('div', { 'aria-live': 'polite' });
+      if (s.t === 'ohr' && !(S.settings.wordTap && Q.Timing.ready(at(s.k)[0]))) s.t = 'de';   // ohne Ton: dieselbe Frage zum Lesen
+      const ohr = s.t === 'ohr', toDe = s.t !== 'ar', foot = h('div', { 'aria-live': 'polite' });
       const btns = choices(s.k, ids.concat(Object.keys(S.words).map(Number))).map((k) => {
         const o = A.voc(k);
         const b = h('button.opt' + (toDe ? '' : '.ar-opt'), Object.assign({ type: 'button', onclick: () => answer(k, b) }, toDe ? {} : { lang: 'ar' }), toDe ? o.de : o.ar);
         b._k = k; return b;
       });
       const answer = (k, b) => {
+        Q.Timing.unlock();
         const ok = k === s.k; btns.forEach((x) => { x.disabled = true; if (x._k === s.k) x.classList.add('ok'); });
         if (!s.redo) { done++; asked++; if (ok) right++; }
         if (mode === 'new' && ok) S.learnWord(s.k);
@@ -178,6 +185,12 @@
         foot.replaceChildren(h('p.ar-res', h('span', { lang: 'ar', dir: 'rtl' }, w.ar), ' heißt „' + w.de + '“. Das kommt gleich noch einmal.'), h('button.btn.primary.block', { type: 'button', onclick: next }, 'Weiter'));
         foot.lastChild.focus();
       };
+      if (ohr) {
+        const [i, pos] = at(s.k), say = sayBtn(i, pos, 'Anhören'), word = h('div.ohr-w', h('button.btn.small.ghost', { type: 'button', onclick: () => { word.replaceChildren(arP('ar-big', D.words(i)[pos])); } }, 'Wort zeigen'));
+        say.className = 'btn primary ohr'; say.dataset.k = s.k;
+        show(h('div.card.q-prompt', h('small', 'Was bedeutet das Wort, das du hörst?'), h('div', say), word), h('div.opts', btns), foot);
+        say.say(); return;
+      }
       show(h('div.card.q-prompt', toDe ? h('div', h('small', 'Was bedeutet dieses Wort?'), arP('ar-big', w.ar), h('small', { lang: 'ar-Latn' }, w.tr), hear(s.k)) : h('div', h('small', 'Welches Wort bedeutet …'), h('p.w-de', w.de))),
         h('div.opts', btns), foot);
     }
@@ -229,14 +242,23 @@
             h('a.btn.block' + (left ? '' : '.primary'), { href: '#/learn/arabic/sure/' + n }, 'Wort für Wort lesen'));
         } });
       }
+      const P = Q.Player, mine = () => P.active && P.opts.ctx === 'quiz-wort' && P.length > 1;
+      const all = h('button.btn.block', { type: 'button', onclick: () => { if (mine()) P.toggle(); else P.play(Array.from({ length: b - a }, (_, x) => ({ i: a + x })), { repeatVerse: 1, ctx: 'quiz-wort' }); } });
+      const sync = () => { const on = mine() && (P.state === 'playing' || P.state === 'loading'); all.replaceChildren(Q.icon(on ? 'pause' : 'play', 18), on ? 'Pause' : mine() ? 'Weiter hören' : 'Ganze Sure hören'); };
+      const offs = [Q.bus.on('player', sync), Q.bus.on('player:item', ({ item }) => {
+        sync(); const c = item && mine() && S.settings.autoScroll && area.querySelector('.wbw[data-i="' + item.i + '"]');
+        if (c) c.closest('.wbw-card').scrollIntoView({ block: 'center', behavior: 'smooth' });
+      })];
+      sync();
       area.replaceChildren(h('div.stack',
+        b - a > 1 ? all : null,
         open.length ? h('a.btn.primary.block', { href: '#/learn/arabic/sure/' + n + '/lernen' }, Q.icon('learn', 18), 'Neue Wörter lernen (' + open.length + ')')
           : h('p.notice', 'Du kennst alle Wörter dieser ' + (s[1] ? 'Stelle' : 'Sure') + '.'),
         h('p.muted.small-note', 'Lies von rechts nach links. Tippe auf ein Wort, um es zu hören und seine Teile zu sehen.' + (open.length ? ' Neue Wörter sind unterstrichen.' : '')),
         ...Array.from({ length: b - a }, (_, x) => a + x).map((i) => h('div.card.wbw-card',
           h('div.row.between', h('b', 'Vers ' + D.ref(i).a), Q.iconBtn('play', 'Vers ' + D.ref(i).a + ' anhören', () => play(i))),
           wordTiles(i, true), h('p.wbw-de', D.de[i])))));
-      return null;
+      return () => offs.forEach((f) => f());
     });
   };
 
