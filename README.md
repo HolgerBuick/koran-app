@@ -10,7 +10,7 @@ nach dem ersten Laden auch **ohne Internet**.
   deutsche Übersetzung (Bubenheim & Elyas) und Umschrift; Schriftgrößen, Hell/Sepia/Dunkel.
 - **Hören**: Rezitation Vers für Vers von über 30 Rezitatoren ([everyayah.com](https://everyayah.com)),
   Wiederholung von Vers und Abschnitt, Geschwindigkeit, Schlaf-Timer, Steuerung über den Sperrbildschirm,
-  Basmala vor jeder Sure, automatisch weiter zur nächsten Sure.
+  das gerade gesprochene Wort ist markiert, Basmala vor jeder Sure, automatisch weiter zur nächsten Sure.
 - **Leseplan**: den ganzen Koran in einer gewählten Zeit lesen (z. B. 30 Tage = ein Juz am Tag); jeden Tag der eigene
   Abschnitt, Fortschritt, Hinweis bei Vorsprung oder Rückstand, Abhaken für das Lesen im gedruckten Koran.
 - **Lernen**
@@ -72,6 +72,7 @@ css/app.css           Gestaltung (Hell/Sepia/Dunkel, Handy und Desktop)
 js/util.js            Hilfsfunktionen, Symbole, Dialoge
 js/vendor/qrcode.js   QR-Code-Erzeugung (qrcode-generator, MIT)
 js/store.js           Einstellungen, Lesezeichen, Lernstand (localStorage)
+js/timing.js          Wortzeiten: gesprochenes Wort markieren, einzelne Wörter vorspielen
 js/cloud.js           Lernstand online speichern und zusammenführen
 js/data.js            Koran-Daten laden, Suche
 js/arabic.js          Wortschatz und Erklärung der arabischen Wörter
@@ -143,6 +144,7 @@ Bitte beides einmal auf dem Handy ausprobieren.
 | Arabischer Text (Hafs) | King-Fahd-Komplex, über [fawazahmed0/quran-api](https://github.com/fawazahmed0/quran-api) |
 | Deutsche Übersetzung, Umschrift | Bubenheim & Elyas und Lautschrift von [Tanzil.net](https://tanzil.net) |
 | Grundformen, Wurzeln, Wortteile (`data/words.json`) | [Quranic Arabic Corpus](http://corpus.quran.com) von Kais Dukes, GNU GPL, über [mustafa0x/quran-morphology](https://github.com/mustafa0x/quran-morphology); deutsche Bedeutungen (`tools/arabisch/`) mit KI-Hilfe geschrieben, verglichen mit der englischen Wort-für-Wort-Übersetzung von [quran.com](https://quran.com) (npm-Paket [holy-quran-word-by-word-full-data](https://www.npmjs.com/package/@kmaslesa/holy-quran-word-by-word-full-data); der englische Text ist nicht enthalten), noch nicht fachlich geprüft |
+| Wortzeiten (`data/zeit/`) | [quran-align](https://github.com/cpfair/quran-align) von Colin Fair und [Quran Word Timings](https://github.com/muslimappuz/quran-word-timings), beide [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/), umgerechnet mit `tools/build_timing.py` |
 | Rezitationen | [everyayah.com](https://everyayah.com) (werden abgespielt, nicht im Repository gespeichert) |
 | QR-Code | [qrcode-generator](https://github.com/kazuhikoarase/qrcode-generator) von Kazuhiko Arase, MIT-Lizenz (`js/vendor/qrcode.js`) |
 | Schrift | [Amiri Quran](https://github.com/aliftype/amiri-quran), SIL Open Font License 1.1 (`fonts/AmiriQuran-OFL.txt`) |

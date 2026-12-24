@@ -1,11 +1,13 @@
 /* Service Worker: legt die gesamte App (Text, Schrift, Code) für die Offline-Nutzung in den Cache.
    Bei jeder Änderung an der App VERSION erhöhen – dann erscheint beim Nutzer „Neue Version verfügbar“. */
-const VERSION = 'koran-v1.45.0';
+const VERSION = 'koran-v1.46.0';
+/* Wortzeiten je Rezitator: eigener Speicher, der neue Versionen überlebt. Bei geänderten Dateien die Nummer erhöhen. */
+const TIMES = 'zeiten-koran-1';
 const SCOPE = self.registration.scope;
 const FILES = [
   '', 'index.html', 'manifest.webmanifest',
   'css/app.css',
-  'js/util.js', 'js/vendor/qrcode.js', 'js/store.js', 'js/cloud.js', 'js/data.js', 'js/arabic.js', 'js/audio.js', 'js/ui.js',
+  'js/util.js', 'js/vendor/qrcode.js', 'js/store.js', 'js/cloud.js', 'js/data.js', 'js/arabic.js', 'js/audio.js', 'js/timing.js', 'js/ui.js',
   'js/views-core.js', 'js/views-learn.js', 'js/views-known.js', 'js/views-arabic.js', 'js/views-misc.js', 'js/views-stats.js', 'js/views-plan.js', 'js/verse-image.js', 'js/app.js',
   'data/meta.json', 'data/ar.json', 'data/de.json', 'data/tr.json', 'data/words.json',
   'fonts/amiri-quran-arabic.woff2', 'fonts/amiri-quran-latin.woff2',
@@ -43,7 +45,7 @@ self.addEventListener('install', (event) => {
 self.addEventListener('activate', (event) => {
   event.waitUntil((async () => {
     const keys = await caches.keys();
-    await Promise.all(keys.filter((k) => k.startsWith('koran-') && k !== VERSION).map((k) => caches.delete(k)));
+    await Promise.all(keys.filter((k) => (k.startsWith('koran-') && k !== VERSION) || (k.startsWith('zeiten-koran-') && k !== TIMES)).map((k) => caches.delete(k)));
     await self.clients.claim();
   })());
 });
@@ -89,6 +91,16 @@ self.addEventListener('fetch', (event) => {
       try { return await fetch(req); } catch (e) { /* weiter */ }
       try { return await fetch(req.url, { cache: 'no-store', credentials: 'same-origin' }); } catch (e) { /* offline */ }
       return new Response(OFFLINE_PAGE, { status: 200, headers: { 'Content-Type': 'text/html; charset=utf-8' } });
+    })());
+    return;
+  }
+  if (u.pathname.includes('/data/zeit/')) {
+    event.respondWith((async () => {
+      try {
+        const cache = await caches.open(TIMES), hit = await cache.match(req); if (hit) return hit;
+        const res = await fetch(req); if (res && res.ok) await cache.put(req, res.clone());
+        return res;
+      } catch (e) { return new Response('Offline', { status: 503, statusText: 'Offline' }); }
     })());
     return;
   }

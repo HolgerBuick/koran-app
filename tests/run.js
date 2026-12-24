@@ -1263,7 +1263,7 @@ test('Arabisch verstehen: Sure Wort für Wort und Erklärung im Leser', async ()
   // alle angebotenen Suren sind lückenlos erklärt, und kein Vers im Koran macht Schwierigkeiten
   const bad = await pg.evaluate(() => {
     const A = Q.Arabic, D = Q.Data, out = [];
-    for (const n of [1, 93, 94, 95, 97, 99, 100, 101, 102, 103, 104, 105, 106, 107, 108, 109, 110, 111, 112, 113, 114]) { const [a, b] = D.surahRange(n); for (let i = a; i < b; i++) D.words(i).forEach((_, k) => { if (!A.word(i, k).short) out.push(i + '/' + k); }); }
+    for (const n of [1, 93, 94, 95, 96, 97, 98, 99, 100, 101, 102, 103, 104, 105, 106, 107, 108, 109, 110, 111, 112, 113, 114]) { const [a, b] = D.surahRange(n); for (let i = a; i < b; i++) D.words(i).forEach((_, k) => { if (!A.word(i, k).short) out.push(i + '/' + k); }); }
     let leer = 0; for (let i = 0; i < 6236; i++) D.words(i).forEach((_, k) => { if (!A.word(i, k).short) leer++; });
     if (leer > 20) out.push(leer + ' Wörter ohne Bedeutung');
     // mehrdeutige Wörter, Beugung und Besitz: Stichproben
@@ -1282,6 +1282,61 @@ test('Arabisch verstehen: Sure Wort für Wort und Erklärung im Leser', async ()
   await pg.locator('.sheet [aria-label="Nächster Vers"]').click();
   assert(/leite uns!/.test(await pg.locator('.sheet .wt-row').innerText()), 'Nächster Vers wird nicht gezeigt');
   assert(!pg.errors.length, pg.errors.join(' | '));
+  await ctx.close();
+});
+
+test('Wörter hören: Wortzeiten, laufendes Wort markiert, einzelnes Wort, Vorschlag', async () => {
+  const { ctx, pg } = await openApp('/read/112');
+  const long = silentWav(9);
+  await ctx.route('https://everyayah.com/**', (r) => r.fulfill({ status: 200, contentType: 'audio/wav', headers: { 'access-control-allow-origin': '*', 'accept-ranges': 'bytes' }, body: long }));
+  // jede Datei ist vollständig und passt zum Text
+  const bad = await pg.evaluate(async () => {
+    const out = [], T = Q.Timing, D = Q.Data;
+    for (const r of Q.RECITERS) {
+      if (T.NONE.includes(r.id)) continue;
+      await T.load(r.id); let full = 0;
+      for (let i = 0; i < 6236; i++) {
+        const v = T.verse(i, r.id), n = D.words(i).length; if (!v.length) continue;
+        if (v.some(([w, a, b]) => w < 0 || w >= n || a < 0 || b <= a)) { out.push(r.id + ' ' + i); break; }
+        if (new Set(v.map((x) => x[0])).size === n) full++;
+      }
+      if (full < 1000) out.push(r.id + ' nur ' + full + ' ganze Verse');
+    }
+    return out;
+  });
+  assert(!bad.length, 'Wortzeiten fehlerhaft: ' + bad.slice(0, 5).join(', '));
+  // im Leser wandert die Markierung mit
+  const word = () => pg.evaluate(() => [...CSS.highlights.get('wort')].map((r) => r.toString()).join());
+  await pg.evaluate(() => { const i = Q.Data.idx(112, 1); Q.Player.play([{ i }], { single: true, ctx: 'read' }); });
+  await pg.waitForFunction(() => Q.Player.state === 'playing' && CSS.highlights.get('wort').size === 1);
+  const jump = (w) => pg.evaluate((k) => { const s = Q.Timing.verse(Q.Data.idx(112, 1)).find((x) => x[0] === k); Q.Player.el.currentTime = (s[1] + s[2]) / 2000; }, w);
+  await jump(3); await pg.waitForFunction(() => [...CSS.highlights.get('wort')][0]?.toString() === Q.Data.words(Q.Data.idx(112, 1))[3]);
+  await pg.evaluate(() => Q.Store.setSetting('wordMark', false)); assert(await word() === '', 'abgeschaltet darf nichts markiert sein');
+  await pg.evaluate(() => { Q.Player.stop(); Q.Store.setSetting('wordMark', true); });
+  // Wort für Wort: Antippen spricht vor, die Kachel des laufenden Worts leuchtet
+  await pg.evaluate(() => Q.ui.wordSheet(Q.Data.idx(112, 2)));
+  await pg.locator('.sheet .wt').nth(1).click();
+  await pg.waitForSelector('.sheet .wbw-info .saying'); await pg.waitForSelector('.sheet .wbw-info .saying', { state: 'detached' });
+  await pg.locator('.sheet [aria-label="Vers anhören"]').click(); await pg.waitForSelector('.sheet .wt.now');
+  await pg.keyboard.press('Escape'); await pg.waitForFunction(() => !Q.Player.active);
+  // Rezitator ohne Wortzeiten: die Ersatzstimme spricht
+  const asked = []; pg.on('request', (r) => { if (/everyayah/.test(r.url())) asked.push(r.url()); });
+  await pg.evaluate((r) => { Q.Store.setSetting('reciter', r); return new Promise((ok) => Q.Timing.say(Q.Data.idx(113, 2), 1, ok)); }, 'Ayman_Sowaid_64kbps');
+  assert(asked.length && asked.every((u) => u.includes('Alafasy')), 'Ersatzstimme fehlt: ' + asked.join());
+  // Übersicht schlägt die Sure vor, bei der am wenigsten fehlt
+  await pg.evaluate(() => { const D = Q.Data, A = Q.Arabic; for (const k of A.idsIn(...D.surahRange(98)).slice(0, -1)) Q.Store.learnWord(k); });
+  await go(pg, '/learn/arabic'); await pg.locator('.sura-next', { hasText: 'nur noch 1 Wort' }).waitFor();
+  assert(!pg.errors.length, pg.errors.join(' | '));
+  await ctx.close();
+});
+
+test('Wörter hören: Wortzeiten bleiben ohne Internet und nach einer neuen Version', async () => {
+  const { ctx, pg } = await openApp('/', { sw: true });
+  await pg.evaluate(() => navigator.serviceWorker.ready); await pg.waitForFunction(() => navigator.serviceWorker.controller, null, { timeout: 15000 });
+  await pg.evaluate(() => Q.Timing.load('Husary_128kbps'));
+  assert((await pg.evaluate(() => caches.keys())).some((k) => /^zeiten-koran-/.test(k)), 'eigener Speicher für die Wortzeiten fehlt');
+  await ctx.setOffline(true); await pg.reload(); await ready(pg);
+  assert(await pg.evaluate(async () => { await Q.Timing.load('Husary_128kbps'); return Q.Timing.verse(0, 'Husary_128kbps').length; }) >= 4, 'ohne Internet fehlen die Wortzeiten');
   await ctx.close();
 });
 
