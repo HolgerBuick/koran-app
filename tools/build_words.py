@@ -136,7 +136,7 @@ for i in range(6236):
 base = {k[:2] for k in count}; missing = [k for k in vkey if k not in base] + [k for k in more if k not in count and k not in base]
 assert not missing, missing
 # Diese Stellen sollen vollständig erklärt sein („Suren verstehen“)
-for s, a, b in [(1, 1, 7), (2, 255, 255), (94, 1, 8), (97, 1, 5)] + [(n, 1, meta["s"][n - 1][4]) for n in (93, 95, *range(99, 115))]:
+for s, a, b in [(1, 1, 7), (2, 255, 255), (94, 1, 8), (97, 1, 5)] + [(n, 1, meta["s"][n - 1][4]) for n in (93, 95, 96, *range(98, 115))]:
     for i in range(start[s - 1] + a - 1, start[s - 1] + b):
         for key, _ in res[i]: assert key[:2] in vkey, ("Bedeutung fehlt", s, i - start[s - 1] + 1, key)
 lem_ids = {k: n for n, (k, _) in enumerate(count.most_common())}

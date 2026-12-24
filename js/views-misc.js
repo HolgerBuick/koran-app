@@ -3,7 +3,7 @@
   'use strict';
   const Q = window.Q, h = Q.h, D = Q.Data, S = Q.Store, ui = Q.ui, O = Q.Offline;
   const V = (Q.Views = Q.Views || {});
-  Q.VERSION = '1.45.0'; // bei Änderungen zusammen mit VERSION in sw.js erhöhen
+  Q.VERSION = '1.46.0'; // bei Änderungen zusammen mit VERSION in sw.js erhöhen
 
   const pad3 = (n) => String(n).padStart(3, '0');
   const rangeOf = (n) => { const [a, b] = D.surahRange(n); const o = []; for (let i = a; i < b; i++) o.push(i); return o; };
@@ -746,6 +746,8 @@
           ui.switchRow('Basmala vor jeder Sure', 'Spielt Al-Fatiha 1:1 davor ab (außer bei Sure 9)', 'basmala'),
           ui.switchRow('Danach nächste Sure abspielen', null, 'nextSurah'),
           ui.switchRow('Beim Hören mitscrollen', null, 'autoScroll'),
+          ui.switchRow('Gesprochenes Wort markieren', 'Für fast alle Rezitatoren', 'wordMark'),
+          ui.switchRow('Angetippte Wörter vorsprechen', 'In „Wort für Wort“', 'wordTap'),
           ui.switchRow('Bildschirm anlassen', 'Solange etwas abgespielt wird', 'wake')),
         ...sec('Deine Daten',
           h('div.setrow', h('div.lbl', 'Online speichern', h('small', Q.Cloud.on() ? 'Eingeschaltet' : 'Derselbe Stand auf mehreren Geräten')), h('a.btn.small', { href: '#/online' }, Q.Cloud.on() ? 'Ansehen' : 'Einrichten')),
@@ -788,11 +790,11 @@
         h('li', 'Teilen per Link, QR-Code oder als schönes Vers-Bild'))),
       ui.sec('Was ist neu'),
       h('div.card', h('dl.news', ...[
+        ['1.46', 'Wörter hören: Beim Zuhören ist das gerade gesprochene Wort markiert, und in „Wort für Wort“ und den Lektionen hörst du jedes Wort einzeln. „Arabisch verstehen“ zeigt, wie viel du von jeder Sure schon verstehst, und schlägt die nächste passende vor. Neu dabei: die Suren 96 und 98.'],
         ['1.45', 'Neu: Lernstand online speichern (unter „Mehr“). Handy und Tablet haben dann denselben Stand, ohne Konto und ohne E-Mail, nur mit einem persönlichen Code. Ohne dein Einschalten bleibt alles nur auf deinem Gerät.'],
         ['1.44', '„Arabisch verstehen“ überarbeitet: Jetzt ist jedes Wort im Koran kurz erklärt, vorher fehlte etwa jedes vierte. Alle Bedeutungen wurden mit der Wort-für-Wort-Übersetzung von quran.com verglichen. Dazu 30 neue Lektionen und sechs weitere kurze Suren. Am Ende einer Lektion steht jetzt ein Stern im Stil der App.'],
         ['1.43', 'Neu: „Arabisch verstehen“ (unter Lernen). Du lernst die häufigsten Wörter im Koran in kleinen Lektionen, verstehst kurze Suren Wort für Wort und kannst dir im Leser zu jedem Vers die einzelnen Wörter erklären lassen.'],
         ['1.42', 'Farbige Lesezeichen mit eigenen Namen (zum Beispiel „Bittgebete“), nach Farbe filtern und alle nacheinander anhören. Versehentlich gelöschte Lesezeichen holst du mit „Rückgängig“ zurück. Der Vers des Tages stammt jetzt aus einer ausgesuchten Liste.'],
-        ['1.41', 'Quiz „Auswendiges prüfen“: Fragen nur aus Versen, die du auswendig kannst – Fehler kommen von selbst in die Karteikarten. Dazu eine übersichtlichere Quiz-Seite, eine schönere Startseite mit islamischem Datum und klarere Listen.'],
       ].flatMap(([v, t]) => [h('dt', 'Version ' + v), h('dd', t)]))),
       ui.sec('Quellen & Lizenzen'),
       h('div.card', { style: { fontSize: '14.5px', lineHeight: 1.65 } },
@@ -800,6 +802,7 @@
         h('p', { style: { margin: '0 0 10px' } }, h('b', 'Übersetzung & Umschrift: '), 'Bubenheim & Elyas sowie Lautschrift, bereitgestellt von ', ext('https://tanzil.net', 'Tanzil.net'), '.'),
         h('p', { style: { margin: '0 0 10px' } }, h('b', 'Wort für Wort: '), 'Grundformen, Wurzeln und Wortteile aus dem ', ext('http://corpus.quran.com', 'Quranic Arabic Corpus'), ' von Kais Dukes (GNU GPL). Die deutschen Grundbedeutungen wurden mit KI-Hilfe für diese App geschrieben und mit der englischen Wort-für-Wort-Übersetzung von ', ext('https://quran.com', 'quran.com'), ' verglichen. Eine Fachperson hat sie noch nicht geprüft.'),
         h('p', { style: { margin: '0 0 10px' } }, h('b', 'Rezitationen: '), 'Die Aufnahmen werden von ', ext('https://everyayah.com', 'everyayah.com'), ' abgespielt. Sie gehören den jeweiligen Rezitatoren bzw. dem Anbieter und liegen nicht in dieser App.'),
+        h('p', { style: { margin: '0 0 10px' } }, h('b', 'Wortzeiten: '), 'Wann welches Wort gesprochen wird, stammt aus ', ext('https://github.com/cpfair/quran-align', 'quran-align'), ' von Colin Fair und ', ext('https://github.com/muslimappuz/quran-word-timings', 'Quran Word Timings'), ' (beide ', ext('https://creativecommons.org/licenses/by/4.0/deed.de', 'CC BY 4.0'), ', für diese App umgerechnet). Die Zeiten hat ein Programm ermittelt, einzelne können ungenau sein.'),
         h('p', { style: { margin: '0 0 10px' } }, h('b', 'QR-Code: '), 'qrcode-generator von Kazuhiko Arase (MIT-Lizenz), ', ext('https://github.com/kazuhikoarase/qrcode-generator', 'kazuhikoarase/qrcode-generator'), '.'),
         h('p', { style: { margin: '0 0 10px' } }, h('b', 'Schrift: '), 'Amiri Quran (SIL Open Font License 1.1), ', ext('https://github.com/aliftype/amiri-quran', 'aliftype/amiri-quran'), '.'),
         h('p.muted', { style: { margin: 0, fontSize: '13px' } }, 'Für Texte und Aufnahmen gelten die Bedingungen der jeweiligen Anbieter. Bitte dort nachlesen, bevor du etwas davon weiterverbreitest.')),

@@ -19,6 +19,8 @@
     autoScroll: true,       // beim Hören mitscrollen
     nextSurah: true,        // nach der Sure automatisch die nächste abspielen
     repeatVerse: 1,         // jeden Vers n-mal
+    wordMark: true,         // beim Hören das gesprochene Wort markieren
+    wordTap: true,          // „Wort für Wort“: angetipptes Wort vorsprechen
     wake: true,             // Bildschirm beim Hören/Lernen anlassen
     storeAsked: false       // beim ersten Download wurde nach dem Speicherort gefragt
   };

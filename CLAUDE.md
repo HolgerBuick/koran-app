@@ -1,6 +1,6 @@
 # Koran-App – Projektnotizen und Übergabe für Claude Code
 
-Stand: 24. Dezember 2026 · Version 1.45.0 · Branch `main`
+Stand: 24. Dezember 2026 · Version 1.46.0 · Branch `main`
 
 ## 1. Worum es geht
 
@@ -37,6 +37,7 @@ js/cloud.js           Q.Cloud: Lernstand online speichern (Code, Verschlüsselun
 js/data.js            Q.Data: Koran-Daten laden, Suche (Falten von Arabisch/Umschrift/Deutsch), Hervorhebung
 js/arabic.js          Q.Arabic: Wortschatz, Lektionen, Erklärung einzelner Wörter (data/words.json, erst bei Bedarf geladen)
 js/audio.js           Q.RECITERS, Q.Player, Q.Offline (IndexedDB "koran-offline"), ZIP-Export
+js/timing.js          Q.Timing: Wortzeiten laden, gesprochenes Wort markieren, einzelnes Wort vorspielen (T.say)
 js/ui.js              Q.ui: topbar, seg, Einstellungszeilen, Vers-Menü, Player-Sheet, Teilen (Q.share, ui.shareSheet)
 js/views-core.js      Q.Views: home, library, reader (inkl. Lese-Erfassung und Leseplan-Hinweis)
 js/views-learn.js     review (Karteikarten abfragen), hifz (mit „Selbst aufsagen“), quiz, learnList (Karteikarten-Bereich), learn (Übersicht)
@@ -107,6 +108,8 @@ in sehr kleinen Bereichen fällt eine Frageart auf „Übersetzung“ zurück.
 **Arabisch verstehen (seit 1.43, Holgers Wunsch „Koran-Arabisch lernen, um zu verstehen“):** `tools/build_words.py` erzeugt `data/words.json` aus dem Quranic Arabic Corpus und `tools/arabisch/woerter.tsv` (Bedeutungen, eigene Arbeit). **Die Zeilennummer in der TSV ist die gespeicherte Nummer des Worts: nie umsortieren oder löschen, neue Wörter nur vor den `=`-Zeilen anhängen.** Gruppe `h` = häufig (30 Lektionen, nach Häufigkeit sortiert), `s` = nur für die kurzen Suren. Spalte 7 = deutsche Formen; daraus bildet `verb()` in `js/arabic.js` „wir versorgten sie“. Das Bauskript bricht ab, wenn in den angebotenen Suren (`SURAS`) eine Bedeutung fehlt. Die Suren-Seite zeigt sofort alles Wort für Wort, neue Wörter lernt man zu je 8. Eine Fachperson hat die Bedeutungen noch nicht geprüft.
 Seit 1.44 hat jedes Wort eine Bedeutung, verglichen mit der englischen Wort-für-Wort-Übersetzung von quran.com (npm `@kmaslesa/holy-quran-word-by-word-full-data`, nur zum Nachschlagen, nicht im Repository). Gruppe `m` = Aufbau (Lektionen 32–61, stehen immer hinter `h`, damit die ersten 31 Lektionen gleich bleiben). `tools/arabisch/weitere.tsv` = kurze Bedeutungen für alle Wörter ohne Lektion (Reihenfolge egal; wer ein Wort in `woerter.tsv` aufnimmt, löscht es dort). `stellen.tsv` = Wörter mit mehreren Bedeutungen, Stelle für Stelle (z. B. عين „Quelle“ statt „Auge“). `beugen.py` bildet die deutschen Zeitwort-Formen aus der Grundform, `umschrift.py` die Umschrift. Verwechselte Personen in der Quelle berichtigt `FIX` in `build_words.py`.
 
+**Wörter hören (seit 1.46, Holger: „baue das mit quran-align ein“):** `tools/build_timing.py` erzeugt `data/zeit/<Rezitator>.bin` (je gut 250 KB, erst bei Bedarf geladen, im Service-Worker-Speicher `zeiten-koran-1`, der neue Versionen überlebt; bei geänderten Dateien `TIMES` in `sw.js` hochzählen). Alafasy aus quran-align, alle anderen aus Quran Word Timings (beide CC BY 4.0, Nennung in „Über die App“ muss bleiben). Ohne Zeiten: Ibrahim Al-Akhdar, Ayman Suwaid und einzelne Suren (Quelle nutzte dort andere Aufnahmen) – dann keine Markierung, einzelne Wörter spricht Alafasy. Markiert wird per CSS Custom Highlight (`::highlight(wort)`, ohne Umbau des Texts; ältere Browser zeigen einfach nichts) und an den Kacheln mit `.now`. `T.say` spielt stumm bis zur Stelle, falls der Server kein Springen erlaubt. Einstellungen `wordMark`, `wordTap`. `grasp()` in `views-arabic.js` rechnet aus, wie viel man von einer Sure versteht; vorgeschlagen wird die mit den wenigsten fehlenden Wörtern.
+
 **Online speichern (seit 1.45, Holgers Wunsch „auf Hetzner Server wie bei der Study-App“):** nutzt den vorhandenen Speicherdienst der Study-App (`https://insel.tsoo.de/api/lernstand`, Code `learning-app/server/lernstand.mjs` im Repository `colab-knowledge-graph`, eingerichtet mit dessen `install.sh`); am Server war nichts zu ändern. Freiwillig, 16-stelliger Code statt Konto, AES-GCM auf dem Gerät, eigene Kennung (`koran-id:`/`koran-key:`), daher getrennt von der Study-App. `C.pack()` macht aus dem Lernstand einzelne Einträge, `C.merge(l, r, b)` führt sie mit dem letzten gemeinsamen Stand `state.cloud.base` zusammen (steht bewusst im selben Speicher-Eintrag wie der Lernstand). Neue Felder in `Q.Store.state`, die mitwandern sollen, in `pack`, `unpack` und `OWN` eintragen. Nicht abgeglichen: Einstellungen, angefangenes Quiz, Suchverlauf. Zurücksetzen trennt die Verbindung; der Code steht nie in der Sicherungsdatei. Am echten Server und auf echten Handys noch nicht geprüft.
 
 **Leseplan:** 604 Seiten (ab Seite `from`) gleichmäßig auf `days` Tage verteilt, Tag k = Seiten `from+floor(n·(k-1)/d)` bis `from+floor(n·k/d)-1`.
@@ -162,6 +165,7 @@ Auf GitHub laufen die Tests bei jedem Push/PR (Reiter „Actions“).
 - Arabisch (Hafs): King-Fahd-Komplex über fawazahmed0/quran-api; Deutsch (Bubenheim & Elyas) und Umschrift von Tanzil.net;
   Schrift Amiri Quran (SIL OFL 1.1, im Repository); QR-Code: qrcode-generator (MIT). Programmcode: MIT.
 - Wortanalyse (`data/words.json`): Quranic Arabic Corpus, Kais Dukes, <http://corpus.quran.com>, GNU GPL – Quelle und Link müssen in der App genannt bleiben (steht in „Über die App“).
+- Wortzeiten (`data/zeit/`): quran-align (Colin Fair) und Quran Word Timings (muslimappuz), beide CC BY 4.0, umgerechnet.
 - **Das Repository ist öffentlich.** Für Text, Übersetzung und Aufnahmen gelten die Bedingungen der Anbieter; sie wurden im README erwähnt,
   aber **nicht im Einzelnen geprüft** (besonders Tanzil-Übersetzung und Weitergabe der Daten). Das sollte vor einer breiteren Verbreitung nachgeholt werden.
   Das Vers-Bild nennt Quelle und Übersetzung (Bubenheim & Elyas) unten im Bild.
