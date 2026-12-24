@@ -35,7 +35,7 @@
      ==================================================================== */
   V.learn = () => {
     const root = h('div');
-    root.appendChild(ui.topbar({ title: 'Lernen', sub: 'Karteikarten · Hifz · Quiz' }));
+    root.appendChild(ui.topbar({ title: 'Lernen', sub: 'Auswendig lernen · Arabisch · Quiz' }));
     const wrap = h('div.stack');
     root.appendChild(wrap);
     const draw = () => {
@@ -48,6 +48,9 @@
         h('a.lcard', { href: '#/learn/hifz' }, h('div.ico', Q.icon('target', 24)), h('div', h('b', 'Hifz-Trainer'), h('small', 'Verse anhören, wiederholen lassen und nach und nach ausblenden – zum Auswendiglernen.'))),
         h('a.lcard', { href: '#/learn/known' }, h('div.ico', Q.icon('check', 24)), h('div', h('b', 'Auswendig gelernt'), h('small', S.knownCount() ? Q.viz.fmtN(S.knownCount()) + ' ' + Q.plural(S.knownCount(), 'Vers', 'Verse') + ' – sieh, welche Suren du kannst und was als Nächstes kommt.' : 'Trage ein, welche Suren du schon kannst, und sieh deinen Fortschritt.'),
           S.knownCount() ? h('div.bar', { style: { marginTop: '8px' } }, h('i', { style: { width: Math.max(1, (100 * S.knownCount()) / 6236) + '%' } })) : null)),
+        h('a.lcard', { href: '#/learn/arabic' }, h('div.ico', Q.icon('type', 24)), h('div', h('b', 'Arabisch verstehen'),
+          h('small', S.wordCount() ? S.wordCount() + ' ' + Q.plural(S.wordCount(), 'Wort', 'Wörter') + ' gelernt – weiter mit der nächsten Lektion oder einer kurzen Sure' : 'Die häufigsten Wörter im Koran lernen und kurze Suren Wort für Wort verstehen.'),
+          S.dueWords().length ? h('span.pill', S.dueWords().length + ' fällig') : null)),
         h('a.lcard', { href: '#/learn/quiz' }, h('div.ico', Q.icon('help', 24)), h('div', h('b', 'Quiz'), h('small', 'Wörter und Verse ordnen, Wort ergänzen, Übersetzung zuordnen, Sure erkennen, Hörquiz.'))),
         h('a.lcard', { href: '#/stats' }, h('div.ico', Q.icon('chart', 24)), h('div', h('b', 'Statistik'), h('small', 'Wie viel vom Koran du gelesen hast, deine Aktivität, Karteikarten und Quiz-Ergebnisse.')))));
     };

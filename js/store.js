@@ -29,7 +29,7 @@
   let S;
 
   function fresh() {
-    return { v: 1, settings: { ...DEFAULT_SETTINGS }, bookmarks: [], notes: {}, last: null, srs: {}, act: {}, quiz: { played: 0, best: 0, correct: 0, total: 0 }, quizKinds: {}, read: '', known: '', hifz: null };
+    return { v: 1, settings: { ...DEFAULT_SETTINGS }, bookmarks: [], notes: {}, last: null, srs: {}, words: {}, act: {}, quiz: { played: 0, best: 0, correct: 0, total: 0 }, quizKinds: {}, read: '', known: '', hifz: null };
   }
   function load() {
     const base = fresh();
@@ -241,6 +241,17 @@
       for (let i = a; i < b; i++) if (readBits[i >> 3] & (1 << (i & 7))) n++;
       return n;
     },
+
+    /* ----- Arabisch verstehen: gelernte Wörter {Nummer: [Stufe, fällig am Tag]} ----- */
+    get words() { return S.words || (S.words = {}); },
+    learnWord(k) { if (!this.words[k]) { this.words[k] = [1, Q.dayNum() + 1]; flush(); } },
+    gradeWord(k, ok) {
+      const w = this.words[k]; if (!w) return;
+      w[0] = ok ? Math.min(INTERVALS.length - 1, w[0] + 1) : 1; w[1] = Q.dayNum() + INTERVALS[w[0]]; flush();
+    },
+    forgetWord(k) { delete this.words[k]; flush(); },
+    wordCount() { return Object.keys(this.words).length; },
+    dueWords() { const t = Q.dayNum(); return Object.keys(this.words).filter((k) => this.words[k][1] <= t).sort((a, b) => this.words[a][1] - this.words[b][1]).map(Number); },
 
     /* ----- Quiz ----- */
     /* eine beantwortete Frage zählen (je Fragenart und je Tag) */

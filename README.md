@@ -72,11 +72,13 @@ js/util.js            Hilfsfunktionen, Symbole, Dialoge
 js/vendor/qrcode.js   QR-Code-Erzeugung (qrcode-generator, MIT)
 js/store.js           Einstellungen, Lesezeichen, Lernstand (localStorage)
 js/data.js            Koran-Daten laden, Suche
+js/arabic.js          Wortschatz und Erklärung der arabischen Wörter
 js/audio.js           Rezitatoren, Player, Offline-Audio (IndexedDB), ZIP
 js/ui.js              wiederverwendbare Oberflächenteile
 js/views-core.js      Start, Suren-Liste, Leser
 js/views-learn.js     Lernen: Karteikarten, Hifz, Quiz, Lernliste
 js/views-known.js     Übersicht „Auswendig gelernt“, „Weiterlernen“
+js/views-arabic.js    „Arabisch verstehen“: Lektionen, kurze Suren, Wort für Wort
 js/views-misc.js      Suche, Mehr, Lesezeichen, Offline-Audio, Einstellungen, Über
 js/views-stats.js     Statistik
 js/views-plan.js      Leseplan
@@ -138,6 +140,7 @@ Bitte beides einmal auf dem Handy ausprobieren.
 | --- | --- |
 | Arabischer Text (Hafs) | King-Fahd-Komplex, über [fawazahmed0/quran-api](https://github.com/fawazahmed0/quran-api) |
 | Deutsche Übersetzung, Umschrift | Bubenheim & Elyas und Lautschrift von [Tanzil.net](https://tanzil.net) |
+| Grundformen, Wurzeln, Wortteile (`data/words.json`) | [Quranic Arabic Corpus](http://corpus.quran.com) von Kais Dukes, GNU GPL, über [mustafa0x/quran-morphology](https://github.com/mustafa0x/quran-morphology); deutsche Bedeutungen (`tools/arabisch/woerter.tsv`) mit KI-Hilfe geschrieben, noch nicht fachlich geprüft |
 | Rezitationen | [everyayah.com](https://everyayah.com) (werden abgespielt, nicht im Repository gespeichert) |
 | QR-Code | [qrcode-generator](https://github.com/kazuhikoarase/qrcode-generator) von Kazuhiko Arase, MIT-Lizenz (`js/vendor/qrcode.js`) |
 | Schrift | [Amiri Quran](https://github.com/aliftype/amiri-quran), SIL Open Font License 1.1 (`fonts/AmiriQuran-OFL.txt`) |

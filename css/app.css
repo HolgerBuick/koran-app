@@ -560,3 +560,43 @@ body.has-card { padding-bottom: 32vh; }
 .bm-tools { flex-wrap: wrap; margin-bottom: 6px; }
 /* Suren-Liste auf breiten Bildschirmen zweispaltig */
 @media (min-width: 900px) { .list.two { display: grid; grid-template-columns: 1fr 1fr; column-gap: 24px; } .list.two > :not(.item) { grid-column: 1 / -1; } }
+
+/* ---------- Arabisch verstehen ---------- */
+.ar-top { text-align: center; }
+.ar-top h2 { margin: 0 0 8px; font-size: 21px; line-height: 1.35; }
+.ar-top .big-num + p { margin: 8px 0 14px; }
+.ar-row .bar { margin-top: 8px; }
+.ar-ok { color: var(--ok); display: inline-flex; }
+.small-note { font-size: 14px; line-height: 1.5; margin-bottom: 0; }
+.ar-step:focus { outline: none; }
+.word-card { gap: 6px; }
+.word-card p { margin: 0; }
+.word-card .ar-big { font-size: calc(var(--ar-size) * 1.6); line-height: 1.8; }
+.w-tr { font-style: italic; color: var(--muted); font-size: 17px; }
+.w-de { font-family: var(--head-font); font-size: 23px; font-weight: 600; margin: 4px 0; }
+.w-n, .w-rel { color: var(--muted); font-size: 14px; }
+.w-n span, .w-rel span, .wbw-info .muted span, .ar-res span { font-family: var(--ar-font); font-size: 1.35em; }
+.w-ex { margin-top: 12px; padding-top: 14px; border-top: 1px solid var(--border); display: grid; gap: 10px; font-size: 15px; line-height: 1.5; }
+.w-verse { font-family: var(--ar-font); font-size: calc(var(--ar-size) * .82); line-height: 2.1; }
+.w-verse mark { padding: 0 4px; }
+.ar-res { text-align: center; margin: 16px 0; font-size: 16px; line-height: 1.5; }
+.ar-res.good { color: var(--ok); font-weight: 700; font-size: 18px; }
+.ar-w { width: 100%; text-align: left; font-size: 16px; background: none; border: 0; }
+.wa { font-family: var(--ar-font); }
+.ar-w .wa { font-size: 27px; line-height: 1.7; }
+.wt-row { display: flex; flex-wrap: wrap; gap: 6px; }
+.wt { display: flex; flex-direction: column; align-items: center; gap: 2px; max-width: 100%; min-width: 58px; padding: 4px 9px 8px; border-radius: 12px; border: 1px solid var(--border); background: var(--surface2); color: inherit; }
+.wt .wa { font-size: calc(var(--ar-size) * .86); line-height: 1.9; white-space: nowrap; }
+.wt .wd { font-size: 13.5px; line-height: 1.3; max-width: 130px; text-align: center; overflow-wrap: break-word; }
+.wt.new .wd { text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 3px; text-decoration-color: var(--accent); }
+.wt[aria-pressed="true"] { border-color: var(--primary); box-shadow: 0 0 0 1px var(--primary); }
+.wbw-info { margin-top: 10px; padding: 12px 14px; border-radius: 12px; background: var(--accent-soft); font-size: 15px; line-height: 1.5; }
+.wbw-info dl { display: grid; grid-template-columns: auto 1fr; gap: 6px 14px; align-items: center; margin: 0 0 8px; }
+.wbw-info dt { font-family: var(--ar-font); font-size: 25px; line-height: 1.7; text-align: right; }
+.wbw-info dd { margin: 0; }
+.wbw-info dd small { display: block; font-size: 13.5px; }
+.wbw-info p { margin: 4px 0 0; font-size: 14px; color: inherit; }
+.wbw-de { margin: 12px 0; line-height: 1.55; }
+.wbw-card .wbw-de { margin-bottom: 0; }
+.wbw-card .row { margin-bottom: 8px; }
+.wbw-nav { margin-bottom: 10px; }

@@ -37,7 +37,7 @@ html = html.replace('href="icons/icon.svg"', f'href="{b64("icons/icon.svg", "ima
 html = html.replace('<link rel="stylesheet" href="css/app.css">', "<style>\n" + css + "\n</style>")
 
 # Daten
-data = {n: json.loads((ROOT / "data" / f"{n}.json").read_text(encoding="utf-8")) for n in ("meta", "ar", "de", "tr")}
+data = {n: json.loads((ROOT / "data" / f"{n}.json").read_text(encoding="utf-8")) for n in ("meta", "ar", "de", "tr", "words")}
 inline = "window.QURAN_INLINE=" + json.dumps(data, ensure_ascii=False, separators=(",", ":")) + ";"
 
 # Skripte in der Reihenfolge aus index.html

@@ -202,6 +202,10 @@
   Q.route(/^\/learn\/review$/, 'learn', () => V.review());
   Q.route(/^\/learn\/hifz$/, 'learn', (m, q) => V.hifz(q));
   Q.route(/^\/learn\/known$/, 'learn', () => V.known());
+  Q.route(/^\/learn\/arabic$/, 'learn', () => V.arabic());
+  Q.route(/^\/learn\/arabic\/wiederholen$/, 'learn', () => V.arabicReview());
+  Q.route(/^\/learn\/arabic\/lektion\/(\d+)$/, 'learn', (m) => V.arabicLesson(+m[1]));
+  Q.route(/^\/learn\/arabic\/sure\/(\d+)(\/lernen)?$/, 'learn', (m) => V.arabicSura(+m[1], !!m[2]));
   Q.route(/^\/learn\/quiz$/, 'learn', (m, q) => V.quiz(q));
   Q.route(/^\/learn\/list$/, 'learn', () => V.learnList());
   Q.route(/^\/stats$/, 'learn', () => V.stats());
