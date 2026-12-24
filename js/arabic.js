@@ -29,7 +29,8 @@
 
   /* „deine Brust“, „eure Gesichter“, aber „dein Herz“ */
   const FEM = new Set('Seele Sache Wahrheit Hand Rechtleitung Huld Barmherzigkeit Nacht Welt Tat Auferstehung Gemeinschaft Quelle Versorgung Schöpfung Frist Gnade Wohnstätte Herrschaft Stunde Brust Vergeltung Erlaubnis Abrechnung Last Erschwernis Erleichterung Bestimmung Zeit Geduld List Vertrautheit Reise Furcht Waise Speise Hilfe Eroberung Schar Frau Flamme Strafe Religion Hölle Erde Stadt Bewahrung Botschaft Ernte Kraft Trinkstelle Sünde Opferstätte Farbe Sippe Reue Breite Bürde Mutter Obhut Vorsicht Sühne Reife Schwester Rückkehr Mühe Seite Trauer Umkehr Wurzel Weise Kunde Höhle Silbermünze Bitte Spur Scham Geschichte Stimme Ware Zusage Stirnlocke Fürsprache Schlafstätte Lüge Gabe Macht Art Ferse Decke Stütze Reichweite Wartezeit Hälfte Weide Fessel Zunge Wange Traglast Niederlage Menge Fahrt Ruhe Gefährtin Liebe Schuld Kehle Anzahl Partei Gewalt Niederschrift Vollmacht Rede Aussage Ehefrau Stelle Gestalt Nachricht Sprache Nase Beute Gruppe Würde Ehre Wahl Herzader Gewohnheit Tochter Elle Karawane Tante Umkehr Nähe Wonne Leute Eltern Nachkommen Früchte Gäste Ähren Zweige Pferde Bäume Festungen Fingerspitzen Zeltwände Linsen Zwiebeln Gurken Pflanzen Heimlichkeiten Entschuldigungen Mittel Schuhe Kleider'.split(' '));
-  const my = (p, noun, many) => { const w = pro(p, 3), n = noun.split(' ').pop(); return /beider/.test(w) || !(many || FEM.has(n) || /^[A-ZÄÖÜ].*(ung|heit|keit|schaft|ion|tät|erei|ucht|enz)$/.test(n)) ? w : w === 'euer' ? 'eure' : w + 'e'; };
+  const ONE = new Set('Vieh Fett Fleisch Gepäck Groll Fellhaar Bittgebet Thron'.split(' '));      // im Arabischen Mehrzahl, im Deutschen nicht
+  const my = (p, noun, many) => { const w = pro(p, 3), n = noun.split(' ').pop(); return /beider/.test(w) || !(many && !ONE.has(n) || FEM.has(n) || /^[A-ZÄÖÜ].*(ung|heit|keit|schaft|ion|tät|erei|ucht|urcht|enz)$/.test(n)) ? w : w === 'euer' ? 'eure' : w + 'e'; };
 
   const OF = /^(einer|eine|eine von|einige|jeder|alle|welcher|die meisten|erster|letzter|edelster|gottesfürchtigster|unseligster|mittlerer|vorbildlichster|ein anderer)$/;      // „einer von ihnen“
 
@@ -151,6 +152,7 @@
           sufDe = pro(end, l[0] === '@ل' || /^um |für$|auf$/.test(core) ? 1 : 2);
           if (core) short = core.includes('…') ? core.replace('…', sufDe) : (core === 'gleich wie' ? 'gleich' : core) + ' ' + sufDe;
         } else if (OF.test(core)) { sufDe = pro(end, 2); short = core.replace(/ von$/, '') + ' von ' + sufDe; }
+        else if (core === 'begegnend') { sufDe = pro(end, 2); short = sufDe + ' begegnend'; }
         else if (core === 'allein') { sufDe = pro(end, 0); short = sufDe + ' allein'; }
         else if (/^zwei /.test(core)) { sufDe = my(end, core, true); short = sufDe + core.replace('zwei', ' beiden'); }
         else { sufDe = my(end, core, info === 'np'); if (core) short = sufDe + ' ' + (info === 'np' ? core.replace(/^([a-zäöü]+e) (?=[A-ZÄÖÜ])/, '$1n ') : core.replace(/^das ([A-ZÄÖÜ]\S+e)$/, '$1s').replace(/^der (\S+e) (?=[A-ZÄÖÜ])/, '$1r ')); }

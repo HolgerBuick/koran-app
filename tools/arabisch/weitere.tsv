@@ -2,17 +2,13 @@
 # englischen Wort-für-Wort-Übersetzung von quran.com). Spalten: Grundform im Corpus, Art, Bedeutung[+Mehrzahl]
 # Zeitwörter: „|“ trennt die abtrennbare Vorsilbe, „~“ am Anfang = wem, „=“ = feste Wendung (siehe beugen.py)
 مَرْيَم	N*	Maria
-واحِدَة	N	eine einzige
 ?	P	Buchstaben am Anfang der Sure (Bedeutung kennt nur Allah)
 طَيِّبَة	N	gut, rein+gute Dinge
-مُؤْمِنَة	N	gläubige Frau+gläubige Frauen
 رِجال	N	Männer
 يُوسُف	N*	Josef
 لُوط	N*	Lot
-ثَمُود	N*	Thamud (ein Volk)
 آدَم	N*	Adam
 عِيسَى	N*	Jesus
-عاد	N*	Ad (ein Volk)
 هارُون	N*	Aaron
 تَوْراة	N*	Tora
 سُلَيْمان	N*	Salomo
@@ -21,17 +17,13 @@
 داوُد	N*	David
 نَصْرانِيّ	N*	Christ+Christen
 ظِلّ	N	Schatten+Schatten
-لَيْت	P	wenn doch
 أَثَر	N	Spur+Spuren
 صِدْق	N	Wahrhaftigkeit
-قادِر	N	fähig, mächtig
 كَشَفَ	V	hinweg|nehmen
 تَعالَى	V	erhaben sein
 مُسْلِم	N*	Allah ergeben, Muslim+Muslime
 مُفْلِح	N	erfolgreich+Erfolgreiche
 مَرَض	N	Krankheit
-مَدَّ	V	aus|dehnen
-سَوَّى	V	zurecht|formen
 أَبَى	V	sich weigern
 شَفاعَة	N	Fürsprache
 حَرْث	N	Saatfeld, Ernte
@@ -40,34 +32,28 @@
 ثَلاثَة	N	drei
 قِتال	N	Kampf
 تَرَبَّصْ	V	ab|warten
-عِظام	N	Knochen
 رِضْوان	N	Wohlgefallen
 غُلام	N	Junge+Jungen
 ثَواب	N	Belohnung
 مَثْوًى	N	Aufenthaltsort
-غَشِيَ	V	bedecken
 غالِب	N	Sieger+Sieger
 وَرِثَ	V	erben
 زَعَمَ	V	behaupten
 اثْنَيْن	N	zwei
 مَكَّ	V	feste Stellung geben
 بَغْتَة	N	plötzlich
-نَجْم	N	Stern+Sterne
 يَصِفُ	V	beschreiben
 أَسْمَعَ	V	hören lassen
-حافِظ	N	Hüter+Hüter
 صَيْحَة	N	Schrei
 يُوقِنُ	V	überzeugt sein
 أَصَمّ	N	taub+Taube
 قُطِعَ	V	ab|schneiden, trennen
 أَدْنَى	N	näher, geringer
-سَقَى	V	zu trinken geben
 حاجَّ	V	streiten (mit Beweisen)
 أَعْلَن	V	offen|legen
 إِحْسان	N	Güte, gutes Handeln
 إِمام	N	Führer, Vorbild+Anführer
 إِسْماعِيل	N*	Ismael
-زَكَّى	V	läutern
 اصْطَفَى	V	aus|erwählen
 يُنظَرُ	V	Aufschub geben
 لَحْم	N	Fleisch
@@ -82,7 +68,6 @@
 قَعَدَ	V	sitzen
 أَخْزَيْ	V	in Schande stürzen
 تَدْرِي	V	wissen
-صاحِب	N	Gefährte
 حَلَفْ	V	schwören
 حَفِيظ	N	Hüter, Bewahrer
 وَقَعَ	V	fallen, eintreffen
@@ -100,7 +85,6 @@
 كَفُور	N	undankbar
 مَوْعِد	N	Verabredung, Termin
 سَلَكَ	V	hinein|führen, gehen
-نُطْفَة	N	Samentropfen
 كَذَبَ	V	lügen
 عَرَضَ	V	vor|legen
 إِبْلِيس	N*	Iblis (der Satan)
@@ -119,38 +103,27 @@
 عِدَّة	N	Anzahl, Wartezeit
 تَمَتَّعَ	V	genießen
 أَعْجَبَ	V	~gefallen
-فَساد	N	Unheil, Verderben
 عِزَّة	N	Macht, Ehre
 حَسْب	N	genug für
 سَخِرَ	V	spotten
-لَمّا	P	noch nicht
 نَفْع	N	Nutzen
 سِرّ	N	Geheimnis, heimlich
 قَدَر	N	Maß, Bestimmung
 ضِعْف	N	das Doppelte, Vielfache
 كَثِيرَة	N	viele
-شَراب	N	Getränk
-عِنَب	N	Weintraube+Weintrauben
 إِحْدَى	N	eine von
-ناصِر	N	Helfer+Helfer
 مَسِيح	N*	Messias
 أَوْلَى	N	näher, würdiger
 بَدا	V	sichtbar werden
 نَجْوَى	N	vertrauliches Gespräch
 أَذْهَبَ	V	fort|nehmen
-هَواء	N	Neigung, Gelüst
 طَبَعَ	V	versiegeln
 شِيعَة	N	Partei, Anhängerschaft+Parteien
-نَخْل	N	Palmen
 شُعَيْب	N*	Schuaib
 قَوِيّ	N	stark
-بَنَى	V	bauen
 أَنابَ	V	sich reuig zu|wenden
 عَرَبِيّ	N	arabisch
 مَعْلُوم	N	bekannt
-مَجْنُون	N	besessen, verrückt
-يَسَّرَ	V	leicht machen
-فاكِهَة	N	Obst
 سُورَة	N	Sure+Suren
 يَصِلُ	V	gelangen, verbinden
 دَم	N	Blut+Blut
@@ -167,16 +140,13 @@
 خَيْرَة	N	gute Dinge
 مُصِيبَة	N	Unglück
 مَرِيض	N	krank+Kranke
-لِباس	N	Kleidung
 قَتْل	N	Töten
 سَرِيع	N	schnell
 أَحَقّ	N	mehr Anrecht habend
 طَلَّقَ	V	sich scheiden lassen
 فِئَة	N	Schar+Scharen
 ثَبَّتْ	V	festigen
-مَرَّ	V	vorbei|gehen
 مِائَة	N	hundert
-سَعْي	N	Bemühen, Lauf
 نَزَعَ	V	weg|nehmen, entreißen
 يُولِجُ	V	eindringen lassen
 مُحْضَر	N	vorgeführt+Vorgeführte
@@ -184,7 +154,6 @@
 أَمَدَّ	V	unterstützen
 كَي	P	damit
 اجْتَبَى	V	erwählen
-بَخِلَ	V	geizen
 مُقِيم	N	beständig
 جَبّار	N	gewalttätig, Gewaltherrscher
 رِسالَة	N	Botschaft+Botschaften
@@ -194,28 +163,21 @@
 لَهْو	N	Zerstreuung
 صَرَّفْ	V	verschiedenartig dar|legen
 شَفِيع	N	Fürsprecher+Fürsprecher
-صُور	N	Horn (Posaune)
 فَطَرَ	V	erschaffen
 زَرْع	N	Saat, Getreide
-مُخْتَلِف	N	verschieden
 ظَهَرَ	V	erscheinen, die Oberhand gewinnen
 كَيْل	N	Maß (beim Abmessen)
 مَدْيَن	N*	Madyan
 مَدِينَة	N	Stadt
-اسْتَقامُ	V	recht handeln, geradeaus gehen
 أَعْراب	N	Beduinen
 رَواسِي	N	feststehende Berge
 شَكُور	N	sehr dankbar
-أَحْصَى	V	zählen, erfassen
 والِدَي	N	Eltern
-صَدَّقَ	V	für wahr halten
 طُغْيان	N	Auflehnung
 ضَلالَة	N	Irrtum
 تِجارَة	N	Handel
-مُحِيط	N	umfassend
 يَسْتَحْىِۦ	V	am Leben lassen, sich schämen
 خَلِيفَة	N	Nachfolger, Statthalter+Nachfolger
-تَبِعَ	V	folgen
 يَقْبَلُ	V	an|nehmen
 رِجْز	N	Strafe, Plage
 مَوْعِظَة	N	Ermahnung
@@ -229,7 +191,6 @@
 طَهَّرَ	V	reinigen
 سَحاب	N	Wolken
 سَبَب	N	Weg, Mittel+Mittel
-رَقَبَة	N	Nacken, Sklave+Nacken
 ضَرّاء	N	Leid, Not
 صِيام	N	Fasten
 حَجّ	N	Hadsch, Pilgerfahrt
@@ -238,30 +199,24 @@
 مُبَشِّر	N	Freudenbote+Freudenboten
 مَتَى	N	wann
 يُؤاخِذُ	V	belangen
-لَغْو	N	unbedachte Rede
 أَرْبَعَة	N	vier
 يُضاعِفُ	V	vervielfachen
 عام	N	Jahr+Jahre
 اطْمَأَنَّ	V	Ruhe finden
 خَبِيث	N	schlecht
 ارْتابَ	V	zweifeln
-مَآب	N	Heimstatt, Rückkehr
-نَبات	N	Pflanzen
 هُنالِك	N	dort
 عِوَج	N	Krummheit
 يُسارِعُ	V	sich beeilen
 غَلِيظ	N	hart, streng
 أَمْلَى	V	Aufschub gewähren
 غُرُور	N	Täuschung
-يَتَساءَلُ	V	einander fragen
 اجْتَنَبُ	V	meiden
 جُلُود	N	Häute
 كَأَنْ	P	als ob
 خاضُ	V	sich in Gerede ein|lassen
 عِبادَت	N	Anbetung, Dienst
 أَضَلّ	N	weiter abgeirrt
-أَساطِير	N	Fabeln
-مَبْعُوث	N	auferweckt+Auferweckte
 يَلْعَبْ	V	spielen
 آتِي	N	kommend
 غِلّ	N	Fessel+Fesseln
@@ -269,21 +224,16 @@
 صالِح	N*	Salih
 عُنُق	N	Hals+Hälse
 سَوْء	N	böse, schlecht
-رَكِبَ	V	reiten, einsteigen
 فاعِل	N	Handelnder+Handelnde
 مُخْلَص	N	auserlesen+Auserlesene
 أَقْبَلَ	V	sich zu|wenden
 قَرار	N	fester Halt, Bleibe
 ظَلَّ	V	bleiben, werden
-أَعْلَى	N	höchster
 جانِب	N	Seite
 انطَلَقَ	V	los|gehen
-تَذْكِرَة	N	Erinnerung
 قَذَفَ	V	werfen
 يَنطِقُ	V	sprechen
 إِفْك	N	ungeheuerliche Lüge
-فَصْل	N	Entscheidung
-شَيْطان	N	Satan+Satane
 صاعِقَة	N	Donnerschlag+Donnerschläge
 يَهْبِطُ	V	hinab|gehen
 راكِع	N	sich verbeugend+sich Verbeugende
@@ -295,12 +245,10 @@
 هَوَى	V	stürzen, begehren
 بُرْهان	N	Beweis+Beweise
 قانِت	N	demütig ergeben
-ابْتَلَى	V	prüfen
 عَقِب	N	Ferse+Fersen
 وَصِيَّة	N	Vermächtnis
 أُجِيبَت	V	antworten, erhören
 أَبْيَض	N	weiß
-مِيقات	N	festgesetzte Zeit
 زالَت	V	auf|hören
 ارْتَدَّ	V	ab|fallen (vom Glauben)
 مَنافِع	N	Nutzen
@@ -310,7 +258,6 @@
 ذَهَب	N	Gold
 سَمَّى	V	nennen
 اخْتَصَمُ	V	miteinander streiten
-مُقَرَّب	N	nahegestellt+Nahegestellte
 تَعالَ	V	=kommt her!
 ازْدادُ	V	zu|nehmen
 مُبارَك	N	gesegnet
@@ -336,21 +283,18 @@
 بارَكَ	V	segnen
 دَمَّرَ	V	zerstören
 ثَلاث	N	drei
-كِيدُ	V	eine List planen
 مُدْبِر	N	den Rücken kehrend+Fliehende
 أَظْهَرَ	V	siegen lassen, offenlegen
 خِلال	N	mitten in, zwischen
 ثِياب	N	Kleider
 راوَدُ	V	verführen
 جَدِيد	N	neu
-أَسْقَيْ	V	zu trinken geben
 خَسَفَ	V	versinken lassen
 اشْتَهَتْ	V	begehren
 صَوْت	N	Stimme+Stimmen
 شِمال	N	linke Seite
 مُتَّكِئ	N	sich lehnend
 مُشْفِق	N	besorgt+Besorgte
-تَزَكَّى	V	sich läutern
 فَرْج	N	Scham, Keuschheit
 طافَ	V	umher|gehen
 سَفِيه	N	Tor+Toren
@@ -375,19 +319,16 @@
 هَدْي	N	Opfertier
 أَفاضَ	V	herbei|strömen, ausgießen
 أَشْهَدَ	V	zum Zeugen nehmen
-مِهاد	N	Lagerstatt
 إِصْلاح	N	Versöhnung, Besserung
 اعْتَزَلَ	V	sich fern|halten
 افْتَدَى	V	sich los|kaufen
 يُكَلِّفُ	V	auf|erlegen
 وارِث	N	Erbe+Erben
-عَشْر	N	zehn
 نِصْف	N	Hälfte
 بَيْع	N	Verkauf, Handel
 أُكُل	N	Ernteertrag, Speise
 نَخِيل	N	Palmen
 رِبا	N	Zins, Wucher
-أَثِيم	N	sündhaft
 الْتَقَى	V	aufeinander|treffen
 زَكَرِيّا	N*	Zacharias
 دامُ	V	an|dauern
@@ -407,20 +348,16 @@
 مُهاجِر	N	Auswanderer+Auswanderer
 مَطَر	N	Regen
 شاقُّ	V	sich widersetzen
-جَهْر	N	lautes Reden, offen
 سَوْءَة	N	Blöße
 عَمِيَ	V	blind sein
 يَزِرُ	V	eine Last tragen
 جَناح	N	Flügel+Flügel
-حَبّ	N	Korn
 لَطِيف	N	feinfühlig
 بَصِيرَة	N	einsichtbringendes Zeichen+einsichtbringende Zeichen
 دَلَّ	V	zeigen, hinweisen
-حَىَّ	V	leben
 حِجاب	N	Vorhang, Trennwand
 سِتَّة	N	sechs
 سِيقَ	V	treiben
-ناقَة	N	Kamelstute
 غابِر	N	zurückbleibend+Zurückbleibende
 أُمْطِرَتْ	V	regnen lassen
 كارِه	N	abgeneigt+Abgeneigte
@@ -428,7 +365,6 @@
 أَصِيل	N	Abend+Abende
 يُنقَصُ	V	vermindern
 ضاقَ	V	eng werden
-ضَحِكَتْ	V	lachen
 سابِق	N	Vorausgehender+Vorausgehende
 بُنْيان	N	Bau
 عُمُر	N	Lebensalter
@@ -440,14 +376,10 @@
 جَمِيل	N	schön
 هاد	N	Führer (auf dem Weg)
 عَدَّ	V	zählen
-واد	N	Tal
 جانّ	N	Dschinn
 شَجَر	N	Bäume
 مُتَكَبِّر	N	hochmütig+Hochmütige
-صَفّ	N	Reihe
 بُكْرَة	N	Morgen, morgens
-كُبْرَى	N	größte
-أَبْقَى	N	dauerhafter
 انتَصَرَ	V	sich selbst helfen
 أَبْكَم	N	stumm+Stumme
 أَنداد	N	Gegenstücke
@@ -468,7 +400,6 @@
 يَصْفَحُ	V	nachsichtig sein
 عَهِدَ	V	verpflichten
 سُجُود	N	Niederwerfung
-كَرَّة	N	Wiederkehr
 حَلال	N	erlaubt
 مَيْتَة	N	Verendetes
 عاد	N	Übertreter
@@ -488,13 +419,9 @@
 كِبَر	N	hohes Alter
 سِيما	N	Kennzeichen
 تَصَدَّقَ	V	Almosen geben
-كاتِب	N	Schreiber+Schreiber
-يَخْفَى	V	verborgen sein
 مِيعاد	N	Versprechen, Termin
-عِبْرَة	N	Lehre (aus etwas)
 فِضَّة	N	Silber
 إِسْلام	N*	Islam, Ergebung
-رَجِيم	N	verflucht, gesteinigt
 قَصَص	N	Geschichte, Bericht
 غَيْظ	N	Grimm
 بَوَّأَ	V	Wohnung zu|weisen
@@ -536,7 +463,6 @@
 خَبِيثَة	N	schlecht
 واقِع	N	eintreffend
 غاوي	N	Verirrter+Verirrte
-أَيّان	N	wann
 خِيفَة	N	Furcht
 ظاهَرُ	V	~bei|stehen
 يُجِيرُ	V	Schutz gewähren
@@ -554,26 +480,20 @@
 قَهّار	N	allbezwingend
 حُلُم	N	Traum, Reife+Träume
 مَرَدّ	N	Rückkehr, Abwehr
-عُقْبَى	N	Ende, Ausgang
 وَعِيد	N	Androhung
 طَرْف	N	Blick
-سُرُر	N	Liegen
 مُسْتَكْبِر	N	hochmütig+Hochmütige
 عاقَبَ	V	bestrafen
 عَلا	V	sich überheben
 أَوّاب	N	stets umkehrend
 حَدِيد	N	Eisen
 ظَهِير	N	Beistand
-فُجِّرَتْ	V	hervorbrechen lassen
 نَزَلَ	V	herab|kommen
 كَهْف	N	Höhle
 يَنۢبَغِي	V	~geziemen
 لُؤْلُؤ	N	Perlen
 لَقَّى	V	empfangen lassen
-فَرَّتْ	V	fliehen
 هامان	N*	Haman
-طاغي	N	Aufsässiger+Aufsässige
-كَأْس	N	Becher
 مُدَّكِر	N	einer, der sich ermahnen lässt
 خَتَمَ	V	versiegeln
 مُصْلِح	N	Heilstifter+Heilstifter
@@ -625,7 +545,6 @@
 نُبُوَّة	N	Prophetentum
 دَرَسُ	V	erforschen, lernen
 كَرْه	N	widerwillig
-حِلّ	N	erlaubt
 اعْتَصَمُ	V	sich fest|halten
 أَلَّفَ	V	zusammen|führen
 قائِمَة	N	aufrecht, stehend
@@ -635,7 +554,6 @@
 رُعْب	N	Schrecken
 غَلَّ	V	veruntreuen, fesseln
 دَفَعْ	V	ab|wehren, übergeben
-حَرِيق	N	Brand
 ظَلّام	N	ungerecht
 عَزْم	N	Entschlossenheit
 رَقِيب	N	Wächter, Beobachter
@@ -664,28 +582,23 @@
 طائِر	N	Vogel, Vorzeichen
 أَصْنام	N	Götzenbilder
 مُوقِن	N	überzeugt+Überzeugte
-كَوْكَب	N	Himmelskörper, Stern+Sterne
 تَقْدِير	N	Festlegung, Bestimmung
 ثَمَر	N	Früchte
 يَجْهَلُ	V	unwissend sein
 مَيْت	N	tot
-أَجْرَمُ	V	Übles tun
 مُهْلِك	N	vernichtend+Vernichter
 اسْتَخْلَفَ	V	zum Nachfolger machen
 مَكانَت	N	Stellung
-حِجْر	N	Schranke, unantastbar
 تَفْصِيل	N	ausführliche Darlegung
 وازِرَة	N	lasttragende Seele
 صاغِر	N	Gedemütigter+Gedemütigte
 ثَقِيل	N	schwer
 نَصَحُ	V	raten, aufrichtig sein
-عَقَرَ	V	die Sehnen durchschneiden
 عَتَ	V	sich trotzig auf|lehnen
 جاثِم	N	leblos am Boden liegend
 أَبْلَغُ	V	aus|richten (eine Botschaft)
 جَواب	N	Antwort, Becken
 خَلَفَ	V	nach|folgen
-لَوْح	N	Tafel, Brett+Tafeln
 عَجِلَ	V	eilen
 حُوت	N	Fisch+Fische
 مُبْطِل	N	Anhänger des Falschen
@@ -700,8 +613,6 @@
 بَكَتْ	V	weinen
 عَجَب	N	erstaunlich
 عَجَّلَ	V	beschleunigen
-سُيِّرَتْ	V	in Bewegung setzen
-يَرْهَقُ	V	bedecken, bedrücken
 مُنذَر	N	Gewarnter+Gewarnte
 أُكْرِهَ	V	zwingen
 مِرْيَة	N	Zweifel
@@ -709,14 +620,12 @@
 أَوَى	V	Zuflucht nehmen
 ضَيْف	N	Gäste
 رَجَمْ	V	steinigen
-عَطاء	N	Gabe
 غَد	N	morgen
 بِضاعَة	N	Ware
 خاطِئ	N	Sünder+Sünder
 خُضْر	N	grün
 خَطْب	N	Angelegenheit, Anliegen
 مُنزِل	N	herabsendend
-آثَرَ	V	vor|ziehen
 جَهَرَ	V	laut sprechen
 أَسْكَن	V	wohnen lassen
 يَعْرُجُ	V	auf|steigen
@@ -731,24 +640,19 @@
 تِسْع	N	neun
 رَشَد	N	rechter Weg
 أَساوِر	N	Armreife
-أَرائِك	N	überdachte Liegen
 سَوِيّ	N	ebenmäßig, gerade
 تَقَرَّ	V	froh sein, bleiben
 غَفْلَة	N	Achtlosigkeit
-انشَقَّ	V	sich spalten
 طَرِيقَة	N	Weg, Lebensweise+Wege
 غَفّار	N	stets vergebend
 شاعِر	N	Dichter+Dichter
 مُكْرَم	N	Geehrter+Geehrte
 عَلَقَة	N	Anhängsel (Keim)
 نَكِير	N	Missbilligung
-امْرِئ	N	Mann, Mensch+Männer
 نُشُور	N	Auferstehung
 بَلْدَة	N	Ort, Land
 شِرْك	N	Götzendienst, Teilhaben
-زُوِّجَتْ	V	vermählen, paaren
 كَذّاب	N	Erzlügner
-وَقُود	N	Brennstoff
 أَنۢبَأَ	V	~mit|teilen
 تَلَقَّى	V	entgegen|nehmen
 مُلاقُوا	N	begegnend
@@ -764,10 +668,8 @@
 مُحَرَّم	N	verboten, geschützt
 قَفَّيْ	V	folgen lassen
 قُدُس	N	Heiligkeit
-مَرْء	N	Mann+Männer
 شَرَ	V	verkaufen
 هاتُ	V	=bringt her!
-ثَمّ	N	dort
 طائِف	N	umhergehend, Anwandlung
 مَنسَك	N	Riten
 مُمْتَري	N	Zweifler
@@ -810,7 +712,6 @@
 مُتَوَكِّل	N	Vertrauender+Vertrauende
 يَدْرَؤُا۟	V	ab|wehren
 يُخَوِّفُ	V	Furcht ein|flößen
-قُعُود	N	sitzend
 هَنِيئ	N	wohlbekömmlich
 حَسِيب	N	Abrechner
 جَهالَة	N	Unwissenheit
@@ -821,7 +722,6 @@
 صَعِيد	N	Erdboden
 كَلِم	N	Worte
 أَمانَة	N	anvertrautes Gut+anvertraute Güter
-بُرُوج	N	Türme, Sternbilder
 بَيَّتَ	V	nachts planen
 يَتَدَبَّرُ	V	nach|sinnen
 كِفْل	N	Anteil, Dhul-Kifl+Anteile
@@ -833,7 +733,6 @@
 يُغَيِّرُ	V	verändern
 قِيل	N	Ausspruch
 خَلِيل	N	enger Freund+Freunde
-أَكْل	N	Verzehren
 أَيُّوب	N*	Hiob
 يُونُس	N*	Jonas
 طَرِيق	N	Weg
@@ -846,7 +745,6 @@
 سَمّاع	N	Zuhörender+Zuhörende
 أَحْبار	N	Gelehrte
 كَفّارَة	N	Sühne
-نَقَمُ	V	grollen, Rache nehmen
 وَبال	N	schlimme Folge
 عَلّام	N	Allwissender
 غُيُوب	N	verborgene Dinge
@@ -859,7 +757,6 @@
 هُون	N	Schmach
 طَلْع	N	Blütenstand
 خَرَقَ	V	durchbohren, andichten
-صاحِبَة	N	Gefährtin
 زُخْرُف	N	Prunk, Schmuck
 اقْتَرَفْ	V	begehen
 تَمَّ	V	sich vollenden
@@ -898,7 +795,6 @@
 حَصِيد	N	abgemäht
 أَمْس	N	gestern
 شِفاء	N	Heilung
-شَأْن	N	Angelegenheit
 أَجْمَعُ	V	sich einigen, zusammentragen
 يَتَبَوَّأُ	V	sich nieder|lassen
 مِصْر	N*	Ägypten
@@ -908,26 +804,21 @@
 عَنِيد	N	widerspenstig
 عَجُوز	N	alte Frau
 شَيْخ	N	alter Mann+alte Männer
-مَجِيد	N	ruhmvoll
 عالِي	N	Oberstes, überheblich
 ارْتَقِبْ	V	beobachten, abwarten
 ظالِمَة	N	ungerecht
-يَتَكَلَّمُ	V	sprechen
 شَقِيّ	N	unglücklich
 شَقُ	V	unglücklich sein
 عُصْبَة	N	Gruppe+Gruppen
 سَوَّلَ	V	~vor|spiegeln
-أَكْرَمَ	V	ehren
 قُدَّ	V	zerreißen
 بال	N	Zustand, Anliegen
-مَكِين	N	fest, angesehen
 اسْتَخْرَجَ	V	hervor|holen
 سَرَقَ	V	stehlen
 أَلْحَقْ	V	an|schließen
 حِلْيَة	N	Schmuck
 مَكَثَ	V	bleiben, verweilen
 صَبّار	N	sehr geduldig
-خابَ	V	enttäuscht werden
 مَسْحُور	N	verzaubert+Verzauberte
 شِهاب	N	leuchtende Flamme
 صَلْصال	N	trockener Ton
@@ -954,7 +845,6 @@
 طِفْل	N	Kind+Kinder
 اهْتَزَّتْ	V	sich regen
 رَبَتْ	V	an|wachsen
-صَبَّ	V	gießen
 زُور	N	falsche Aussage
 عَقِيم	N	unfruchtbar
 مَعِين	N	Quellwasser
@@ -963,9 +853,6 @@
 مِصْباح	N	Lampe+Lampen
 مُبارَكَة	N	gesegnet
 سُوق	N	Markt, Stängel+Märkte
-ثُبُور	N	Vernichtung
-سِراج	N	Leuchte
-أُزْلِفَتْ	V	heran|bringen
 مُعَذَّب	N	bestraft+Bestrafte
 صَرْح	N	Prachtbau
 ساق	N	Unterschenkel
@@ -977,16 +864,12 @@
 عِين	N	großäugig
 مَكْنُون	N	wohlverwahrt
 نَعْجَة	N	Schaf+Schafe
-فُجّار	N	Sittenlose
 خَزَنَت	N	Wärter
 تَمارَ	V	bestreiten
-أَكْواب	N	Trinkschalen
 حُور	N	Huris (Gefährtinnen im Paradies)
 مَحْرُوم	N	beraubt, mittellos
 سَقَر	N*	Saqar (Höllenglut)
 تَناجَيْ	V	vertraulich miteinander sprechen
-طَبَق	N	Schicht, Stufe+Schichten
-أَدْبَرَ	V	den Rücken kehren
 أَضاءَ	V	erhellen
 خَطِفَ	V	weg|schnappen
 فِراش	N	Ruhestätte+Ruhestätten
@@ -1002,7 +885,6 @@
 صابِئ	N*	Sabier
 قِرَدَة	N	Affen
 خاسِئ	N	verstoßen
-نَكال	N	abschreckende Strafe
 بِكْر	N	jungfräulich, jung
 بَقَر	N	Rinder
 مُسَلَّمَة	N	unversehrt, übergeben
@@ -1053,7 +935,6 @@
 يَسْأَمُ	V	überdrüssig werden
 صَغِير	N	klein
 آثِم	N	Sünder+Sünder
-حاسَبْ	V	zur Rechenschaft ziehen
 إِصْر	N	Bürde, Bündnis
 وَهّاب	N	Freigebiger
 جامِع	N	Versammelnder
@@ -1114,7 +995,6 @@
 يَسْتَخْفُ	V	sich verstecken
 احْتَمَلَ	V	auf sich laden
 خُسْران	N	Verlust
-أَحْضَرَتْ	V	herbei|bringen
 حَرَصْ	V	sehr begehren
 يَعْدُ	V	übertreten
 زَبُور	N*	Psalter
@@ -1133,7 +1013,6 @@
 أَطْفَأَ	V	aus|löschen
 يَعْصِمُ	V	schützen
 رُهْبان	N	Mönche
-إِطْعام	N	Speisung
 سَيّارَة	N	Reisende, Karawane
 مِدْرار	N	in Strömen
 كاشِف	N	Hinwegnehmender
@@ -1163,13 +1042,11 @@
 بالِغَة	N	überzeugend, vollkommen
 مَمات	N	Sterben
 بَيات	N	nachts
-غائِب	N	abwesend
 وَزْن	N	Gewicht
 مَدْحُور	N	verstoßen
 طَفِقَ	V	beginnen
 ادّارَكَ	V	einander ein|holen
 يَلِجَ	V	ein|dringen
-غاشِيَة	N	bedeckend+Decken
 أَذَّنَ	V	aus|rufen
 تِلْقاء	N	in Richtung, aus eigenem Antrieb
 مُسَخَّرَة	N	dienstbar gemacht
@@ -1183,12 +1060,10 @@
 تَلْقَفُ	V	verschlingen
 مُنقَلِب	N	zurückkehrend
 اطَّيَّرْ	V	ein böses Vorzeichen sehen
-دَكّ	N	zermalmt
 مَعْذِرَة	N	Entschuldigung
 يُلْحِدُ	V	ab|weichen
 مَتِين	N	fest
 هادِي	N	Führer (auf dem Weg)
-مُرْسَى	N	Ankerplatz, Eintreffen
 وَقْت	N	Zeitpunkt
 وَجِلَتْ	V	sich ängstigen
 غَشَّى	V	überdecken
@@ -1229,7 +1104,6 @@
 رَشِيد	N	rechtschaffen, besonnen
 رَهْط	N	Sippschaft
 أَعَزّ	N	mächtiger
-مَشْهُود	N	bezeugt
 زَفِير	N	Seufzen
 أُتْرِفُ	V	üppig leben lassen
 ذِئْب	N	Wolf
@@ -1276,7 +1150,6 @@
 مَذْمُوم	N	getadelt
 أُفّ	N	pfui
 ذُلّ	N	Demut, Schwäche
-وَزَنُ	V	wiegen
 تَحْوِيل	N	Abwandlung
 مَسْطُور	N	niedergeschrieben
 يَسْتَفِزَّ	V	auf|scheuchen
@@ -1285,7 +1158,6 @@
 تُسْقِطَ	V	fallen lassen
 مُهْتَد	N	rechtgeleitet
 أَذْقان	N	Kinn
-نُشِرَتْ	V	aus|breiten
 مُهْل	N	geschmolzenes Erz
 سُندُس	N	feine Seide
 نَفَر	N	Schar, Leute+Scharen
@@ -1299,7 +1171,6 @@
 أَيْمَن	N	rechts
 اصْطَبِرْ	V	beharrlich sein
 فَرْد	N	allein
-شَتَّى	N	verschiedenartig
 سامِرِيّ	N*	der Samiri
 طالَ	V	lang werden
 بَصُرَتْ	V	wahr|nehmen
@@ -1309,7 +1180,6 @@
 مَعِيشَة	N	Lebensunterhalt
 يَرْكُضُ	V	davon|laufen
 لاعِب	N	spielend
-أَنشَرَ	V	wieder auferstehen lassen
 ارْتَضَى	V	zu|stimmen
 فَجّ	N	Weg, Durchgang+Wege
 مُضْغَة	N	kleiner Klumpen Fleisch
@@ -1336,9 +1206,7 @@
 يُوزَعُ	V	in Reihen ordnen
 مُسْتَقِرّ	N	fest, beständig
 قَوارِيرا	N	Glas
-حَدائِق	N	Gärten
 فَزِعَ	V	erschrecken
-يُبْدِئُ	V	am Anfang erschaffen
 نَشْأَة	N	Entstehung
 تَنتَشِرُ	V	sich zerstreuen
 مُصْفَرّ	N	gelb werdend
@@ -1354,32 +1222,15 @@
 مَوْتَت	N	Tod (einmaliges Sterben)
 زَقُّوم	N*	Zaqqum (Baum der Hölle)
 راغَ	V	sich heimlich zu|wenden
-أَوْتاد	N	Pfähle
-خِطاب	N	Rede, Ansprache
-أَتْراب	N	Gleichaltrige
-كُوِّرَتْ	V	ein|rollen
 حُطام	N	zerbröckelte Überreste
 يَحْتَسِبُ	V	rechnen mit
-صُورَة	N	Gestalt
 سِلْسِلَة	N	Kette+Ketten
 صَرْصَر	N	eiskalter Sturm
-أُفُق	N	Horizont+Horizonte
-جَوار	N	dahinfahrende (Schiffe)
-بَطْش	N	gewaltiges Zupacken
 يُلاقُ	V	begegnen
-رَجْع	N	Rückkehr
-مُعْتَد	N	Übertreter
-جارِيَة	N	dahinfahrend, strömend
-مُنتَهَى	N	Endziel
 يُمْنَى	V	vergießen (Samen)
 تَنفُذُ	V	hindurch|dringen
-مَيْمَنَة	N	rechte Seite
-مَشْأَمَة	N	unheilvolle Seite
 ثُلَّة	N	Schar+Scharen
-مَرْفُوعَة	N	erhöht
 حاقَّة	N	die Unausweichliche
-مِزاج	N	Beimischung
-أَشْقَى	N	unseligster
 غِشاوَة	N	Hülle
 يُخادِعُ	V	zu betrügen suchen
 يَخْدَعُ	V	betrügen
@@ -1511,7 +1362,6 @@
 سَدِيد	N	treffend, richtig
 رُبُع	N	Viertel
 كَلالَة	N	ohne Eltern und Kinder
-صُلْب	N	Lende+Lenden
 مُحْصِن	N	ehrbarer Mann+ehrbare Männer
 مُسافِح	N	Hurerei treibend
 فَتاة	N	junge Sklavinnen
@@ -1598,7 +1448,6 @@
 افْتِراء	N	Erdichtung
 مَعْرُوشَة	N	mit Spalieren
 اشْتَمَلَتْ	V	enthalten
-إِبِل	N	Kamele
 عَظْم	N	Knochen
 هَلُمّ	N	her mit, herbei
 إِمْلاق	N	Verarmung
@@ -1620,7 +1469,6 @@
 طُوفان	N	Überschwemmung
 جَراد	N	Heuschrecken
 يَعْرِشُ	V	errichten
-تَجَلَّى	V	sich offenbaren
 خُوار	N	Blöken
 غَضْبان	N	zornig
 أَسِف	N	bekümmert
@@ -1630,7 +1478,6 @@
 انسَلَخَ	V	sich lösen, ablaufen
 يَلْهَثْ	V	hecheln
 نَسْتَدْرِجُ	V	schrittweise (ins Verderben) führen
-جَلَّى	V	enthüllen
 حَفِيّ	N	gut unterrichtet, entgegenkommend
 خَفِيف	N	leicht
 عُرْف	N	das allgemein Gute
@@ -1682,13 +1529,11 @@
 اسْتَغْشَ	V	sich bedecken
 أَخْبَتُ	V	sich demütigen
 طارِد	N	Vertreibender
-أَكْثَرُ	V	viel machen
 تَبْتَئِسْ	V	traurig sein
 تَنُّور	N	Ofen
 غِيضَ	V	ab|nehmen, versickern
 مُجِيب	N	Erhörer
 عَجِيب	N	erstaunlich
-مَرْدُود	N	abwendbar, zurückgebracht
 يُهْرَعُ	V	eilends laufen
 رُكْن	N	Stütze
 قِطْع	N	Teil
@@ -1696,12 +1541,10 @@
 مَنضُود	N	übereinandergeschichtet
 مِكْيال	N	Maß
 يُخالِفُ	V	zuwider|handeln
-وَدُود	N	liebevoll
 قَدِمْ	V	voran|gehen
 وِرْد	N	Tränke, durstige Schar
 مَجْمُوع	N	versammelt
 شَهِيق	N	Röcheln
-فَعّال	N	stets ausführend
 تَرْكَنُ	V	sich zu|neigen
 زُلْفَة	N	nahe Stunden (der Nacht)
 ذاكِر	N	Gedenkender+Gedenkende
@@ -1723,7 +1566,6 @@
 بَرَّأَ	V	frei|sprechen
 جَهَّزَ	V	aus|statten
 جَهاز	N	Ausstattung
-اكْتالُ	V	sich zumessen lassen
 بَعِير	N	Kamel
 تَفْقِدُ	V	vermissen
 زَعِيم	N	Bürge
@@ -1766,7 +1608,6 @@
 أَثاث	N	Hausrat
 دَخَل	N	Betrug
 مُطْمَئِنّ	N	beruhigt, sicher
-مُطْمَئِنَّة	N	beruhigt, in Frieden
 ضَيْق	N	Beklemmung
 تَبَّرْ	V	völlig zerstören
 تَتْبِير	N	Zerstörung
@@ -1776,7 +1617,6 @@
 تَفْضِيل	N	Bevorzugung
 رَبَّيَ	V	auf|ziehen
 مَنصُور	N	unterstützt
-كالُ	V	zu|messen
 قِسْطاس	N	Waage
 مَرَح	N	übermütig
 أَصْفَى	V	aus|erwählen
@@ -1842,8 +1682,6 @@
 أَضْعَف	N	schwächer
 عَدّ	N	Zahl, Zählen
 قَبَس	N	brennendes Scheit
-مُقَدَّس	N	geheiligt
-طُوًى	N	Tuwa (ein Tal)
 اضْمُمْ	V	an sich ziehen
 وَزِير	N	Helfer, Minister
 رَعَ	V	hüten, beachten
@@ -1858,12 +1696,10 @@
 غُرُوب	N	Untergang
 مُحْدَث	N	neu
 خامِد	N	ausgelöscht
-مَحْفُوظ	N	wohlbehütet
 فَلَك	N	Umlaufbahn
 يَسْبَحُ	V	schweben, schwimmen
 خَرْدَل	N	Senfkorn
 تَماثِيل	N	Standbilder
-بَرْد	N	Kühle
 إِقام	N	Verrichten (des Gebets)
 عاصِفَة	N	heftig wehend
 يَنسِلُ	V	herbei|eilen
@@ -1872,14 +1708,12 @@
 آذَن	V	~an|kündigen
 مُخَلَّقَة	N	gestaltet
 بَهِيج	N	herrlich, erfreulich
-أَهانَ	V	schmähen, erniedrigen
 عَتِيق	N	altehrwürdig
 يُعَظِّمْ	V	hoch ehren
 ذُباب	N	Fliege
 راعي	N	Hüter
 سُلالَة	N	Auszug, Extrakt
 هَيْهات	N	weit gefehlt
-غُثاء	N	dürre Spreu
 عالي	N	hochmütig
 لَجُّ	V	beharren
 سِخْرِيّ	N	Gespött
@@ -1889,7 +1723,6 @@
 خامِسَة	N	fünfte
 كِبْر	N	Hochmut, Hauptanteil
 زُجاجَة	N	Glas
-سَراب	N	Luftspiegelung
 وَدْق	N	Regentropfen
 أَعْرَج	N	hinkend
 عَمّ	N	Onkel (väterlicherseits)+Onkel (väterlicherseits)
@@ -1904,7 +1737,6 @@
 رَتَّلْ	V	klar vor|tragen
 تَرْتِيل	N	klarer Vortrag
 رَسّ	N	der Brunnen (von ar-Rass)
-سُبات	N	Ruhe
 طَهُور	N	rein
 مَرَجَ	V	ungehindert strömen lassen
 عَذْب	N	süß (Wasser)
@@ -1915,7 +1747,6 @@
 مُسْتَمِع	N	Zuhörer
 مُتَّبَع	N	verfolgt
 سَلِيم	N	heil, gesund
-بُرِّزَتِ	V	deutlich erscheinen lassen
 شافِع	N	Fürsprecher
 باقي	N	Verbleibender
 خُلُق	N	Wesensart, Charakter
@@ -1937,7 +1768,6 @@
 يَأْتَمِرُ	V	sich beraten
 اسْتَأْجَرْ	V	in Dienst nehmen
 ابْنَت	N	Tochter+Töchter
-شَقَقْ	V	spalten, schwer machen
 مُفْتَرًى	N	erdichtet
 خِيَرَة	N	Wahl
 سَرْمَد	N	ewig dauernd
@@ -1967,8 +1797,6 @@
 اسْتِكْبار	N	Hochmut
 ذُلِّلَتْ	V	fügsam machen
 رَمِيم	N	morsch
-ثاقِب	N	durchdringend hell
-زَجْرَة	N	Schelte, Schrei
 ذائِقُوا	N	kostend
 مُشْتَرِك	N	gemeinsam Teilhabender
 لَذَّة	N	Genuss
@@ -1981,9 +1809,7 @@
 عَراء	N	kahles Land
 أَيْيد	N	Kraft
 بارِد	N	kühl
-غَسّاق	N	stinkende Brühe
 مَرْحَب	N	willkommen
-صالُوا	N	(dem Feuer) ausgesetzt
 يَهِيجُ	V	aus|dörren
 أَسْوَأ	N	schlechtester
 كاشِفَة	N	hinwegnehmend
@@ -2008,14 +1834,12 @@
 دَهْر	N	Zeit
 عارِض	N	aufziehende Wolke
 عَيِي	V	ermüden
-وَثاق	N	Fessel
 عَرَّفَ	V	bekannt machen
 إِسْرار	N	Heimlichkeiten
 أَضْغان	N	Groll
 تَقَدَّمَ	V	voran|gehen
 حَمِيَّة	N	leidenschaftlicher Stolz
 امْتَحَنَ	V	prüfen
-أَتْقَى	N	gottesfürchtigster
 عَتِيد	N	bereit
 مَنّاع	N	Verweigerer
 مَزِيد	N	noch mehr
@@ -2024,18 +1848,15 @@
 ذَنُوب	N	Anteil+Anteile
 دافِع	N	Abwehrender
 تَمُورُ	V	schwanken
-مَصْفُوفَة	N	aneinandergereiht
 تَأْثِيم	N	Versündigung
 كاهِن	N	Wahrsager
 تَقَوَّلَ	V	sich aus|denken
-مُصَيْطِر	N	Machthaber
 مُثْقَل	N	schwer belastet
 سِدْرَة	N	Lotosbaum
 مُسْتَمِرّ	N	fortdauernd
 أَعْجاز	N	Stämme (von Palmen)
 سُعُر	N	Wahnsinn
 أَشِر	N	unverschämt
-يُخْسِرُ	V	zu wenig geben
 رَيْحان	N	duftende Pflanzen
 مَرْجان	N	Korallen
 جَلال	N	Erhabenheit
@@ -2046,7 +1867,6 @@
 يَتَخَيَّرُ	V	sich aus|suchen
 مَمْدُود	N	ausgedehnt
 مَسْبُوق	N	überholt
-قَسَم	N	Schwur
 يَتَماسَّ	V	einander berühren
 يُحادُّ	V	zuwider|handeln
 مَعْصِيَت	N	Ungehorsam
@@ -2055,34 +1875,14 @@
 جُنَّة	N	Schutzschild
 أَذَلّ	N	niedrigster, demütig
 قُدُّوس	N	der Heilige
-مُلاقِي	N	begegnend
 يُدْهِنُ	V	nach|geben
-دُكَّتِ	V	zermalmen
-عالِيَة	N	hoch
 قُطُوف	N	herabhängende Früchte
-أَوْعَى	V	horten, bewahren
 رَهَق	N	Drangsal
 رَصَد	N	Wache, Lauer
 قاسِط	N	vom Recht Abweichender
-سَبْح	N	Beschäftigung, Schwimmen
 طَوِيل	N	lang
-مَهِّلِ	V	Aufschub gewähren
-تَرْجُفُ	V	beben
 تَيَسَّرَ	V	leicht fallen
-عَبَسَ	V	die Stirn runzeln
 قُرْءان	N	Vortrag
-نَضْرَة	N	Glanz
-آنِيَة	N	Gefäße, kochend heiß
-مِرْصاد	N	Hinterhalt, auf der Lauer
-كِذّاب	N	Leugnen
-مَرْعَى	N	Weide
-سِجِّين	N	Siddschin (Verzeichnis)
-مَرْقُوم	N	beschrieben
-عِلِّيّ	N	Illiyun (höchste Höhen)
-مَسْرُور	N	freudig
-طارِق	N	nächtlich Kommender
-يُسْرَى	N	Erleichterung
-عَقَبَة	N	steiler Weg
 رَبِحَت	V	Gewinn bringen
 اسْتَوْقَدَ	V	ein Feuer an|zünden
 صَيِّب	N	Regenwolke
@@ -3831,157 +3631,6 @@
 شَرَر	N	Funken
 جِمالَت	N	Kamele
 صُفْر	N	gelb
-مَعاش	N	Zeit für den Lebenserwerb
-وَهّاج	N	hell glühend
-مُعْصِرَة	N	Regenwolken
-ثَجّاج	N	sich ergießend
-أَلْفاف	N	dicht gewachsen
-لابِث	N	Verweilender
-أَحْقاب	N	lange Zeiten
-وِفاق	N	angemessen
-مَفاز	N	Gewinn
-كَواعِب	N	Gleichaltrige mit schwellender Brust
-دِهاق	N	bis zum Rand gefüllt
-صَواب	N	das Richtige
-نازِعَة	N	Entreißende
-غَرْق	N	heftig
-ناشِطَة	N	behutsam Herausziehende
-نَشْط	N	behutsam
-سابِحَة	N	Dahinschwebende
-سابِقَة	N	Voraneilende
-سَبْق	N	Vorauseilen
-مُدَبِّرَة	N	Regelnde
-راجِفَة	N	die Bebende
-رادِفَة	N	die Darauffolgende
-واجِفَة	N	heftig klopfend
-حافِرَة	N	früherer Zustand
-نَخِرَة	N	morsch
-خاسِرَة	N	verlustreich
-ساهِرَة	N	Erdoberfläche
-سَمْك	N	Dach, Höhe
-أَغْطَشَ	V	finster machen
-دَحَى	V	aus|breiten
-أَرْسَى	V	fest gründen
-طامَّة	N	das alles Überwältigende
-عَشِيَّة	N	Abend
-تَصَدَّى	V	sich widmen
-تَلَهَّى	V	sich ab|lenken lassen
-مُكَرَّمَة	N	in Ehren gehalten
-سَفَرَة	N	Schreiber
-أَكْفَرَ	V	=wie undankbar ist er
-أَقْبَرَ	V	ins Grab bringen
-صَبّ	N	Gießen
-شَقّ	N	Spalten
-قَضْب	N	Grünfutter
-غُلْب	N	dicht bewachsen
-أَبّ	N	Futtergras
-صاخَّة	N	der betäubende Schlag
-مُسْفِرَة	N	strahlend
-ضاحِكَة	N	lachend
-مُسْتَبْشِرَة	N	sich freuend
-غَبَرَة	N	Staub
-قَتَرَة	N	Schwärze
-انكَدَرَتْ	V	herab|stürzen
-عِشار	N	trächtige Kamelstuten
-عُطِّلَتْ	V	vernachlässigen
-وُحُوش	N	wilde Tiere
-سُجِّرَتْ	V	zum Überfließen bringen
-مَوْءُدَة	N	lebendig begrabenes Mädchen
-كُشِطَتْ	V	weg|ziehen
-سُعِّرَتْ	V	an|fachen
-خُنَّس	N	rückläufige Gestirne
-كُنَّس	N	sich verbergend
-عَسْعَسَ	V	vergehen, dunkel werden
-تَنَفَّسَ	V	atmen
-مُطاع	N	einer, dem man gehorcht
-ضَنِين	N	geizig
-انفَطَرَتْ	V	sich spalten
-انتَثَرَتْ	V	sich zerstreuen
-رَكَّبَ	V	zusammen|setzen
-مُطَفِّف	N	das Maß Kürzender+das Maß Kürzende
-يَسْتَوْفُ	V	volles Maß verlangen
-رانَ	V	bedecken (wie Rost)
-مَحْجُوب	N	abgeschirmt
-رَحِيق	N	reiner Wein
-مَخْتُوم	N	versiegelt
-خِتام	N	Siegel
-مِسْك	N	Moschus
-يَتَنافَسِ	V	um die Wette streben
-مُتَنافِس	N	Wettstreitender
-تَسْنِيم	N	Tasnim (Quelle im Paradies)
-يَتَغامَزُ	V	einander zu|zwinkern
-فَكِه	N	spaßend
-ثُوِّبَ	V	belohnen
-تَخَلَّتْ	V	sich entleeren
-كادِح	N	sich Abmühender
-كَدْح	N	Abmühen
-يَحُورَ	V	zurück|kehren
-شَفَق	N	Abendröte
-وَسَقَ	V	ein|hüllen
-اتَّسَقَ	V	voll werden (Mond)
-مَوْعُود	N	versprochen
-أُخْدُود	N	Graben
-تَكْذِيب	N	Leugnen
-دافِق	N	herausfließend
-تَرائِب	N	Rippen, Brustkorb
-سَرائِر	N	Geheimnisse
-صَدْع	N	Aufbrechen (der Erde)
-هَزْل	N	Scherz
-أَمْهِلْ	V	Aufschub gewähren
-رُوَيْد	N	ein klein wenig
-أَحْوَى	N	schwärzlich
-نُقْرِئُ	V	lesen lassen
-يَتَجَنَّبُ	V	meiden
-عامِلَة	N	arbeitend
-ناصِبَة	N	sich abplagend
-ضَرِيع	N	trockene Dornen
-يُسْمِنُ	V	fett machen
-ناعِمَة	N	voller Wonne
-لاغِيَة	N	unbedachte Rede
-مَوْضُوعَة	N	hingestellt
-نَمارِق	N	aufgereihte Kissen
-زَرابِيّ	N	Teppiche
-مَبْثُوثَة	N	ausgebreitet
-سُطِحَتْ	V	flach machen
-مُذَكِّر	N	Ermahner
-إِياب	N	Rückkehr
-شَفْع	N	gerade Zahl
-وَتْر	N	ungerade Zahl
-يَسْرِ	V	vergehen
-إِرَم	N*	Iram (Stadt des Volkes Ad)
-عِماد	N	Säulen
-جابُ	V	aus|höhlen
-صَخْر	N	Felsen
-سَوْط	N	Peitsche
-نَعَّمَ	V	~Wohltaten erweisen
-تَحاضُّ	V	einander an|spornen
-تُراث	N	Erbe
-لَمّ	N	ganz und gar
-جَمّ	N	in hohem Maß
-يُوثِقُ	V	fesseln
-مَرْضِيَّة	N	wohlgefällig
-كَبَد	N	Mühsal
-لُبَد	N	in großer Menge
-شَفَتَيْن	N	zwei Lippen
-نَجْدَيْن	N	die beiden Wege
-اقْتَحَمَ	V	hinauf|stürmen
-فَكّ	N	Freilassung
-مَسْغَبَة	N	Hungersnot
-مَقْرَبَة	N	Verwandtschaft
-مَتْرَبَة	N	tiefe Armut
-مَرْحَمَة	N	Barmherzigkeit
-طَحَى	V	aus|breiten
-أَلْهَمَ	V	ein|geben
-فُجُور	N	Sittenlosigkeit
-دَسَّى	V	verkümmern lassen
-طَغْوَى	N	Auflehnung
-انۢبَعَثَ	V	sich erheben
-سُقْيا	N	Trinken, Tränke
-دَمْدَمَ	V	völlig vernichten
-عُسْرَى	N	Erschwernis
-تَرَدَّى	V	sich ins Verderben stürzen
-تَلَظَّى	V	lodern
-يُجَنَّبُ	V	fern|halten
 @3FP	X	sie (Frauen)
 @3D	X	sie beide
 @2D	X	ihr beide

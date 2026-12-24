@@ -114,6 +114,7 @@ def person_fix(old, new):
 for x in [(9, 40, 20), (25, 45, 2), (28, 76, 24), (9, 84, 2), (33, 37, 20)]: FIX[at(*x)] = person_fix("3FS", "2MS")     # „du“ statt „sie“
 for x in [(3, 122, 6), (35, 41, 7)]: FIX[at(*x)] = person_fix("I2D", "I3FD")                                           # „sie beide“ statt „ihr beide“
 for x in [(2, 167, 11), (7, 38, 21), (48, 25, 34)]: FIX[at(*x)] = person_fix("vM2MP", "vP3MP")                         # kein Befehl
+FIX[at(79, 32, 2)] = person_fix("I1S", "P3MS"); FIX[at(80, 10, 3)] = person_fix("P3MS", "I2MS")
 FIX[at(69, 25, 9)] = person_fix("3FS", "1S")
 # Wörter mit mehreren Bedeutungen: Schlüssel bekommt an diesen Stellen eine Nummer als dritten Teil
 other = {}
@@ -136,7 +137,7 @@ for i in range(6236):
 base = {k[:2] for k in count}; missing = [k for k in vkey if k not in base] + [k for k in more if k not in count and k not in base]
 assert not missing, missing
 # Diese Stellen sollen vollständig erklärt sein („Suren verstehen“)
-for s, a, b in [(1, 1, 7), (2, 255, 255), (94, 1, 8), (97, 1, 5)] + [(n, 1, meta["s"][n - 1][4]) for n in (93, 95, 96, *range(98, 115))]:
+for s, a, b in [(1, 1, 7), (2, 255, 255), *((n, 1, meta["s"][n - 1][4]) for n in range(78, 115))]:
     for i in range(start[s - 1] + a - 1, start[s - 1] + b):
         for key, _ in res[i]: assert key[:2] in vkey, ("Bedeutung fehlt", s, i - start[s - 1] + 1, key)
 lem_ids = {k: n for n, (k, _) in enumerate(count.most_common())}

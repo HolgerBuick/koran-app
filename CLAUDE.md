@@ -1,6 +1,6 @@
 # Koran-App – Projektnotizen und Übergabe für Claude Code
 
-Stand: 24. Dezember 2026 · Version 1.47.0 · Branch `main`
+Stand: 24. Dezember 2026 · Version 1.48.0 · Branch `main`
 
 ## 1. Worum es geht
 
@@ -112,6 +112,8 @@ Seit 1.44 hat jedes Wort eine Bedeutung, verglichen mit der englischen Wort-für
 
 Seit 1.47: Markierung auch im Hifz-Trainer (`#h<i> .w`), „Ganze Sure hören“ auf der Suren-Seite, Fragen nach Gehör (`t: 'ohr'`, ohne Ton oder bei abgeschaltetem `wordTap` stattdessen Lesefrage), Übersicht zusammengeklappt, Statistik `wordsCard()`.
 
+Seit 1.48: ganz Juz Amma (78–114) dabei. `SURAS` steht in der vorgeschlagenen Reihenfolge, nicht nach Nummer. In `stellen.tsv` heißt „=“ am Anfang: fester Text statt gebeugtem Zeitwort („=verflucht sei“).
+
 **Online speichern (seit 1.45, Holgers Wunsch „auf Hetzner Server wie bei der Study-App“):** nutzt den vorhandenen Speicherdienst der Study-App (`https://insel.tsoo.de/api/lernstand`, Code `learning-app/server/lernstand.mjs` im Repository `colab-knowledge-graph`, eingerichtet mit dessen `install.sh`); am Server war nichts zu ändern. Freiwillig, 16-stelliger Code statt Konto, AES-GCM auf dem Gerät, eigene Kennung (`koran-id:`/`koran-key:`), daher getrennt von der Study-App. `C.pack()` macht aus dem Lernstand einzelne Einträge, `C.merge(l, r, b)` führt sie mit dem letzten gemeinsamen Stand `state.cloud.base` zusammen (steht bewusst im selben Speicher-Eintrag wie der Lernstand). Neue Felder in `Q.Store.state`, die mitwandern sollen, in `pack`, `unpack` und `OWN` eintragen. Nicht abgeglichen: Einstellungen, angefangenes Quiz, Suchverlauf. Zurücksetzen trennt die Verbindung; der Code steht nie in der Sicherungsdatei. Am echten Server und auf echten Handys noch nicht geprüft.
 
 **Leseplan:** 604 Seiten (ab Seite `from`) gleichmäßig auf `days` Tage verteilt, Tag k = Seiten `from+floor(n·(k-1)/d)` bis `from+floor(n·k/d)-1`.
@@ -177,6 +179,6 @@ Auf GitHub laufen die Tests bei jedem Push/PR (Reiter „Actions“).
 
 - Auf dem Handy die offenen Punkte aus Abschnitt 4 prüfen und danach Fehler beheben.
 - Weitere Übersetzungen (Englisch, Arabisch-Tafsir), Sprache der Oberfläche umschaltbar.
-- „Arabisch verstehen“: mehr kurze Suren (Rest von Juz Amma), kleine Grammatik-Lektionen, Bedeutungen fachlich prüfen lassen.
+- „Arabisch verstehen“: weitere Suren (z. B. Juz 29, Ya-Sin, Al-Mulk), kleine Grammatik-Lektionen, Bedeutungen fachlich prüfen lassen.
 - Tadschwid-Farben in der Ansicht „Wie im Buch“ (bräuchte geprüfte Daten).
 - Erinnerung an fällige Karteikarten oder den Leseplan (Benachrichtigung; im Web nur eingeschränkt möglich).

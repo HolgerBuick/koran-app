@@ -1266,12 +1266,13 @@ test('Arabisch verstehen: Sure Wort für Wort und Erklärung im Leser', async ()
   // alle angebotenen Suren sind lückenlos erklärt, und kein Vers im Koran macht Schwierigkeiten
   const bad = await pg.evaluate(() => {
     const A = Q.Arabic, D = Q.Data, out = [];
-    for (const n of [1, 93, 94, 95, 96, 97, 98, 99, 100, 101, 102, 103, 104, 105, 106, 107, 108, 109, 110, 111, 112, 113, 114]) { const [a, b] = D.surahRange(n); for (let i = a; i < b; i++) D.words(i).forEach((_, k) => { if (!A.word(i, k).short) out.push(i + '/' + k); }); }
+    for (const n of [1, ...Array.from({ length: 37 }, (_, x) => 78 + x)]) { const [a, b] = D.surahRange(n); for (let i = a; i < b; i++) D.words(i).forEach((_, k) => { if (!A.word(i, k).short) out.push(i + '/' + k); }); }
     let leer = 0; for (let i = 0; i < 6236; i++) D.words(i).forEach((_, k) => { if (!A.word(i, k).short) leer++; });
     if (leer > 20) out.push(leer + ' Wörter ohne Bedeutung');
     // mehrdeutige Wörter, Beugung und Besitz: Stichproben
     const t = (s, a) => { const i = D.idx(s, a); return D.words(i).map((_, k) => A.word(i, k).short).join('|'); };
-    for (const [s, a, x] of [[88, 12, 'Quelle'], [96, 17, 'soll anrufen'], [5, 64, 'seine beiden Hände'], [88, 2, 'an jenem Tag'], [91, 14, 'Sünde'], [9, 40, 'du bist traurig'], [59, 22, 'das Offenbare']]) if (!t(s, a).includes(x)) out.push(s + ':' + a + ' ohne „' + x + '“: ' + t(s, a));
+    for (const [s, a, x] of [[88, 12, 'Quelle'], [96, 17, 'soll anrufen'], [5, 64, 'seine beiden Hände'], [88, 2, 'an jenem Tag'], [79, 32, 'er gründete sie fest'], [80, 10, 'du lenkst dich ab'], [84, 6, 'ihm begegnend'], [89, 5, 'Verstand'], [91, 8, 'ihre Gottesfurcht'], [91, 14, 'Sünde'], [9, 40, 'du bist traurig'], [59, 22, 'das Offenbare']]) if (!t(s, a).includes(x)) out.push(s + ':' + a + ' ohne „' + x + '“: ' + t(s, a));
+    if (A.voc(811).de !== 'sich Lösender') out.push('Wortnummern verschoben: ' + A.voc(811).de);
     if (A.lessons().length !== 61 || A.baseLessons !== 31) out.push('31 + 30 Lektionen erwartet, sind ' + A.lessons().length);
     for (let i = 0; i < 6236; i++) { if (A.ids(i).length !== D.words(i).length) out.push('Länge ' + i); D.words(i).forEach((_, k) => { if (/undefined|null|NaN/.test(JSON.stringify(A.word(i, k)))) out.push('Text ' + i); }); }
     return out;
