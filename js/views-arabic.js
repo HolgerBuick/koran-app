@@ -9,7 +9,7 @@
   const play = (i) => Q.Player.play([{ i }], { single: true, repeatVerse: 1, ctx: 'quiz-wort' });
   const stopAudio = () => { Q.Timing.hush(); if (Q.Player.opts && Q.Player.opts.ctx === 'quiz-wort') Q.Player.stop(); };
   /* kurze Suren (und der Thronvers), deren Wörter alle erklärt sind: [Sure, von, bis] */
-  const SURAS = [[1], [112], [114], [113], [110], [108], [103], [111], [109], [106], [107], [105], [97], [94], [104], [102], [99], [95], [93], [101], [100], [96], [98], [2, 255, 255]];
+  const SURAS = [[1], [112], [114], [113], [110], [108], [103], [111], [109], [106], [107], [105], [97], [94], [104], [102], [99], [95], [93], [101], [100], [96], [98], [2, 255, 255], [91], [92], [90], [87], [86], [88], [85], [84], [82], [81], [80], [89], [79], [83], [78]];
   const suraOf = (n) => SURAS.find((x) => x[0] === n);
   const range = ([n, a, b]) => (a ? [D.idx(n, a), D.idx(n, b) + 1] : D.surahRange(n));
   const suraName = ([n, a]) => (a ? 'Thronvers (' + n + ':' + a + ')' : D.S[n - 1].tr);

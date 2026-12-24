@@ -3,7 +3,7 @@
   'use strict';
   const Q = window.Q, h = Q.h, D = Q.Data, S = Q.Store, ui = Q.ui, O = Q.Offline;
   const V = (Q.Views = Q.Views || {});
-  Q.VERSION = '1.47.0'; // bei Änderungen zusammen mit VERSION in sw.js erhöhen
+  Q.VERSION = '1.48.0'; // bei Änderungen zusammen mit VERSION in sw.js erhöhen
 
   const pad3 = (n) => String(n).padStart(3, '0');
   const rangeOf = (n) => { const [a, b] = D.surahRange(n); const o = []; for (let i = a; i < b; i++) o.push(i); return o; };
@@ -790,11 +790,11 @@
         h('li', 'Teilen per Link, QR-Code oder als schönes Vers-Bild'))),
       ui.sec('Was ist neu'),
       h('div.card', h('dl.news', ...[
+        ['1.48', '„Arabisch verstehen“ umfasst jetzt ganz Juz Amma: Die Suren 78 bis 92 sind dazugekommen, mit 351 neuen Wörtern. An vielen Stellen passt die Bedeutung jetzt besser zum Vers.'],
         ['1.47', 'Arabisch verstehen: ganze Suren Wort für Wort am Stück hören, Übungen nach Gehör, übersichtlichere Seite und ein eigener Bereich in der Statistik. Auch im Hifz-Trainer ist jetzt das gesprochene Wort markiert.'],
         ['1.46', 'Wörter hören: Beim Zuhören ist das gerade gesprochene Wort markiert, und in „Wort für Wort“ und den Lektionen hörst du jedes Wort einzeln. „Arabisch verstehen“ zeigt, wie viel du von jeder Sure schon verstehst, und schlägt die nächste passende vor. Neu dabei: die Suren 96 und 98.'],
         ['1.45', 'Neu: Lernstand online speichern (unter „Mehr“). Handy und Tablet haben dann denselben Stand, ohne Konto und ohne E-Mail, nur mit einem persönlichen Code. Ohne dein Einschalten bleibt alles nur auf deinem Gerät.'],
         ['1.44', '„Arabisch verstehen“ überarbeitet: Jetzt ist jedes Wort im Koran kurz erklärt, vorher fehlte etwa jedes vierte. Alle Bedeutungen wurden mit der Wort-für-Wort-Übersetzung von quran.com verglichen. Dazu 30 neue Lektionen und sechs weitere kurze Suren. Am Ende einer Lektion steht jetzt ein Stern im Stil der App.'],
-        ['1.43', 'Neu: „Arabisch verstehen“ (unter Lernen). Du lernst die häufigsten Wörter im Koran in kleinen Lektionen, verstehst kurze Suren Wort für Wort und kannst dir im Leser zu jedem Vers die einzelnen Wörter erklären lassen.'],
       ].flatMap(([v, t]) => [h('dt', 'Version ' + v), h('dd', t)]))),
       ui.sec('Quellen & Lizenzen'),
       h('div.card', { style: { fontSize: '14.5px', lineHeight: 1.65 } },
