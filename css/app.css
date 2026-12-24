@@ -600,3 +600,12 @@ body.has-card { padding-bottom: 32vh; }
 .wbw-card .wbw-de { margin-bottom: 0; }
 .wbw-card .row { margin-bottom: 8px; }
 .wbw-nav { margin-bottom: 10px; }
+.done-star { width: 104px; height: 104px; margin: 4px auto 14px; }
+.done-star::before, .done-star::after { inset: 17px; border-width: 2px; border-radius: 6px; background: var(--accent-soft); }
+.done-star span { display: grid; }
+@media (prefers-reduced-motion: no-preference) {
+  .done-star::before { animation: star-a .6s ease-out; }
+  .done-star::after { animation: star-b .6s ease-out; }
+}
+@keyframes star-a { from { transform: scale(.4); opacity: 0; } }
+@keyframes star-b { from { transform: rotate(0deg) scale(.4); opacity: 0; } }

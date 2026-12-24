@@ -1,0 +1,4008 @@
+# Kurze Bedeutungen für alle Grundwörter, die nicht in den Lektionen vorkommen (eigene Arbeit, verglichen mit der
+# englischen Wort-für-Wort-Übersetzung von quran.com). Spalten: Grundform im Corpus, Art, Bedeutung[+Mehrzahl]
+# Zeitwörter: „|“ trennt die abtrennbare Vorsilbe, „~“ am Anfang = wem, „=“ = feste Wendung (siehe beugen.py)
+مَرْيَم	N*	Maria
+واحِدَة	N	eine einzige
+?	P	Buchstaben am Anfang der Sure (Bedeutung kennt nur Allah)
+طَيِّبَة	N	gut, rein+gute Dinge
+مُؤْمِنَة	N	gläubige Frau+gläubige Frauen
+رِجال	N	Männer
+يُوسُف	N*	Josef
+لُوط	N*	Lot
+ثَمُود	N*	Thamud (ein Volk)
+آدَم	N*	Adam
+عِيسَى	N*	Jesus
+عاد	N*	Ad (ein Volk)
+هارُون	N*	Aaron
+تَوْراة	N*	Tora
+سُلَيْمان	N*	Salomo
+إِسْحاق	N*	Isaak
+يَعْقُوب	N*	Jakob
+داوُد	N*	David
+نَصْرانِيّ	N*	Christ+Christen
+ظِلّ	N	Schatten+Schatten
+لَيْت	P	wenn doch
+أَثَر	N	Spur+Spuren
+صِدْق	N	Wahrhaftigkeit
+قادِر	N	fähig, mächtig
+كَشَفَ	V	hinweg|nehmen
+تَعالَى	V	erhaben sein
+مُسْلِم	N*	Allah ergeben, Muslim+Muslime
+مُفْلِح	N	erfolgreich+Erfolgreiche
+مَرَض	N	Krankheit
+مَدَّ	V	aus|dehnen
+سَوَّى	V	zurecht|formen
+أَبَى	V	sich weigern
+شَفاعَة	N	Fürsprache
+حَرْث	N	Saatfeld, Ernte
+حُسْن	N	Schönheit
+صَدَقَة	N	Almosen
+ثَلاثَة	N	drei
+قِتال	N	Kampf
+تَرَبَّصْ	V	ab|warten
+عِظام	N	Knochen
+رِضْوان	N	Wohlgefallen
+غُلام	N	Junge+Jungen
+ثَواب	N	Belohnung
+مَثْوًى	N	Aufenthaltsort
+غَشِيَ	V	bedecken
+غالِب	N	Sieger+Sieger
+وَرِثَ	V	erben
+زَعَمَ	V	behaupten
+اثْنَيْن	N	zwei
+مَكَّ	V	feste Stellung geben
+بَغْتَة	N	plötzlich
+نَجْم	N	Stern+Sterne
+يَصِفُ	V	beschreiben
+أَسْمَعَ	V	hören lassen
+حافِظ	N	Hüter+Hüter
+صَيْحَة	N	Schrei
+يُوقِنُ	V	überzeugt sein
+أَصَمّ	N	taub+Taube
+قُطِعَ	V	ab|schneiden, trennen
+أَدْنَى	N	näher, geringer
+سَقَى	V	zu trinken geben
+حاجَّ	V	streiten (mit Beweisen)
+أَعْلَن	V	offen|legen
+إِحْسان	N	Güte, gutes Handeln
+إِمام	N	Führer, Vorbild+Anführer
+إِسْماعِيل	N*	Ismael
+زَكَّى	V	läutern
+اصْطَفَى	V	aus|erwählen
+حَنِيف	N	Anhänger des reinen Glaubens
+يُنظَرُ	V	Aufschub geben
+لَحْم	N	Fleisch
+حَبِطَ	V	hinfällig werden
+أَرْحام	N	Mutterleib, Verwandtschaft+Mutterleiber
+يَحْذَرُ	V	sich in Acht nehmen
+فَقِير	N	arm, bedürftig+Arme
+إِنجِيل	N*	Evangelium
+طِين	N	Lehm
+أَفْواه	N	Münder
+عامِل	N	Handelnder+Handelnde
+قَعَدَ	V	sitzen
+أَخْزَيْ	V	in Schande stürzen
+تَدْرِي	V	wissen
+صاحِب	N	Gefährte
+حَلَفْ	V	schwören
+حَفِيظ	N	Hüter, Bewahrer
+وَقَعَ	V	fallen, eintreffen
+بَرِيء	N	frei, unschuldig
+قَطَّعَ	V	zerschneiden
+جَحَدُ	V	verleugnen
+خالِق	N	Schöpfer
+مُعْجِز	N	einer, der sich entzieht
+بَدَأَ	V	beginnen
+أَوْرَثَ	V	erben lassen
+سِنِين	N	Jahre
+خَرَّ	V	nieder|fallen
+مَسْكَن	N	Wohnung+Wohnungen
+اسْتَأْذَنَ	V	um Erlaubnis bitten
+كَفُور	N	undankbar
+مَوْعِد	N	Verabredung, Termin
+طَغَى	V	das Maß überschreiten
+سَلَكَ	V	hinein|führen, gehen
+نُطْفَة	N	Samentropfen
+كَذَبَ	V	lügen
+عَرَضَ	V	vor|legen
+إِبْلِيس	N*	Iblis (der Satan)
+يَقْرَبُ	V	sich nähern
+ثَمَن	N	Preis
+لَبَسْ	V	verhüllen, sich kleiden
+هادُ	V	Jude sein
+هُزُو	N	Spott
+خِزْى	N	Schande
+بَغْي	N	Gewalttätigkeit
+عاهَدَ	V	einen Bund schließen
+مَشْرِق	N	Osten+Osten
+يَنالُ	V	erlangen, erreichen
+وَصَّى	V	an|befehlen
+مُخْلِص	N	aufrichtig+Aufrichtige
+رَءُوف	N	gnädig
+عِدَّة	N	Anzahl, Wartezeit
+تَمَتَّعَ	V	genießen
+أَعْجَبَ	V	~gefallen
+فَساد	N	Unheil, Verderben
+عِزَّة	N	Macht, Ehre
+حَسْب	N	genug für
+سَخِرَ	V	spotten
+لَمّا	P	noch nicht
+نَفْع	N	Nutzen
+سِرّ	N	Geheimnis, heimlich
+قَدَر	N	Maß, Bestimmung
+ضِعْف	N	das Doppelte, Vielfache
+كَثِيرَة	N	viele
+شَراب	N	Getränk
+عِنَب	N	Weintraube+Weintrauben
+إِحْدَى	N	eine von
+ناصِر	N	Helfer+Helfer
+مَسِيح	N*	Messias
+أَوْلَى	N	näher, würdiger
+بَدا	V	sichtbar werden
+نَجْوَى	N	vertrauliches Gespräch
+أَذْهَبَ	V	fort|nehmen
+هَواء	N	Neigung, Gelüst
+طَبَعَ	V	versiegeln
+شِيعَة	N	Partei, Anhängerschaft+Parteien
+نَخْل	N	Palmen
+شُعَيْب	N*	Schuaib
+قَوِيّ	N	stark
+عَدْن	N*	Eden, Ewigkeit
+بَنَى	V	bauen
+أَنابَ	V	sich reuig zu|wenden
+عَرَبِيّ	N	arabisch
+مَعْلُوم	N	bekannt
+مَجْنُون	N	besessen, verrückt
+يَسَّرَ	V	leicht machen
+فاكِهَة	N	Obst
+سُورَة	N	Sure+Suren
+يَصِلُ	V	gelangen, verbinden
+دَم	N	Blut+Blut
+مُسْتَقَرّ	N	Aufenthaltsort
+عِجْل	N	Kalb
+خَطِيئَة	N	Verfehlung+Verfehlungen
+فَسَقَ	V	freveln
+عَصا	N	Stab
+جاهِل	N	unwissend+Unwissende
+هُود	N*	Hud, Juden
+مَغْرِب	N	Westen+Westen
+تَقَبَّلَ	V	an|nehmen
+أَضاعُ	V	verloren gehen lassen
+خَيْرَة	N	gute Dinge
+مُصِيبَة	N	Unglück
+مَرِيض	N	krank+Kranke
+لِباس	N	Kleidung
+قَتْل	N	Töten
+سَرِيع	N	schnell
+أَحَقّ	N	mehr Anrecht habend
+طَلَّقَ	V	sich scheiden lassen
+فِئَة	N	Schar+Scharen
+ثَبَّتْ	V	festigen
+مَرَّ	V	vorbei|gehen
+مِائَة	N	hundert
+سَعْي	N	Bemühen, Lauf
+نَزَعَ	V	weg|nehmen, entreißen
+يُولِجُ	V	eindringen lassen
+مُحْضَر	N	vorgeführt+Vorgeführte
+عَشِيّ	N	Abend
+أَمَدَّ	V	unterstützen
+كَي	P	damit
+اجْتَبَى	V	erwählen
+بَخِلَ	V	geizen
+مُقِيم	N	beständig
+جَبّار	N	gewalttätig, Gewaltherrscher
+رِسالَة	N	Botschaft+Botschaften
+ضَرّ	N	Schaden
+رِجْس	N	Gräuel, Unreinheit
+حاقَ	V	umschließen
+لَهْو	N	Zerstreuung
+صَرَّفْ	V	verschiedenartig dar|legen
+شَفِيع	N	Fürsprecher+Fürsprecher
+صُور	N	Horn (Posaune)
+فَطَرَ	V	erschaffen
+زَرْع	N	Saat, Getreide
+مُخْتَلِف	N	verschieden
+ظَهَرَ	V	erscheinen, die Oberhand gewinnen
+كَيْل	N	Maß (beim Abmessen)
+مَدْيَن	N*	Madyan
+مَدِينَة	N	Stadt
+اسْتَقامُ	V	recht handeln, geradeaus gehen
+أَعْراب	N	Beduinen
+رَواسِي	N	feststehende Berge
+شَكُور	N	sehr dankbar
+أَحْصَى	V	zählen, erfassen
+والِدَي	N	Eltern
+صَدَّقَ	V	für wahr halten
+طُغْيان	N	Auflehnung
+ضَلالَة	N	Irrtum
+تِجارَة	N	Handel
+مُحِيط	N	umfassend
+يَسْتَحْىِۦ	V	am Leben lassen, sich schämen
+خَلِيفَة	N	Nachfolger, Statthalter+Nachfolger
+تَبِعَ	V	folgen
+يَقْبَلُ	V	an|nehmen
+رِجْز	N	Strafe, Plage
+مَوْعِظَة	N	Ermahnung
+لَوْن	N	Farbe+Farben
+آن	N	jetzt
+أَيَّدَ	V	stärken
+فَرَّقُ	V	einen Unterschied machen
+يَهُود	N*	Juden
+واسِع	N	allumfassend
+بَشِير	N	Freudenbote
+طَهَّرَ	V	reinigen
+سَحاب	N	Wolken
+سَبَب	N	Weg, Mittel+Mittel
+رَقَبَة	N	Nacken, Sklave+Nacken
+ضَرّاء	N	Leid, Not
+صِيام	N	Fasten
+حَجّ	N	Hadsch, Pilgerfahrt
+أَذًى	N	Leid, Beschwerde
+فَرَضَ	V	zur Pflicht machen
+مُبَشِّر	N	Freudenbote+Freudenboten
+مَتَى	N	wann
+يُؤاخِذُ	V	belangen
+لَغْو	N	unbedachte Rede
+أَرْبَعَة	N	vier
+يُضاعِفُ	V	vervielfachen
+عام	N	Jahr+Jahre
+اطْمَأَنَّ	V	Ruhe finden
+خَبِيث	N	schlecht
+ارْتابَ	V	zweifeln
+مَآب	N	Heimstatt, Rückkehr
+نَبات	N	Pflanzen
+هُنالِك	N	dort
+عِوَج	N	Krummheit
+يُسارِعُ	V	sich beeilen
+غَلِيظ	N	hart, streng
+أَمْلَى	V	Aufschub gewähren
+غُرُور	N	Täuschung
+يَتَساءَلُ	V	einander fragen
+اجْتَنَبُ	V	meiden
+جُلُود	N	Häute
+كَأَنْ	P	als ob
+خاضُ	V	sich in Gerede ein|lassen
+عِبادَت	N	Anbetung, Dienst
+أَضَلّ	N	weiter abgeirrt
+أَساطِير	N	Fabeln
+مَبْعُوث	N	auferweckt+Auferweckte
+يَلْعَبْ	V	spielen
+آتِي	N	kommend
+غِلّ	N	Fessel+Fesseln
+تَبارَكَ	V	gesegnet sein
+صالِح	N*	Salih
+عُنُق	N	Hals+Hälse
+سَوْء	N	böse, schlecht
+رَكِبَ	V	reiten, einsteigen
+فاعِل	N	Handelnder+Handelnde
+مُخْلَص	N	auserlesen+Auserlesene
+أَقْبَلَ	V	sich zu|wenden
+قَرار	N	fester Halt, Bleibe
+ظَلَّ	V	bleiben, werden
+أَعْلَى	N	höchster
+جانِب	N	Seite
+انطَلَقَ	V	los|gehen
+تَذْكِرَة	N	Erinnerung
+قَذَفَ	V	werfen
+يَنطِقُ	V	sprechen
+إِفْك	N	ungeheuerliche Lüge
+فَصْل	N	Entscheidung
+شَيْطان	N	Satan+Satane
+صاعِقَة	N	Donnerschlag+Donnerschläge
+يَهْبِطُ	V	hinab|gehen
+راكِع	N	sich verbeugend+sich Verbeugende
+بِرّ	N	Güte, Frömmigkeit
+خَشْيَة	N	Furcht
+يَطْمَعُ	V	begehren, hoffen
+عُدْوان	N	Übertretung, Feindseligkeit
+خَفَّفَ	V	erleichtern
+هَوَى	V	stürzen, begehren
+بُرْهان	N	Beweis+Beweise
+قانِت	N	demütig ergeben
+ابْتَلَى	V	prüfen
+عَقِب	N	Ferse+Fersen
+وَصِيَّة	N	Vermächtnis
+أُجِيبَت	V	antworten, erhören
+أَبْيَض	N	weiß
+مِيقات	N	festgesetzte Zeit
+زالَت	V	auf|hören
+ارْتَدَّ	V	ab|fallen (vom Glauben)
+مَنافِع	N	Nutzen
+قَدَم	N	Fuß+Füße
+طاغُوت	N	falsche Götter
+ضَعِيف	N	schwach+Schwache
+ذَهَب	N	Gold
+سَمَّى	V	nennen
+اخْتَصَمُ	V	miteinander streiten
+مُقَرَّب	N	nahegestellt+Nahegestellte
+تَعالَ	V	=kommt her!
+ازْدادُ	V	zu|nehmen
+مُبارَك	N	gesegnet
+تَفَرَّقَ	V	sich trennen
+هَمَّ	V	vor|haben
+جَنب	N	Seite+Seiten
+نُزُل	N	Bewirtung, Gastquartier
+كَبُرَ	V	schwer wiegen, heranwachsen
+مُحْصَنَة	N	ehrbare Frau+ehrbare Frauen
+قَرِين	N	Gefährte+Gefährten
+نَفَرَ	V	aus|rücken
+مَوَدَّة	N	Zuneigung
+كَفَّ	V	zurück|halten
+يَئِسَ	V	die Hoffnung verlieren
+لَعِب	N	Spiel
+خَزائِن	N	Schatzkammern
+ظاهِر	N	offenkundig, siegreich
+أَشُدّ	N	volle Reife
+يَنتَظِرُ	V	warten
+أَغْوَيْ	V	in Verirrung stürzen
+عَجِبُ	V	sich wundern
+اسْتَضْعَفُ	V	unterdrücken
+يَمّ	N	Meer, Fluss
+بارَكَ	V	segnen
+دَمَّرَ	V	zerstören
+ثَلاث	N	drei
+كِيدُ	V	eine List planen
+مُدْبِر	N	den Rücken kehrend+Fliehende
+أَظْهَرَ	V	siegen lassen, offenlegen
+خِلال	N	mitten in, zwischen
+ثِياب	N	Kleider
+راوَدُ	V	verführen
+جَدِيد	N	neu
+أَسْقَيْ	V	zu trinken geben
+خَسَفَ	V	versinken lassen
+اشْتَهَتْ	V	begehren
+صَوْت	N	Stimme+Stimmen
+شِمال	N	linke Seite
+مُتَّكِئ	N	sich lehnend
+مُشْفِق	N	besorgt+Besorgte
+تَزَكَّى	V	sich läutern
+صُحُف	N	Blätter, Schriften
+فَرْج	N	Scham, Keuschheit
+طافَ	V	umher|gehen
+سَفِيه	N	Tor+Toren
+يَعْمَهُ	V	blind umher|irren
+كَبِيرَة	N	schwer, große Sünde+schwere Sünden
+أَرْبَع	N	vier, vierzig
+فُرْقان	N	Unterscheidungsnorm
+اثْنَتَيْن	N	zwei
+ذِلَّة	N	Erniedrigung
+سَنَة	N	Jahr+Jahre
+أَنسَى	V	vergessen lassen
+عاكِف	N	verweilend, sich hingebend+sich Hingebende
+اضْطُرَّ	V	zwingen
+حَضَرَ	V	anwesend sein, nahen
+شِقاق	N	Widerstreit
+قِبْلَة	N	Gebetsrichtung
+حُجَّة	N	Beweis, Argument+Beweise
+اخْتِلاف	N	Verschiedenheit, Wechsel
+حَسْرَة	N	Bedauern
+فَحْشاء	N	das Schändliche
+سَفَر	N	Reise
+هَدْي	N	Opfertier
+أَفاضَ	V	herbei|strömen, ausgießen
+أَشْهَدَ	V	zum Zeugen nehmen
+مِهاد	N	Lagerstatt
+إِصْلاح	N	Versöhnung, Besserung
+اعْتَزَلَ	V	sich fern|halten
+افْتَدَى	V	sich los|kaufen
+يُكَلِّفُ	V	auf|erlegen
+وارِث	N	Erbe+Erben
+عَشْر	N	zehn
+نِصْف	N	Hälfte
+بَيْع	N	Verkauf, Handel
+أُكُل	N	Ernteertrag, Speise
+نَخِيل	N	Palmen
+رِبا	N	Zins, Wucher
+أَثِيم	N	sündhaft
+الْتَقَى	V	aufeinander|treffen
+زَكَرِيّا	N*	Zacharias
+دامُ	V	an|dauern
+تَوْبَة	N	Reue
+كَأَيِّن	N	wie viele
+تَنازَعُ	V	miteinander streiten
+يَسْتَبْشِرُ	V	sich freuen
+حَظّ	N	Anteil+Anteile
+زُبُر	N	Schriften
+أَبَوان	N	Eltern
+إِخْوَة	N	Brüder
+حَفِظَ	V	bewahren, behüten
+مَفْعُول	N	ausgeführt
+أَهْدَى	N	besser rechtgeleitet
+وَلِيد	N	Kind+Kinder
+قاعِد	N	sitzend+Sitzende
+مُهاجِر	N	Auswanderer+Auswanderer
+مَطَر	N	Regen
+شاقُّ	V	sich widersetzen
+جَهْر	N	lautes Reden, offen
+سَوْءَة	N	Blöße
+عَمِيَ	V	blind sein
+يَزِرُ	V	eine Last tragen
+جَناح	N	Flügel+Flügel
+حَبّ	N	Korn
+لَطِيف	N	feinfühlig
+بَصِيرَة	N	einsichtbringendes Zeichen+einsichtbringende Zeichen
+دَلَّ	V	zeigen, hinweisen
+حَىَّ	V	leben
+حِجاب	N	Vorhang, Trennwand
+سِتَّة	N	sechs
+سِيقَ	V	treiben
+ناقَة	N	Kamelstute
+غابِر	N	zurückbleibend+Zurückbleibende
+أُمْطِرَتْ	V	regnen lassen
+كارِه	N	abgeneigt+Abgeneigte
+حَمْل	N	Last, Schwangerschaft
+أَصِيل	N	Abend+Abende
+يُنقَصُ	V	vermindern
+ضاقَ	V	eng werden
+ضَحِكَتْ	V	lachen
+سابِق	N	Vorausgehender+Vorausgehende
+بُنْيان	N	Bau
+عُمُر	N	Lebensalter
+تَبْدِيل	N	Abänderung
+بُعْد	N	weg mit
+مُرِيب	N	bedenklich
+مُنِيب	N	reuig+Reumütige
+رُءْيا	N	Traumgesicht
+جَمِيل	N	schön
+هاد	N	Führer (auf dem Weg)
+عَدَّ	V	zählen
+واد	N	Tal
+جانّ	N	Dschinn
+شَجَر	N	Bäume
+مُتَكَبِّر	N	hochmütig+Hochmütige
+صَفّ	N	Reihe
+بُكْرَة	N	Morgen, morgens
+كُبْرَى	N	größte
+أَبْقَى	N	dauerhafter
+انتَصَرَ	V	sich selbst helfen
+أَبْكَم	N	stumm+Stumme
+أَنداد	N	Gegenstücke
+مُتَشابِه	N	ähnlich, mehrdeutig
+نَقَضَتْ	V	brechen (einen Vertrag)
+جاعِل	N	machend, Einsetzender
+بَلاء	N	Prüfung
+مَنّ	N	Manna, Huld
+باءَ	V	sich zu|ziehen
+سَبْت	N	Sabbat
+بَقَرَة	N	Kuh+Kühe
+أُمِّيّ	N	schriftunkundig+Schriftunkundige
+أُمْنِيَّت	N	Wunschvorstellung+Wunschvorstellungen
+مَعْدُودَة	N	gezählt
+إِخْراج	N	Vertreibung
+يَتَمَنَّ	V	wünschen
+خَلاق	N	Anteil+Anteile
+يَصْفَحُ	V	nachsichtig sein
+عَهِدَ	V	verpflichten
+سُجُود	N	Niederwerfung
+كَرَّة	N	Wiederkehr
+حَلال	N	erlaubt
+مَيْتَة	N	Verendetes
+عاد	N	Übertreter
+دَعْوَة	N	Ruf
+مُعْتَدي	N	Übertreter+Übertreter
+ثُقِفُ	V	an|treffen
+ظُلَّة	N	Schattendach+Schattendächer
+خَمْر	N	Wein, berauschendes Getränk
+بَعْل	N	Ehemann+Ehemänner
+سَلَّمَ	V	übergeben, grüßen
+فَرِيضَة	N	Verpflichtung
+أَقْرَضُ	V	leihen
+قَرْض	N	Darlehen
+سَعَة	N	Wohlstand
+سَكِينَة	N	innere Ruhe
+رُشْد	N	der rechte Weg, Besonnenheit
+كِبَر	N	hohes Alter
+سِيما	N	Kennzeichen
+تَصَدَّقَ	V	Almosen geben
+كاتِب	N	Schreiber+Schreiber
+يَخْفَى	V	verborgen sein
+مِيعاد	N	Versprechen, Termin
+عِبْرَة	N	Lehre (aus etwas)
+فِضَّة	N	Silber
+إِسْلام	N*	Islam, Ergebung
+رَجِيم	N	verflucht, gesteinigt
+قَصَص	N	Geschichte, Bericht
+غَيْظ	N	Grimm
+بَوَّأَ	V	Wohnung zu|weisen
+غَمّ	N	Kummer
+فَرِح	N	froh, ausgelassen
+مُنِير	N	erleuchtend
+أُنثَيَيْن	N	zwei weibliche
+ثُلُث	N	Drittel
+مُبَيِّنَة	N	klar
+بُهْتان	N	Verleumdung
+مَقْت	N	Abscheu
+اسْتَمْتَعَ	V	genießen
+أَدْرَكَ	V	ein|holen, erreichen
+تَحِيَّة	N	Gruß
+غَضِبَ	V	zürnen
+عَرَض	N	Glücksgüter, Vergängliches
+يَسْتَفْتُ	V	um Auskunft bitten
+أَخْذ	N	Ergreifen
+عَداوَة	N	Feindschaft
+خِلاف	N	Gegensatz, wechselseitig
+بَلَّغْ	V	übermitteln
+بالِغ	N	erreichend
+انتَقَمْ	V	Vergeltung üben
+رازِق	N	Versorger
+فاطِر	N	Erschaffer
+وَقْر	N	Schwerhörigkeit
+قَلَّبُ	V	um|wenden
+ذَرَأَ	V	vermehren, erschaffen
+أَسْرَفَ	V	maßlos sein
+مُنتَظِر	N	wartend+Wartende
+قائِل	N	Sprecher, Mittagsschlafender
+مُنظَر	N	dem Aufschub gewährt ist+denen Aufschub gewährt ist
+مُلِئَتْ	V	füllen
+ناصِح	N	guter Ratgeber+gute Ratgeber
+يَسْتَأْخِرُ	V	zurück|bleiben
+وَحْد	N	allein
+نَكَثَ	V	brechen (einen Eid)
+راحِم	N	Barmherziger+Barmherzige
+خَبِيثَة	N	schlecht
+واقِع	N	eintreffend
+غاوي	N	Verirrter+Verirrte
+أَيّان	N	wann
+خِيفَة	N	Furcht
+ظاهَرُ	V	~bei|stehen
+يُجِيرُ	V	Schutz gewähren
+بايَعْ	V	den Treueid leisten
+زاغَ	V	ab|weichen
+عَدَد	N	Zahl
+مَوْج	N	Wogen
+خُلْد	N	Ewigkeit
+شَدَدْ	V	festigen
+كَنز	N	Schatz+Schätze
+وَحْى	N	Offenbarung
+أَسْرَى	V	nachts reisen
+قَمِيص	N	Hemd
+سِجْن	N	Gefängnis
+قَهّار	N	allbezwingend
+حُلُم	N	Traum, Reife+Träume
+مَرَدّ	N	Rückkehr, Abwehr
+عُقْبَى	N	Ende, Ausgang
+وَعِيد	N	Androhung
+طَرْف	N	Blick
+سُرُر	N	Liegen
+مُسْتَكْبِر	N	hochmütig+Hochmütige
+عاقَبَ	V	bestrafen
+عَلا	V	sich überheben
+أَوّاب	N	stets umkehrend
+حَدِيد	N	Eisen
+ظَهِير	N	Beistand
+فُجِّرَتْ	V	hervorbrechen lassen
+نَزَلَ	V	herab|kommen
+كَهْف	N	Höhle
+يَنۢبَغِي	V	~geziemen
+لُؤْلُؤ	N	Perlen
+لَقَّى	V	empfangen lassen
+فَرَّتْ	V	fliehen
+هامان	N*	Haman
+طاغي	N	Aufsässiger+Aufsässige
+كَأْس	N	Becher
+مُدَّكِر	N	einer, der sich ermahnen lässt
+خَتَمَ	V	versiegeln
+مُصْلِح	N	Heilstifter+Heilstifter
+بَرْق	N	Blitz
+مُطَهَّرَة	N	gereinigt, rein
+يَرْكَعُ	V	sich verbeugen
+فَرَقْ	V	teilen, trennen
+تَعْثَ	V	Unheil an|richten
+ذُبِحَ	V	schlachten
+ناظِر	N	Schauender+Schauende
+خالِصَة	N	rein, ausschließlich für
+يُعَمَّرُ	V	lange leben lassen
+أَمْن	N	Sicherheit
+أَسْباط	N	Stämme (Israels)
+تَقَلُّب	N	Hin- und Herwenden
+شَطْر	N	in Richtung auf
+اسْتَبَقَ	V	um die Wette laufen
+بَثَّ	V	verbreiten
+تَبَرَّأَ	V	sich los|sagen
+تَقَطَّعَ	V	zerreißen
+خُطُوَة	N	Fußstapfen
+خِنزِير	N	Schwein+Schweine
+خَصِيم	N	Widersacher+Widersacher
+مَرْضات	N	Wohlgefallen
+كافَّة	N	insgesamt
+مُشْرِكَة	N	Götzendienerin+Götzendienerinnen
+تَطَهَّرْ	V	sich reinigen
+وُسْع	N	Leistungsvermögen
+نِكاح	N	Heirat
+قَبَضْ	V	zurück|halten, greifen
+فَصَلَ	V	entscheiden, aufbrechen
+طَعِمُ	V	essen, kosten
+غُرْفَة	N	Obergemach, Handvoll+Obergemächer
+بَرَزَ	V	hervor|treten
+خاوِيَة	N	verfallen, leer
+حِمار	N	Esel+Esel
+حَبَّة	N	Samenkorn
+سَلَفَ	V	vergangen sein
+كَفّار	N	beharrlich ungläubig
+دَيْن	N	Schuld (Geld)
+يَبْخَسْ	V	schmälern
+يُؤَدِّ	V	zurück|geben
+اكْتَسَبَ	V	erwerben
+حُمِّلَ	V	auf|laden, auferlegen
+خَيْل	N	Pferde
+اللَّهُمَّ	N*	o Allah
+يَحْيَى	N*	Johannes
+مَهْد	N	Wiege, Lagerstatt
+حَوارِيّ	N	Jünger
+نُبُوَّة	N	Prophetentum
+دَرَسُ	V	erforschen, lernen
+كَرْه	N	widerwillig
+حِلّ	N	erlaubt
+اعْتَصَمُ	V	sich fest|halten
+أَلَّفَ	V	zusammen|führen
+قائِمَة	N	aufrecht, stehend
+بَغْضاء	N	Hass
+طَرَف	N	Ende, Rand+Enden
+وَهَنَ	V	schwach werden
+رُعْب	N	Schrecken
+غَلَّ	V	veruntreuen, fesseln
+دَفَعْ	V	ab|wehren, übergeben
+حَرِيق	N	Brand
+ظَلّام	N	ungerecht
+عَزْم	N	Entschlossenheit
+رَقِيب	N	Wächter, Beobachter
+آنَسَ	V	wahr|nehmen
+أَوْصا	V	an|befehlen
+أَرْضَعَتْ	V	stillen
+أَحْصَنَتْ	V	unter Schutz stellen, keusch bleiben
+اهْجُرْ	V	meiden
+عَفُوّ	N	nachsichtig
+طُمِسَتْ	V	aus|löschen
+صِدِّيق	N	wahrhaftig+Wahrhaftige
+مُسْتَضْعَف	N	Unterdrückter+Unterdrückte
+سَلَم	N	Ergebung, Frieden
+تَحْرِير	N	Befreiung
+مَحِيص	N	Ausweg
+يُفْتِي	V	Auskunft geben
+شُحّ	N	Habsucht
+هَلَكَ	V	zugrunde gehen, sterben
+صَيْد	N	Jagd, Jagdwild
+قَرَّبَ	V	nahe bringen
+نادِم	N	Bereuender+Bereuende
+جَهْد	N	größter Eifer (beim Schwur)
+أَوْقَدُ	V	an|zünden
+يَمْتَرُ	V	zweifeln
+فَرَّط	V	vernachlässigen
+طائِر	N	Vogel, Vorzeichen
+أَصْنام	N	Götzenbilder
+مُوقِن	N	überzeugt+Überzeugte
+كَوْكَب	N	Himmelskörper, Stern+Sterne
+تَقْدِير	N	Festlegung, Bestimmung
+ثَمَر	N	Früchte
+يَجْهَلُ	V	unwissend sein
+مَيْت	N	tot
+أَجْرَمُ	V	Übles tun
+مُهْلِك	N	vernichtend+Vernichter
+اسْتَخْلَفَ	V	zum Nachfolger machen
+مَكانَت	N	Stellung
+حِجْر	N	Schranke, unantastbar
+تَفْصِيل	N	ausführliche Darlegung
+وازِرَة	N	lasttragende Seele
+صاغِر	N	Gedemütigter+Gedemütigte
+ثَقِيل	N	schwer
+نَصَحُ	V	raten, aufrichtig sein
+عَقَرَ	V	die Sehnen durchschneiden
+عَتَ	V	sich trotzig auf|lehnen
+جاثِم	N	leblos am Boden liegend
+أَبْلَغُ	V	aus|richten (eine Botschaft)
+جَواب	N	Antwort, Becken
+خَلَفَ	V	nach|folgen
+لَوْح	N	Tafel, Brett+Tafeln
+عَجِلَ	V	eilen
+حُوت	N	Fisch+Fische
+مُبْطِل	N	Anhänger des Falschen
+كَلْب	N	Hund
+اقْتَرَبَ	V	näher kommen
+بَطَشْ	V	gewaltsam zu|packen
+غُدُوّ	N	Morgen
+خانُ	V	verraten
+قَيِّم	N	richtig, gerade
+خُرُوج	N	Hinausgehen
+يَعْتَذِرُ	V	sich entschuldigen
+مُنافِقَة	N	Heuchlerin+Heuchlerinnen
+بَكَتْ	V	weinen
+عَجَب	N	erstaunlich
+عَجَّلَ	V	beschleunigen
+سُيِّرَتْ	V	in Bewegung setzen
+يَرْهَقُ	V	bedecken, bedrücken
+مُنذَر	N	Gewarnter+Gewarnte
+أُكْرِهَ	V	zwingen
+مِرْيَة	N	Zweifel
+جَرَم	N	zweifellos
+أَوَى	V	Zuflucht nehmen
+ضَيْف	N	Gäste
+رَجَمْ	V	steinigen
+عَطاء	N	Gabe
+غَد	N	morgen
+بِضاعَة	N	Ware
+خاطِئ	N	Sünder+Sünder
+خُضْر	N	grün
+خَطْب	N	Angelegenheit, Anliegen
+مُنزِل	N	herabsendend
+آثَرَ	V	vor|ziehen
+جَهَرَ	V	laut sprechen
+أَسْكَن	V	wohnen lassen
+يَعْرُجُ	V	auf|steigen
+مُخْرَج	N	Ausgang, vertrieben+Vertriebene
+مُصْبِح	N	am Morgen
+شارِب	N	Trinkender+Trinkende
+أَساءَ	V	Böses tun
+مُتْرَف	N	im Wohlstand Lebender+im Wohlstand Lebende
+مَلُوم	N	getadelt
+مَسْئُول	N	befragt, verantwortlich
+نُفُور	N	Abneigung
+تِسْع	N	neun
+رَشَد	N	rechter Weg
+أَساوِر	N	Armreife
+أَرائِك	N	überdachte Liegen
+سَوِيّ	N	ebenmäßig, gerade
+تَقَرَّ	V	froh sein, bleiben
+غَفْلَة	N	Achtlosigkeit
+انشَقَّ	V	sich spalten
+طَرِيقَة	N	Weg, Lebensweise+Wege
+غَفّار	N	stets vergebend
+شاعِر	N	Dichter+Dichter
+مُكْرَم	N	Geehrter+Geehrte
+عَلَقَة	N	Anhängsel (Keim)
+نَكِير	N	Missbilligung
+امْرِئ	N	Mann, Mensch+Männer
+نُشُور	N	Auferstehung
+بَلْدَة	N	Ort, Land
+شِرْك	N	Götzendienst, Teilhaben
+زُوِّجَتْ	V	vermählen, paaren
+كَذّاب	N	Erzlügner
+وَقُود	N	Brennstoff
+أَنۢبَأَ	V	~mit|teilen
+تَلَقَّى	V	entgegen|nehmen
+مُلاقُوا	N	begegnend
+راجِع	N	zurückkehrend
+يَسُومُ	V	auf|erlegen (Qual)
+واعَدْ	V	verabreden
+غَمام	N	Wolken
+تَشابَهَ	V	sich ähnlich sein
+كَلام	N	Wort, Rede
+يُحَرِّفُ	V	verdrehen
+أَقْرَرْ	V	sich bekennen
+أَسِير	N	Gefangener+Gefangene
+مُحَرَّم	N	verboten, geschützt
+قَفَّيْ	V	folgen lassen
+قُدُس	N	Heiligkeit
+مَرْء	N	Mann+Männer
+شَرَ	V	verkaufen
+هاتُ	V	=bringt her!
+ثَمّ	N	dort
+طائِف	N	umhergehend, Anwandlung
+مَنسَك	N	Riten
+مُمْتَري	N	Zweifler
+شَعائِر	N	Kultzeichen, Riten
+أُهِلَّ	V	(einem anderen als Allah) weihen
+قِبَل	N	in Richtung, Macht gegen
+بَأْساء	N	Not
+قِصاص	N	Wiedervergeltung
+كَبِّرْ	V	als den Größten preisen
+سَبْعَة	N	sieben
+فُسُوق	N	Frevel
+عَزَمَ	V	sich entschließen
+أَزْكَى	N	lauterer
+أَطْهَر	N	reiner
+يُحافِظُ	V	ein|halten, bewahren
+جاوَزَ	V	überqueren
+اقْتَتَلَ	V	einander bekämpfen
+غَيّ	N	Verirrung
+سُنبُلَة	N	Ähre+Ähren
+يُبْطِلَ	V	zunichte|machen
+نَذَرْ	V	geloben
+عَلانِيَة	N	öffentlich
+حَرْب	N	Krieg
+أَقْوَم	N	richtiger
+انتِقام	N	Vergeltung
+صَوَّرَ	V	formen, gestalten
+دَأْب	N	Gewohnheit
+أَمَد	N	Frist, Abstand+Fristen
+مِحْراب	N	Gebetsraum
+قَلَم	N	Schreibrohr+Schreibrohre
+طَوْع	N	freiwillig
+تَقِيّ	N	gottesfürchtig
+أَنقَذَ	V	retten
+مَقْعَد	N	Sitz, Platz+Plätze
+فَشِلْ	V	den Mut verlieren
+أَذِلَّة	N	demütig, unterlegen+Unterlegene
+عَرْض	N	Breite, Vorführung
+أَصَرُّ	V	beharren
+مُحَمَّد	N*	Muhammad
+هُنا	N	hier
+مُتَوَكِّل	N	Vertrauender+Vertrauende
+يَدْرَؤُا۟	V	ab|wehren
+يُخَوِّفُ	V	Furcht ein|flößen
+قُعُود	N	sitzend
+هَنِيئ	N	wohlbekömmlich
+حَسِيب	N	Abrechner
+جَهالَة	N	Unwissenheit
+أُصْلِي	V	(dem Feuer) aus|setzen
+جُنُب	N	unrein, fern
+فَخُور	N	prahlerisch
+لَمَسُ	V	berühren
+صَعِيد	N	Erdboden
+كَلِم	N	Worte
+أَمانَة	N	anvertrautes Gut+anvertraute Güter
+بُرُوج	N	Türme, Sternbilder
+بَيَّتَ	V	nachts planen
+يَتَدَبَّرُ	V	nach|sinnen
+كِفْل	N	Anteil, Dhul-Kifl+Anteile
+حَيَّ	V	grüßen
+مَغانِم	N	Beute
+مُجاهِد	N	sich Einsetzender+sich Einsetzende
+واسِعَة	N	weit
+أَسْلِحَت	N	Waffen
+يُغَيِّرُ	V	verändern
+قِيل	N	Ausspruch
+خَلِيل	N	enger Freund+Freunde
+أَكْل	N	Verzehren
+أَيُّوب	N*	Hiob
+يُونُس	N*	Jonas
+طَرِيق	N	Weg
+عَشَر	N	zehn (in Zusammensetzungen)
+تَأْسَ	V	betrübt sein
+باسِط	N	ausstreckend
+وُۥرِيَ	V	verbergen
+قُتِّلُ	V	(der Reihe nach) töten
+يُصَلَّبُ	V	kreuzigen
+سَمّاع	N	Zuhörender+Zuhörende
+أَحْبار	N	Gelehrte
+كَفّارَة	N	Sühne
+نَقَمُ	V	grollen, Rache nehmen
+وَبال	N	schlimme Folge
+عَلّام	N	Allwissender
+غُيُوب	N	verborgene Dinge
+أَكِنَّة	N	Hüllen
+مُبْلِس	N	verzweifelt+Verzweifelte
+دابِر	N	letzter Rest
+صَدَفَ	V	sich ab|wenden
+كَرْب	N	Kummer
+مَلَكُوت	N	Reich, Herrschaft
+هُون	N	Schmach
+طَلْع	N	Blütenstand
+خَرَقَ	V	durchbohren, andichten
+صاحِبَة	N	Gefährtin
+زُخْرُف	N	Prunk, Schmuck
+اقْتَرَفْ	V	begehen
+تَمَّ	V	sich vollenden
+يَخْرُصُ	V	mutmaßen
+ثَمانِيَة	N	acht
+دَعْوَى	N	Ausruf, Gebet
+يَسْتَقْدِمُ	V	voraus|eilen
+نَعَم	P	ja
+أُغْشِيَتْ	V	bedecken lassen
+طَمَع	N	Begehren, Hoffnung
+قَصْر	N	Schloss+Schlösser
+يَنْحِتُ	V	aus|hauen (Stein)
+رَجْفَة	N	Beben
+جَسَد	N	Leib
+أَرْحَم	N	barmherzigster
+اخْتارَ	V	aus|wählen
+مُعَذِّب	N	Strafender
+نَزَغَ	V	auf|stacheln
+اسْتَعِذْ	V	Zuflucht suchen
+مُبْصِر	N	sehend, hell+Sehende
+يُحِقَّ	V	wahr werden lassen
+اسْتَغاثَ	V	um Hilfe rufen
+مَضَى	V	vergehen, weitergehen
+مَنام	N	Schlaf, Traum
+يُعْجِزَ	V	sich entziehen
+ضَعْف	N	Schwäche
+عَمَرُ	V	bewohnen, besuchen
+فائِز	N	Gewinner+Gewinner
+اسْتَحَبُّ	V	vor|ziehen
+جِهاد	N	Einsatz, Bemühung
+مُخَلَّف	N	Zurückgelassener+Zurückgelassene
+مَدِينَة	N*	Medina
+سَيِّئ	N	böse
+نَصَب	N	Mühsal
+يُدَبِّرُ	V	regeln, lenken
+حَصِيد	N	abgemäht
+أَمْس	N	gestern
+شِفاء	N	Heilung
+شَأْن	N	Angelegenheit
+أَجْمَعُ	V	sich einigen, zusammentragen
+يَتَبَوَّأُ	V	sich nieder|lassen
+مِصْر	N*	Ägypten
+أَخْسَر	N	größter Verlierer+größte Verlierer
+أَرْذَل	N	niedrigster+Niedrigste
+مُغْرَق	N	Ertränkter+Ertränkte
+عَنِيد	N	widerspenstig
+عَجُوز	N	alte Frau
+شَيْخ	N	alter Mann+alte Männer
+مَجِيد	N	ruhmvoll
+عالِي	N	Oberstes, überheblich
+ارْتَقِبْ	V	beobachten, abwarten
+ظالِمَة	N	ungerecht
+يَتَكَلَّمُ	V	sprechen
+شَقِيّ	N	unglücklich
+شَقُ	V	unglücklich sein
+عُصْبَة	N	Gruppe+Gruppen
+سَوَّلَ	V	~vor|spiegeln
+أَكْرَمَ	V	ehren
+قُدَّ	V	zerreißen
+بال	N	Zustand, Anliegen
+مَكِين	N	fest, angesehen
+اسْتَخْرَجَ	V	hervor|holen
+سَرَقَ	V	stehlen
+أَلْحَقْ	V	an|schließen
+حِلْيَة	N	Schmuck
+مَكَثَ	V	bleiben, verweilen
+صَبّار	N	sehr geduldig
+خابَ	V	enttäuscht werden
+مَسْحُور	N	verzaubert+Verzauberte
+شِهاب	N	leuchtende Flamme
+صَلْصال	N	trockener Ton
+مُتَقابِل	N	einander gegenüber
+قَنَطُ	V	verzweifeln
+أَيْكَة	N	Dickicht
+سَقْف	N	Dach, Decke+Dächer
+داخِر	N	demütig
+يَسْتَعْتِبُ	V	um Gunst bitten
+نَفِدَ	V	zu Ende gehen
+عُلُوّ	N	Überheblichkeit
+حاصِب	N	Steinsturm
+كِسَف	N	Stücke
+فِرار	N	Flucht
+حُلُّ	V	schmücken
+إِسْتَبْرَق	N	schwerer Brokat
+مُنتَصِر	N	sich selbst helfend
+مُقْتَدِر	N	allmächtig
+باقِيَة	N	bleibend
+سَفِينَة	N	Schiff
+سَدّ	N	Damm, Wall+Dämme
+داعِي	N	Rufer
+بَعْث	N	Auferweckung
+طِفْل	N	Kind+Kinder
+اهْتَزَّتْ	V	sich regen
+رَبَتْ	V	an|wachsen
+صَبَّ	V	gießen
+زُور	N	falsche Aussage
+عَقِيم	N	unfruchtbar
+مَعِين	N	Quellwasser
+يَغُضُّ	V	senken
+عَوْرَة	N	Blöße, ungeschützt+Blößen
+مِصْباح	N	Lampe+Lampen
+مُبارَكَة	N	gesegnet
+سُوق	N	Markt, Stängel+Märkte
+ثُبُور	N	Vernichtung
+سِراج	N	Leuchte
+أُزْلِفَتْ	V	heran|bringen
+مُعَذَّب	N	bestraft+Bestrafte
+صَرْح	N	Prachtbau
+ساق	N	Unterschenkel
+مُرْسِل	N	Entsendender
+قارُون	N*	Korah
+مَهِين	N	verächtlich, gering
+أَحْبَطَ	V	hinfällig machen
+زُلْفَى	N	Nähe
+عِين	N	großäugig
+مَكْنُون	N	wohlverwahrt
+نَعْجَة	N	Schaf+Schafe
+فُجّار	N	Sittenlose
+خَزَنَت	N	Wärter
+تَمارَ	V	bestreiten
+أَكْواب	N	Trinkschalen
+حُور	N	Huris (Gefährtinnen im Paradies)
+مَحْرُوم	N	beraubt, mittellos
+سَقَر	N*	Saqar (Höllenglut)
+تَناجَيْ	V	vertraulich miteinander sprechen
+اسْتَغْنَى	V	sich unbedürftig fühlen
+طَبَق	N	Schicht, Stufe+Schichten
+أَدْبَرَ	V	den Rücken kehren
+أَضاءَ	V	erhellen
+خَطِفَ	V	weg|schnappen
+فِراش	N	Ruhestätte+Ruhestätten
+رَغَد	N	reichlich
+يَرْهَبُ	V	fürchten
+يُذَبِّحُ	V	ab|schlachten
+بارِئ	N	Erschaffer
+جَهْرَة	N	offen, unverhüllt
+سَلْوَى	N	Wachteln
+عَشْرَة	N	zehn, zwölf
+مَشْرَب	N	Trinkstelle+Getränke
+يَسْتَبْدِلْ	V	aus|tauschen
+صابِئ	N*	Sabier
+قِرَدَة	N	Affen
+خاسِئ	N	verstoßen
+نَكال	N	abschreckende Strafe
+بِكْر	N	jungfräulich, jung
+بَقَر	N	Rinder
+مُسَلَّمَة	N	unversehrt, übergeben
+مُخْرِج	N	Hervorbringer
+قَسَتْ	V	hart werden
+يَشَّقَّقُ	V	sich spalten
+اسْتَفْتَحُ	V	um Sieg bitten
+جِبْرِيل	N*	Gabriel
+يَتَبَدَّلِ	V	ein|tauschen
+خائِف	N	ängstlich+Ängstliche
+قَواعِد	N	Grundmauern, ältere Frauen
+مُسْلِمَة	N	ergeben, Muslimin+Musliminnen
+تابِع	N	Folgender+Folgende
+خارِج	N	herauskommend
+أَلْفَ	V	vor|finden
+باغ	N	Begehrender
+فِدْيَة	N	Ersatzleistung
+داع	N	Rufer
+مَحِلّ	N	Opferstätte
+تَأَخَّرَ	V	sich verspäten
+كُرْه	N	zuwider, widerwillig
+مَيْسِر	N	Glücksspiel
+تُنكِحُ	V	verheiraten
+مَحِيض	N	Monatsblutung
+فاءُ	V	zurück|kehren
+يَتَعَدَّ	V	übertreten
+سَرِّحُ	V	frei|geben
+والِدَة	N	Mutter+Mütter
+مَوْلُود	N	Vater, Neugeborenes
+يُضارَّ	V	Schaden zu|fügen
+فِصال	N	Entwöhnung
+أَكْنَن	V	geheim halten
+بَقِيَّت	N	Rest
+جالُوت	N*	Goliath
+أَفْرِغْ	V	aus|gießen
+فَسَدَتِ	V	verderben
+اسْتَمْسَكَ	V	sich fest|halten
+كَسَوْ	V	bekleiden
+جُزْء	N	Teil
+رِئاء	N	gesehen werden wollen
+وابِل	N	heftiger Regen
+تَيَمَّمُ	V	auf|suchen, sich vornehmen
+آخِذ	N	ergreifend
+نَفَقَة	N	Ausgabe, Spende+Ausgaben
+ضَرْب	N	Schlagen, Umherziehen
+بَقِيَ	V	übrig bleiben
+يُمِلَّ	V	diktieren
+يَسْأَمُ	V	überdrüssig werden
+صَغِير	N	klein
+آثِم	N	Sünder+Sünder
+حاسَبْ	V	zur Rechenschaft ziehen
+إِصْر	N	Bürde, Bündnis
+وَهّاب	N	Freigebiger
+جامِع	N	Versammelnder
+شَهَوَة	N	Begierde+Begierden
+قِنطار	N	Unmengen (an Reichtum)
+مُسَوَّمَة	N	gekennzeichnet
+سَحَر	N	Morgenfrühe
+عِمْران	N*	Imran
+سَيِّد	N	Herr, edel
+عاقِر	N	unfruchtbar
+يَكْفُلُ	V	in Obhut nehmen
+أَحَسَّ	V	spüren
+يَلْ	V	verdrehen
+رَبّانِيِّن	N	Gottesgelehrte
+ابْيَضَّتْ	V	weiß werden
+آناء	N	Stunden (der Nacht)
+عَنِ	V	in Bedrängnis sein
+غَدَ	V	morgens hinaus|gehen
+خَمْسَة	N	fünf
+كُبِتَ	V	nieder|werfen
+بَيان	N	klare Darlegung
+قَرْح	N	Wunde
+أَثابَ	V	belohnen
+فاتَ	V	entgehen
+مَضاجِع	N	Schlafstätten
+انفَضُّ	V	auseinander|laufen
+قُرْبان	N	Opfer
+ذائِقَة	N	kostend
+فازَ	V	gewinnen
+تُقْسِطُ	V	gerecht handeln
+طابَ	V	gut erscheinen
+مَثْنَى	N	zu zweit
+يَسْتَعْفِفْ	V	sich keusch halten
+قِسْمَة	N	Verteilung
+سُدُس	N	Sechstel
+عَمَّة	N	Tante (väterlicherseits)+Tanten (väterlicherseits)
+خالَة	N	Tante (mütterlicherseits)+Tanten (mütterlicherseits)
+طَوْل	N	Mittel, Vermögen
+مُتَّخِذ	N	sich nehmend
+يَمِيلُ	V	sich zu|neigen
+مُدْخَل	N	Eingang
+مَوالِي	N	Erben, Schützlinge
+قَوّام	N	Einstehender+Einstehende
+قانِتَة	N	ergebene Frau+ergebene Frauen
+حَكَم	N	Schiedsrichter
+جار	N	Nachbar
+مُخْتال	N	eingebildet
+سُكارَى	N	trunken
+امْسَحُ	V	streichen (über etwas)
+مَواضِع	N	Stellen
+فَتِيل	N	Fädchen (am Dattelkern)
+تَسْلِيم	N	völlige Ergebung
+حَسُنَ	V	schön sein
+حِذْر	N	Vorsicht
+طاعَة	N	Gehorsam
+يَأْلَمُ	V	leiden
+خائِن	N	Verräter+Verräter
+يَسْتَخْفُ	V	sich verstecken
+احْتَمَلَ	V	auf sich laden
+خُسْران	N	Verlust
+أَحْضَرَتْ	V	herbei|bringen
+حَرَصْ	V	sehr begehren
+يَعْدُ	V	übertreten
+زَبُور	N*	Psalter
+اسْتَنكَفُ	V	verschmähen
+بَهِيمَة	N	Tier
+يَجْرِمَ	V	verleiten
+نُصُب	N	Opfersteine
+فِسْق	N	Frevel
+عَزَّرُ	V	bei|stehen
+قاسِيَة	N	hart
+سارِق	N	Dieb
+سُحْت	N	Unrechtes (Gut)
+مُقْسِط	N	gerecht Handelnder+gerecht Handelnde
+جاهِلِيَّة	N*	Zeit der Unwissenheit
+دائِرَة	N	Schicksalswendung
+أَطْفَأَ	V	aus|löschen
+يَعْصِمُ	V	schützen
+رُهْبان	N	Mönche
+إِطْعام	N	Speisung
+سَيّارَة	N	Reisende, Karawane
+مِدْرار	N	in Strömen
+كاشِف	N	Hinwegnehmender
+قاهِر	N	Bezwinger
+نَأَى	V	sich entfernen
+وُقِفُ	V	hin|stellen
+مُبَدِّل	N	Abändernder
+يَتَضَرَّعُ	V	demütig flehen
+طَرَد	V	vertreiben
+مَفاتِح	N	Schlüssel+Schlüssel
+سُقِطَ	V	fallen
+تَضَرُّع	N	demütiges Flehen
+أَفَلَ	V	unter|gehen (Gestirn)
+إِلْياس	N*	Elias
+خَوَّلَ	V	~gewähren
+سَكَن	N	Ruhe
+حُسْبان	N	Berechnung
+دانِيَة	N	herabhängend, nahe
+رُمّان	N	Granatäpfel
+قُبُل	N	vor Augen, vorn
+باطِن	N	verborgen
+مَعْشَر	N	Schar+Scharen
+اسْتَكْثَرْ	V	viel verlangen
+أَرْدَى	V	ins Verderben stürzen
+غَنَم	N	Kleinvieh
+اخْتَلَطَ	V	sich vermischen
+بالِغَة	N	überzeugend, vollkommen
+مَمات	N	Sterben
+بَيات	N	nachts
+غائِب	N	abwesend
+وَزْن	N	Gewicht
+مَدْحُور	N	verstoßen
+طَفِقَ	V	beginnen
+ادّارَكَ	V	einander ein|holen
+يَلِجَ	V	ein|dringen
+غاشِيَة	N	bedeckend+Decken
+أَذَّنَ	V	aus|rufen
+تِلْقاء	N	in Richtung, aus eigenem Antrieb
+مُسَخَّرَة	N	dienstbar gemacht
+بُشْر	N	frohe Botschaft
+بَرَكَة	N	Segnungen
+تُرْجِي	V	zurück|stellen
+مَدائِن	N	Städte
+حاشِر	N	Versammelnder+Versammelnde
+مُلْقي	N	Werfender+Werfende
+سَحَرُ	V	bezaubern
+تَلْقَفُ	V	verschlingen
+مُنقَلِب	N	zurückkehrend
+اطَّيَّرْ	V	ein böses Vorzeichen sehen
+دَكّ	N	zermalmt
+مَعْذِرَة	N	Entschuldigung
+يُلْحِدُ	V	ab|weichen
+مَتِين	N	fest
+هادِي	N	Führer (auf dem Weg)
+مُرْسَى	N	Ankerplatz, Eintreffen
+وَقْت	N	Zeitpunkt
+وَجِلَتْ	V	sich ängstigen
+غَشَّى	V	überdecken
+رَبَطْ	V	stärken (das Herz)
+حالَ	V	dazwischen|treten
+يَتَخَطَّفَ	V	hinweg|raffen
+يَرْقُبُ	V	beachten
+يُرْضُ	V	zufrieden|stellen
+أَعْظَم	N	größer
+عَشِيرَت	N	Sippe
+أَحَبّ	N	lieber
+كَنَزْ	V	horten
+عُلْيا	N	höchster
+مُتَرَبِّص	N	Abwartender+Abwartende
+زَهَقَ	V	dahin|schwinden
+مَلْجَإ	N	Zufluchtsort
+يَلْمِزُ	V	bekritteln
+راغِب	N	begehrend
+مُؤْتَفِكَة	N	umgestürzte (Städte)
+نِفاق	N	Heuchelei
+حَرّ	N	Hitze
+حَزَن	N	Traurigkeit
+مَغْرَم	N	Schuldenlast
+اعْتَرَفُ	V	zu|geben
+أَسَّسَ	V	gründen
+يَطَأُ	V	betreten
+يَغِيظُ	V	erzürnen
+ضِياء	N	Helligkeit
+عاصِم	N	Schützer
+رادّ	N	Zurückweisender
+يَئُوس	N	verzweifelt
+تارِك	N	Verlassender
+أَلْزَمَ	V	an|heften, aufzwingen
+خاطَبَ	V	an|sprechen
+فارَ	V	über|kochen
+ناصِيَة	N	Stirnlocke
+أَوْجَسَ	V	(Furcht) empfinden
+ذَرْع	N	Vermögen, Länge
+رَشِيد	N	rechtschaffen, besonnen
+رَهْط	N	Sippschaft
+أَعَزّ	N	mächtiger
+مَشْهُود	N	bezeugt
+زَفِير	N	Seufzen
+أُتْرِفُ	V	üppig leben lassen
+ذِئْب	N	Wolf
+وارِد	N	Wasserschöpfer
+يُسْجَنَ	V	ein|sperren
+فَتَى	N	junger Mann, Bursche
+لُمْ	V	tadeln
+سَمِين	N	fett
+ضِغْث	N	wirres Bündel+Wirrnisse
+مُنكِر	N	Verleugner+Verleugner
+فِتْيَة	N	junge Männer
+رَحْل	N	Gepäck
+مَوْثِق	N	feste Zusage
+حاجَة	N	Bedürfnis
+عِير	N	Karawane
+حِمْل	N	Traglast
+وِعاء	N	Gefäß+Gefäße
+أَبْرَحَ	V	ab|lassen, verlassen
+كَظِيم	N	voll unterdrücktem Gram
+رَوْح	N	Erbarmen
+قَدِيم	N	alt
+مِقْدار	N	Maß
+زَبَد	N	Schaum
+واق	N	Beschützer
+يُنكِرُ	V	leugnen
+مَحَوْ	V	aus|löschen
+أَصْل	N	Wurzel, Grund+Wurzeln
+مُهْطِع	N	hastend
+زالَ	V	vergehen, weichen
+مُقَرَّن	N	aneinandergebunden
+سَرابِيل	N	Gewänder
+حَمَإ	N	schwarzer Schlamm
+مَسْنُون	N	geformt, alt
+سَمُوم	N	Glutwind
+اخْفِضْ	V	senken
+تَمِيدَ	V	schwanken
+يَجْأَرُ	V	laut um Hilfe flehen
+اسْتَخَفَّ	V	leicht finden
+إِيتاء	N	Geben
+أَعْجَمِيّ	N	nichtarabisch
+أَقْصا	N	fernster
+مُبْصِرَة	N	sichtbar
+عاجِلَة	N	das Vergängliche (Diesseits)
+مَذْمُوم	N	getadelt
+أُفّ	N	pfui
+ذُلّ	N	Demut, Schwäche
+وَزَنُ	V	wiegen
+تَحْوِيل	N	Abwandlung
+مَسْطُور	N	niedergeschrieben
+يَسْتَفِزَّ	V	auf|scheuchen
+خَسار	N	Verlust
+كُفُور	N	Unglaube
+تُسْقِطَ	V	fallen lassen
+مُهْتَد	N	rechtgeleitet
+أَذْقان	N	Kinn
+نُشِرَتْ	V	aus|breiten
+مُهْل	N	geschmolzenes Erz
+سُندُس	N	feine Seide
+نَفَر	N	Schar, Leute+Scharen
+مُضِلّ	N	Irreführender
+يُحْدِثُ	V	neu entstehen lassen
+يُرْهِقَ	V	bedrücken
+نُكْر	N	entsetzlich
+يُبْدِلَ	V	ein|tauschen
+هَيِّن	N	leicht
+جِذْع	N	Stamm (Baum)+Stämme
+أَيْمَن	N	rechts
+اصْطَبِرْ	V	beharrlich sein
+فَرْد	N	allein
+شَتَّى	N	verschiedenartig
+سامِرِيّ	N*	der Samiri
+طالَ	V	lang werden
+بَصُرَتْ	V	wahr|nehmen
+حَرِّقُ	V	verbrennen
+نُسِفَتْ	V	zerstäuben
+غَوَى	V	sich verirren
+مَعِيشَة	N	Lebensunterhalt
+يَرْكُضُ	V	davon|laufen
+لاعِب	N	spielend
+أَنشَرَ	V	wieder auferstehen lassen
+ارْتَضَى	V	zu|stimmen
+فَجّ	N	Weg, Durchgang+Wege
+مُضْغَة	N	kleiner Klumpen Fleisch
+خَصْم	N	Streitender+Streitende
+حَرِير	N	Seide
+أَوْثان	N	Götzen
+مُعاجِز	N	machtlos machend
+تَمَنَّى	V	wünschen
+فَواكِه	N	Früchte
+آكِل	N	Essender+Essende
+غَمْرَة	N	tiefe Achtlosigkeit
+بَرْزَخ	N	trennendes Hindernis
+نَسَب	N	Verwandtschaft
+زانِيَة	N	Unzüchtige
+زان	N	Unzüchtiger
+جَيْب	N	Kleiderausschnitt+Kleiderausschnitte
+صافَّة	N	in Reihen, mit ausgebreiteten Flügeln
+فُرات	N	süß (Wasser)
+أُجاج	N	salzig, bitter
+مُقام	N	Aufenthaltsort
+قُرَّة	N	Freude, Trost (der Augen)
+مَشْحُون	N	voll beladen
+شِرْب	N	Trinkanteil
+يُوزَعُ	V	in Reihen ordnen
+مُسْتَقِرّ	N	fest, beständig
+قَوارِيرا	N	Glas
+حَدائِق	N	Gärten
+فَزِعَ	V	erschrecken
+يُبْدِئُ	V	am Anfang erschaffen
+نَشْأَة	N	Entstehung
+تَنتَشِرُ	V	sich zerstreuen
+مُصْفَرّ	N	gelb werdend
+غَرُور	N	der Täuscher
+غَيْث	N	Regen
+مُنتَقِم	N	Vergeltung Übender
+أُسْوَة	N	Vorbild
+أَفاءَ	V	als Beute zu|teilen
+أَجْداث	N	Gräber
+فاكِه	N	vergnügt
+يَدَّعُ	V	herbei|wünschen
+قاصِرَة	N	mit züchtigem Blick
+مَوْتَت	N	Tod (einmaliges Sterben)
+زَقُّوم	N*	Zaqqum (Baum der Hölle)
+راغَ	V	sich heimlich zu|wenden
+أَوْتاد	N	Pfähle
+خِطاب	N	Rede, Ansprache
+أَتْراب	N	Gleichaltrige
+كُوِّرَتْ	V	ein|rollen
+حُطام	N	zerbröckelte Überreste
+يَحْتَسِبُ	V	rechnen mit
+صُورَة	N	Gestalt
+سِلْسِلَة	N	Kette+Ketten
+صَرْصَر	N	eiskalter Sturm
+أُفُق	N	Horizont+Horizonte
+جَوار	N	dahinfahrende (Schiffe)
+بَطْش	N	gewaltiges Zupacken
+يُلاقُ	V	begegnen
+رَجْع	N	Rückkehr
+مُعْتَد	N	Übertreter
+جارِيَة	N	dahinfahrend, strömend
+مُنتَهَى	N	Endziel
+يُمْنَى	V	vergießen (Samen)
+تَنفُذُ	V	hindurch|dringen
+مَيْمَنَة	N	rechte Seite
+مَشْأَمَة	N	unheilvolle Seite
+ثُلَّة	N	Schar+Scharen
+مَرْفُوعَة	N	erhöht
+حاقَّة	N	die Unausweichliche
+مِزاج	N	Beimischung
+أَشْقَى	N	unseligster
+غِشاوَة	N	Hülle
+يُخادِعُ	V	zu betrügen suchen
+يَخْدَعُ	V	betrügen
+مُسْتَهْزِء	N	Spötter
+رَعْد	N	Donner
+أَصابِع	N	Finger
+حَذَر	N	Furcht
+بِناء	N	Gebäude
+يَسْفِكُ	V	vergießen
+ظَلَّلْ	V	beschatten
+حِطَّة	N	Vergebung (Bitte um Erlass)
+اسْتَسْقَى	V	um Wasser bitten
+حَجَر	N	Stein
+مَسْكَنَة	N	Elend
+ذَلُول	N	fügsam, gezähmt
+تَظاهَرُ	V	einander unterstützen
+غُلْف	N	verhüllt
+يَتَعَلَّمُ	V	lernen
+ضارّ	N	Schadender+Schadende
+مَثُوبَة	N	Belohnung
+راعِ	V	Acht geben
+يَخْتَصُّ	V	aus|zeichnen, auswählen
+يَنسَخُ	V	auf|heben
+بَدِيع	N	Schöpfer ohne Vorbild
+صِبْغَة	N	Farbe, Prägung
+نَقْص	N	Verlust, Minderung
+يَطَّوَّفَ	V	umschreiten
+تَطَوَّعَ	V	freiwillig Gutes tun
+تَصْرِيف	N	Wechsel, Lenkung
+نِداء	N	Ruf
+حُرّ	N	Freier
+اتِّباع	N	Befolgung
+يَصُمْ	V	fasten
+أَكْمَلْ	V	vervollständigen
+رَفَث	N	eheliche Beziehung
+يَخْتانُ	V	sich betrügen
+باشِرُ	V	verkehren (mit der Ehefrau)
+خَيْط	N	Faden
+أَدْلَى	V	herab|lassen, vorlegen
+حُرُمَة	N	geschützte Dinge
+عُمْرَة	N	kleine Pilgerfahrt, Umra
+أُحْصِرُ	V	hindern
+اسْتَيْسَرَ	V	leicht fallen
+نُسُك	N	Opfer, Ritus
+عَشَرَة	N	zehn
+كامِلَة	N	vollständig
+مَعْلُومَة	N	bekannt
+جِدال	N	Streit
+نَسْل	N	Nachkommen
+زَلَلْ	V	aus|rutschen
+صَدّ	N	Abhalten
+عَفْو	N	Verzeihen, Überschuss
+أَمَة	N	Sklavin+Sklavinnen
+تَبَرُّ	V	gütig sein
+طَلاق	N	Scheidung
+مُطَلَّقَة	N	geschiedene Frau+geschiedene Frauen
+رَدّ	N	Zurücknehmen, Abwehr
+ضِرار	N	Schaden
+تَعْضُلُ	V	hindern
+تَراضَ	V	sich einigen
+رَضاعَة	N	Stillen
+كِسْوَت	N	Bekleidung
+تَراض	N	gegenseitiges Einvernehmen
+مُوسِع	N	Wohlhabender, Weitender
+طالُوت	N*	Saul (Talut)
+بَصطَة	N	Größe, Fülle
+جِسْم	N	Körper+Körper
+تابُوت	N	Truhe (Bundeslade)
+مُبْتَلِي	N	Prüfender
+طاقَة	N	Kraft
+هَزَمُ	V	besiegen
+دَفْع	N	Abwehren
+إِكْراه	N	Zwang
+عُرْوَة	N	Handhabe
+وُثْقَى	N	festeste
+بُهِتَ	V	verblüfft sein
+تَثْبِيت	N	Festigung
+رَبْوَة	N	Anhöhe
+نَذْر	N	Gelübde
+مَسّ	N	Berührung
+يَمْحَقُ	V	dahinschwinden lassen
+أَرْبَى	V	vermehren
+عُسْرَة	N	Schwierigkeit
+اسْتَشْهِدُ	V	als Zeugen nehmen
+أَقْسَط	N	gerechter
+حاضِرَة	N	gegenwärtig
+أَمانَت	N	anvertrautes Gut
+أَخْطَأْ	V	einen Fehler machen
+مُحْكَمَة	N	eindeutig
+راسِخ	N	fest gegründet+fest Gegründete
+أَزاغَ	V	abweichen lassen
+رَأْى	N	Ansicht, Augenschein
+يُحَذِّرُ	V	warnen
+إِبْكار	N	früher Morgen
+يَقْنُتْ	V	demütig ergeben sein
+وَجِيه	N	angesehen
+كَهْل	N	im Mannesalter
+هَيْئَة	N	Gestalt
+تُبْرِئُ	V	heilen
+أَكْمَه	N	blind geboren
+أَبْرَص	N	aussätzig
+ماكِر	N	Ränkeschmied
+شَفا	N	Rand
+اسْوَدَّتْ	V	schwarz werden
+بِطانَة	N	Vertrauter, Innenfutter
+خَبال	N	Verwirrung
+عَضُّ	V	beißen
+مُنزَل	N	herabgesandt+Herabgesandte
+سَرّاء	N	Wohlergehen
+كاظِم	N	(den Grimm) Unterdrückender
+أَعْلَوْن	N	Überlegene
+يُمَحِّصَ	V	läutern, prüfen
+ضَعُفَ	V	schwach sein
+اسْتَكانُ	V	sich unterwerfen
+إِسْراف	N	Maßlosigkeit
+أَمَنَة	N	Sicherheit
+نُعاس	N	Schläfrigkeit
+لِن	V	mild sein
+نافَقُ	V	heucheln
+يَلْحَقُ	V	ein|holen
+يَمِيزَ	V	unterscheiden
+مِيراث	N	Erbe, Erbschaft
+يُبْلِيَ	V	prüfen
+مَفازَة	N	Entrinnen
+ثُلاث	N	zu dritt
+رُباع	N	zu viert
+كَثُرَ	V	viel sein
+مَفْرُوض	N	festgesetzt
+سَدِيد	N	treffend, richtig
+رُبُع	N	Viertel
+كَلالَة	N	ohne Eltern und Kinder
+صُلْب	N	Lende+Lenden
+مُحْصِن	N	ehrbarer Mann+ehrbare Männer
+مُسافِح	N	Hurerei treibend
+فَتاة	N	junge Sklavinnen
+أَخْدان	N	heimliche Liebhaber
+مَيْل	N	Neigung
+حافِظَة	N	behütende Frau+behütende Frauen
+نُشُوز	N	Widersetzlichkeit
+بُخْل	N	Geiz
+غائِط	N	Abort
+نَقِير	N	Grübchen (am Dattelkern)
+ظَلِيل	N	schattenspendend
+تَوْفِيق	N	Gelingen, Eintracht
+يُطاعُ	V	~gehorchen
+يُحَكِّمُ	V	zum Richter machen
+حَرِّضِ	V	an|spornen
+أَصْدَق	N	wahrhaftiger
+أَرْكَسَ	V	zurück|werfen
+حَصِرَتْ	V	beklommen sein, belagern
+سَلَّطَ	V	Macht geben
+خَطَأ	N	Versehen
+دِيَة	N	Blutgeld
+مُتَتابِعَيْن	N	zwei aufeinanderfolgende
+مُتَعَمِّد	N	vorsätzlich
+ظالِمِي	N	sich selbst Unrecht tuend
+خَوّان	N	Verräter
+مَرِيد	N	rebellisch
+يُمَنِّي	V	Wünsche wecken
+إِعْراض	N	Abwendung
+صُلْح	N	Versöhnung
+اسْتَحْوَذَ	V	die Oberhand gewinnen
+كُسالَى	N	träge
+أَخْلَصُ	V	aufrichtig machen, auserwählen
+نَقْض	N	Bruch
+صَلَبُ	V	kreuzigen
+تَغْلُو	V	übertreiben
+قَلائِد	N	geweihte Halsgehänge
+شَنَآن	N	Hass
+تَعاوَنُ	V	einander helfen
+أَزْلام	N	Lospfeile
+مَخْمَصَة	N	Hungersnot
+خائِنَة	N	Verrat
+أَغْرَيْ	V	Hass erregen, antreiben
+داخِل	N	Eintretender
+غُراب	N	Rabe
+حارَبَ	V	Krieg führen
+وَسِيلَة	N	Mittel, sich zu nähern
+أَنف	N	Nase
+سِنّ	N	Zahn
+مُهَيْمِن	N	Wächter, Beschützer
+مَغْلُولَة	N	gefesselt
+صَمُّ	V	taub sein
+ثالِث	N	dritter
+سَخِطَ	V	grollen
+تَفِيضُ	V	über|fließen
+دَمْع	N	Tränen
+أَوْسَط	N	mittlerer
+كَعْبَة	N*	Kaaba
+كَثْرَة	N	Menge
+يَحْبِسُ	V	zurück|halten
+اسْتَحَقَّ	V	verdienen
+مائِدَة	N	Tisch mit Speise
+قِرْطاس	N	Papier, Blatt+Blätter
+سُلَّم	N	Leiter, Treppe
+غَداة	N	früher Morgen
+أَسْرَع	N	schneller, schnellster
+حاسِب	N	Abrechner
+خُفْيَة	N	im Verborgenen
+أُبْسِلُ	V	dem Verderben preis|geben
+وَجَّهْ	V	richten, wenden
+الْيَسَع	N*	Elisa
+وُكِّلَ	V	betrauen
+خَوْض	N	leeres Gerede
+فُرادَى	N	einzeln
+فالِق	N	Spaltender
+مُسْتَوْدَع	N	Aufbewahrungsort
+أَثْمَرَ	V	Früchte tragen
+يَسُبُّ	V	beschimpfen
+عَدْو	N	Feindseligkeit
+يُشْعِرُ	V	merken lassen
+صَغَتْ	V	sich neigen
+ضَيِّق	N	eng
+أَجَّلَ	V	eine Frist setzen
+زَعْم	N	Behauptung
+افْتِراء	N	Erdichtung
+مَعْرُوشَة	N	mit Spalieren
+اشْتَمَلَتْ	V	enthalten
+إِبِل	N	Kamele
+عَظْم	N	Knochen
+هَلُمّ	N	her mit, herbei
+إِمْلاق	N	Verarmung
+بَطَنَ	V	verborgen sein
+مَحْيا	N	Leben
+مَعايِش	N	Lebensunterhalt
+يَتَكَبَّرُ	V	hochmütig sein
+شَمائِل	N	linke Seite
+يَخْصِفَ	V	zusammen|heften
+وَرَق	N	Blätter
+قَبِيل	N	Sippe, Schar
+مُؤَذِّن	N	Ausrufer
+أَعْراف	N	Höhen
+عَمي	N	blind+Blinde
+سَفاهَة	N	Torheit
+شَهْوَة	N	Begierde
+نائِم	N	schlafend+Schlafende
+ثُعْبان	N	Schlange
+طُوفان	N	Überschwemmung
+جَراد	N	Heuschrecken
+يَعْرِشُ	V	errichten
+تَجَلَّى	V	sich offenbaren
+خُوار	N	Blöken
+غَضْبان	N	zornig
+أَسِف	N	bekümmert
+مُفْتَري	N	Erdichter
+غافِر	N	Vergebender
+تَأَذَّنَ	V	an|kündigen
+انسَلَخَ	V	sich lösen, ablaufen
+يَلْهَثْ	V	hecheln
+نَسْتَدْرِجُ	V	schrittweise (ins Verderben) führen
+جَلَّى	V	enthüllen
+حَفِيّ	N	gut unterrichtet, entgegenkommend
+خَفِيف	N	leicht
+عُرْف	N	das allgemein Gute
+نَزْغ	N	Aufstachelung
+أَنصِتُ	V	schweigend zu|hören
+أَنفال	N	Kriegsbeute
+بَنان	N	Fingerspitzen
+يُثْبِتُ	V	bestätigen, festhalten
+غَنِمْ	V	erbeuten
+عُدْوَة	N	Talseite
+تَراءَتِ	V	einander erblicken
+نَكَصَ	V	kehrt|machen
+خِيانَة	N	Verrat
+جَنَحُ	V	sich neigen
+سَلْم	N	Friede
+صابِرَة	N	standhaft
+أَثْخَن	V	völlig nieder|kämpfen
+وَلايَت	N	Schutz
+اسْتَنصَرَ	V	um Hilfe bitten
+بَراءَة	N	Lossagung, Freiheit
+إِلّ	N	Verwandtschaftsband
+ذِمَّة	N	Schutzvertrag
+يَشْفِ	V	heilen
+سِقايَة	N	Tränken, Trinkgefäß
+رَحُبَتْ	V	weit sein
+زِيادَة	N	Zuwachs
+ثانِي	N	zweiter
+بَعُدَتْ	V	weit entfernt sein
+مُحِيطَة	N	umfassend
+حادَّ	V	zuwider|handeln
+اغْلُظْ	V	hart sein
+إِسْلام	N	Ergebung (Islam)
+خَوالِف	N	Zurückbleibende
+أَوْفَى	N	treuer, vollster
+أَوّاه	N	weichherzig, viel flehend
+صَغِيرَة	N	klein
+مَنازِل	N	Stationen
+عاصِف	N	stürmisch
+قِطَع	N	Stück+Stücke
+مُظْلِم	N	dunkel
+أَسْلَفَتْ	V	früher tun
+تَصْدِيق	N	Bestätigung
+يَتَعارَفُ	V	einander kennen|lernen
+نَدامَة	N	Reue
+يَعْزُبُ	V	entgehen
+أَصْغَر	N	kleiner
+كِبْرِياء	N	Hoheit, Größe
+أُحْكِمَتْ	V	festigen
+اسْتَغْشَ	V	sich bedecken
+أَخْبَتُ	V	sich demütigen
+طارِد	N	Vertreibender
+أَكْثَرُ	V	viel machen
+تَبْتَئِسْ	V	traurig sein
+تَنُّور	N	Ofen
+غِيضَ	V	ab|nehmen, versickern
+مُجِيب	N	Erhörer
+عَجِيب	N	erstaunlich
+مَرْدُود	N	abwendbar, zurückgebracht
+يُهْرَعُ	V	eilends laufen
+رُكْن	N	Stütze
+قِطْع	N	Teil
+يَلْتَفِتْ	V	sich um|drehen
+مَنضُود	N	übereinandergeschichtet
+مِكْيال	N	Maß
+يُخالِفُ	V	zuwider|handeln
+وَدُود	N	liebevoll
+قَدِمْ	V	voran|gehen
+وِرْد	N	Tränke, durstige Schar
+مَجْمُوع	N	versammelt
+شَهِيق	N	Röcheln
+فَعّال	N	stets ausführend
+تَرْكَنُ	V	sich zu|neigen
+زُلْفَة	N	nahe Stunden (der Nacht)
+ذاكِر	N	Gedenkender+Gedenkende
+غَيابَت	N	verborgene Tiefe
+جُبّ	N	Brunnen
+الْتَقَطَ	V	auf|lesen
+عِشاء	N	Abend, Nacht
+مُسْتَعان	N	einer, der um Hilfe gebeten wird
+بَخْس	N	zu niedrig (Preis)
+مَعاذ	N	Allah behüte
+حاش	N	Allah bewahre
+يَعْصِرُ	V	pressen
+بِضْع	N	einige
+عِجاف	N	mager
+يابِسَة	N	trocken
+نَجا	V	entkommen
+تَزْرَعُ	V	säen
+يُغاثُ	V	Regen erhalten lassen
+بَرَّأَ	V	frei|sprechen
+جَهَّزَ	V	aus|statten
+جَهاز	N	Ausstattung
+اكْتالُ	V	sich zumessen lassen
+بَعِير	N	Kamel
+تَفْقِدُ	V	vermissen
+زَعِيم	N	Bürge
+اسْتَيْأَسَ	V	die Hoffnung auf|geben
+نَجِيّ	N	vertraut im Gespräch
+أَسَف	N	Kummer
+حُزْن	N	Trauer
+هالِك	N	vergehend
+مُتَصَدِّق	N	Almosengebender
+صِنْوان	N	mehrstämmige (Palmen)
+كَفَّي	N	Handflächen
+أَوْدِيَة	N	Täler
+سَيْل	N	Sturzflut
+صَلَحَ	V	rechtschaffen sein
+مَتاب	N	Umkehr
+دائِم	N	immerwährend
+تَبَع	N	Gefolge
+مُغْني	N	nützend
+مُصْرِخ	N	Retter
+ثابِت	N	fest
+ظَلُوم	N	sehr ungerecht
+أَصْفاد	N	Ketten
+أَمَل	N	Hoffnung
+مُنَجُّو	N	Rettender
+سَكْرَة	N	Benommenheit
+مُشْرِق	N	bei Sonnenaufgang
+صَفْح	N	Nachsicht
+خَلّاق	N	Schöpfer aller Dinge
+مَثانِي	N	Wiederholtes
+طَرِيّ	N	frisch
+مَواخِر	N	(Wellen) durchpflügend
+واصِب	N	immerwährend
+مُسْوَدّ	N	schwarz, finster
+تَوارَتْ	V	sich verbergen
+لَبَن	N	Milch
+خالِص	N	rein
+سائِغ	N	angenehm zu trinken
+لَمْح	N	Augenblick, Zwinkern
+شِعْر	N	Haar, Dichtung+Haare
+أَثاث	N	Hausrat
+دَخَل	N	Betrug
+مُطْمَئِنّ	N	beruhigt, sicher
+مُطْمَئِنَّة	N	beruhigt, in Frieden
+ضَيْق	N	Beklemmung
+تَبَّرْ	V	völlig zerstören
+تَتْبِير	N	Zerstörung
+مَنشُور	N	aufgeschlagen
+تَدْمِير	N	Zerstörung
+مَشْكُور	N	gedankt
+تَفْضِيل	N	Bevorzugung
+رَبَّيَ	V	auf|ziehen
+مَنصُور	N	unterstützt
+كالُ	V	zu|messen
+قِسْطاس	N	Waage
+مَرَح	N	übermütig
+أَصْفَى	V	aus|erwählen
+تَسْبِيح	N	Lobpreis
+رُفات	N	Überreste, Staub
+كَرَّمْ	V	ehren
+يُزْجِي	V	sanft treiben
+تارَة	N	ein andermal
+نافِلَة	N	zusätzlich
+اجْتَمَعُ	V	sich zusammen|tun
+يَفْجُرَ	V	hervorbrechen lassen, sündigen
+يَنبُوع	N	Quelle+Quellen
+تَفْجِير	N	Hervorströmen
+ماكِث	N	verweilend
+باخِع	N	sich zu Tode grämend
+جُرُز	N	dürr
+يُهَيِّئْ	V	bereiten
+شَطَط	N	Abwegiges
+طَلَعَت	V	auf|gehen (Sonne)
+غَرَبَت	V	unter|gehen (Sonne)
+ذِراع	N	Elle, Vorderbein+Ellen
+رابِع	N	vierter
+سادِس	N	sechster
+مُلْتَحَد	N	Zuflucht
+مُرْتَفَق	N	Rastplatz
+يُحاوِرُ	V	sich unterhalten
+مُنقَلَب	N	Rückkehr
+أَقَلّ	N	weniger
+غَوْر	N	versickert
+هَشِيم	N	dürres Zeug
+يُغادِرُ	V	aus|lassen
+عَضُد	N	Beistand, Arm
+جَدَل	N	Streitsucht
+يُدْحِضُ	V	widerlegen
+مَهْلِك	N	Vernichtung
+مَجْمَع	N	Zusammenfluss
+صَخْرَة	N	Fels
+خُبْر	N	Kenntnis
+تُصاحِبْ	V	begleiten
+عُذْر	N	Entschuldigung
+جِدار	N	Mauer
+فِراق	N	Trennung
+يَأْجُوج	N*	Gog
+مَأْجُوج	N*	Magog
+خَرْج	N	Entgelt
+أَعانَ	V	~helfen
+قِطْر	N	geschmolzenes Kupfer
+غِطاء	N	Decke, Hülle
+صُنْع	N	Werk, Tun
+فِرْدَوْس	N*	Paradies (Firdaus)
+خَفِيّ	N	heimlich, verborgen
+سَمِيّ	N	Namensgleicher
+عِتِيّ	N	Widersetzlichkeit, Übermaß
+صَبِيّ	N	Kind
+عَصِيّ	N	ungehorsam
+انتَبَذَتْ	V	sich zurück|ziehen
+بَغِيّ	N	unkeusch
+مَقْضِيّ	N	beschlossen
+نَخْلَة	N	Palme
+إِدْرِيس	N*	Idris (Henoch)
+جِثِيّ	N	auf den Knien
+مَدّ	N	Verlängern
+أَضْعَف	N	schwächer
+عَدّ	N	Zahl, Zählen
+قَبَس	N	brennendes Scheit
+مُقَدَّس	N	geheiligt
+طُوًى	N	Tuwa (ein Tal)
+اضْمُمْ	V	an sich ziehen
+وَزِير	N	Helfer, Minister
+رَعَ	V	hüten, beachten
+نُهَى	N	Verstand
+عِصِيّ	N	Stäbe
+قَبْضَة	N	Griff, Handvoll
+نَسْف	N	Zerstäuben
+يَتَخافَتُ	V	einander zu|flüstern
+خَشَعَتِ	V	sich demütigen, leise werden
+لِزام	N	unausweichlich
+طُلُوع	N	Aufgang
+غُرُوب	N	Untergang
+مُحْدَث	N	neu
+خامِد	N	ausgelöscht
+مَحْفُوظ	N	wohlbehütet
+فَلَك	N	Umlaufbahn
+يَسْبَحُ	V	schweben, schwimmen
+خَرْدَل	N	Senfkorn
+تَماثِيل	N	Standbilder
+بَرْد	N	Kühle
+إِقام	N	Verrichten (des Gebets)
+عاصِفَة	N	heftig wehend
+يَنسِلُ	V	herbei|eilen
+وَرَدَ	V	(zum Wasser) hinab|kommen
+فَزَع	N	Schrecken
+آذَن	V	~an|kündigen
+مُخَلَّقَة	N	gestaltet
+بَهِيج	N	herrlich, erfreulich
+أَهانَ	V	schmähen, erniedrigen
+عَتِيق	N	altehrwürdig
+يُعَظِّمْ	V	hoch ehren
+ذُباب	N	Fliege
+راعي	N	Hüter
+سُلالَة	N	Auszug, Extrakt
+هَيْهات	N	weit gefehlt
+غُثاء	N	dürre Spreu
+عالي	N	hochmütig
+لَجُّ	V	beharren
+سِخْرِيّ	N	Gespött
+اجْلِدُ	V	geißeln
+جَلْدَة	N	Hieb
+رَأْفَة	N	Mitleid
+خامِسَة	N	fünfte
+كِبْر	N	Hochmut, Hauptanteil
+زُجاجَة	N	Glas
+سَراب	N	Luftspiegelung
+وَدْق	N	Regentropfen
+أَعْرَج	N	hinkend
+عَمّ	N	Onkel (väterlicherseits)+Onkel (väterlicherseits)
+خال	N	Onkel (mütterlicherseits)+Onkel (mütterlicherseits)
+صَدِيق	N	Freund
+بُور	N	zugrunde gehend
+عُتُوّ	N	Trotz
+مَحْجُور	N	verwehrt
+هَباء	N	Staub
+مَنثُور	N	verstreut
+عَسِير	N	schwer
+رَتَّلْ	V	klar vor|tragen
+تَرْتِيل	N	klarer Vortrag
+رَسّ	N	der Brunnen (von ar-Rass)
+سُبات	N	Ruhe
+طَهُور	N	rein
+مَرَجَ	V	ungehindert strömen lassen
+عَذْب	N	süß (Wasser)
+مِلْح	N	salzig
+شُكُور	N	Dankbarkeit
+يَزْنُ	V	Unzucht begehen
+يَخْلُدْ	V	ewig bleiben
+مُسْتَمِع	N	Zuhörer
+مُتَّبَع	N	verfolgt
+سَلِيم	N	heil, gesund
+بُرِّزَتِ	V	deutlich erscheinen lassen
+شافِع	N	Fürsprecher
+باقي	N	Verbleibender
+خُلُق	N	Wesensart, Charakter
+مُسَحَّر	N	stark verzaubert
+جِبِلَّة	N	Generationen
+أَفّاك	N	Lügner
+خَبَر	N	Nachricht
+تَصْطَلُ	V	sich wärmen
+يُعَقِّبْ	V	sich um|wenden
+اسْتَيْقَنَتْ	V	überzeugt sein
+نَمْل	N	Ameisen
+أَوْزِعْ	V	veranlassen, eingeben
+سَبَإ	N*	Saba
+هَدِيَّة	N	Geschenk
+ناظِرَة	N	schauend
+تِسْعَة	N	neun
+حاجِز	N	Hindernis
+يَتَرَقَّبُ	V	sich vorsichtig um|sehen
+يَأْتَمِرُ	V	sich beraten
+اسْتَأْجَرْ	V	in Dienst nehmen
+ابْنَت	N	Tochter+Töchter
+شَقَقْ	V	spalten, schwer machen
+مُفْتَرًى	N	erdichtet
+خِيَرَة	N	Wahl
+سَرْمَد	N	ewig dauernd
+وَيْ	N	ach, wehe
+خَمْسِين	N	fünfzig
+نادِي	N	Versammlung
+عَنكَبُوت	N	Spinne
+رَوْضَة	N	Garten, Aue+Auen
+يُحْبَرُ	V	erfreuen
+مُحْى	N	Lebendigmacher
+لُقْمان	N*	Luqman
+وَهْن	N	Schwäche
+ظاهِرَة	N	sichtbar
+مُقْتَصِد	N	gemäßigt
+حَناجِر	N	Kehlen
+أَقْطار	N	Seiten, Bezirke
+سَراح	N	Freigabe
+وَطَر	N	Wunsch
+دَنا	V	näher kommen
+أَشْفَقْ	V	sich scheuen
+مُزِّقْ	V	zerreißen
+مُمَزَّق	N	Zerreißung
+سِدْر	N	Lotosbäume
+سَيْر	N	Reise, Bewegung
+أَسْفار	N	Reisen, Bücher
+يَبُورُ	V	zugrunde gehen
+لُغُوب	N	Ermüdung
+اسْتِكْبار	N	Hochmut
+ذُلِّلَتْ	V	fügsam machen
+رَمِيم	N	morsch
+ثاقِب	N	durchdringend hell
+زَجْرَة	N	Schelte, Schrei
+ذائِقُوا	N	kostend
+مُشْتَرِك	N	gemeinsam Teilhabender
+لَذَّة	N	Genuss
+يُنزَفُ	V	berauscht werden
+مَدِين	N	vor Gericht gestellt
+مالِئ	N	Füllender
+سَقِيم	N	krank
+مُلِيم	N	tadelnswert
+مُسَبِّح	N	Lobpreisender
+عَراء	N	kahles Land
+أَيْيد	N	Kraft
+بارِد	N	kühl
+غَسّاق	N	stinkende Brühe
+مَرْحَب	N	willkommen
+صالُوا	N	(dem Feuer) ausgesetzt
+يَهِيجُ	V	aus|dörren
+أَسْوَأ	N	schlechtester
+كاشِفَة	N	hinwegnehmend
+مَقالِيد	N	Schlüssel
+صَعِقَ	V	tot um|fallen
+زُمَر	N	Scharen
+آزِفَة	N	die Nahende
+رَشاد	N	Rechtschaffenheit
+يُسْحَبُ	V	schleifen
+دُخان	N	Rauch
+عَمًى	N	Blindheit
+أَنطَقَ	V	sprechen lassen
+قَيَّضْ	V	zur Seite stellen
+أَكْمام	N	Fruchthüllen
+شَرَعَ	V	fest|legen
+أَعْلام	N	Berge
+قَسَمْ	V	verteilen
+مَعارِج	N	Treppen, Aufstiege
+بَطْشَة	N	Zupacken
+نَعْمَة	N	Wohlleben
+تُبَّع	N*	Tubba (König im Jemen)
+دَهْر	N	Zeit
+عارِض	N	aufziehende Wolke
+عَيِي	V	ermüden
+وَثاق	N	Fessel
+عَرَّفَ	V	bekannt machen
+إِسْرار	N	Heimlichkeiten
+أَضْغان	N	Groll
+تَقَدَّمَ	V	voran|gehen
+حَمِيَّة	N	leidenschaftlicher Stolz
+امْتَحَنَ	V	prüfen
+أَكْرَم	N	edelster
+أَتْقَى	N	gottesfürchtigster
+عَتِيد	N	bereit
+مَنّاع	N	Verweigerer
+مَزِيد	N	noch mehr
+سِراع	N	eilend
+حَشْر	N	Versammlung
+ذَنُوب	N	Anteil+Anteile
+دافِع	N	Abwehrender
+تَمُورُ	V	schwanken
+مَصْفُوفَة	N	aneinandergereiht
+تَأْثِيم	N	Versündigung
+كاهِن	N	Wahrsager
+تَقَوَّلَ	V	sich aus|denken
+مُصَيْطِر	N	Machthaber
+مُثْقَل	N	schwer belastet
+سِدْرَة	N	Lotosbaum
+مُسْتَمِرّ	N	fortdauernd
+أَعْجاز	N	Stämme (von Palmen)
+سُعُر	N	Wahnsinn
+أَشِر	N	unverschämt
+يُخْسِرُ	V	zu wenig geben
+رَيْحان	N	duftende Pflanzen
+مَرْجان	N	Korallen
+جَلال	N	Erhabenheit
+إِكْرام	N	Ehre
+يَطْمِثْ	V	berühren
+واقِعَة	N	Ereignis
+مُخَلَّد	N	ewig jung
+يَتَخَيَّرُ	V	sich aus|suchen
+مَمْدُود	N	ausgedehnt
+مَسْبُوق	N	überholt
+قَسَم	N	Schwur
+يَتَماسَّ	V	einander berühren
+يُحادُّ	V	zuwider|handeln
+مَعْصِيَت	N	Ungehorsam
+يَفْسَحِ	V	Platz machen
+انشُزُ	V	sich erheben
+جُنَّة	N	Schutzschild
+أَذَلّ	N	niedrigster, demütig
+قُدُّوس	N	der Heilige
+مُلاقِي	N	begegnend
+يُدْهِنُ	V	nach|geben
+خاطِئَة	N	Sünde, sündig
+دُكَّتِ	V	zermalmen
+عالِيَة	N	hoch
+قُطُوف	N	herabhängende Früchte
+أَوْعَى	V	horten, bewahren
+رَهَق	N	Drangsal
+رَصَد	N	Wache, Lauer
+قاسِط	N	vom Recht Abweichender
+سَبْح	N	Beschäftigung, Schwimmen
+طَوِيل	N	lang
+مَهِّلِ	V	Aufschub gewähren
+تَرْجُفُ	V	beben
+تَيَسَّرَ	V	leicht fallen
+عَبَسَ	V	die Stirn runzeln
+قُرْءان	N	Vortrag
+نَضْرَة	N	Glanz
+آنِيَة	N	Gefäße, kochend heiß
+مِرْصاد	N	Hinterhalt, auf der Lauer
+كِذّاب	N	Leugnen
+مَرْعَى	N	Weide
+سِجِّين	N	Siddschin (Verzeichnis)
+مَرْقُوم	N	beschrieben
+عِلِّيّ	N	Illiyun (höchste Höhen)
+مَسْرُور	N	freudig
+طارِق	N	nächtlich Kommender
+يُسْرَى	N	Erleichterung
+عَقَبَة	N	steiler Weg
+قَيِّمَة	N	richtig
+بَرِيَّة	N	Geschöpfe
+رَبِحَت	V	Gewinn bringen
+اسْتَوْقَدَ	V	ein Feuer an|zünden
+صَيِّب	N	Regenwolke
+أَظْلَمَ	V	dunkel werden
+بَعُوضَة	N	Mücke
+نُقَدِّسُ	V	heiligen
+أَزَلَّ	V	straucheln lassen
+اتِّخاذ	N	Annahme
+انفَجَرَتْ	V	hervor|strömen
+بَقْل	N	Grünzeug
+قِثّائ	N	Gurken
+فُوم	N	Knoblauch
+عَدَس	N	Linsen
+بَصَل	N	Zwiebeln
+مِصْر	N	Stadt
+فارِض	N	alt
+عَوان	N	mittleren Alters
+صَفْراء	N	gelb
+فاقِع	N	leuchtend
+تَسُرُّ	V	erfreuen
+شِيَة	N	Flecken
+ادّارَأَ	V	miteinander streiten
+قَسْوَة	N	Härte
+يَتَفَجَّرُ	V	hervor|brechen
+تُفادُ	V	aus|lösen
+أُشْرِبُ	V	trinken lassen
+أَحْرَص	N	gierigster
+مُزَحْزِح	N	fernhaltend
+مِيكال	N*	Michael
+بابِل	N*	Babylon
+هارُوت	N*	Harut
+مارُوت	N*	Marut
+حَسَد	N	Neid
+خَراب	N	Zerstörung
+تِلاوَت	N	Lesen, Vortrag
+مَثابَة	N	Versammlungsort
+مُصَلًّى	N	Gebetsplatz
+سَفِهَ	V	töricht sein
+وَسَط	N	in der Mitte stehend
+وِجْهَة	N	Richtung
+مُوَلِّي	N	sich zuwendend
+صَفا	N*	Safa (Hügel in Mekka)
+مَرْوَة	N*	Marwa (Hügel in Mekka)
+حَجَّ	V	die Pilgerfahrt voll|ziehen
+اعْتَمَرَ	V	die Umra voll|ziehen
+لاعِن	N	Fluchender
+مُسَخَّر	N	dienstbar gemacht
+يَنْعِقُ	V	an|schreien
+مُوفي	N	Erfüllender
+قَتْلَى	N	Getötete
+أَداء	N	Leistung, Zahlung
+تَخْفِيف	N	Erleichterung
+مُوص	N	Erblasser
+جَنَف	N	Abweichung
+يُطِيقُ	V	leisten können
+رَمَضان	N*	Ramadan
+يَرْشُدُ	V	den rechten Weg finden
+أَسْوَد	N	schwarz
+حُكّام	N	Richter
+أَهِلَّة	N	Neumonde
+تَهْلُكَة	N	Untergang
+تَحْلِقُ	V	rasieren
+حاضِرِي	N	anwesend
+تَزَوَّدُ	V	sich mit Proviant versorgen
+زاد	N	Vorrat
+عَرَفات	N*	Arafat
+مَشْعَر	N	Kultstätte
+تَعَجَّلَ	V	sich beeilen
+أَلَدّ	N	streitsüchtigster
+سِلْم	N*	Ergebung, Frieden
+تُخالِطُ	V	sich mischen unter
+أَعْنَتَ	V	in Bedrängnis bringen
+يَطْهُرْ	V	rein werden
+مُتَطَهِّر	N	sich Reinigender+sich Reinigende
+عُرْضَة	N	Hinderungsgrund
+يُؤْلُ	V	(der Frau) ab|schwören
+تَرَبُّص	N	Wartezeit
+قُرُوء	N	Zeitabschnitte (der Regel)
+إِمْساك	N	Behalten
+تَسْرِيح	N	Entlassung
+يَتَراجَعَ	V	zueinander zurück|kehren
+يُرْضِعْ	V	stillen
+كامِلَيْن	N	zwei volle
+تَشاوُر	N	Beratung
+تَسْتَرْضِعُ	V	stillen lassen
+عَرَّضْ	V	an|deuten
+خِطْبَة	N	Heiratsantrag
+مُقْتِر	N	Unbemittelter
+وُسْطَى	N	mittlere
+رُكْبان	N	reitend
+اغْتَرَفَ	V	schöpfen
+قَلِيلَة	N	gering
+خُلَّة	N	Freundschaft
+انفِصام	N	Zerreißen
+يَتَسَنَّهْ	V	verderben, altern
+نُنشِزُ	V	zusammen|setzen
+صُرْ	V	(zu sich) neigen
+صَفْوان	N	glatter Stein
+صَلْد	N	kahl
+طَلّ	N	Tau
+إِعْصار	N	Wirbelsturm
+احْتَرَقَتْ	V	verbrennen
+تُغْمِضُ	V	die Augen zu|drücken
+فَقْر	N	Armut
+تَعَفُّف	N	Zurückhaltung
+إِلْحاف	N	Aufdringlichkeit
+يَتَخَبَّطُ	V	hin und her schlagen
+نَظِرَة	N	Aufschub
+مَيْسَرَة	N	Zeit der Erleichterung
+تَدايَن	V	voneinander leihen
+تُدِيرُ	V	ab|wickeln
+تَبايَعْ	V	miteinander handeln
+رِهان	N	Pfänder
+مَقْبُوضَة	N	in Empfang genommen
+اؤْتُمِنَ	V	an|vertrauen
+غُفْران	N	Vergebung
+زَيْغ	N	Abweichung
+كافِرَة	N	ungläubig
+مُقَنطَرَة	N	aufgehäuft
+مُنفِق	N	Spendender
+مُسْتَغْفِر	N	um Vergebung Bittender
+تُعِزُّ	V	Macht verleihen
+تُذِلُّ	V	erniedrigen
+تُقاة	N	Schutz, Vorsicht
+مُحَرَّر	N	freigestellt, geweiht
+أُعِيذُ	V	unter Schutz stellen
+قَبُول	N	Annahme
+كَفَّلَ	V	in Obhut geben
+حَصُور	N	enthaltsam
+رَمْز	N	Zeichensprache
+تَدَّخِرُ	V	auf|speichern
+مُتَوَفِّي	N	Abberufender
+رافِع	N	Emporhebender
+مُطَهِّر	N	Reinigender
+نَبْتَهِلْ	V	inständig flehen
+دِينار	N	Dinar (Goldmünze)
+مِلْء	N	Fülle, voll
+بَكَّة	N*	Bakka (Mekka)
+حِجّ	N	Pilgerfahrt
+حُفْرَة	N	Grube
+صِرّ	N	eisige Kälte
+يَأْلُ	V	nach|lassen
+أَنامِل	N	Fingerspitzen
+بَدْر	N*	Badr (Ort einer Schlacht)
+فَوْر	N	sogleich
+مُسَوِّم	N	mit Kennzeichen
+خائِب	N	enttäuscht
+مُضاعَفَة	N	vervielfacht
+عافي	N	Verzeihender
+نُداوِلُ	V	wechseln lassen
+مُؤَجَّل	N	mit bestimmter Frist
+رِبِّيّ	N	Gottesgelehrte
+تَحُسُّ	V	nieder|machen
+تُصْعِدُ	V	hinauf|laufen
+أَهَمَّتْ	V	Sorgen bereiten
+جاهِلِيَّة	N	Unwissenheit
+اسْتَزَلَّ	V	straucheln lassen
+غُزًّى	N	Kämpfende
+فَظّ	N	schroff
+شاوِرْ	V	um Rat fragen
+يَخْذُلْ	V	im Stich lassen
+سَخَط	N	Groll
+يُطْلِعَ	V	Einblick geben
+يُطَوَّقُ	V	um den Hals legen
+زُحْزِحَ	V	weg|rücken
+يُحْمَدُ	V	loben
+مُنادِي	N	Rufer
+صابِرُ	V	standhaft bleiben
+رابِطُ	V	wachsam bleiben
+حُوب	N	Sünde
+تَعُولُ	V	ungerecht sein
+صَدُقَة	N	Brautgaben
+نِحْلَة	N	als Geschenk
+مَرِيئ	N	bekömmlich
+بِدار	N	in Eile
+قَلَّ	V	wenig sein
+ضِعاف	N	schwach
+يُوصِي	V	ein Vermächtnis machen
+ثُمُن	N	Achtel
+مُضارّ	N	schadend
+عاشِرُ	V	zusammen|leben mit
+اسْتِبْدال	N	Austausch
+أَفْضَى	V	zueinander ein|gehen
+رَبائِب	N	Stieftöchter
+حُجُور	N	Obhut
+حَلائِل	N	Ehefrauen
+مُسافِحَة	N	Hurerei Treibende
+عَنَت	N	Bedrängnis, Sünde
+عَقَدَتْ	V	knüpfen, schließen
+يُوَفِّقِ	V	Eintracht stiften
+تُسَوَّى	V	dem Boden gleich|machen
+عابِرِي	N	Durchziehende
+تَغْتَسِلُ	V	sich waschen
+مُسْمَع	N	gehört
+لَيّ	N	Verdrehen
+طَعْن	N	Schmähen
+جِبْت	N	Götzen, Zauber
+نَضِجَتْ	V	gar brennen
+يَتَحاكَمُ	V	sich an einen Richter wenden
+صُدُود	N	heftige Abkehr
+بَلِيغ	N	eindringlich
+شَجَرَ	V	strittig sein
+رَفِيق	N	Gefährte
+ثُبَة	N	Trupps
+يُبَطِّئَ	V	langsam sein
+مُشَيَّدَة	N	hochgebaut
+أَذاعُ	V	verbreiten
+يَسْتَنۢبِطُ	V	heraus|finden
+تَنكِيل	N	Bestrafung
+مُقِيت	N	allerhaltend
+ضَرَر	N	Schaden, Gebrechen
+حِيلَة	N	Ausweg, Möglichkeit
+مُراغَم	N	Zuflucht
+تَقْصُرُ	V	verkürzen
+تَغْفُلُ	V	unachtsam sein
+مَيْلَة	N	Überfall
+مَوْقُوت	N	zeitlich festgelegt
+يُبَتِّكُ	V	ab|schneiden
+مُعَلَّقَة	N	in der Schwebe gelassen
+خادِع	N	Überlistender
+مُذَبْذَب	N	hin und her schwankend
+دَرْك	N	Grund, Tiefe
+شُبِّهَ	V	ähnlich erscheinen lassen
+مُؤْتي	N	Gebender+Gebende
+تَكْلِيم	N	Sprechen
+امْرُؤٌا	N	Mann+Männer
+عُقُود	N	Verträge
+مُحِلِّي	N	für erlaubt haltend
+آمّ	N	Aufsuchender
+اصْطادُ	V	jagen
+مُنْخَنِقَة	N	Ersticktes
+مَوْقُوذَة	N	Erschlagenes
+مُتَرَدِّيَة	N	zu Tode Gestürztes
+نَطِيحَة	N	(von Hörnern) Gestoßenes
+سَبُع	N	Raubtier
+ذَكَّيْ	V	schlachten
+تَسْتَقْسِمُ	V	los|werfen
+مُتَجانِف	N	hinneigend
+جَوارِح	N	Jagdtiere
+مُكَلِّب	N	Abrichtende
+اغْسِلُ	V	waschen
+مَرافِق	N	Ellbogen
+كَعْبَيْن	N	Knöchel
+واثَقَ	V	(mit einem Vertrag) binden
+نَقِيب	N	Vorsteher
+أَحِبّاؤ	N	Lieblinge
+فَتْرَة	N	Unterbrechung
+مُقَدَّسَة	N	geheiligt
+مُحَرَّمَة	N	verwehrt
+يَتِيهُ	V	umher|irren
+طَوَّعَتْ	V	willig machen
+يَبْحَثُ	V	scharren
+عَجَزْ	V	unfähig sein
+أَجْل	N	deswegen, aufgrund
+يُنفَ	V	verbannen
+سارِقَة	N	Diebin
+أَكّال	N	Verzehrender
+اسْتُحْفِظُ	V	zur Bewahrung an|vertrauen
+جُرُوح	N	Wunden
+شِرْعَة	N	Gesetz
+مِنْهاج	N	deutlicher Weg
+لَوْمَة	N	Tadel
+لائِم	N	Tadler
+مَبْسُوطَتان	N	weit ausgestreckt
+مُقْتَصِدَة	N	gemäßigt
+صِدِّيقَة	N	wahrhaftig
+يَتَناهَ	V	einander verbieten
+قِسِّيس	N	Priester
+عَقَّد	V	fest binden
+يُوقِعَ	V	stiften, auslösen
+مُنتَهي	N	Aufhörender
+رِماح	N	Lanzen
+بَحِيرَة	N	Bahira (geweihte Kamelstute)
+سائِبَة	N	Saiba (freigelassenes Kamel)
+وَصِيلَة	N	Wasila (geweihtes Tier)
+حام	N	Ham (geweihter Kamelhengst)
+عَلَى	N	achtet auf
+عُثِرَ	V	entdecken
+أَوْلَيان	N	die zwei Ersten
+عِيد	N	Fest
+مُنَزِّل	N	herabsendend
+حَسْرَت	N	o mein Bedauern
+نَفَق	N	Tunnel
+يَطِيرُ	V	fliegen
+تَضَرَّعُ	V	demütig flehen
+تَسْتَبِينَ	V	deutlich werden
+فاصِل	N	Entscheidender
+وَرَقَة	N	Blatt
+رَطْب	N	feucht
+يابِس	N	trocken
+جَرَحْ	V	begehen
+اسْتَهْوَتْ	V	fort|locken
+حَيْران	N	verwirrt
+آزَر	N*	Azar
+جَنَّ	V	ein|hüllen
+آفِل	N	Untergehender
+بازِغ	N	aufgehend
+بازِغَة	N	aufgehend
+اقْتَدِهْ	V	zum Vorbild nehmen
+غَمَرَة	N	Fluten, Todesnöte
+نَوَى	N	Fruchtkerne
+إِصْباح	N	Anbruch des Morgens
+خَضِر	N	Grünes
+مُتَراكِب	N	dicht übereinander
+قِنْوان	N	Dattelbüschel
+مُشْتَبِه	N	einander ähnlich
+يَنْع	N	Reifen
+مُقْتَرِف	N	Begehender
+مُفَصَّل	N	ausführlich dargelegt
+مُنَزَّل	N	herabgesandt
+صَغار	N	Erniedrigung
+يَصَّعَّدُ	V	mühsam hoch|steigen
+وَصْف	N	Aussage, Zuschreibung
+سَفَه	N	Torheit
+حَصاد	N	Ernte
+حَمُولَة	N	Lasttiere
+فَرْش	N	Kleintiere (zum Schlachten)
+ضَأْن	N	Schafe
+مَعْز	N	Ziegen
+طاعِم	N	Essender
+مَسْفُوح	N	ausgeflossen
+ظُفُر	N	Krallen
+شُحُوم	N	Fett
+حَوايا	N	Eingeweide
+تَمام	N	Vollendung
+دِراسَت	N	Studium
+قِيَم	N	richtig
+مَذْءُوم	N	verachtet
+قاسَمَ	V	~schwören
+رِيش	N	Prunkgewand, Federn
+تُفَتَّحُ	V	öffnen
+جَمَل	N	Kamel
+سَمّ	N	Öhr
+خِياط	N	Nadel
+يَطْلُبُ	V	suchen, verfolgen
+حَثِيث	N	eilig
+أَقَلَّتْ	V	tragen
+خَبُثَ	V	schlecht sein
+نَكِد	N	spärlich
+سُهُول	N	Ebenen
+تُوعِدُ	V	drohen
+كَثَّرَ	V	zahlreich machen
+فاتِح	N	Entscheidender
+حَقِيق	N	verpflichtet
+اسْتَرْهَبُ	V	Angst ein|jagen
+بَطَلَ	V	zunichte werden
+مَهْما	N	was auch immer
+قُمَّل	N	Läuse
+ضَفادِع	N	Frösche
+مُفَصَّلَة	N	deutlich dargelegt
+يَعْكُفُ	V	sich hin|geben
+مُتَبَّر	N	dem Untergang geweiht
+اسْتَقَرَّ	V	fest stehen bleiben
+صَعِق	N	bewusstlos
+أَفاقَ	V	zu sich kommen
+حُلِيّ	N	Schmuckstücke
+يَجُرُّ	V	ziehen, zerren
+تُشْمِتْ	V	schadenfroh machen
+سَكَتَ	V	sich legen, schweigen
+نُسْخَت	N	Niederschrift
+مَكْتُوب	N	aufgeschrieben
+انۢبَجَسَتْ	V	hervor|strömen
+شُرَّع	N	sichtbar schwimmend
+يَسْبِتُ	V	Sabbat halten
+بَئِيس	N	schlimm
+يُمَسِّكُ	V	fest|halten
+نَتَقْ	V	empor|heben
+مُهْتَدِي	N	rechtgeleitet
+تَغَشَّى	V	bedecken
+أَثْقَلَت	V	schwer werden
+صامِت	N	schweigend
+يُقْصِرُ	V	nach|lassen
+شَوْكَة	N	Waffenstärke
+مُمِدّ	N	unterstützend
+مُرْدِف	N	hintereinander folgend
+زَحْف	N	im Vormarsch
+مُتَحَرِّف	N	zum Kampf Abschwenkender
+مُتَحَيِّز	N	sich anschließend
+مُوهِن	N	schwächend
+فِئَت	N	Schar+Scharen
+خاصَّة	N	besonders, ausschließlich
+مُكاء	N	Pfeifen
+تَصْدِيَة	N	Klatschen
+يَرْكُمَ	V	übereinander|häufen
+خُمُس	N	Fünftel
+قُصْوَى	N	weiter entfernt
+رَكْب	N	Reiterschar
+تَواعَد	V	sich verabreden
+يُقَلِّلُ	V	wenig erscheinen lassen
+اثْبُتُ	V	stand|halten
+بَطَر	N	Prahlerei
+مُغَيِّر	N	Ändernder
+شَرِّدْ	V	zerstreuen
+رِباط	N	einsatzbereite (Pferde)
+تُرْهِبُ	V	ab|schrecken
+عِشْرُون	N	zwanzig
+أَمْكَنَ	V	Macht geben über
+سِيحُ	V	umher|ziehen
+مُخْزِي	N	in Schande stürzend
+أَذان	N	Bekanntmachung
+مُدَّت	N	Frist+Fristen
+مَرْصَد	N	Hinterhalt
+خَلُّ	V	frei|lassen
+اسْتَجارَ	V	um Schutz bitten
+مَأْمَن	N	Ort der Sicherheit
+طَعَنُ	V	schmähen
+وَلِيجَة	N	Vertrauter
+حاجّ	N	Pilger
+عِمارَة	N	Instandhaltung
+كَساد	N	schlechter Absatz
+مَواطِن	N	Orte, Schlachtfelder
+حُنَيْن	N*	Hunain (Ort einer Schlacht)
+نَجَس	N	unrein
+عَيْلَة	N	Armut
+يَدِينُ	V	sich bekennen (zu einer Religion)
+جِزْيَة	N	Tribut
+عُزَيْر	N*	Esra
+يُضاهِئُ	V	nach|ahmen
+يُحْمَى	V	erhitzen
+تُكْوَى	V	brandmarken
+جِباه	N	Stirnen
+نَسِيء	N	Verschieben (der heiligen Monate)
+يُواطِئُ	V	an|gleichen
+اثّاقَلْ	V	schwerfällig sein
+غار	N	Höhle
+سُفْلَى	N	unterste
+قاصِد	N	mäßig (Reise)
+شُقَّة	N	Entfernung
+يَتَرَدَّدُ	V	schwanken
+عُدَّة	N	Vorbereitung
+انبِعاث	N	Ausziehen
+ثَبَّطَ	V	zurück|halten
+أَوْضَعُ	V	schnell umher|laufen
+حُسْنَيَيْن	N	die zwei besten Dinge
+مَغارَة	N	Höhlen
+مُدَّخَل	N	Schlupfloch
+يَجْمَحُ	V	zügellos eilen
+مُؤَلَّفَة	N	vertraut gemacht
+غارِم	N	Verschuldeter+Verschuldete
+أَعْقَبَ	V	folgen lassen
+مُطَّوِّع	N	freiwillig Spendender
+جُهْد	N	Mühe, Leistung
+خالِف	N	Zurückbleibender
+مُعَذِّر	N	sich Entschuldigender
+أَجْدَر	N	geeigneter
+دَوائِر	N	Schicksalswendungen
+قُرُبَة	N	Annäherungen
+قُرْبَة	N	Annäherung
+مَرَدُ	V	hartnäckig verharren
+خَلَطُ	V	vermischen
+مُرْجَوْن	N	Zurückgestellte
+تَفْرِيق	N	Spaltung
+إِرْصاد	N	Beobachtungsstelle
+مُطَّهِّر	N	sich Reinigender
+جُرُف	N	Steilhang
+هار	N	abbröckelnd
+انْهارَ	V	ein|stürzen
+رِيبَة	N	Zweifel
+تائِب	N	Bereuender
+حامِد	N	Lobender
+سائِح	N	Umherziehender, Fastender
+آمِر	N	Gebietender
+ناهي	N	Verbietender
+اسْتِغْفار	N	Bitte um Vergebung
+مَوْعِدَة	N	Versprechen
+خُلِّفُ	V	zurück|lassen
+يَتَخَلَّفُ	V	zurück|bleiben
+ظَمَأ	N	Durst
+مَوْطِئ	N	Stelle, Schritt
+نَيْل	N	Erlangung, Schaden
+وادِي	N	Tal
+فِرْقَة	N	Gruppe+Gruppen
+يَتَفَقَّهُ	V	Verständnis erwerben
+يَلُ	V	in der Nähe sein
+غِلْظَة	N	Härte
+انصَرَفُ	V	weg|gehen
+حَرِيص	N	eifrig besorgt
+اسْتِعْجال	N	Beschleunigung
+ازَّيَّنَتْ	V	sich schmücken
+قَتَر	N	Staub, Schwärze
+زَيَّلْ	V	voneinander trennen
+يَسْتَنۢبِئُ	V	um Auskunft bitten
+إِي	P	ja
+تَذْكِير	N	Erinnern
+غُمَّة	N	Unklarheit
+تَلْفِتَ	V	ab|bringen
+عال	N	überheblich
+غَرَق	N	Ertrinken
+بَدَن	N	Leib
+مُبَوَّأ	N	Niederlassung
+يَثْنُ	V	zusammen|falten
+مَصْرُوف	N	abwendbar
+نَعْماء	N	Angenehmes
+ضائِق	N	beklommen
+مُفْتَرَيَة	N	erdichtet
+بادِي	N	ohne Überlegung
+عُمِّيَتْ	V	verborgen halten
+تَزْدَرِي	V	verachten
+نُصْح	N	guter Rat
+إِجْرام	N	Vergehen
+مَجْرى	N	Fahrt
+مَعْزِل	N	abseits
+ابْلَعِ	V	verschlingen
+أَقْلِعِ	V	ein|halten
+جُودِيّ	N*	Dschudi (ein Berg)
+اعْتَرَى	V	heim|suchen
+اسْتَعْمَرَ	V	an|siedeln
+مَرْجُوّ	N	einer, auf den man hofft
+تَخْسِير	N	Verlust
+مَكْذُوب	N	erlogen
+حَنِيذ	N	gebraten
+نَكِرَ	V	nicht erkennen
+رَوْع	N	Schrecken
+عَصِيب	N	drangsalvoll
+مُصِيب	N	treffend
+ظِهْرِيّ	N	hinter dem Rücken
+أَوْرَدَ	V	hinab|führen
+مَوْرُود	N	Hinabgeführtes
+رِفْد	N	Beistand, Gabe
+مَرْفُود	N	geschenkt
+تَتْبِيب	N	Zugrunderichten
+مَعْدُود	N	begrenzt
+سَعِيد	N	glückselig
+سُعِدُ	V	glückselig machen
+مَجْذُوذ	N	unterbrochen
+مُوَفُّو	N	voll Zuteilender
+مَنقُوص	N	vermindert
+اطْرَحُ	V	weg|werfen
+يَرْتَعْ	V	sich erfreuen
+دَلْو	N	Eimer
+دَراهِم	N	Silbermünzen
+زاهِد	N	Uninteressierter
+غَلَّقَتِ	V	fest verschließen
+هَيْتَ	N	komm her
+شَغَفَ	V	das Herz ergreifen
+مُتَّكَأ	N	Gastmahl
+سِكِّين	N	Messer
+أَكْبَرْ	V	bewundern
+اسْتَعْصَمَ	V	widerstehen
+أَصْبُ	V	sich hingezogen fühlen
+فَتَيان	N	zwei junge Männer
+خُبْز	N	Brot
+مُتَفَرِّق	N	verschieden
+ناج	N	Entkommener
+تَعْبُرُ	V	(Träume) deuten
+ادَّكَرَ	V	sich erinnern
+دَأَب	N	wie gewohnt
+حَصَد	V	ernten
+سُنبُل	N	Ähren
+حَصْحَصَ	V	offenbar werden
+أَمّارَة	N	stets gebietend
+أَسْتَخْلِصْ	V	sich aus|erwählen
+نَمِيرُ	V	mit Vorrat versorgen
+مُتَفَرِّقَة	N	verschieden
+صُواع	N	Trinkgefäß
+خَلَصُ	V	sich zurück|ziehen
+تَفْتَؤُا۟	V	auf|hören
+حَرَض	N	todkrank
+أَشْكُوا۟	V	klagen
+بَثّ	N	tiefer Kummer
+تَحَسَّسُ	V	sich erkundigen
+مُزْجاة	N	von geringem Wert
+تَثْرِيب	N	Schelte
+تُفَنِّدُ	V	für töricht halten
+بَدْو	N	Wüstenleben
+مُتَجاوِرَة	N	benachbart
+مَثُلَة	N	beispielhafte Strafen
+مُتَعال	N	der Hocherhabene
+مُسْتَخْف	N	Verborgener
+سارِب	N	offen Gehender
+مُعَقِّبَة	N	Begleiter
+وال	N	Schutzherr
+مِحال	N	Machtfülle
+فا	N	Mund
+سالَتْ	V	fließen
+رابِي	N	aufschwellend
+جُفاء	N	Schaum
+طُوبَى	N	Glückseligkeit
+صُدُّ	V	ab|halten
+أَشَقّ	N	härter
+مُعَقِّب	N	Aufhaltender
+صَدِيد	N	eitriges Wasser
+يَتَجَرَّعُ	V	schluckweise trinken
+يُسِيغُ	V	leicht hinunter|schlucken
+رَماد	N	Asche
+اشْتَدَّتْ	V	heftig wehen
+جَزِعْ	V	ungeduldig sein
+فَرْع	N	Zweige
+اجْتُثَّتْ	V	entwurzeln
+بَوار	N	Untergang
+دائِبَيْن	N	beide in stetigem Lauf
+اجْنُبْ	V	fern|halten
+تَشْخَصُ	V	starr blicken
+مُقْنِعِي	N	(den Kopf) Hochreckender
+زَوال	N	Untergang
+مُخْلِف	N	(ein Versprechen) Brechender
+قَطِران	N	Teer
+رُب	N	vielleicht, manchmal
+سُكِّرَتْ	V	verschließen
+اسْتَرَقَ	V	heimlich lauschen
+مَوْزُون	N	abgewogen
+لَواقِح	N	befruchtend
+خازِن	N	Verwalter
+مُسْتَقْدِم	N	Vorausgehender
+مُسْتَأْخِر	N	Zurückbleibender
+مَقْسُوم	N	zugeteilt
+وَجِل	N	ängstlich
+قانِط	N	Verzweifelnder
+مَقْطُوع	N	abgeschnitten
+تَفْضَحُ	V	bloß|stellen
+عَمْر	N	Leben
+مُتَوَسِّم	N	Kenner der Zeichen
+مُقْتَسِم	N	Aufteilender
+عِضِين	N	Einzelteile
+اصْدَعْ	V	offen verkünden
+دِفْء	N	Wärme
+جَمال	N	Schönheit
+تُرِيحُ	V	abends heim|treiben
+تَسْرَحُ	V	morgens aus|treiben
+شِقّ	N	große Mühe
+بِغال	N	Maultiere
+قَصْد	N	der rechte Weg
+جائِر	N	abweichend
+تُسِيمُ	V	weiden lassen
+عَلامَة	N	Wegzeichen
+مُنكِرَة	N	verleugnend
+تَخَوُّف	N	allmähliches Schwinden
+يَتَفَيَّؤُا۟	V	sich wenden (Schatten)
+يَدُسُّ	V	verscharren
+مُفْرَط	N	vernachlässigt
+فَرْث	N	Kot (im Leib)
+سَكَر	N	Rauschgetränk
+نَحْل	N	Bienen
+ذُلُل	N	leicht gemacht
+رادِّي	N	Abgebender+Abgebende
+حَفَدَة	N	Enkel
+مَمْلُوك	N	einem anderen gehörend
+كَلّ	N	Last
+جَوّ	N	Luftraum
+ظَعْن	N	Aufbruch, Reise
+إِقامَت	N	Aufenthalt
+أَصْواف	N	Wolle
+أَوْبار	N	Fellhaar
+أَكْنان	N	Schutzorte
+تِبْيان	N	klare Darlegung
+تَوْكِيد	N	Bekräftigung
+كَفِيل	N	Bürge
+غَزْل	N	Gesponnenes
+أَنكاث	N	aufgelöste Fäden
+ثُبُوت	N	Feststehen
+باق	N	bleibend
+مُفْتَر	N	Erdichter
+آمِنَة	N	sicher
+جاسُ	V	durchstreifen
+نَفِير	N	zahlreiche Schar
+حَصِير	N	Gefängnis
+عَجُول	N	stets voreilig
+مَحْظُور	N	verwehrt
+مَخْذُول	N	im Stich gelassen
+كِلا	N	alle beide
+تُبَذِّرْ	V	verschwenden
+تَبْذِير	N	Verschwendung
+مُبَذِّر	N	Verschwender
+مَيْسُور	N	sanft
+بَسْط	N	Ausstrecken
+مَحْسُور	N	entblößt, mittellos
+خِطْء	N	Verfehlung
+زِنَى	N	Unzucht
+مَظْلُوم	N	zu Unrecht Behandelter
+تَقْفُ	V	nach|gehen
+طُول	N	Höhe
+مَكْرُوه	N	verabscheut
+مَسْتُور	N	verdeckt
+يُنْغِضُ	V	(den Kopf) schütteln
+كَشْف	N	Hinwegnahme
+مَحْذُور	N	zu fürchten
+تَخْوِيف	N	Abschreckung
+مَلْعُونَة	N	verflucht
+أَحْتَنِكَ	V	völlig beherrschen
+مَوْفُور	N	reichlich
+أَجْلِبْ	V	auf|bieten
+رَجِل	N	Fußvolk
+شارِكْ	V	Anteil nehmen
+قاصِف	N	Sturmwind
+تَبِيع	N	Verfolger, Rächer
+دُلُوك	N	Neigen (der Sonne)
+غَسَق	N	Dunkelheit
+تَهَجَّدْ	V	nachts wachen (im Gebet)
+مَحْمُود	N	lobenswert
+زَهُوق	N	vergänglich
+شاكِلَت	N	eigene Weise
+تَرْقَى	V	hinauf|steigen
+رُقِيّ	N	Aufstieg
+خَبَتْ	V	schwächer werden (Feuer)
+إِنفاق	N	Ausgeben
+قَتُور	N	knauserig
+مَثْبُور	N	dem Untergang geweiht
+لَفِيف	N	bunte Schar
+مُكْث	N	in Abständen
+خُشُوع	N	Demut
+تُخافِتْ	V	leise sprechen
+تَكْبِير	N	Verherrlichung
+رَقِيم	N	Inschrift
+أَحْصَى	N	besser erfassend
+بَيِّن	N	klar
+مِرْفَق	N	Erleichterung
+تَزاوَرُ	V	sich weg|neigen
+تَقْرِضُ	V	vorbei|gehen an
+فَجْوَة	N	freier Raum
+مُرْشِد	N	Wegweiser
+أَيْقاظ	N	wach
+رُقُود	N	schlafend
+وَصِيد	N	Vorplatz, Schwelle
+وَرِق	N	Silbermünze
+يَتَلَطَّفْ	V	behutsam sein
+أَعْثَرْ	V	entdecken lassen
+رَجْم	N	Raten (ins Ungewisse)
+ثامِن	N	achter
+تُمارِ	V	streiten
+مِراء	N	Streitgespräch
+أَغْفَلْ	V	unachtsam machen
+فُرُط	N	maßlos
+سُرادِق	N	Zeltwände
+يَشْوِي	V	braten
+حَفَفْ	V	umgeben
+كِلْتا	N	beide
+تَبِيدَ	V	zugrunde gehen
+زَلَق	N	schlüpfrig
+طَلَب	N	Suchen
+عُقْب	N	Ausgang
+تَذْرُو	V	verwehen
+بارِزَة	N	offen daliegend
+حاضِر	N	gegenwärtig
+بَدَل	N	Tausch
+مَوْبِق	N	Abgrund
+مُواقِعُو	N	Hineinstürzender
+مَصْرِف	N	Ausweg
+مَوْئِل	N	Zuflucht
+حُقُب	N	lange Zeit
+سَرَب	N	frei (schwimmend)
+غَداء	N	Mittagessen
+إِمْر	N	grauenhaft
+زَكِيَّة	N	lauter, unschuldig
+اسْتَطْعَمَ	V	um Essen bitten
+يُضَيِّفُ	V	bewirten
+يَنقَضَّ	V	ein|stürzen
+أَعِيبَ	V	schadhaft machen
+غَصْب	N	gewaltsam
+رُحْم	N	Zuneigung
+حَمِئَة	N	schlammig
+مَطْلِع	N	Aufgangsort
+سِتْر	N	Schutz, Hülle
+رَدْم	N	Sperrwall
+زُبَر	N	Stücke (Eisen)
+ساوَى	V	gleich|machen
+صَدَفَيْن	N	zwei Bergwände
+نَقْب	N	Durchbohrung
+دَكّاء	N	eingeebnet
+يَمُوجُ	V	durcheinander|wogen
+حِوَل	N	Veränderung
+مِداد	N	Tinte
+مَدَد	N	Nachschub
+اشْتَعَلَ	V	auf|leuchten
+شَيْب	N	graues Haar
+رَضِيّ	N	wohlgefällig
+حَنان	N	Mitgefühl
+شَرْقِيّ	N	östlich
+تَمَثَّلَ	V	als Gestalt erscheinen
+زَكِيّ	N	lauter, rein
+قَصِيّ	N	fern
+مَخاض	N	Wehen
+نَسْي	N	Vergessenes
+مَنسِيّ	N	völlig vergessen
+سَرِيّ	N	Bächlein
+هُزِّ	V	schütteln
+تُساقِطْ	V	herabfallen lassen
+رُطَب	N	frische Datteln
+جَنِيّ	N	reif gepflückt
+صَوْم	N	Fasten
+إِنسِيّ	N	menschliches Wesen
+فَرِيّ	N	unerhört
+امْرَأ	N	Mann+Männer
+أَشارَتْ	V	zeigen (auf jemanden)
+مَشْهَد	N	Zusammentreffen
+مَلِيّ	N	lange Zeit
+مَرْضِيّ	N	wohlgefällig
+بُكِيّ	N	weinend
+مَأْتِيّ	N	sicher eintreffend
+نَسِيّ	N	vergesslich
+صِلِيّ	N	Brennen
+حَتْم	N	unabänderlich
+نَدِيّ	N	Versammlung
+رِءْي	N	Aussehen
+عِزّ	N	Macht, Stärke
+ضِدّ	N	Gegner
+تَؤُزُّ	V	heftig auf|stacheln
+أَزّ	N	Aufstacheln
+وَفْد	N	Abordnung
+إِدّ	N	abscheulich
+هَدّ	N	Einsturz
+وُدّ	N	Liebe
+لُدّ	N	streitsüchtig
+رِكْز	N	leiser Laut
+ثَرَى	N	feuchte Erde
+أَخْفَى	N	verborgener
+اخْلَعْ	V	aus|ziehen
+نَعْلَي	N	beide Schuhe
+تَرْدَى	V	zugrunde gehen
+أَتَوَكَّؤُا۟	V	sich stützen
+أَهُشُّ	V	Blätter ab|schlagen
+مَآرِب	N	Verwendungen
+حَيَّة	N	Schlange
+سِيرَت	N	Zustand
+أَزْر	N	Kraft, Rücken
+سُؤْل	N	Bitte
+ساحِل	N	Ufer
+مَحَبَّة	N	Liebe
+فُتُون	N	Prüfungen
+اصْطَنَعْ	V	für sich aus|wählen
+تَنِيَ	V	nach|lassen
+لَيِّن	N	sanft
+يَفْرُطَ	V	vorschnell handeln
+سُوًى	N	gleichmäßig, passend
+يُسْحِتَ	V	vertilgen
+مُثْلَى	N	vorbildlich
+اسْتَعْلَى	V	die Oberhand gewinnen
+يُخَيَّلُ	V	scheinen, vorkommen
+قاض	N	Entscheidender
+يَبَس	N	trocken
+دَرَك	N	Einholen
+أَعْجَلَ	V	zur Eile bewegen
+مَلْك	N	eigener Wille
+لِحْيَت	N	Bart
+مِساس	N	Berührung
+زُرْق	N	blauäugig
+أَمْثَل	N	vorbildlichster
+قاع	N	Ebene
+صَفْصَف	N	flach, leer
+أَمْت	N	Unebenheit
+هَمْس	N	leises Geräusch
+عَنَتِ	V	sich demütig senken
+هَضْم	N	Schmälerung
+تَجُوعَ	V	hungern
+تَعْرَى	V	nackt sein
+تَظْمَؤُا۟	V	dürsten
+تَضْحَى	V	Sonnenhitze erleiden
+ضَنك	N	beengt
+زَهْرَة	N	Glanz
+نَذِلَّ	V	erniedrigt werden
+نَخْزَى	V	in Schande geraten
+لاهِيَة	N	zerstreut
+قَصَمْ	V	zerschmettern
+يَدْمَغُ	V	das Haupt ein|schlagen
+زاهِق	N	dahinschwindend
+يَسْتَحْسِرُ	V	müde werden
+يَفْتُرُ	V	nach|lassen
+رَتْق	N	zusammenhängende Masse
+فَتَقْ	V	zertrennen
+عَجَل	N	Eile
+يَكْلَؤُ	V	beschützen
+يُصْحَبُ	V	Schutz finden lassen
+نَفْحَة	N	Hauch
+جُذاذ	N	Stücke
+فَتًى	N	junger Mann
+نُكِسُ	V	rückfällig werden lassen
+فِعْل	N	Tun
+نَفَشَتْ	V	nachts weiden
+فَهَّمْ	V	verstehen lassen
+صَنْعَة	N	Anfertigung
+لَبُوس	N	Rüstung
+يَغُوصُ	V	tauchen
+نُون	N	Fisch (Dhun-Nun, Jonas)
+مُغاضِب	N	erzürnt
+رَغَب	N	Verlangen
+رَهَب	N	Ehrfurcht
+كُفْران	N	Undank
+حَدَب	N	Anhöhe
+شاخِصَة	N	starr blickend
+حَصَب	N	Brennstoff
+مُبْعَد	N	ferngehalten
+حَسِيس	N	leisestes Geräusch
+نَطْوِي	V	zusammen|falten
+طَىّ	N	Zusammenfalten
+سِجِلّ	N	Schriftrolle
+زَلْزَلَة	N	Beben
+تَذْهَلُ	V	vor Schreck vergessen
+مُرْضِعَة	N	Stillende
+هامِدَة	N	regungslos, dürr
+عِطْف	N	Seite, Nacken
+حَرْف	N	Rand
+عَشِير	N	Gefährte
+مَجُوس	N*	Magier (Zarathustra-Anhänger)
+مُكْرِم	N	Ehrender
+يُصْهَرُ	V	schmelzen
+مَقامِع	N	eiserne Keulen
+باد	N	Auswärtiger
+إِلْحاد	N	Abweichung
+ضامِر	N	schlankes Kamel
+عَمِيق	N	tief, fern
+بائِس	N	elend
+تَفَث	N	Ungepflegtheit
+نُذُور	N	Gelübde
+سَحِيق	N	weit entfernt
+مُخْبِت	N	Demütiger
+بُدْن	N	Opferkamele
+صَوافّ	N	in Reihen stehend
+وَجَبَتْ	V	(auf die Seite) um|fallen
+قانِع	N	Bescheidener
+مُعْتَرّ	N	Bittender
+يُدافِعُ	V	verteidigen
+هُدِّمَتْ	V	zerstören
+صَوامِع	N	Mönchsklausen
+بِيَع	N	Kirchen
+بِئْر	N	Brunnen
+مُعَطَّلَة	N	verlassen
+مَشِيد	N	hochgebaut
+مُخْضَرَّة	N	grün
+ناسِكُو	N	Vollziehender (den Ritus)
+يُنازِعُ	V	streiten (mit jemandem)
+يَسْطُ	V	gewalttätig an|gehen
+يَسْلُبْ	V	rauben
+يَسْتَنقِذُ	V	zurück|holen
+طالِب	N	Suchender
+مَطْلُوب	N	Gesuchter
+ذَهاب	N	Wegnehmen
+سَيْناء	N*	Sinai
+تَنۢبُتُ	V	wachsen
+دُهْن	N	Öl
+صِبْغ	N	Tunke
+يَتَفَضَّلَ	V	sich besser stellen
+تَتْرا	N	einer nach dem anderen
+مُهْلَك	N	Vernichteter
+وَجِلَة	N	ängstlich
+سامِر	N	nachts plaudernd
+خَراج	N	Lohn
+ناكِب	N	vom Weg Abweichender
+هَمَزَة	N	Einflüsterungen
+تَلْفَحُ	V	verbrennen
+كالِح	N	mit verzerrtem Gesicht
+شِقْوَت	N	Unseligkeit
+اخْسَأُ	V	verstoßen bleiben
+عادّ	N	Zählender
+عَبَث	N	sinnloses Spiel
+ثَمانِين	N	achtzig
+تَشِيعَ	V	sich verbreiten
+زَكَى	V	lauter sein
+يَأْتَلِ	V	schwören
+غافِلَة	N	ahnungslose Frau+ahnungslose Frauen
+مُبَرَّء	N	Freigesprochener
+تَسْتَأْنِسُ	V	sich bemerkbar machen
+مَسْكُونَة	N	bewohnt
+خُمُر	N	Kopftücher
+إِرْبَة	N	(Geschlechts-)Trieb
+أَيامَى	N	Unverheiratete
+كاتِبُ	V	einen Freibrief schreiben
+بِغاء	N	Hurerei
+تَحَصُّن	N	Ehrbarkeit
+مِشْكاة	N	Nische
+دُرِّيّ	N	funkelnd
+زَيْتُونَة	N	Ölbaum
+شَرْقِيَّة	N	östlich
+غَرْبِيَّة	N	westlich
+زَيْت	N	Öl
+تَتَقَلَّبُ	V	sich um|drehen
+قِيعَة	N	Ebene
+ظَمْآن	N	Durstiger
+لُجِّيّ	N	tief (Meer)
+رُكام	N	übereinandergeschichtet
+بَرَد	N	Hagel
+سَنا	N	Aufleuchten
+مُذْعِن	N	Gehorchender
+يَحِيفَ	V	ungerecht sein
+مَعْرُوفَة	N	geziemend
+ظَهِيرَة	N	Mittag
+طَوّاف	N	Umhergehender
+مُتَبَرِّجَة	N	zur Schau stellend
+يَتَسَلَّلُ	V	sich davon|stehlen
+لِواذ	N	heimlich
+اكْتَتَبَ	V	aufschreiben lassen
+تَغَيُّظ	N	grimmiges Toben
+صَرْف	N	Abwenden
+مَقِيل	N	Ruheplatz
+فُلان	N	der und der
+خَذُول	N	im Stich lassend
+مَهْجُور	N	gemieden
+جُمْلَة	N	auf einmal
+تَفْسِير	N	Erklärung
+ساكِن	N	stillstehend
+دَلِيل	N	Hinweis, Führer
+قَبْض	N	Einziehen
+صِهْر	N	Verschwägerung
+خِلْفَة	N	aufeinanderfolgend
+هَوْن	N	Sanftmut
+يَبِيتُ	V	die Nacht verbringen
+غَرام	N	bedrängend, unablässig
+يَقْتُرُ	V	knausern
+قَوام	N	mittlerer Weg
+أَثام	N	Strafe für Sünde
+مُهان	N	erniedrigt
+يَعْبَؤُا۟	V	sich kümmern
+خاضِع	N	demütig
+فَعْلَت	N	Tat
+عَبَّد	V	versklaven
+مَسْجُون	N	Gefangener
+سَحّار	N	großer Zauberer
+مُجْتَمِع	N	versammelt
+ضَيْر	N	Schaden
+شِرْذِمَة	N	kleine Schar
+غائِظ	N	Erzürnender
+حاذِر	N	auf der Hut
+مُدْرَك	N	Eingeholter
+انفَلَقَ	V	sich spalten
+فِرْق	N	Teil
+طَوْد	N	Berg
+أَقْدَم	N	Vorfahren
+مَرِضْ	V	krank sein
+كُبْكِبُ	V	kopfüber hinein|stürzen
+مَرْجُوم	N	Gesteinigter
+رِيع	N	Anhöhe
+تَعْبَثُ	V	ein sinnloses Spiel treiben
+مَصانِع	N	Bauwerke
+واعِظ	N	Ermahner
+هَضِيم	N	zart
+فارِه	N	geschickt
+قالي	N	Verabscheuender
+مُخْسِر	N	Verlustbringer
+أَعْجَمِين	N	Nichtaraber
+مَعْزُول	N	Ausgeschlossener
+يَهِيمُ	V	ziellos umher|irren
+مَنطِق	N	Sprache
+نَمْلَة	N	Ameise
+يَحْطِمَ	V	zertreten
+تَبَسَّمَ	V	lächeln
+ضاحِك	N	lachend
+تَفَقَّدَ	V	mustern, prüfend betrachten
+هُدْهُد	N	Wiedehopf
+خَبْء	N	Verborgenes
+كِتابِي	N	Schreiben, Buch
+قاطِعَة	N	Entscheidende
+مُرْسِلَة	N	sendend
+عِفْرِيت	N	starker Dschinn
+نَكِّرُ	V	unkenntlich machen
+لُجَّة	N	tiefes Wasser
+مُمَرَّد	N	geglättet
+تَقاسَمُ	V	einander schwören
+بَهْجَة	N	Pracht
+مُضْطَرّ	N	Notleidender
+رَدِفَ	V	dicht folgen
+غائِبَة	N	Verborgenes
+جامِدَة	N	feststehend
+مَرّ	N	Vorbeiziehen
+أَتْقَنَ	V	vollendet machen
+كُبَّتْ	V	kopfüber stürzen
+فارِغ	N	leer
+مَراضِع	N	Ammen
+وَكَزَ	V	mit der Faust schlagen
+يَسْتَصْرِخُ	V	um Hilfe schreien
+غَوِيّ	N	Verirrter
+تَوَجَّهَ	V	sich begeben
+تَذُودَ	V	zurück|halten
+يُصْدِرَ	V	(das Vieh) weg|führen
+رِعاء	N	Hirten
+اسْتِحْياء	N	Schüchternheit
+تَأْجُرَ	V	sich verdingen
+ثَمانِي	N	acht
+حِجَج	N	Jahre
+جَذْوَة	N	brennendes Holzscheit
+شاطِئ	N	Ufer, Seite
+بُقْعَة	N	Fleck, Stelle
+رَهْب	N	Schrecken
+أَفْصَح	N	redegewandter
+رِدْء	N	Helfer
+مَقْبُوح	N	Verabscheuter
+غَرْبِيّ	N	westlich
+تَطاوَلَ	V	lang werden
+ثاوِي	N	ansässig
+وَصَّلْ	V	übermitteln
+يُجْبَى	V	zusammen|tragen
+بَطِرَتْ	V	undankbar prahlen
+مُهْلِكِي	N	Vernichtender
+لاقِي	N	Antreffender
+تَنُوأُ	V	schwer tragen
+مَعاد	N	Ort der Rückkehr
+حامِل	N	Tragender
+تُقْلَبُ	V	zurück|bringen
+مُسْتَبْصِر	N	einsichtig
+أَوْهَن	N	schwächster
+تَخُطُّ	V	schreiben
+حَيَوان	N	wahres Leben
+رُوم	N*	Byzantiner (Römer)
+غَلَب	N	Niederlage
+سُوٓأَى	N	das Böseste
+يُبْلِسُ	V	verzweifeln
+تُمْسُ	V	am Abend sein
+أَهْوَن	N	leichter
+فِطْرَت	N	natürliche Anlage
+رِب	N	Wucher
+مُضْعِف	N	das Vielfache Erhaltender
+يَصَّدَّعُ	V	sich spalten
+يَمْهَدُ	V	den Weg bereiten
+مُبَشِّرَة	N	frohe Botschaft bringend
+شَيْبَة	N	graues Haar
+تُصَعِّرْ	V	(die Wange) ab|wenden
+خَدّ	N	Wange
+اقْصِدْ	V	maßvoll sein
+مَشْي	N	Gang
+أَنكَر	N	widerwärtigster
+أَسْبَغَ	V	reichlich gewähren
+باطِنَة	N	verborgen
+خَتّار	N	treulos
+جاز	N	Einstehender
+ناكِسُوا	N	(den Kopf) Senkender
+تَتَجافَى	V	sich fern|halten
+جَوْف	N	Inneres
+تَعَمَّدَتْ	V	beabsichtigen
+يَثْرِب	N*	Yathrib (Medina)
+مُعَوِّق	N	Hinderer
+تَدُورُ	V	rollen (Augen)
+سَلَقُ	V	verletzen (mit Worten)
+حِداد	N	scharf
+بادي	N	in der Wüste Lebender
+نَحْب	N	Gelübde, Lebenszeit
+صَياصِي	N	Festungen
+تَأْسِرُ	V	gefangen nehmen
+مُحْسِنَة	N	Gutes tuende Frau+Gutes tuende Frauen
+تَخْضَعْ	V	unterwürfig sein
+تَبَرَّجْ	V	sich zur Schau stellen
+تَبَرُّج	N	Zurschaustellung
+تَطْهِير	N	Reinigung
+صادِقَة	N	wahrhaftige Frau+wahrhaftige Frauen
+مُتَصَدِّقَة	N	Almosen gebende Frau+Almosen gebende Frauen
+صائِم	N	Fastender+Fastende
+صائِمَة	N	fastende Frau+fastende Frauen
+ذاكِرَة	N	gedenkende Frau+gedenkende Frauen
+مُبْدِي	N	offenlegend
+زَيْد	N*	Zaid
+مَقْدُور	N	vorherbestimmt
+خاتَم	N	Siegel
+دَعْ	V	unbeachtet lassen
+تَعْتَدُّ	V	rechnen
+يَسْتَنكِحَ	V	heiraten wollen
+عَزَلْ	V	beiseite|lassen
+إِنَى	N	rechte Zeit
+مُسْتَأْنِس	N	sich dem Gespräch hingebend
+جَلابِيب	N	Überwürfe
+مُرْجِف	N	Gerüchteverbreiter
+يُجاوِرُ	V	Nachbar sein
+مَلْعُون	N	verflucht
+تَقْتِيل	N	völliges Töten
+كُبَراء	N	Große
+لَعْن	N	Fluch
+جَهُول	N	sehr unwissend
+أَوِّبِ	V	den Lobpreis wiederholen
+أَلَ	V	weich machen
+سابِغَة	N	Panzergewänder
+سَرْد	N	Kettenglieder
+رَواح	N	Abendlauf
+أَسَلْ	V	fließen lassen
+مَحارِيب	N	Gebetsräume
+جِفان	N	Schüsseln
+قُدُور	N	Kessel
+شُكْر	N	Dank
+مِنسَأَت	N	Stock
+عَرِم	N	Damm+Dämme
+خَمْط	N	bitter
+أَثْل	N	Tamarisken
+نُجازِي	V	vergelten
+باعِدْ	V	weit machen
+فُزِّعَ	V	den Schrecken nehmen
+فَتّاح	N	Richter, Öffner
+مَوْقُوف	N	vor Gericht gestellt
+غُرُفَة	N	Obergemächer
+مِعْشار	N	Zehntel
+فَوْت	N	Entrinnen
+تَناوُش	N	Erlangen
+مُمْسِك	N	zurückhaltend
+يَصْعَدُ	V	empor|steigen
+مُعَمَّر	N	lange Lebender
+قِطْمِير	N	Häutchen (des Dattelkerns)
+مُثْقَلَة	N	schwer beladen
+حَرُور	N	Sonnenglut
+مُسْمِع	N	hören lassend
+جُدَد	N	Streifen, Wege
+حُمْر	N	rot
+غَرابِيب	N	rabenschwarz
+سُود	N	schwarz
+مُقامَة	N	Bleibe
+يَصْطَرِخُ	V	laut schreien
+مُقْمَح	N	mit hochgezwungenem Kopf
+عَزَّزْ	V	stärken
+نَسْلَخُ	V	weg|ziehen
+عُرْجُون	N	Dattelrispenstiel
+صَرِيخ	N	Helfer
+تَوْصِيَة	N	Vermächtnis
+مَرْقَد	N	Schlafstätte
+شُغُل	N	Beschäftigung
+امْتازُ	V	sich ab|sondern
+مَسَخْ	V	verwandeln
+مُضِيّ	N	Weitergehen
+نُنَكِّسْ	V	in der Gestalt um|kehren
+رَكُوب	N	Reittier
+أَخْضَر	N	grün
+زاجِرَة	N	(Wolken) Antreibende
+زَجْر	N	Schelten, Antreiben
+تالِيَة	N	Vortragende
+مارِد	N	rebellisch
+يَسَّمَّعُ	V	zu lauschen versuchen
+دُحُور	N	Vertreibung
+خَطْفَة	N	schnelles Aufschnappen
+لازِب	N	klebrig
+يَسْتَسْخِرُ	V	spotten
+تَناصَرُ	V	einander helfen
+مُسْتَسْلِم	N	sich Unterwerfender
+غَوْل	N	schädliche Wirkung
+بَيْض	N	Eier
+مُطَّلِع	N	Hinschauender
+شَوْب	N	Mischung
+نَظْرَة	N	Blick
+يَزِفُّ	V	eilends laufen
+ذاهِب	N	Gehender
+تَلَّ	V	nieder|legen
+جَبِين	N	Stirnseite
+فَدَيْ	V	aus|lösen
+ذِبْح	N	Schlachtopfer
+مُسْتَبِين	N	klar
+بَعْل	N*	Baal
+أَبَقَ	V	weg|laufen
+ساهَمَ	V	Lose werfen
+مُدْحَض	N	Verlierer (beim Losen)
+الْتَقَمَ	V	verschlingen
+يَقْطِين	N	Kürbispflanze
+فاتِن	N	Verführer
+صال	N	der brennen wird
+صافّ	N	in Reihe Stehender
+ساحَت	N	Hof, Gebiet
+صَباح	N	Morgen
+لاتَ	V	=es ist keine Zeit mehr für
+مَناص	N	Entrinnen
+عُجاب	N	sehr verwunderlich
+اخْتِلاق	N	Erfindung
+يَرْتَقُ	V	empor|steigen
+مَهْزُوم	N	besiegt
+فَواق	N	Aufschub
+قِطّ	N	Anteil+Anteile
+إِشْراق	N	Sonnenaufgang
+مَحْشُورَة	N	versammelt
+تَسَوَّرُ	V	über die Mauer klettern
+تُشْطِطْ	V	unrecht handeln
+أَكْفِلْ	V	an|vertrauen
+عَزَّ	V	überwältigen
+سُؤال	N	Forderung
+خُلَطاء	N	Teilhaber
+صافِنَة	N	edle Pferde
+جِياد	N	schnelle Rosse
+مَسْح	N	Streichen
+رُخاء	N	sanft
+بَنّاء	N	Baumeister
+غَوّاص	N	Taucher
+نُصْب	N	Mühsal
+مُغْتَسَل	N	Waschplatz
+تَحْنَثْ	V	den Eid brechen
+مُصْطَفَيْن	N	Auserwählte
+مُفَتَّحَة	N	geöffnet
+نَفاد	N	Ende, Versiegen
+شَكْل	N	Art
+مُقْتَحِم	N	Hineinstürzender
+تَخاصُم	N	Streit
+مُتَكَلِّف	N	sich Aufdrängender
+مَبْنِيَّة	N	erbaut
+تَقْشَعِرُّ	V	erschauern
+مُتَشاكِس	N	miteinander zankend
+كاف	N	genügend
+مُمْسِكَة	N	zurückhaltend
+اشْمَأَزَّتْ	V	sich zusammen|ziehen (Herz)
+حَسْرَتَى	N	o mein Bedauern
+ساخِر	N	Spötter
+مُسْوَدَّة	N	geschwärzt
+مَطْوِيَّة	N	zusammengefaltet
+أَشْرَقَتِ	V	erstrahlen
+حافّ	N	Umringender
+قابِل	N	Annehmender
+تَوْب	N	Reue
+رَفِيع	N	Erhöher
+تَلاق	N	Begegnung
+بارِز	N	Hervortretender
+تَناد	N	gegenseitiges Zurufen
+مُرْتاب	N	Zweifler
+تَباب	N	Untergang
+نَجاة	N	Rettung
+أُفَوِّضُ	V	an|vertrauen
+يَتَحاجُّ	V	miteinander streiten
+مُسِيء	N	Übeltäter
+يُسْجَرُ	V	ins Feuer werfen
+تَمْرَحُ	V	übermütig sein
+أَقْوات	N	Nahrung
+طائِع	N	Gehorsamer
+نَحِسَة	N	unheilvoll
+أَخْزَى	N	schmachvoller
+تَسْتَتِرُ	V	sich verstecken
+مُعْتَب	N	dem Gunst gewährt wird
+الْغَ	V	dazwischen|reden
+أَبْشِرُ	V	frohe Botschaft empfangen
+قَنُوط	N	hoffnungslos
+عَرِيض	N	ausgedehnt
+داحِضَة	N	nichtig
+رَواكِد	N	regungslos
+يُوبِقْ	V	untergehen lassen
+شُورَى	N	Beratung
+تَصِيرُ	V	führen, enden
+مُقْرِن	N	dazu imstande
+يُنَشَّؤُا۟	V	auf|ziehen
+مُسْتَمْسِك	N	sich Festhaltender
+مُقْتَدي	N	Nachfolgender
+بَراء	N	losgesagt
+سُخْرِيّ	N	zum Dienst
+يَتَّكِئُ	V	sich lehnen
+يَعْشُ	V	blind sein
+يُبِينُ	V	sich klar aus|drücken
+مُقْتَرِن	N	Begleiter
+آسَفُ	V	erzürnen
+سَلَف	N	Vorgänger
+خَصِم	N	streitsüchtig
+صِحاف	N	Schüsseln
+تَلَذُّ	V	sich erfreuen
+يُفَتَّرُ	V	lindern
+مالِك	N*	Malik (Wächter der Hölle)
+أَبْرَمُ	V	fest beschließen
+مُبْرِم	N	fest Beschließender
+مُعَلَّم	N	belehrt
+عائِد	N	Zurückkehrender
+رَهْو	N	ruhig, offen
+مُنشَر	N	Auferweckter
+يَغْلِي	V	kochen
+غَلْى	N	Kochen
+اعْتِلُ	V	schleppen
+مُرْتَقِب	N	Abwartender
+شَرِيعَة	N	Weg, Gesetz
+اجْتَرَحُ	V	begehen
+جاثِيَة	N	kniend
+نَسْتَنسِخُ	V	auf|zeichnen
+مُسْتَيْقِن	N	Überzeugter
+أَثارَة	N	Überrest
+بِدْع	N	Neuerung
+نَتَجاوَزُ	V	hinweg|gehen über
+أَحْقاف	N*	die Sanddünen (al-Ahqaf)
+مُسْتَقْبِل	N	sich nähernd
+مُمْطِر	N	regenbringend
+فِداء	N	Lösegeld
+تَعْس	N	Verderben
+آسِن	N	faulig
+يَتَغَيَّرْ	V	sich verändern
+طَعْم	N	Geschmack
+عَسَل	N	Honig
+مُصَفًّى	N	geläutert
+أَمْعاء	N	Gedärme
+آنِف	N	soeben
+أَشْراط	N	Vorzeichen
+مُتَقَلَّب	N	Umherziehen
+نَظَر	N	Blick
+مَغْشِيّ	N	Ohnmächtiger
+أَصَمَّ	V	taub machen
+أَقْفال	N	Schlösser (an Türen)
+أَسْخَطَ	V	erzürnen
+لَحْن	N	Tonfall
+يَتِرَ	V	schmälern
+يُحْفِ	V	bedrängen
+ظانّ	N	Vermutender
+تُوَقِّرُ	V	hoch achten
+شَغَلَتْ	V	beschäftigen
+مَكَّة	N*	Mekka
+أَظْفَرَ	V	siegen lassen
+مَعْكُوف	N	aufgehalten
+مَعَرَّة	N	Schuld, Schaden
+تَزَيَّلُ	V	getrennt sein
+مُحَلِّق	N	mit geschorenem Kopf
+مُقَصِّر	N	mit gekürztem Haar
+شَطْء	N	Trieb, Schössling
+آزَرَ	V	stärken
+اسْتَغْلَظَ	V	dick werden
+زُرّاع	N	Säleute
+حُجُرَة	N	Gemächer
+حَبَّبَ	V	lieb machen
+كَرَّهَ	V	verabscheuenswert machen
+عِصْيان	N	Ungehorsam
+راشِد	N	rechtgeleitet
+تَنابَزُ	V	einander schimpflich nennen
+أَلْقاب	N	Beinamen
+تَجَسَّسُ	V	spionieren
+يَغْتَب	V	üble Nachrede führen
+شُعُوب	N	Völker
+قَبائِل	N	Stämme
+يَلِتْ	V	schmälern
+مَرِيج	N	verwirrt
+تَبْصِرَة	N	Einsicht
+باسِقَة	N	hochragend
+نَضِيد	N	übereinandergereiht
+لَبْس	N	Unklarheit
+وَرِيد	N	Halsschlagader
+مُتَلَقِّيان	N	zwei Aufzeichnende
+قَعِيد	N	dabeisitzend
+يَلْفِظُ	V	äußern
+تَحِيدُ	V	aus|weichen
+سائِق	N	Treiber
+أَطْغَيْ	V	zur Übertretung verleiten
+امْتَلَأْ	V	voll werden
+خُلُود	N	Ewigkeit
+نَقَّبُ	V	durchziehen (Länder)
+مُناد	N	Rufer
+ذارِيَة	N	aufwirbelnde (Winde)
+ذَرْو	N	Aufwirbeln
+حامِلَة	N	Tragende
+وِقْر	N	Last
+مُقَسِّمَة	N	Verteilende
+حُبُك	N	Sternenbahnen
+خَرّاص	N	Mutmaßer, Lügner
+يَهْجَعُ	V	schlafen
+صَرَّة	N	lautes Rufen
+صَكَّتْ	V	schlagen
+فَرَشْ	V	aus|breiten
+ماهِد	N	Ausbreiter
+رَزّاق	N	Versorger
+رَقّ	N	Pergament
+مَعْمُور	N	viel besucht
+مَرْفُوع	N	emporgehoben
+مَسْجُور	N	angefüllt, entflammt
+مَوْر	N	Schwanken
+دَعّ	N	Stoßen
+أَلَتْ	V	schmälern
+رَهِين	N	haftbar
+مَنُون	N	Schicksalsschlag
+مَكِيد	N	Überlistete
+كِسْف	N	Stück
+ساقِط	N	herabfallend
+مَرْكُوم	N	aufgehäuft
+إِدْبار	N	Schwinden, danach
+مِرَّة	N	Festigkeit, Kraft
+تَدَلَّى	V	herunter|kommen
+قاب	N	Entfernung
+قَوْسَيْن	N	zwei Bogenlängen
+نَزْلَة	N	Herabkommen, Mal
+اللّات	N*	al-Lat (Götzenname)
+الْعُزَّى	N*	al-Uzza (Götzenname)
+مَناة	N*	Manat (Götzenname)
+ثالِثَة	N	dritte
+ضِيزَى	N	ungerecht
+تَسْمِيَة	N	Benennung
+مَبْلَغ	N	Reichweite (des Wissens)
+لَمَم	N	kleine Verfehlungen
+أَجِنَّة	N	Ungeborene
+أَكْدَى	V	auf|hören zu geben
+أَضْحَكَ	V	lachen lassen
+أَبْكَى	V	weinen lassen
+أَقْنَى	N	Besitz geben
+شِعْرَى	N*	Sirius (Stern)
+أَطْغَى	N	aufsässiger
+أَزِفَتِ	V	nahe heran|kommen
+سامِد	N	sich belustigend
+مُزْدَجَر	N	Abschreckung
+نُكُر	N	entsetzlich
+مُنتَشِر	N	ausschwärmend
+عَسِر	N	schwer
+ازْدُجِرَ	V	schelten, fortjagen
+مَغْلُوب	N	Besiegter
+مُنْهَمِر	N	sich ergießend
+دُسُر	N	Nägel
+نَحْس	N	Unheil
+مُنقَعِر	N	entwurzelt
+مُحْتَضَر	N	zugewiesen, mit Anwesenheit
+تَعاطَى	V	zu|greifen
+مُحْتَظِر	N	Pferchbauer
+صَبَّحَ	V	am Morgen überraschen
+أَدْهَى	N	schrecklicher
+أَمَرّ	N	bitterer
+مُسْتَطَر	N	aufgezeichnet
+مَلِيك	N	Herrscher
+أَنام	N	Geschöpfe
+فَخّار	N	Töpferware
+مارِج	N	rauchlose Flamme
+مُنشَآت	N	hochgebaut
+فان	N	vergänglich
+شُواظ	N	Feuerflamme
+نُحاس	N	Rauch, Kupfer
+وَرْدَة	N	rosenrot
+دِهان	N	Öl, rotes Leder
+نَواصِي	N	Stirnlocken
+أَفْنان	N	Zweige
+جَنَى	N	Ernte
+دان	N	nahe
+ياقُوت	N	Rubine
+مُدْهامَّتان	N	dunkelgrün
+نَضّاخَتان	N	kräftig sprudelnd
+مَقْصُورَة	N	zurückgezogen lebend
+خِيام	N	Zelte
+رَفْرَف	N	grüne Decken
+عَبْقَرِيّ	N	schöne Teppiche
+وَقْعَت	N	Eintreffen
+خافِضَة	N	erniedrigend
+رافِعَة	N	erhöhend
+رُجَّتِ	V	heftig erschüttern
+رَجّ	N	Erschütterung
+بُسَّتِ	V	zermalmen
+بَسّ	N	Zermalmen
+مُنبَثّ	N	zerstreut
+مَوْضُونَة	N	golddurchwoben
+أَبارِيق	N	Krüge
+يُصَدَّعُ	V	Kopfschmerzen bekommen
+مَخْضُود	N	ohne Dornen
+طَلْح	N	Bananenstauden, Akazien
+مَسْكُوب	N	sich ergießend
+مَقْطُوعَة	N	unterbrochen
+مَمْنُوعَة	N	verwehrt
+إِنشاء	N	Hervorbringung
+عُرُب	N	liebevoll
+يَحْمُوم	N	schwarzer Rauch
+حِنث	N	Eidbruch, Sünde
+شُرْب	N	Trinken
+هِيم	N	durstkranke Kamele
+تَحْرُثُ	V	Saatfeld bestellen
+زارِع	N	Säender
+تَفَكَّهُ	V	sich wundern, jammern
+مُغْرَم	N	mit Schulden belastet
+مُزْن	N	Regenwolken
+تُورُ	V	Feuer schlagen
+مُنشِئ	N	Hervorbringender
+مُقْوي	N	Bewohner der Wüste
+مَواقِع	N	Standorte (der Sterne)
+مُطَهَّر	N	gereinigt
+مُدْهِن	N	geringschätzend
+حُلْقُوم	N	Kehle
+تَصْلِيَة	N	Brennenlassen
+مُسْتَخْلَف	N	Statthalter
+نَقْتَبِسْ	V	(Licht) nehmen
+الْتَمِسُ	V	suchen
+سُور	N	Mauer
+يَأْنِ	V	Zeit sein für
+مُصَّدِّق	N	Almosengebender+Almosengebende
+مُصَّدِّقَة	N	Almosen gebende Frau+Almosen gebende Frauen
+تَفاخُر	N	gegenseitige Prahlerei
+سابِقُ	V	um die Wette eilen
+نَبْرَأَ	V	erschaffen
+رَهْبانِيَّة	N	Mönchtum
+ابْتَدَعُ	V	neu erfinden
+رِعايَت	N	Beachtung
+تَشْتَكِي	V	sich beklagen
+تَحاوُر	N	Wortwechsel
+سِتِّين	N	sechzig
+تَفَسَّحُ	V	Platz machen
+مَجالِس	N	Versammlungen
+ناجَيْ	V	vertraulich sprechen mit
+مانِعَت	N	schützend
+حُصُون	N	Festungen
+يُخْرِبُ	V	zerstören
+اعْتَبِرُ	V	eine Lehre ziehen
+جَلاء	N	Verbannung
+لِينَة	N	Palme
+أَوْجَفْ	V	galoppieren lassen
+رِكاب	N	Reitkamele
+دُولَة	N	im Umlauf
+خَصاصَة	N	eigener Mangel
+رَهْبَة	N	Furcht
+مُحَصَّنَة	N	befestigt
+جُدُر	N	Mauern
+مُتَصَدِّع	N	sich spaltend
+مُصَوِّر	N	Gestalter
+عادَيْ	V	zum Feind haben
+مُهاجِرَة	N	Auswanderin+Auswanderinnen
+عِصَم	N	(Ehe-)Bande
+كَوافِر	N	ungläubige Frauen
+يَفْتَرِي	V	ersinnen
+مَرْصُوص	N	fest gefügt
+أَحْمَد	N*	Ahmad
+مُتِمّ	N	vollendend
+جُمُعَة	N*	Freitag
+خُشُب	N	Holzstücke
+مُسَنَّدَة	N	angelehnt
+لَوَّ	V	ab|wenden (den Kopf)
+تَغابُن	N	Gewinn und Verlust
+فارِقُ	V	sich trennen von
+مَخْرَج	N	Ausweg
+يَحِضْ	V	die Monatsregel haben
+أَحْمال	N	Schwangerschaften
+يُعْظِمْ	V	großartig machen
+وُجْد	N	eigene Mittel
+تُضَيِّقُ	V	in die Enge treiben
+تَعاسَرْ	V	miteinander Schwierigkeiten haben
+تَحِلَّة	N	Lösung (von Eiden)
+تائِبَة	N	bereuende Frau+bereuende Frauen
+عابِدَة	N	dienende Frau+dienende Frauen
+سائِحَة	N	fastende Frau+fastende Frauen
+ثَيِّبَة	N	früher verheiratete Frau+früher verheiratete Frauen
+نَصُوح	N	aufrichtig
+تَفاوُت	N	Ungleichmäßigkeit
+فُطُور	N	Risse
+حَسِير	N	ermüdet
+رُجُوم	N	Wurfgeschosse
+تَمَيَّزُ	V	bersten
+سُحْق	N	weg mit, fern
+مَناكِب	N	Pfade, Schultern
+مُكِبّ	N	vornübergebeugt
+يَسْطُرُ	V	in Zeilen schreiben
+مَفْتُون	N	der Verführte
+حَلّاف	N	Schwörer
+هَمّاز	N	Stichler
+مَشّاء	N	Umherlaufender
+نَمِيم	N	Verleumdung
+عُتُلّ	N	grob
+زَنِيم	N	niederträchtig
+نَسِمُ	V	brandmarken
+خُرْطُوم	N	Schnauze
+يَصْرِمُ	V	ab|ernten
+يَسْتَثْنُ	V	einen Vorbehalt machen
+صَرِيم	N	abgeerntet
+تَنادَ	V	einander zu|rufen
+صارِم	N	Erntender
+حَرْد	N	fester Entschluss
+يَتَلاوَمُ	V	einander tadeln
+سالِم	N	heil, gesund
+مَكْظُوم	N	von Gram erfüllt
+يُزْلِقُ	V	zu Fall bringen
+طاغِيَة	N	überwältigender Schrei
+عاتِيَة	N	heftig wehend
+حُسُوم	N	unablässig
+صَرْعَى	N	niedergestreckt
+رابِيَة	N	überaus hart
+تَعِيَ	V	im Gedächtnis bewahren
+واعِيَة	N	bewahrend
+نَفْخَة	N	Blasen, Hornstoß
+دَكَّة	N	Zermalmung
+واهِيَة	N	brüchig
+أَرْجائ	N	Ränder
+خافِيَة	N	Verborgenes
+هاؤُم	N	da, nehmt
+مُلاق	N	begegnend
+خالِيَة	N	vergangen
+قاضِيَة	N	das Ende
+صَلُّ	V	brennen lassen
+غِسْلِين	N	Wundeiter
+أَقاوِيل	N	Aussprüche
+وَتِين	N	Herzader
+يُبَصَّرُ	V	zu sehen bekommen
+فَصِيلَت	N	Sippe
+لَظَى	N*	Laza (loderndes Feuer)
+نَزّاعَة	N	wegreißend
+شَوَى	N	Kopfhaut
+هَلُوع	N	kleinmütig
+جَزُوع	N	mutlos
+مَنُوع	N	stets verweigernd
+مَأْمُون	N	vor dem man sicher ist
+عِزِين	N	in Gruppen
+يُوفِضُ	V	schnell laufen
+جِهار	N	in aller Öffentlichkeit
+وَقار	N	Würde
+أَطْوار	N	Phasen
+بِساط	N	Teppich, Ausgebreitetes
+كُبّار	N	überaus groß
+وَدّ	N*	Wadd (Götzenname)
+سُواع	N*	Suwa (Götzenname)
+يَغُوث	N*	Yaghuth (Götzenname)
+يَعُوق	N*	Yauq (Götzenname)
+نَسْر	N*	Nasr (Götzenname)
+دَيّار	N	irgendein Bewohner
+فاجِر	N	Sittenloser
+تَبار	N	Zerstörung
+جَدّ	N	Majestät
+حَرَس	N	Wächter
+شُهُب	N	Leuchtkörper
+قِدَد	N	getrennt, verschieden
+هَرَب	N	Flucht
+تَحَرَّ	V	erstreben
+غَدَق	N	reichlich
+صَعَد	N	zunehmend schwer
+لِبَد	N	dichtgedrängt
+مُزَّمِّل	N	der Eingehüllte
+ناشِئَة	N	Aufstehen (in der Nacht)
+وَطْء	N	Eindruck
+تَبَتَّلْ	V	sich ganz widmen
+تَبْتِيل	N	völlige Hingabe
+هَجْر	N	Meiden
+أَنكال	N	Fußfesseln
+غُصَّة	N	im Hals würgend
+كَثِيب	N	Sandhaufen
+مَهِيل	N	zusammenrutschend
+وَبِيل	N	schwer, unheilvoll
+شِيب	N	grauhaarig
+مُنفَطِر	N	sich spaltend
+مُدَّثِّر	N	der Zugedeckte
+رُجْز	N	Unreinheit (Götzen)
+نُقِرَ	V	(ins Horn) stoßen
+ناقُور	N	Horn
+وَحِيد	N	allein
+مَهَّد	V	ebnen
+تَمْهِيد	N	Ebnen
+صَعُود	N	Mühsal des Aufstiegs
+فَكَّرَ	V	nach|denken
+بَسَرَ	V	finster blicken
+يُؤْثَرُ	V	weiter|geben
+تُبْقِي	V	übrig lassen
+لَوّاحَة	N	versengend
+أَسْفَرَ	V	hell werden
+رَهِينَة	N	Unterpfand
+خائِض	N	sich in Gerede Einlassender
+مُسْتَنفِرَة	N	aufgeschreckt
+قَسْوَرَة	N	Löwe
+مُنَشَّرَة	N	auseinandergefaltet
+لَوّامَة	N	sich selbst tadelnd
+أَمام	N	vor
+بَرِقَ	V	verwirrt sein (Blick)
+مَفَرّ	N	Fluchtort
+وَزَر	N	Zuflucht
+مَعاذِير	N	Entschuldigungen
+تُحَرِّكْ	V	bewegen
+ناضِرَة	N	strahlend
+باسِرَة	N	finster blickend
+فاقِرَة	N	zermalmendes Unheil
+تَراقِي	N	Schlüsselbein
+راق	N	Heiler
+الْتَفَّتِ	V	sich ineinander|schlingen
+مَساق	N	Hintreiben
+يَتَمَطَّى	V	stolz einher|gehen
+سُدًى	N	außer Acht gelassen
+مَنِيّ	N	Samenflüssigkeit
+مَذْكُور	N	erwähnenswert
+أَمْشاج	N	Gemisch
+كافُور	N	Kampfer
+مُسْتَطِير	N	weit ausgebreitet
+عَبُوس	N	finster
+قَمْطَرِير	N	unheilvoll
+سُرُور	N	Freude
+زَمْهَرِير	N	bittere Kälte
+تَذْلِيل	N	Fügsammachen
+زَنجَبِيل	N	Ingwer
+سَلْسَبِيل	N*	Salsabil (Quelle im Paradies)
+أَسْر	N	Körperbau
+مُرْسَلَة	N	Entsandte
+ناشِرَة	N	Verbreitende
+نَشْر	N	Verbreitung
+فارِقَة	N	Trennende
+فَرْق	N	Trennung
+مُلْقِيَة	N	(eine Ermahnung) Überbringende
+نُذْر	N	Warnung
+فُرِجَتْ	V	aufbrechen lassen
+أُقِّتَتْ	V	eine Zeit setzen
+كِفات	N	Ort des Zusammenhaltens
+شامِخَة	N	hochragend
+شُعَب	N	Verzweigungen, Säulen
+شَرَر	N	Funken
+جِمالَت	N	Kamele
+صُفْر	N	gelb
+مَعاش	N	Zeit für den Lebenserwerb
+وَهّاج	N	hell glühend
+مُعْصِرَة	N	Regenwolken
+ثَجّاج	N	sich ergießend
+أَلْفاف	N	dicht gewachsen
+لابِث	N	Verweilender
+أَحْقاب	N	lange Zeiten
+وِفاق	N	angemessen
+مَفاز	N	Gewinn
+كَواعِب	N	Gleichaltrige mit schwellender Brust
+دِهاق	N	bis zum Rand gefüllt
+صَواب	N	das Richtige
+نازِعَة	N	Entreißende
+غَرْق	N	heftig
+ناشِطَة	N	behutsam Herausziehende
+نَشْط	N	behutsam
+سابِحَة	N	Dahinschwebende
+سابِقَة	N	Voraneilende
+سَبْق	N	Vorauseilen
+مُدَبِّرَة	N	Regelnde
+راجِفَة	N	die Bebende
+رادِفَة	N	die Darauffolgende
+واجِفَة	N	heftig klopfend
+حافِرَة	N	früherer Zustand
+نَخِرَة	N	morsch
+خاسِرَة	N	verlustreich
+ساهِرَة	N	Erdoberfläche
+سَمْك	N	Dach, Höhe
+أَغْطَشَ	V	finster machen
+دَحَى	V	aus|breiten
+أَرْسَى	V	fest gründen
+طامَّة	N	das alles Überwältigende
+عَشِيَّة	N	Abend
+تَصَدَّى	V	sich widmen
+تَلَهَّى	V	sich ab|lenken lassen
+مُكَرَّمَة	N	in Ehren gehalten
+سَفَرَة	N	Schreiber
+أَكْفَرَ	V	=wie undankbar ist er
+أَقْبَرَ	V	ins Grab bringen
+صَبّ	N	Gießen
+شَقّ	N	Spalten
+قَضْب	N	Grünfutter
+غُلْب	N	dicht bewachsen
+أَبّ	N	Futtergras
+صاخَّة	N	der betäubende Schlag
+مُسْفِرَة	N	strahlend
+ضاحِكَة	N	lachend
+مُسْتَبْشِرَة	N	sich freuend
+غَبَرَة	N	Staub
+قَتَرَة	N	Schwärze
+انكَدَرَتْ	V	herab|stürzen
+عِشار	N	trächtige Kamelstuten
+عُطِّلَتْ	V	vernachlässigen
+وُحُوش	N	wilde Tiere
+سُجِّرَتْ	V	zum Überfließen bringen
+مَوْءُدَة	N	lebendig begrabenes Mädchen
+كُشِطَتْ	V	weg|ziehen
+سُعِّرَتْ	V	an|fachen
+خُنَّس	N	rückläufige Gestirne
+كُنَّس	N	sich verbergend
+عَسْعَسَ	V	vergehen, dunkel werden
+تَنَفَّسَ	V	atmen
+مُطاع	N	einer, dem man gehorcht
+ضَنِين	N	geizig
+انفَطَرَتْ	V	sich spalten
+انتَثَرَتْ	V	sich zerstreuen
+رَكَّبَ	V	zusammen|setzen
+مُطَفِّف	N	das Maß Kürzender+das Maß Kürzende
+يَسْتَوْفُ	V	volles Maß verlangen
+رانَ	V	bedecken (wie Rost)
+مَحْجُوب	N	abgeschirmt
+رَحِيق	N	reiner Wein
+مَخْتُوم	N	versiegelt
+خِتام	N	Siegel
+مِسْك	N	Moschus
+يَتَنافَسِ	V	um die Wette streben
+مُتَنافِس	N	Wettstreitender
+تَسْنِيم	N	Tasnim (Quelle im Paradies)
+يَتَغامَزُ	V	einander zu|zwinkern
+فَكِه	N	spaßend
+ثُوِّبَ	V	belohnen
+تَخَلَّتْ	V	sich entleeren
+كادِح	N	sich Abmühender
+كَدْح	N	Abmühen
+يَحُورَ	V	zurück|kehren
+شَفَق	N	Abendröte
+وَسَقَ	V	ein|hüllen
+اتَّسَقَ	V	voll werden (Mond)
+مَوْعُود	N	versprochen
+أُخْدُود	N	Graben
+تَكْذِيب	N	Leugnen
+دافِق	N	herausfließend
+تَرائِب	N	Rippen, Brustkorb
+سَرائِر	N	Geheimnisse
+صَدْع	N	Aufbrechen (der Erde)
+هَزْل	N	Scherz
+أَمْهِلْ	V	Aufschub gewähren
+رُوَيْد	N	ein klein wenig
+أَحْوَى	N	schwärzlich
+نُقْرِئُ	V	lesen lassen
+يَتَجَنَّبُ	V	meiden
+عامِلَة	N	arbeitend
+ناصِبَة	N	sich abplagend
+ضَرِيع	N	trockene Dornen
+يُسْمِنُ	V	fett machen
+ناعِمَة	N	voller Wonne
+لاغِيَة	N	unbedachte Rede
+مَوْضُوعَة	N	hingestellt
+نَمارِق	N	aufgereihte Kissen
+زَرابِيّ	N	Teppiche
+مَبْثُوثَة	N	ausgebreitet
+سُطِحَتْ	V	flach machen
+مُذَكِّر	N	Ermahner
+إِياب	N	Rückkehr
+شَفْع	N	gerade Zahl
+وَتْر	N	ungerade Zahl
+يَسْرِ	V	vergehen
+إِرَم	N*	Iram (Stadt des Volkes Ad)
+عِماد	N	Säulen
+جابُ	V	aus|höhlen
+صَخْر	N	Felsen
+سَوْط	N	Peitsche
+نَعَّمَ	V	~Wohltaten erweisen
+تَحاضُّ	V	einander an|spornen
+تُراث	N	Erbe
+لَمّ	N	ganz und gar
+جَمّ	N	in hohem Maß
+يُوثِقُ	V	fesseln
+مَرْضِيَّة	N	wohlgefällig
+كَبَد	N	Mühsal
+لُبَد	N	in großer Menge
+شَفَتَيْن	N	zwei Lippen
+نَجْدَيْن	N	die beiden Wege
+اقْتَحَمَ	V	hinauf|stürmen
+فَكّ	N	Freilassung
+مَسْغَبَة	N	Hungersnot
+مَقْرَبَة	N	Verwandtschaft
+مَتْرَبَة	N	tiefe Armut
+مَرْحَمَة	N	Barmherzigkeit
+طَحَى	V	aus|breiten
+أَلْهَمَ	V	ein|geben
+فُجُور	N	Sittenlosigkeit
+دَسَّى	V	verkümmern lassen
+طَغْوَى	N	Auflehnung
+انۢبَعَثَ	V	sich erheben
+سُقْيا	N	Trinken, Tränke
+دَمْدَمَ	V	völlig vernichten
+عُسْرَى	N	Erschwernis
+تَرَدَّى	V	sich ins Verderben stürzen
+تَلَظَّى	V	lodern
+يُجَنَّبُ	V	fern|halten
+عَلَق	N	Anhängsel (Keim)
+رُجْعَى	N	Rückkehr
+نَسْفَعًۢ	V	gewaltsam ziehen
+زَبانِيَة	N	Höllenwächter
+مُنفَكّ	N	sich Lösender
+@3FP	X	sie (Frauen)
+@3D	X	sie beide
+@2D	X	ihr beide

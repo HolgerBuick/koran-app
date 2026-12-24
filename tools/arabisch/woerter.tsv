@@ -163,7 +163,7 @@
 وَجْه	N	h	وَجْه	wajh	Gesicht, Angesicht	Gesichter
 أَطاعَ	V	h	أَطَاعَ	aṭāʿa	gehorchen	gehorchen gehorcht gehorchte gehorche gehorcht|~
 أَوْحَى	V	h	أَوْحَى	auḥā	offenbaren, eingeben	offenbaren offenbart offenbarte offenbare offenbart|~
-إِنسان	N	h	إِنْسَان	insān	der Mensch
+إِنسان	N	h	إِنْسَان	insān	der Mensch	Menschen
 بَيِّنَة	N	h	بَيِّنَة	bayyina	klarer Beweis	klare Beweise
 أَشْرَكَ	V	h	أَشْرَكَ	ashraka	(Allah) etwas beigesellen	gesellen gesellt gesellte geselle beigesellt|(Allah) etwas bei
 عَمَل	N	h	عَمَل	ʿamal	Tat, Werk	Taten
@@ -214,7 +214,7 @@
 رِزْق	N	h	رِزْق	rizq	Versorgung
 ضَرَبَ	V	h	ضَرَبَ	ḍaraba	schlagen, (ein Gleichnis) prägen	schlagen schlägt schlug schlag geschlagen
 أَمّا	P	h	أَمَّا	ammā	was … betrifft
-أَقامَ	V	h	أَقَامَ	aqāma	aufrichten, (das Gebet) verrichten	richten richtet richtete richte aufgerichtet|… auf
+أَقامَ	V	h	أَقَامَ	aqāma	verrichten (das Gebet), aufrichten	verrichten verrichtet verrichtete verrichte verrichtet
 نَهَر	N	h	نَهَر	nahar	Fluss, Bach	Flüsse
 قاتَلَ	V	h	قَاتَلَ	qātala	kämpfen	kämpfen kämpft kämpfte kämpfe bekämpft|gegen …
 جَمِيع	N	h	جَمِيع	jamīʿ	alle zusammen
@@ -222,7 +222,7 @@
 ضَلَّ	V	h	ضَلَّ	ḍalla	in die Irre gehen	gehen geht ging geh irregegangen|in die Irre
 بَعَثَ	V	h	بَعَثَ	baʿatha	entsenden, auferwecken	entsenden entsendet entsandte entsende auferweckt
 خَلْق	N	h	خَلْق	khalq	Schöpfung
-أَجَل	N	h	أَجَل	ajal	Frist
+أَجَل	N	h	أَجَل	ajal	Frist	Fristen
 مُجْرِم	N	h	مُجْرِم	mujrim	Übeltäter	Übeltäter
 تَحْت	N	h	تَحْتَ	taḥta	unter, unterhalb
 أَحْيا	V	h	أَحْيَا	aḥyā	lebendig machen	machen macht machte mach lebendig gemacht|… lebendig
@@ -268,7 +268,7 @@
 إِسْرائِيل	N*	h	إِسْرَائِيل	Isrāʾīl	Israel
 نُوح	N*	h	نُوح	Nūḥ	Noah
 سَبَّحَ	V	h	سَبَّحَ	sabbaḥa	preisen	preisen preist pries preise gepriesen
-كَلِمَة	N	h	كَلِمَة	kalima	einzelnes Wort	Worte
+كَلِمَة	N	h	كَلِمَة	kalima	Wort (einzelnes)	Worte
 جَزاء	N	h	جَزَاء	jazāʾ	Vergeltung
 اسْتَطاعَ	V	h	اسْتَطَاعَ	istaṭāʿa	können, vermögen	können kann konnte könne gekonnt
 أُدْخِلَ	V	h	أَدْخَلَ	adkhala	hineinführen	führen führt führte führe hineingeführt|… hinein
@@ -323,7 +323,7 @@
 يُسْر	N	s	يُسْر	yusr	Erleichterung
 فَرَغْ	V	s	فَرَغَ	faragha	fertig sein	sind ist war sei fertig gewesen|fertig
 نُصِبَتْ	V	s	نَصِبَ	naṣiba	sich anstrengen	strengen strengt strengte strenge angestrengt|sich an
-يَرْغَبُ	V	s	رَغِبَ	raghiba	begehren	begehren begehrt begehrte begehre begehrt
+يَرْغَبُ	V	s	رَغِبَ	raghiba	begehren, sich zuwenden	begehren begehrt begehrte begehre begehrt
 لَيْلَة	N	s	لَيْلَة	laila	eine Nacht
 قَدْر	N	s	قَدْر	qadr	Bestimmung, Maß
 أَدْرَى	V	s	أَدْرَى	adrā	wissen lassen	lassen lässt ließ lass in Kenntnis gesetzt|… wissen
@@ -356,7 +356,7 @@
 تَضْلِيل	N	s	تَضْلِيل	taḍlīl	Fehlschlagen
 طَيْر	N	s	طَيْر	ṭair	Vögel
 أَبابِيل	N	s	أَبَابِيل	abābīl	in Scharen
-رَمَى	V	s	رَمَى	ramā	bewerfen	bewerfen bewirft bewarf bewirf beworfen
+رَمَى	V	s	رَمَى	ramā	bewerfen, beschuldigen	bewerfen bewirft bewarf bewirf beworfen
 حِجارَة	N	s	حِجَارَة	ḥijāra	Steine
 سِجِّيل	N	s	سِجِّيل	sijjīl	gebrannter Lehm
 عَصْف	N	s	عَصْف	ʿaṣf	Halme, Spreu
@@ -378,22 +378,22 @@
 ساهي	N	s	سَاهٍ	sāhin	nachlässig
 يُراءُ	V	s	رَاءَى	rāʾā	sich zur Schau stellen	stellen stellt stellte stelle zur Schau gestellt|sich zur Schau
 مَنَعَ	V	s	مَنَعَ	manaʿa	verweigern, hindern	verweigern verweigert verweigerte verweigere verweigert
-ماعُون	N	s	مَاعُون	māʿūn	Hilfe, Hausgerät
+ماعُون	N	s	مَاعُون	māʿūn	kleine Hilfe, Hausgerät
 كَوْثَر	N	s	كَوْثَر	kauthar	Überfluss, al-Kauthar
 انْحَرْ	V	s	نَحَرَ	naḥara	(ein Opfertier) schlachten	schlachten schlachtet schlachtete schlachte geschlachtet
 شانِئ	N	s	شَانِئ	shāniʾ	Hasser
 أَبْتَر	N	s	أَبْتَر	abtar	abgeschnitten
 صَلَّى	V	s	صَلَّى	ṣallā	beten	beten betet betete bete gebetet
 عابِد	N	s	عَابِد	ʿābid	Diener, Anbetender	Diener
-نَصْر	N	s	نَصْر	naṣr	Hilfe, Sieg
-فَتْح	N	s	فَتْح	fatḥ	Eroberung, Öffnung
+نَصْر	N	s	نَصْر	naṣr	Hilfe, Beistand
+فَتْح	N	s	فَتْح	fatḥ	Sieg, Eroberung
 فَوْج	N	s	فَوْج	fauj	Schar	Scharen
 تَوّاب	N	s	تَوَّاب	tawwāb	Reue-Annehmender
 تَبَّ	V	s	تَبَّ	tabba	zugrunde gehen	gehen geht ging geh vernichtet|zugrunde
 لَهَب	N	s	لَهَب	lahab	Flamme
 أَغْنَى	V	s	أَغْنَى	aghnā	nützen, reich machen	nützen nützt nützte nütze genützt|~
 يَصْلَى	V	s	صَلِيَ	ṣaliya	(im Feuer) brennen	brennen brennt brannte brenne verbrannt|im Feuer
-امْرَأَت	N	s	امْرَأَة	imraʾa	Frau
+امْرَأَت	N	s	امْرَأَة	imraʾa	Frau	Frauen
 حَمّالَة	N	s	حَمَّالَة	ḥammāla	Trägerin
 حَطَب	N	s	حَطَب	ḥaṭab	Brennholz
 جِيد	N	s	جِيد	jīd	Hals
@@ -415,7 +415,7 @@
 وَسْواس	N	s	وَسْوَاس	waswās	Einflüsterer
 خَنّاس	N	s	خَنَّاس	khannās	der sich davonmacht
 وَسْوَسَ	V	s	وَسْوَسَ	waswasa	einflüstern	flüstern flüstert flüsterte flüstere eingeflüstert|~ ein
-جِنَّة	N	s	جِنَّة	jinna	Dschinn
+جِنَّة	N	s	جِنَّة	jinna	Dschinn, Wahnsinn
 @إنما	X	h	إِنَّمَا	innamā	doch nur
 أَعْطَى	V	s	أَعْطَى	aʿṭā	schenken, gewähren	geben gibt gab gib gegeben|~
 @آمن2	X	s	آمَنَ (مِنْ)	āmana (min)	Sicherheit geben (vor)	gewähren gewährt gewährte gewähre in Sicherheit gebracht|~ Sicherheit
@@ -431,5 +431,365 @@
 يَئُودُ	V	s	آدَ	āda	beschweren, schwerfallen	beschweren beschwert beschwerte beschwere beschwert
 حِفْظ	N	s	حِفْظ	ḥifẓ	Bewahrung
 عَلِيّ	N	s	عَلِيّ	ʿalī	erhaben, hoch
+فاسِق	N	m	فَاسِق	fāsiq	Frevler	Frevler
+يَحْزُن	V	m	حَزِنَ	ḥazina	traurig sein	sind ist war sei traurig gewesen|… traurig
+نَجَّى	V	m	نَجَّى	najjā	erretten	erretten errettet errettete errette errettet|…
+كُفْر	N	m	كُفْر	kufr	Unglaube
+حَشَرَ	V	m	حَشَرَ	ḥashara	versammeln	versammeln versammelt versammelte versammele versammelt|…
+ذَنب	N	m	ذَنْب	dhanb	Sünde	Sünden
+بَشَر	N	m	بَشَر	bashar	Mensch, menschliches Wesen	Menschen
+صَدَّ	V	m	صَدَّ	ṣadda	abhalten	halten hält hielt halte abgehalten|… ab
+سُلْطان	N	m	سُلْطَان	sulṭān	Vollmacht, Beweis
+رَدَّ	V	m	رَدَّ	radda	zurückbringen, zurückweisen	bringen bringt brachte bringe zurückgebracht|… zurück
+أَحْسَن	N	m	أَحْسَن	aḥsan	bester, schöner
+ذاقُ	V	m	ذَاقَ	dhāqa	kosten, schmecken	kosten kostet kostete koste gekostet|…
+ذَهَبَ	V	m	ذَهَبَ	dhahaba	gehen, weggehen	gehen geht ging gehe gegangen|zu ~
+اسْتَوَى	V	m	اسْتَوَى	istawā	sich zuwenden, gleich sein	wenden wendet wandte wende zugewandt|sich ~ zu
+سَجَدَ	V	m	سَجَدَ	sajada	sich niederwerfen	werfen wirft warf wirf niedergeworfen|sich nieder
+مَتاع	N	m	مَتَاع	matāʿ	Genuss, Nutzen	Güter
+حِين	N	m	حِين	ḥīn	Zeit, Weile
+نَسِيَ	V	m	نَسِيَ	nasiya	vergessen	vergessen vergisst vergaß vergiss vergessen|…
+بَيَّنُ	V	m	بَيَّنَ	bayyana	klar machen, erklären	machen macht machte mache klar gemacht|… klar
+إِثْم	N	m	إِثْم	ithm	Sünde
+نَصِير	N	m	نَصِير	naṣīr	Helfer	Helfer
+اخْتَلَفَ	V	m	اخْتَلَفَ	ikhtalafa	uneinig sein	sind ist war sei uneinig gewesen|… uneinig
+مُرْسَل	N	m	مُرْسَل	mursal	Gesandter	Gesandte
+فِتْنَة	N	m	فِتْنَة	fitna	Versuchung, Prüfung
+ابْتَغَى	V	m	ابْتَغَى	ibtaghā	begehren, suchen	begehren begehrt begehrte begehre begehrt|…
+أُمّ	N	m	أُمّ	umm	Mutter	Mütter
+آلاء	N	m	آلَاء	ālāʾ	Wohltaten
+قامَ	V	m	قَامَ	qāma	stehen, aufstehen, sich erheben	stehen steht stand stehe gestanden|…
+فَرِيق	N	m	فَرِيق	farīq	Gruppe	Gruppen
+حَرام	N	m	حَرَام	ḥarām	geschützt, verboten
+شَمْس	N	m	شَمْس	shams	Sonne
+نَعَم	N	m	نَعَم	naʿam	Vieh
+كَذِب	N	m	كَذِب	kadhib	Lüge
+خاسِر	N	m	خَاسِر	khāsir	Verlierer	Verlierer
+زَكاة	N	m	زَكَاة	zakāt	Pflichtabgabe (Zakah)
+ذُرِّيَّة	N	m	ذُرِّيَّة	dhurrīya	Nachkommenschaft	Nachkommen
+كَفَى	V	m	كَفَى	kafā	genügen, ausreichen	genügen genügt genügte genüge genügt|~
+كاذِب	N	m	كَاذِب	kādhib	Lügner	Lügner
+نَهَى	V	m	نَهَى	nahā	verbieten	verbieten verbietet verbot verbiete verboten|…
+عاقِبَة	N	m	عَاقِبَة	ʿāqiba	Ende, Ausgang
+أَعْرَضَ	V	m	أَعْرَضَ	aʿraḍa	sich abwenden	wenden wendet wandte wende abgewandt|sich von ~ ab
+حَيْث	N	m	حَيْثُ	ḥaithu	wo, wo auch immer
+أَشَدّ	N	m	أَشَدّ	ashadd	stärker, heftiger
+نَفَعَ	V	m	نَفَعَ	nafaʿa	nützen	nützen nützt nützte nütze genützt|~
+إِذًا	P	m	إِذًا	idhan	dann, in diesem Fall
+حَسَنَة	N	m	حَسَنَة	ḥasana	gute Tat, Gutes	gute Taten
+واحِد	N	m	وَاحِد	wāḥid	einziger, eins
+قُوَّة	N	m	قُوَّة	quwwa	Kraft, Stärke	Kräfte
+وَلَّى	V	m	وَلَّى	wallā	sich umwenden	wenden wendet wandte wende umgewandt|sich zu ~ um
+عَسَى	V	m	عَسَى	ʿasā	vielleicht
+مَلَأ	N	m	مَلَأ	malaʾ	führende Schar, Vornehme
+لَبِثَ	V	m	لَبِثَ	labitha	verweilen, bleiben	verweilen verweilt verweilte verweile verweilt|…
+حُكْم	N	m	حُكْم	ḥukm	Urteil, Weisheit
+ساءَ	V	m	سَاءَ	sāʾa	schlecht sein, wie schlimm ist	sind ist war sei schlecht gewesen|… schlecht
+كَرِيم	N	m	كَرِيم	karīm	edel, ehrenvoll
+أَبْصَرَ	V	m	أَبْصَرَ	abṣara	sehen, erblicken	sehen sieht sah sieh gesehen|…
+عَهْد	N	m	عَهْد	ʿahd	Bund, Abmachung
+كَأَنّ	P	m	كَأَنَّ	kaʾanna	als ob
+رِيح	N	m	رِيح	rīḥ	Wind	Winde
+جُند	N	m	جُنْد	jund	Heer	Heere
+عَرْش	N	m	عَرْش	ʿarsh	Thron
+رَجُل	N	m	رَجُل	rajul	Mann	Männer
+نَبَأ	N	m	نَبَأ	nabaʾ	Kunde, Nachricht	Nachrichten
+أَبَدًا	N	m	أَبَدًا	abadan	für immer, je
+سِحْر	N	m	سِحْر	siḥr	Zauberei
+مَسْجِد	N	m	مَسْجِد	masjid	Moschee, Gebetsstätte	Moscheen
+مَصِير	N	m	مَصِير	maṣīr	Ausgang, Ziel der Reise
+أَصْلَحَ	V	m	أَصْلَحَ	aṣlaḥa	in Ordnung bringen, sich bessern	bringen bringt brachte bringe in Ordnung gebracht|… in Ordnung
+مَغْفِرَة	N	m	مَغْفِرَة	maghfira	Vergebung
+اسْتَجابَ	V	m	اسْتَجَابَ	istajāba	erhören, antworten	antworten antwortet antwortete antworte geantwortet|~
+أَنَّى	N	m	أَنَّى	annā	wie nur, woher
+رَحِمَ	V	m	رَحِمَ	raḥima	sich erbarmen	erbarmen erbarmt erbarmte erbarme erbarmt|sich =
+أَصْبَحَ	V	m	أَصْبَحَ	aṣbaḥa	werden, am Morgen sein	werden wird wurde werde geworden|…
+حَدِيث	N	m	حَدِيث	ḥadīth	Erzählung, Rede	Erzählungen
+سَواء	N	m	سَوَاء	sawāʾ	gleich
+عَفا	V	m	عَفَا	ʿafā	verzeihen	verzeihen verzeiht verzieh verzeihe verziehen|~
+باب	N	m	بَاب	bāb	Tor, Tür	Tore
+عَصا	V	m	عَصَى	ʿaṣā	ungehorsam sein	sind ist war sei ungehorsam gewesen|… ungehorsam
+غافِل	N	m	غَافِل	ghāfil	unachtsam	Unachtsame
+قَدَّمَ	V	m	قَدَّمَ	qaddama	vorausschicken	schicken schickt schickte schicke vorausgeschickt|… voraus
+أَفْلَحَ	V	m	أَفْلَحَ	aflaḥa	erfolgreich sein, wohl ergehen	ergehen ergeht erging ergehe wohl ergangen|~ wohl
+جاهَدَ	V	m	جَاهَدَ	jāhada	sich abmühen, sich einsetzen	mühen müht mühte mühe abgemüht|sich ab
+مَكان	N	m	مَكَان	makān	Ort, Stelle
+مُنافِق	N	m	مُنَافِق	munāfiq	Heuchler	Heuchler
+قَمَر	N	m	قَمَر	qamar	Mond
+ماذا	N	m	مَاذَا	mādhā	was (in Fragen)
+باطِل	N	m	بَاطِل	bāṭil	das Falsche
+آل	N	m	آل	āl	Leute, Sippe
+جَحِيم	N	m	جَحِيم	jaḥīm	Höllenbrand
+شَهادَة	N	m	شَهَادَة	shahāda	Zeugnis	Zeugnisse
+أَجْمَع	N	m	أَجْمَع	ajmaʿ	allesamt
+قَرِيب	N	m	قَرِيب	qarīb	nahe
+زَيَّنَ	V	m	زَيَّنَ	zayyana	ausschmücken	schmücken schmückt schmückte schmücke ausgeschmückt|… aus
+يَشْعُرُ	V	m	شَعَرَ	shaʿara	merken	merken merkt merkte merke gemerkt|…
+خَلا	V	m	خَلَا	khalā	vergehen, allein sein mit	vergehen vergeht verging vergehe vergangen|…
+مِيثاق	N	m	مِيثَاق	mīthāq	Vertrag, Bund
+مُسْلِم	N	m	مُسْلِم	muslim	Allah ergeben, Muslim	Muslime
+جُناح	N	m	جُنَاح	junāḥ	Vergehen, Schuld
+بَعِيد	N	m	بَعِيد	baʿīd	weit entfernt
+بَأْس	N	m	بَأْس	baʾs	Gewalt, Härte
+قَدَرَ	V	m	قَدَرَ	qadara	bemessen, vermögen	bemessen bemisst bemaß bemiss bemessen|…
+لِسان	N	m	لِسَان	lisān	Zunge, Sprache	Zungen
+بَغَى	V	m	بَغَى	baghā	begehren, Gewalt üben	begehren begehrt begehrte begehre begehrt|…
+جادَلُ	V	m	جَادَلَ	jādala	streiten	streiten streitet stritt streite gestritten|mit ~
+كادَ	V	m	كَادَ	kāda	beinahe (etwas tun)
+وَراء	N	m	وَرَاءَ	warāʾa	hinter
+أُنثَى	N	m	أُنْثَى	unthā	weiblich, Frau	Frauen
+أَكْبَر	N	m	أَكْبَر	akbar	größer, größter
+تَوَفَّى	V	m	تَوَفَّى	tawaffā	abberufen (sterben lassen)	berufen beruft berief berufe abberufen|… ab
+غَنِيّ	N	m	غَنِيّ	ghanī	reich, auf niemanden angewiesen
+طائِفَة	N	m	طَائِفَة	ṭāʾifa	Gruppe, Schar	Gruppen
+وَكِيل	N	m	وَكِيل	wakīl	Sachwalter, Beschützer
+لِقاء	N	m	لِقَاء	liqāʾ	Begegnung
+ظُلُمَة	N	m	ظُلُمَة	ẓuluma	Finsternis	Finsternisse
+سَبْع	N	m	سَبْع	sabʿ	sieben
+إِمّا	P	m	إِمَّا	immā	entweder
+أَنجَى	V	m	أَنْجَى	anjā	erretten	erretten errettet errettete errette errettet|…
+ساجِد	N	m	سَاجِد	sājid	sich niederwerfend	sich Niederwerfende
+بَدَّلَ	V	m	بَدَّلَ	baddala	austauschen, ändern	tauschen tauscht tauschte tausche ausgetauscht|… aus
+لَعَنَ	V	m	لَعَنَ	laʿana	verfluchen	verfluchen verflucht verfluchte verfluche verflucht|…
+فُلْك	N	m	فُلْك	fulk	Schiff, Schiffe (Arche)
+أَذِنَ	V	m	أَذِنَ	adhina	erlauben	erlauben erlaubt erlaubte erlaube erlaubt|~
+فَتَنُ	V	m	فَتَنَ	fatana	versuchen, prüfen	prüfen prüft prüfte prüfe geprüft|…
+قَرْن	N	m	قَرْن	qarn	Generation, Geschlecht	Geschlechter
+ذِكْرَى	N	m	ذِكْرَى	dhikrā	Ermahnung, Erinnerung
+سَمْع	N	m	سَمْع	samʿ	Gehör
+بَلَى	P	m	بَلَى	balā	doch, ja sicher
+أَسْلَمَ	V	m	أَسْلَمَ	aslama	sich ergeben	ergeben ergibt ergab ergib ergeben|sich
+دُعاء	N	m	دُعَاء	duʿāʾ	Bittgebet, Ruf (Dua)
+يَرْجُوا۟	V	m	رَجَا	rajā	hoffen	hoffen hofft hoffte hoffe gehofft|auf …
+وَهَبَ	V	m	وَهَبَ	wahaba	schenken	schenken schenkt schenkte schenke geschenkt|~
+لَدَى	N	m	لَدَى	ladā	bei
+مَكَرَ	V	m	مَكَرَ	makara	Ränke schmieden	schmieden schmiedet schmiedete schmiede Ränke geschmiedet|… Ränke
+مَأْوَى	N	m	مَأْوَى	maʾwā	Zufluchtsort
+بَرّ	N	m	بَرّ	barr	Festland, gütig
+أَذاقَ	V	m	أَذَاقَ	adhāqa	kosten lassen	lassen lässt ließ lass kosten gelassen|… kosten
+جِنّ	N	m	جِنّ	jinn	Dschinn
+ساحِر	N	m	سَاحِر	sāḥir	Zauberer	Zauberer
+سَخَّرَ	V	m	سَخَّرَ	sakhkhara	dienstbar machen	machen macht machte mache dienstbar gemacht|… dienstbar
+مُفْسِد	N	m	مُفْسِد	mufsid	Unheilstifter	Unheilstifter
+اسْتُهْزِئَ	V	m	اسْتَهْزَأَ	istahzaʾa	verspotten	verspotten verspottet verspottete verspotte verspottet|…
+اشْتَرَى	V	m	اشْتَرَى	ishtarā	erkaufen, eintauschen	erkaufen erkauft erkaufte erkaufe erkauft|…
+أَعْمَى	N	m	أَعْمَى	aʿmā	blind	Blinde
+مَشَ	V	m	مَشَى	mashā	gehen, zu Fuß gehen	gehen geht ging gehe gegangen|zu ~
+أَماتَ	V	m	أَمَاتَ	amāta	sterben lassen	lassen lässt ließ lass sterben gelassen|… sterben
+كَتَمَ	V	m	كَتَمَ	katama	verbergen	verbergen verbirgt verbarg verbirg verborgen|…
+أَحْسَنَ	V	m	أَحْسَنَ	aḥsana	Gutes tun, gut machen	tun tut tat tue Gutes getan|… Gutes
+نَصِيب	N	m	نَصِيب	naṣīb	Anteil	Anteile
+كَم	N	m	كَمْ	kam	wie viele, wie viel
+حَسَن	N	m	حَسَن	ḥasan	schön, gut
+مُسَمًّى	N	m	مُسَمًّى	musamman	festgesetzt, benannt
+شاهِد	N	m	شَاهِد	shāhid	Zeuge	Zeugen
+مُكَذِّب	N	m	مُكَذِّب	mukadhdhib	Leugner	Leugner
+ظَنّ	N	m	ظَنّ	ẓann	Vermutung
+أَعَدَّ	V	m	أَعَدَّ	aʿadda	bereiten	bereiten bereitet bereitete bereite bereitet|…
+عَرَفَ	V	m	عَرَفَ	ʿarafa	erkennen, kennen	erkennen erkennt erkannte erkenne erkannt|…
+سَعَى	V	m	سَعَى	saʿā	eilen, sich bemühen	eilen eilt eilte eile geeilt|zu ~
+كَلَّمَ	V	m	كَلَّمَ	kallama	ansprechen	sprechen spricht sprach sprich angesprochen|… an
+حِكْمَة	N	m	حِكْمَة	ḥikma	Weisheit
+صابِر	N	m	صَابِر	ṣābir	geduldig	Geduldige
+بَلَوْ	V	m	بَلَا	balā	prüfen, auf die Probe stellen	prüfen prüft prüfte prüfe geprüft|…
+أَحَلَّ	V	m	أَحَلَّ	aḥalla	erlauben	erlauben erlaubt erlaubte erlaube erlaubt|…
+أَمِنَ	V	m	أَمِنَ	amina	sicher sein, vertrauen	sind ist war sei sicher gewesen|… sicher
+عِقاب	N	m	عِقَاب	ʿiqāb	Bestrafung
+مَرَّة	N	m	مَرَّة	marra	Mal
+ظُلْم	N	m	ظُلْم	ẓulm	Ungerechtigkeit
+قَصَّ	V	m	قَصَّ	qaṣṣa	berichten	berichten berichtet berichtete berichte berichtet|~
+أَقْسَمُ	V	m	أَقْسَمَ	aqsama	schwören	schwören schwört schwor schwöre geschworen|~
+حِزْب	N	m	حِزْب	ḥizb	Partei, Gruppe	Parteien
+أَنشَأَ	V	m	أَنْشَأَ	anshaʾa	entstehen lassen	lassen lässt ließ lass entstehen gelassen|… entstehen
+حَمِيم	N	m	حَمِيم	ḥamīm	heißes Wasser, enger Freund
+حَقَّ	V	m	حَقَّ	ḥaqqa	wahr werden	werden wird wurde werde wahr geworden|… wahr
+سَبَقَ	V	m	سَبَقَ	sabaqa	vorausgehen	gehen geht ging gehe vorausgegangen|~ voraus
+شَجَرَة	N	m	شَجَرَة	shajara	Baum
+مُصَدِّق	N	m	مُصَدِّق	muṣaddiq	bestätigend
+مُعْرِض	N	m	مُعْرِض	muʿriḍ	sich abwendend	sich Abwendende
+يَضُرَّ	V	m	ضَرَّ	ḍarra	schaden	schaden schadet schadete schade geschadet|~
+أَيْن	N	m	أَيْنَ	aina	wo
+أَقْرَب	N	m	أَقْرَب	aqrab	näher, Nächster	nahe Verwandte
+نَفَخَ	V	m	نَفَخَ	nafakha	blasen, einhauchen	blasen bläst blies blase geblasen|…
+فَوْز	N	m	فَوْز	fauz	Erfolg, Gewinn
+يَفْقَهُ	V	m	فَقِهَ	faqiha	verstehen	verstehen versteht verstand verstehe verstanden|…
+ضُرّ	N	m	ضُرّ	ḍurr	Unheil, Schaden
+اسْتَعْجَلَ	V	m	اسْتَعْجَلَ	istaʿjala	schnell verlangen	verlangen verlangt verlangte verlange schnell verlangt|nach ~ schnell
+زِينَة	N	m	زِينَة	zīna	Schmuck
+مَكْر	N	m	مَكْر	makr	List, Ränke
+رَيْب	N	m	رَيْب	raib	Zweifel
+أُذُن	N	m	أُذُن	udhun	Ohr	Ohren
+أَوْفَى	V	m	أَوْفَى	aufā	erfüllen	erfüllen erfüllt erfüllte erfülle erfüllt|…
+أَسَرَّ	V	m	أَسَرَّ	asarra	verheimlichen	verheimlichen verheimlicht verheimlichte verheimliche verheimlicht|…
+تَبَيَّنَ	V	m	تَبَيَّنَ	tabayyana	deutlich werden	werden wird wurde werde deutlich geworden|… deutlich
+مَتَّعْ	V	m	مَتَّعَ	mattaʿa	genießen lassen	lassen lässt ließ lass genießen gelassen|… genießen
+دابَّة	N	m	دَابَّة	dābba	Tier, Lebewesen	Tiere
+رَأْس	N	m	رَأْس	raʾs	Kopf	Köpfe
+دَرَجَة	N	m	دَرَجَة	daraja	Rang, Stufe	Rangstufen
+أَمْسَكَ	V	m	أَمْسَكَ	amsaka	festhalten	halten hält hielt halte festgehalten|… fest
+نِعْمَ	V	m	نِعْمَ	niʿma	wie vortrefflich ist
+أُخْفِيَ	V	m	أَخْفَى	akhfā	verbergen	verbergen verbirgt verbarg verbirg verborgen|…
+وَفَّى	V	m	وَفَّى	waffā	voll erstatten	erstatten erstattet erstattete erstatte voll erstattet|… voll
+عادَ	V	m	عَادَ	ʿāda	zurückkehren	kehren kehrt kehrte kehre zurückgekehrt|zu ~ zurück
+ذُكِّرَ	V	m	ذَكَّرَ	dhakkara	ermahnen	ermahnen ermahnt ermahnte ermahne ermahnt|…
+مَوْلَى	N	m	مَوْلَى	maulā	Schutzherr
+لَدُن	N	m	لَدُنْ	ladun	von … her, von (Allah)
+ذَكَر	N	m	ذَكَر	dhakar	männlich, Mann	Männer
+مُنكَر	N	m	مُنْكَر	munkar	das Verwerfliche, Schlechte
+دُبُر	N	m	دُبُر	dubur	Rücken, Ende	Rücken
+عالِم	N	m	عَالِم	ʿālim	Wissender	Wissende
+إِنس	N	m	إِنْس	ins	Menschen
+أُعِيدُ	V	m	أَعَادَ	aʿāda	wiederholen, zurückbringen	wiederholen wiederholt wiederholte wiederhole wiederholt|…
+مُهْتَدي	N	m	مُهْتَدٍ	muhtadin	rechtgeleitet	Rechtgeleitete
+حَوْل	N	m	حَوْلَ	ḥaula	um … herum
+ثَمَرَة	N	m	ثَمَرَة	thamara	Frucht	Früchte
+فَضَّلَ	V	m	فَضَّلَ	faḍḍala	bevorzugen	bevorzugen bevorzugt bevorzugte bevorzuge bevorzugt|…
+أُغْرِقُ	V	m	أَغْرَقَ	aghraqa	ertrinken lassen	lassen lässt ließ lass ertrinken gelassen|… ertrinken
+وَدَّ	V	m	وَدَّ	wadda	wünschen	wünschen wünscht wünschte wünsche gewünscht|…
+أَهْواء	N	m	أَهْوَاء	ahwāʾ	Neigungen, Gelüste
+انقَلَبَ	V	m	انْقَلَبَ	inqalaba	umkehren	kehren kehrt kehrte kehre umgekehrt|… um
+بَطْن	N	m	بَطْن	baṭn	Bauch, Leib	Bäuche
+تَقْوَى	N	m	تَقْوَى	taqwā	Gottesfurcht (Taqwa)
+كَرِهَ	V	m	كَرِهَ	kariha	nicht mögen	mögen mag mochte möge nicht gemocht|… nicht
+يَتَفَكَّرُ	V	m	تَفَكَّرَ	tafakkara	nachdenken	denken denkt dachte denke nachgedacht|… nach
+تُراب	N	m	تُرَاب	turāb	Erde, Staub
+حَمِيد	N	m	حَمِيد	ḥamīd	lobenswürdig
+تَأْوِيل	N	m	تَأْوِيل	taʾwīl	Deutung
+قائِم	N	m	قَائِم	qāʾim	stehend	Stehende
+فاحِشَة	N	m	فَاحِشَة	fāḥisha	Abscheulichkeit	Abscheulichkeiten
+بِنْت	N	m	بِنْت	bint	Tochter	Töchter
+حُسْنَى	N	m	حُسْنَى	ḥusnā	das Beste, schönste
+نَعِيم	N	m	نَعِيم	naʿīm	Wonne
+فَصَّلَ	V	m	فَصَّلَ	faṣṣala	ausführlich darlegen	legen legt legte lege ausführlich dargelegt|… ausführlich dar
+أَنۢبَتَ	V	m	أَنْبَتَ	anbata	wachsen lassen	lassen lässt ließ lass wachsen gelassen|… wachsen
+فَتَحَ	V	m	فَتَحَ	fataḥa	öffnen	öffnen öffnet öffnete öffne geöffnet|…
+قُرْبَى	N	m	قُرْبَى	qurbā	Verwandtschaft
+أَظْلَم	N	m	أَظْلَم	aẓlam	ungerechter
+أَتَمَّ	V	m	أَتَمَّ	atamma	vollenden	vollenden vollendet vollendete vollende vollendet|…
+آمِن	N	m	آمِن	āmin	sicher, in Sicherheit
+طَيِّب	N	m	طَيِّب	ṭayyib	gut, rein
+أَلْباب	N	m	أَلْبَاب	albāb	Verstand, Einsicht
+انتَهَى	V	m	انْتَهَى	intahā	aufhören	hören hört hörte höre aufgehört|… auf
+وَقَى	V	m	وَقَى	waqā	bewahren, schützen	bewahren bewahrt bewahrte bewahre bewahrt|…
+هاجَرَ	V	m	هَاجَرَ	hājara	auswandern	wandern wandert wanderte wandere ausgewandert|… aus
+بَسَطَ	V	m	بَسَطَ	basaṭa	ausbreiten, ausstrecken	breiten breitet breitete breite ausgebreitet|… aus
+مَرْجِع	N	m	مَرْجِع	marjiʿ	Rückkehr
+فَرِحَ	V	m	فَرِحَ	fariḥa	sich freuen	freuen freut freute freue gefreut|sich über …
+سُنَّة	N	m	سُنَّة	sunna	Brauch, Gesetzmäßigkeit
+سارَ	V	m	سَارَ	sāra	umherreisen	reisen reist reiste reise umhergereist|… umher
+مَنَّ	V	m	مَنَّ	manna	Wohltat erweisen, Gnade erweisen	erweisen erweist erwies erweise Wohltat erwiesen|… Wohltat
+سَعِير	N	m	سَعِير	saʿīr	Feuerglut
+خَسِرَ	V	m	خَسِرَ	khasira	verlieren	verlieren verliert verlor verliere verloren|…
+أُفِكَ	V	m	أَفَكَ	afaka	abbringen, lügen	bringen bringt brachte bringe abgebracht|… ab
+اسْتَمَعَ	V	m	اسْتَمَعَ	istamaʿa	zuhören	hören hört hörte höre zugehört|~ zu
+مِيزان	N	m	مِيزَان	mīzān	Waage	Waagen
+قَرَأَ	V	m	قَرَأَ	qaraʾa	lesen, vortragen	lesen liest las lies gelesen|…
+قَدَّرَ	V	m	قَدَّرَ	qaddara	bestimmen, bemessen	bestimmen bestimmt bestimmte bestimme bestimmt|…
+أَفْسَدُ	V	m	أَفْسَدَ	afsada	Unheil stiften	stiften stiftet stiftete stifte Unheil gestiftet|… Unheil
+كُلَّما	N	m	كُلَّمَا	kullamā	jedes Mal, wenn
+يُبْدِيَ	V	m	أَبْدَى	abdā	offenlegen	legen legt legte lege offengelegt|… offen
+سَكَنَ	V	m	سَكَنَ	sakana	wohnen, ruhen	wohnen wohnt wohnte wohne gewohnt|…
+شَرِبَ	V	m	شَرِبَ	shariba	trinken	trinken trinkt trank trinke getrunken|…
+اعْتَدَى	V	m	اعْتَدَى	iʿtadā	übertreten	übertreten übertritt übertrat übertritt übertreten|…
+بُشْرَى	N	m	بُشْرَى	bushrā	frohe Botschaft
+مِلَّة	N	m	مِلَّة	milla	Glaubensrichtung
+صَدَقَ	V	m	صَدَقَ	ṣadaqa	die Wahrheit sagen	sagen sagt sagte sage die Wahrheit gesagt|… die Wahrheit
+مُنذِر	N	m	مُنْذِر	mundhir	Warner	Warner
+حَلِيم	N	m	حَلِيم	ḥalīm	nachsichtig
+وَعَظْ	V	m	وَعَظَ	waʿaẓa	ermahnen	ermahnen ermahnt ermahnte ermahne ermahnt|…
+غَلَبُ	V	m	غَلَبَ	ghalaba	besiegen	besiegen besiegt besiegte besiege besiegt|…
+أَتْبَعَ	V	m	أَتْبَعَ	atbaʿa	folgen lassen	lassen lässt ließ lass folgen gelassen|… folgen
+قِسْط	N	m	قِسْط	qisṭ	Gerechtigkeit
+بَلاغ	N	m	بَلَاغ	balāgh	Verkündigung, Übermittlung
+غَرَّ	V	m	غَرَّ	gharra	täuschen	täuschen täuscht täuschte täusche getäuscht|…
+أُوذِيَ	V	m	آذَى	ādhā	Leid zufügen	fügen fügt fügte füge Leid zugefügt|~ Leid zu
+يَسِير	N	m	يَسِير	yasīr	leicht, gering
+حَرَج	N	m	حَرَج	ḥaraj	Bedrängnis
+أَخَّرَ	V	m	أَخَّرَ	akhkhara	aufschieben	schieben schiebt schob schiebe aufgeschoben|… auf
+شَكّ	N	m	شَكّ	shakk	Zweifel
+رِجْل	N	m	رِجْل	rijl	Fuß, Bein	Füße
+صَنَعُ	V	m	صَنَعَ	ṣanaʿa	tun, anfertigen	tun tut tat tue getan|…
+مُسْرِف	N	m	مُسْرِف	musrif	maßlos	Maßlose
+تَنزِيل	N	m	تَنْزِيل	tanzīl	Offenbarung
+لَقُ	V	m	لَقِيَ	laqiya	begegnen, treffen	begegnen begegnet begegnete begegne begegnet|~
+خاشِع	N	m	خَاشِع	khāshiʿ	demütig	Demütige
+عَدْل	N	m	عَدْل	ʿadl	Gerechtigkeit
+غَضَب	N	m	غَضَب	ghaḍab	Zorn
+أَخْلَفُ	V	m	أَخْلَفَ	akhlafa	brechen (ein Versprechen)	brechen bricht brach brich gebrochen|…
+والِد	N	m	وَالِد	wālid	Vater, Eltern
+لَعْنَة	N	m	لَعْنَة	laʿna	Fluch
+مُهِين	N	m	مُهِين	muhīn	schmachvoll
+مَقام	N	m	مَقَام	maqām	Standort, Rang
+بَلَد	N	m	بَلَد	balad	Land, Stadt	Länder
+شاكِر	N	m	شَاكِر	shākir	dankbar	Dankbare
+حُدُود	N	m	حُدُود	ḥudūd	Grenzen
+ابْتِغاء	N	m	ابْتِغَاء	ibtighāʾ	Trachten, Streben
+نَكَحَ	V	m	نَكَحَ	nakaḥa	heiraten	heiraten heiratet heiratete heirate geheiratet|…
+حَلَلْ	V	m	حَلَّ	ḥalla	erlaubt sein, sich niederlassen	sind ist war sei erlaubt gewesen|… erlaubt
+كَفَّرَ	V	m	كَفَّرَ	kaffara	tilgen	tilgen tilgt tilgte tilge getilgt|…
+صَرَفَ	V	m	صَرَفَ	ṣarafa	abwenden	wenden wendet wandte wende abgewandt|… ab
+عَدَلَ	V	m	عَدَلَ	ʿadala	gerecht sein	sind ist war sei gerecht gewesen|… gerecht
+أُخْت	N	m	أُخْت	ukht	Schwester	Schwestern
+أَعْتَدَتْ	V	m	أَعْتَدَ	aʿtada	bereiten	bereiten bereitet bereitete bereite bereitet|…
+ضُحًى	N	s	ضُحًى	ḍuḥan	Vormittag, Morgenhelle
+سَجَى	V	s	سَجَا	sajā	still sein, dunkel sein	sind ist war sei still gewesen|… still
+وَدَّعَ	V	s	وَدَّعَ	waddaʿa	verlassen	verlassen verlässt verließ verlass verlassen|…
+قَلَى	V	s	قَلَى	qalā	verabscheuen	verabscheuen verabscheut verabscheute verabscheue verabscheut|…
+آوَى	V	s	آوَى	āwā	Zuflucht gewähren	gewähren gewährt gewährte gewähre Zuflucht gewährt|… Zuflucht
+عائِل	N	s	عَائِل	ʿāʾil	arm
+تَقْهَرْ	V	s	قَهَرَ	qahara	unterdrücken	unterdrücken unterdrückt unterdrückte unterdrücke unterdrückt|…
+سائِل	N	s	سَائِل	sāʾil	Fragender, Bittender	Bittende
+تَنْهَرْ	V	s	نَهَرَ	nahara	anfahren, schelten	fahren fährt fuhr fahre angefahren|… an
+تُحَدِّثُ	V	s	حَدَّثَ	ḥaddatha	erzählen, verkünden	erzählen erzählt erzählte erzähle erzählt|…
+تِين	N	s	تِين	tīn	Feige
+زَيْتُون	N	s	زَيْتُون	zaitūn	Oliven
+طُور	N	s	طُور	ṭūr	Berg (Sinai)
+سِينِين	N*	s	سِينِين	sīnīn	Sinai
+أَمِين	N	s	أَمِين	amīn	vertrauenswürdig
+تَقْوِيم	N	s	تَقْوِيم	taqwīm	Gestaltung, Form
+أَسْفَل	N	s	أَسْفَل	asfal	unterster, niedrigster
+سافِل	N	s	سَافِل	sāfil	Niedriger, unten
+مَمْنُون	N	s	مَمْنُون	mamnūn	aufhörend, unterbrochen
+أَحْكَم	N	s	أَحْكَم	aḥkam	weisester, gerechtester
+حاكِم	N	s	حَاكِم	ḥākim	Richter
+زُلْزِلُ	V	s	زَلْزَلَ	zalzala	erschüttern, heftig beben lassen	erschüttern erschüttert erschütterte erschüttere erschüttert|…
+زِلْزال	N	s	زِلْزَال	zilzāl	Beben
+ثَقَل	N	s	ثَقَل	thaqal	schwere Last	schwere Lasten
+أَخْبار	N	s	أَخْبَار	akhbār	Nachrichten
+يَصْدُرُ	V	s	صَدَرَ	ṣadara	hervorkommen	kommen kommt kam komme hervorgekommen|… hervor
+أَشْتات	N	s	أَشْتَات	ashtāt	getrennt, in Gruppen
+مِثْقال	N	s	مِثْقَال	mithqāl	Gewicht
+ذَرَّة	N	s	ذَرَّة	dharra	Stäubchen
+عادِيَة	N	s	عَادِيَة	ʿādiya	Rennende (Pferde)
+ضَبْح	N	s	ضَبْح	ḍabḥ	Schnauben
+مُورِيَة	N	s	مُورِيَة	mūriya	Funken Schlagende
+قَدْح	N	s	قَدْح	qadḥ	Schlagen (von Funken)
+مُغِيرَة	N	s	مُغِيرَة	mughīra	Angreifende
+صُبْح	N	s	صُبْح	ṣubḥ	Morgen
+أَثارُ	V	s	أَثَارَ	athāra	aufwühlen	wühlen wühlt wühlte wühle aufgewühlt|… auf
+نَقْع	N	s	نَقْع	naqʿ	Staub
+وَسَطْ	V	s	وَسَطَ	wasaṭa	mitten hineindringen	dringen dringt drang dringe mitten hineingedrungen|… mitten hinein
+جَمْع	N	s	جَمْع	jamʿ	Ansammlung, Schar	Ansammlungen
+كَنُود	N	s	كَنُود	kanūd	sehr undankbar
+حُبّ	N	s	حُبّ	ḥubb	Liebe
+بُعْثِرَ	V	s	بَعْثَرَ	baʿthara	umwühlen	wühlen wühlt wühlte wühle umgewühlt|… um
+قَبْر	N	s	قَبْر	qabr	Grab	Gräber
+حُصِّلَ	V	s	حَصَّلَ	ḥaṣṣala	herausholen	holen holt holte hole herausgeholt|… heraus
+قارِعَة	N	s	قَارِعَة	qāriʿa	Verhängnis (der Jüngste Tag)
+فَراش	N	s	فَرَاش	farāsh	Motten
+مَبْثُوث	N	s	مَبْثُوث	mabthūth	verstreut
+عِهْن	N	s	عِهْن	ʿihn	Wolle
+مَنفُوش	N	s	مَنْفُوش	manfūsh	zerflockt
+ثَقُلَتْ	V	s	ثَقُلَ	thaqula	schwer sein	sind ist war sei schwer gewesen|… schwer
+عِيشَة	N	s	عِيشَة	ʿīsha	Leben
+راضِيَة	N	s	رَاضِيَة	rāḍiya	zufrieden
+خَفَّتْ	V	s	خَفَّ	khaffa	leicht sein	sind ist war sei leicht gewesen|… leicht
+هاوِيَة	N	s	هَاوِيَة	hāwiya	Abgrund (Name der Hölle)
+حامِيَة	N	s	حَامِيَة	ḥāmiya	glühend heiß
+أَلْهَى	V	s	أَلْهَى	alhā	ablenken	lenken lenkt lenkte lenke abgelenkt|… ab
+تَكاثُر	N	s	تَكَاثُر	takāthur	Streben nach mehr
+زُرْ	V	s	زَارَ	zāra	besuchen	besuchen besucht besuchte besuche besucht|…
+مَقابِر	N	s	مَقَابِر	maqābir	Gräber, Friedhöfe
+يَقِين	N	s	يَقِين	yaqīn	Gewissheit
 =	أَغْنَتْ	V	أَغْنَى	V
 =	جَنَّة	N*	جَنَّة	N

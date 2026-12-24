@@ -71,7 +71,7 @@
     const due = S.dueList();
     if (!due.length) {
       const st = S.learnStats();
-      area.appendChild(h('div.empty', Q.icon('check', 36), h('p', st.total ? 'Heute ist nichts fällig – für heute bist du fertig. 🎉' : 'Du hast noch keine Karteikarten.'),
+      area.appendChild(h('div.empty', Q.icon('check', 36), h('p', st.total ? 'Heute ist nichts fällig – für heute bist du fertig.' : 'Du hast noch keine Karteikarten.'),
         h('a.btn.primary', { href: '#/learn/list', style: { marginTop: '14px' } }, st.total ? 'Zu meinen Karteikarten' : 'Verse hinzufügen')));
       return { el: root, title: 'Wiederholen – Koran' };
     }
@@ -355,7 +355,7 @@
         const nx = Q.hifzNext(cfg), full = S.knownCount(a, b) === idxs.length;
         const once = (label, icon, fn) => { const x = h('button.btn.block', { type: 'button', onclick: () => { x.disabled = true; x.replaceChildren(Q.icon('check', 18), fn()); } }, Q.icon(icon, 18), label); return x; };
         const sh = Q.sheet({
-          title: 'Abschnitt geschafft 🎉', cls: 'small',
+          title: 'Abschnitt geschafft', cls: 'small',
           body: h('div.stack',
             h('p.confirm-text', D.S[s - 1].tr + ' ' + s + ':' + from + (to > from ? '–' + to : '') + ' ist ' + cfg.rb + '× komplett durchgelaufen.' + (full ? ' Du hast ihn schon als auswendig eingetragen.' : '')),
             full ? null : once('Kann ich auswendig', 'check', () => { S.setKnown(a, b, true); return 'Als auswendig eingetragen'; }),
