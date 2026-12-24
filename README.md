@@ -22,6 +22,7 @@ nach dem ersten Laden auch **ohne Internet**.
 - **Statistik**: wie viel vom Koran gelesen ist (je Sure und Juz), Aktivität der letzten Monate, Karteikarten, Quiz je Fragenart.
 - **Suche** auf Arabisch (Vokalzeichen egal), Deutsch und in der Umschrift; Sprung mit `2:255`; zuletzt gesuchte Begriffe.
 - **Lesezeichen und Notizen**, Sicherung/Wiederherstellung als Datei.
+- **Online speichern** (freiwillig): derselbe Lernstand auf mehreren Geräten, verschlüsselt, mit einem persönlichen Code statt Konto.
 - **Teilen**: Link und QR-Code der App (und einzelner Verse) per WhatsApp, Telegram, E-Mail, SMS oder dem Teilen-Menü des Handys;
   ein Vers auch als schön gestaltetes **Bild** (drei Farben).
 - **Barrierefreiheit**: ausreichende Kontraste in allen Farbschemata, Bedienung mit Tastatur und Vorleseprogramm.
@@ -71,6 +72,7 @@ css/app.css           Gestaltung (Hell/Sepia/Dunkel, Handy und Desktop)
 js/util.js            Hilfsfunktionen, Symbole, Dialoge
 js/vendor/qrcode.js   QR-Code-Erzeugung (qrcode-generator, MIT)
 js/store.js           Einstellungen, Lesezeichen, Lernstand (localStorage)
+js/cloud.js           Lernstand online speichern und zusammenführen
 js/data.js            Koran-Daten laden, Suche
 js/arabic.js          Wortschatz und Erklärung der arabischen Wörter
 js/audio.js           Rezitatoren, Player, Offline-Audio (IndexedDB), ZIP

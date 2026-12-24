@@ -120,7 +120,7 @@ async function setState(pg, fn, arg) {
    ===================================================================== */
 const ROUTES = ['/', '/quran', '/quran/juz', '/quran/page', '/read/1', '/read/2/255', '/read/9', '/read/114', '/juz/30', '/page/1', '/page/604',
   '/learn', '/learn/list', '/learn/review', '/learn/hifz', '/learn/hifz?s=1&from=1&to=7&go=1', '/learn/quiz',
-  '/search', '/search?q=Geduld', '/search?q=2:255', '/more', '/bookmarks', '/offline', '/settings', '/about', '/stats', '/plan', '/learn/known', '/learn/arabic', '/learn/arabic/lektion/1', '/learn/arabic/wiederholen', '/learn/arabic/sure/1', '/learn/arabic/sure/2', '/learn/arabic/sure/112/lernen', '/gibt-es-nicht'];
+  '/search', '/search?q=Geduld', '/search?q=2:255', '/more', '/bookmarks', '/offline', '/settings', '/online', '/about', '/stats', '/plan', '/learn/known', '/learn/arabic', '/learn/arabic/lektion/1', '/learn/arabic/wiederholen', '/learn/arabic/sure/1', '/learn/arabic/sure/2', '/learn/arabic/sure/112/lernen', '/gibt-es-nicht'];
 
 test('Alle Seiten öffnen (Handy)', async () => {
   const { ctx, pg } = await openApp('/');
@@ -365,6 +365,7 @@ test('Lesezeichen & Notizen durchsuchen', async () => {
 
 test('Suche: Vers-Sprung, Deutsch und Arabisch', async () => {
   const { ctx, pg } = await openApp('/search?q=2:255');
+  await pg.locator('#view a.item.cur').first().waitFor();
   assert(await pg.locator('#view a.item.cur').count() === 1, 'Sprung zu 2:255 fehlt');
   await go(pg, '/search?q=Barmherzigkeit');
   assert(await pg.locator('#view a.result').count() > 5, 'zu wenige Treffer für „Barmherzigkeit“');
@@ -1282,6 +1283,100 @@ test('Arabisch verstehen: Sure Wort für Wort und Erklärung im Leser', async ()
   assert(/leite uns!/.test(await pg.locator('.sheet .wt-row').innerText()), 'Nächster Vers wird nicht gezeigt');
   assert(!pg.errors.length, pg.errors.join(' | '));
   await ctx.close();
+});
+
+/* Ersatz für den Online-Speicher: gleiche Regeln wie lernstand.mjs im Projekt der Study-App */
+function fakeCloud() {
+  const files = new Map(), log = [], ver = (b) => require('crypto').createHash('sha256').update(b).digest('hex').slice(0, 24);
+  const st = { files, log, down: false, loseAnswer: false, attach: (ctx) => ctx.route('https://insel.tsoo.de/**', async (r) => {
+    const q = r.request(), u = new URL(q.url()), id = u.pathname.split('/').pop(), want = q.headers()['x-version'] || '', m = q.method();
+    const end = (status, body, more) => r.fulfill({ status, body, headers: { 'access-control-allow-origin': '*', 'access-control-allow-methods': 'GET, PUT, DELETE', 'access-control-allow-headers': 'x-version', 'access-control-expose-headers': 'x-version, x-wait', ...more } });
+    if (m === 'OPTIONS') return end(204);
+    log.push(m + (u.search || ''));
+    if (st.down) return r.abort();
+    const old = files.get(id);
+    if (u.searchParams.get('wait')) { for (let k = 0; k < 20; k++) { const b = files.get(id); if ((b ? ver(b) : 'new') !== want) break; await sleep(100); } const b = files.get(id); return end(204, undefined, { 'x-version': b ? ver(b) : 'new', 'x-wait': '1' }).catch(() => {}); }
+    if (m === 'GET') return !old ? end(404) : ver(old) === want ? end(204, undefined, { 'x-version': want }) : end(200, old, { 'x-version': ver(old) });
+    if (m === 'DELETE') { files.delete(id); return end(204); }
+    if (want !== (old ? ver(old) : 'new')) return end(409);
+    const b = q.postDataBuffer(); files.set(id, b);
+    if (st.loseAnswer) { st.loseAnswer = false; return r.abort(); }
+    return end(204, undefined, { 'x-version': ver(b) });
+  }) };
+  return st;
+}
+const view = (pg) => pg.evaluate(() => { const m = Q.Cloud.pack(); return JSON.stringify(Object.keys(m).sort().map((k) => [k, m[k]])); });
+
+test('Online speichern: zwei Geräte, Zusammenführen, Löschen, Ausfall, Ausschalten', async () => {
+  const net = fakeCloud();
+  const { ctx, pg: a } = await openApp('/online'); await net.attach(ctx);
+  await a.evaluate(() => { const S = Q.Store; S.toggleBookmark(5); S.setNote(7, 'meine Notiz'); S.addToLearn([10, 11]); S.setKnown(0, 7, true); S.learnWord(3); S.markRead(20); S.bump('q', 4); });
+  await a.waitForTimeout(500);
+  assert(!net.log.length, 'ohne Einschalten darf nichts übertragen werden');
+  await btn(a, 'Einschalten').click();
+  const code = (await a.locator('.cloud-code').innerText()).trim();
+  assert(/^([A-Z2-9]{4}-){3}[A-Z2-9]{4}$/.test(code), 'Code fehlt: ' + code);
+  assert(net.files.size === 1 && !/Notiz|bookmark|koran/.test([...net.files.values()][0].toString('latin1')) && ![...net.files.keys()][0].includes(code), 'online liegt Lesbares');
+  assert(!(await a.evaluate(() => Q.Store.exportJSON())).includes(code.replace(/-/g, '')), 'der Code steht in der Sicherungsdatei');
+  await sanity(a, 'Online speichern an');
+
+  // zweites Gerät mit eigenem Stand, Tippfehler, dann verbinden
+  const { ctx: ctx2, pg: b } = await openApp('/online'); await net.attach(ctx2);
+  await b.evaluate(() => { const S = Q.Store; S.toggleBookmark(99); S.markRead(21); S.addToLearn([12]); S.bump('q', 3); });
+  await btn(b, 'Ich habe schon einen Code').click();
+  await b.locator('#view input').fill('AAAA-AAAA-AAAA-AAAA'); await btn(b, 'Mit diesem Code verbinden').click();
+  await b.locator('.toast', { hasText: 'nichts gespeichert' }).waitFor();
+  assert(net.files.size === 1 && !(await b.evaluate(() => Q.Cloud.on())), 'falscher Code darf nichts anlegen');
+  await b.locator('#view input').fill(code.toLowerCase()); await btn(b, 'Mit diesem Code verbinden').click();
+  await b.locator('.cloud-code').waitFor();
+  const has = await b.evaluate(() => { const S = Q.Store; return [S.isBookmarked(5), S.isBookmarked(99), S.getNote(7), S.inLearn(10), S.inLearn(12), S.isKnown(3), S.isRead(20), S.isRead(21), S.wordCount()].join(); });
+  assert(has === 'true,true,meine Notiz,true,true,true,true,true,1', 'nach dem Verbinden fehlt etwas: ' + has);
+  const sync = async (pg) => assert(await pg.evaluate(() => Q.Cloud.sync()), 'Abgleich schlägt fehl: ' + await pg.evaluate(() => Q.Cloud.error));
+  await sync(a); await sync(b);
+  assert(await view(a) === await view(b), 'beide Geräte sollten gleich sein');
+
+  // gleichzeitig geändert: Gelöschtes bleibt gelöscht, Zähler werden addiert, beide Notizen bleiben
+  const q0 = await a.evaluate(() => Q.Store.today().q);
+  await a.evaluate(() => { const S = Q.Store; S.toggleBookmark(5); S.bump('q', 2); S.setNote(7, 'Fassung A'); S.setKnown(0, 1, false); S.removeFromLearn([10]); S.markRead(30); });
+  await b.evaluate(() => { const S = Q.Store; S.setBmGroup(200, 3); S.bump('q', 5); S.setNote(7, 'Fassung B'); S.setKnown(50, 51, true); S.markRead(31); S.startPlan(30); });
+  await Promise.all([sync(a), sync(b)]); await sync(a); await sync(b);
+  assert(await view(a) === await view(b), 'nach gleichzeitigen Änderungen sind die Geräte verschieden');
+  const r = await a.evaluate(() => { const S = Q.Store; return [S.isBookmarked(5), S.bmGroup(200), S.today().q, /Fassung A/.test(S.getNote(7)) && /Fassung B/.test(S.getNote(7)), S.isKnown(0), S.isKnown(50), S.inLearn(10), S.isRead(30) && S.isRead(31), S.plan.days].join(); });
+  assert(r === ['false', 3, q0 + 7, true, false, true, false, true, 30].join(), 'falsch zusammengeführt: ' + r);
+
+  // Antwort des Servers geht verloren: nichts darf doppelt zählen
+  net.loseAnswer = true;
+  await a.evaluate(() => { Q.Store.bump('q', 1); return Q.Cloud.sync(); });
+  await a.evaluate(() => Q.Store.bump('q', 1)); await sync(a); await sync(b);
+  assert(await b.evaluate(() => Q.Store.today().q) === q0 + 9, 'nach verlorener Antwort falsch gezählt');
+
+  // Neustart behält die Verbindung; ohne Netz geht nichts verloren
+  await a.reload(); await ready(a);
+  net.down = true;
+  assert(!(await a.evaluate(() => { Q.Store.toggleBookmark(300); return Q.Cloud.sync(); })), 'ohne Netz kann kein Abgleich gelingen');
+  assert(/nicht erreichbar/.test(await a.locator('.cloud-state').innerText()), 'Hinweis ohne Netz fehlt');
+  net.down = false; await sync(a);
+  // von selbst: das andere Gerät bekommt die Änderung ohne Zutun, die offene Seite zeigt sie
+  await go(b, '/bookmarks'); await b.evaluate(() => { Q.Cloud.idle = 300; });
+  await a.evaluate(() => { Q.Cloud.soon = 100; Q.Store.toggleBookmark(301); });
+  await b.waitForFunction(() => Q.Store.isBookmarked(301), null, { timeout: 7000 });
+
+  // Zurücksetzen auf einem Gerät leert das andere nicht
+  await b.evaluate(() => Q.Store.reset());
+  assert(!(await b.evaluate(() => Q.Cloud.on())), 'Zurücksetzen muss die Verbindung trennen');
+  await sync(a); assert(await a.evaluate(() => Q.Store.isBookmarked(301)), 'Zurücksetzen hat das andere Gerät geleert');
+  // per QR-Code wieder verbinden: erst nach Zustimmung, Code verschwindet aus der Adresse
+  await go(b, '/online?code=' + code.replace(/-/g, ''));
+  assert(!(await b.evaluate(() => location.hash)).includes('code') && !(await b.evaluate(() => Q.Cloud.on())), 'QR-Link: Code bleibt stehen oder verbindet ungefragt');
+  await btn(b, /^Verbinden$/).click(); await b.locator('.cloud-code').waitFor();
+  assert(await b.evaluate(() => Q.Store.isBookmarked(301)), 'nach dem Zurücksetzen kommt der Stand nicht zurück');
+  await btn(b, 'QR-Code zeigen').click(); await b.locator('.qr-box svg').waitFor(); await sanity(b, 'QR-Code');
+  // Ausschalten und Online-Kopie löschen
+  await btn(b, 'Ausschalten').click(); await b.locator('.sheet button', { hasText: 'Ausschalten' }).click(); await btn(b, 'Einschalten').waitFor();
+  await btn(a, 'Löschen').click(); await a.locator('.sheet button', { hasText: 'Löschen' }).click(); await btn(a, 'Einschalten').waitFor();
+  assert(net.files.size === 0 && await a.evaluate(() => Q.Store.isBookmarked(301)), 'Löschen: Kopie noch da oder Gerät geleert');
+  assert(!a.errors.length && !b.errors.length, a.errors.concat(b.errors).join(' | '));
+  await ctx.close(); await ctx2.close();
 });
 
 /* =====================================================================

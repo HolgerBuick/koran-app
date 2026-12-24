@@ -27,7 +27,7 @@
   let current = null, navCount = 0, replacing = false, runToken = 0;
   Q.go = (path) => { location.hash = '#' + path; };
   Q.replace = (path) => { replacing = true; location.replace('#' + path); };
-  Q.rerender = () => { replacing = true; run(); };   // aktuelle Seite neu aufbauen
+  Q.rerender = () => { replacing = true; return run(); };   // aktuelle Seite neu aufbauen
   Q.back = (fallback = '/') => { if (history.length > 1 && navCount > 1) history.back(); else Q.go(fallback); };
 
   function setNav(id) {
@@ -213,6 +213,7 @@
   Q.route(/^\/more$/, 'more', () => V.more());
   Q.route(/^\/bookmarks$/, 'more', () => V.bookmarks());
   Q.route(/^\/offline$/, 'more', () => V.offline());
+  Q.route(/^\/online$/, 'more', (m, q) => V.online(q));
   Q.route(/^\/settings$/, 'more', () => V.settings());
   Q.route(/^\/about$/, 'more', () => V.about());
 
@@ -242,6 +243,7 @@
     await run();
     try { sessionStorage.removeItem('koran-reset'); } catch (e) { /* ignorieren */ }   // Notfall-Rücksetzung hat geklappt
     // Mit Internet: im Hintergrund prüfen, ob die Offline-Kopie vollständig ist (und fehlende Teile nachladen)
+    Q.Cloud.start();
     if (navigator.onLine !== false) setTimeout(() => Q.repairOffline().catch(() => {}), 4000);
     splash.classList.add('hide');
     setTimeout(() => splash.remove(), 500);
