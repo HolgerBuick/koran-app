@@ -1,6 +1,6 @@
 /* Service Worker: legt die gesamte App (Text, Schrift, Code) für die Offline-Nutzung in den Cache.
    Bei jeder Änderung an der App VERSION erhöhen – dann erscheint beim Nutzer „Neue Version verfügbar“. */
-const VERSION = 'koran-v1.48.0';
+const VERSION = 'koran-v1.49.0';
 /* Wortzeiten je Rezitator: eigener Speicher, der neue Versionen überlebt. Bei geänderten Dateien die Nummer erhöhen. */
 const TIMES = 'zeiten-koran-1';
 const SCOPE = self.registration.scope;
@@ -9,7 +9,7 @@ const FILES = [
   'css/app.css',
   'js/util.js', 'js/vendor/qrcode.js', 'js/store.js', 'js/cloud.js', 'js/data.js', 'js/arabic.js', 'js/audio.js', 'js/timing.js', 'js/ui.js',
   'js/views-core.js', 'js/views-learn.js', 'js/views-known.js', 'js/views-arabic.js', 'js/views-misc.js', 'js/views-stats.js', 'js/views-plan.js', 'js/verse-image.js', 'js/app.js',
-  'data/meta.json', 'data/ar.json', 'data/de.json', 'data/tr.json', 'data/words.json',
+  'data/meta.json', 'data/ar.json', 'data/de.json', 'data/tr.json', 'data/words.json', 'data/suche-ar.json',
   'fonts/amiri-quran-arabic.woff2', 'fonts/amiri-quran-latin.woff2',
   'icons/icon.svg', 'icons/icon-192.png', 'icons/icon-512.png', 'icons/icon-maskable-512.png', 'icons/apple-touch-icon.png'
 ];

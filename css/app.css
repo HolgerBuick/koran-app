@@ -623,3 +623,6 @@ body.has-card { padding-bottom: 32vh; }
 .w.now { background: color-mix(in srgb, var(--accent) 42%, transparent); border-radius: 6px; }
 .btn.ohr { margin: 18px auto 10px; min-height: 56px; padding-inline: 28px; }
 .ohr-w { min-height: 48px; }
+
+/* Start: weitere zuletzt gelesene Suren */
+.places small { display: block; margin: 0 2px 6px; }

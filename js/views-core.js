@@ -56,6 +56,11 @@
         Q.icon('right', 22)));
     }
 
+    /* weitere zuletzt gelesene Suren (z. B. Al-Kahf am Freitag neben dem laufenden Lesen) */
+    const more = last != null ? S.places.filter((i) => D.sOf[i] !== D.sOf[last]).slice(0, 3) : [];
+    if (more.length) stack.appendChild(h('nav.places', { 'aria-label': 'Zuletzt gelesen' }, h('small.muted', 'Auch zuletzt gelesen'),
+      h('div.chips', more.map((i) => { const r = D.ref(i); return h('a.chip', { href: '#/read/' + r.s + '/' + r.a }, D.S[r.s - 1].tr + ' ' + r.s + ':' + r.a); }))));
+
     /* zuletzt auswendig gelernt */
     const hc = Q.hifzCard(14); if (hc) stack.appendChild(hc);
     const ac = Q.arabicCard(); if (ac) stack.appendChild(ac);
@@ -141,7 +146,7 @@
         list.innerHTML = '';
         let n = 0;
         for (const s of D.S) {
-          if (q && !(String(s.n) === q || (fq && (D.foldLa(s.tr).includes(fq) || D.foldLa(s.de).includes(fq))) || (aq && /[؀-ۿ]/.test(q) && D.foldAr(s.ar).includes(aq)))) continue;
+          if (q && !(String(s.n) === q || D.nameMatch(s, q) || (fq && D.foldLa(s.de).includes(fq)) || (aq && /[؀-ۿ]/.test(q) && D.foldAr(s.ar).includes(aq)))) continue;
           n++;
           const complete = Q.Offline.surahCount(folder, s.n) === s.v;
           list.appendChild(h('a.item.wrap' + (s.n === lastS ? '.cur' : ''), { href: '#/read/' + s.n },
@@ -460,6 +465,7 @@
       if (!visible.size) return;
       const i = Math.min(...visible);
       if (S.last !== i) { S.setLast(i); S.bump('v', 1); }
+      S.notePlace(i);
     }, 1500);
 
     /* Gelesen: ein Vers zählt, wenn er gut 1,5 Sekunden lang (größtenteils) auf dem Bildschirm zu sehen war */

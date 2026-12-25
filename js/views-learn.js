@@ -78,6 +78,7 @@
     const MAX = 30;
     let queue = due.slice(0, MAX).map((i) => ({ i, lapsed: false }));
     const total = queue.length; let done = 0, good = 0, hard = 0, again = 0, revealed = false;
+    let back = null;   // Stand vor der letzten Bewertung (vertippt?)
 
     const nextLabel = (i, q, lapsed) => {
       const e = S.srs[i] || [0]; let box = e[0];
@@ -87,14 +88,24 @@
       return d === 1 ? 'in 1 Tag' : 'in ' + d + ' Tagen';
     };
 
+    const undo = () => {
+      const b = back; if (!b) return;
+      back = null;
+      S.srs[b.card.i] = b.entry; S.touch(); Q.bus.emit('srs');
+      if (b.counted) S.bump('r', -1);
+      ({ done, good, hard, again } = b); queue = b.queue; b.card.lapsed = b.lapsed;
+      Q.Player.stop(); draw();
+    };
+    const undoBtn = () => (back ? h('button.btn.small.ghost', { type: 'button', onclick: undo }, Q.icon('refresh', 16), 'Letzte Bewertung zurücknehmen') : null);
+
     const finish = () => {
       Q.Player.stop();
-      S.bump('r', total);
       const left = S.dueList().length;
       area.replaceChildren(h('div.card', { style: { textAlign: 'center' } },
         h('div.big-num', total), h('p.muted', Q.plural(total, 'Karte', 'Karten') + ' wiederholt'),
         h('div.stat-row', h('div.stat', h('b', good), h('small', 'gewusst')), h('div.stat', h('b', hard), h('small', 'schwer')), h('div.stat', h('b', again), h('small', 'nochmal'))),
-        h('div.row.gap-s', { style: { marginTop: '16px' } }, left ? h('a.btn.primary.grow', { href: '#/learn/review' }, 'Weiter (' + left + ' fällig)') : null, h('a.btn.grow', { href: '#/learn/list' }, 'Zu meinen Karteikarten'))));
+        h('div.row.gap-s', { style: { marginTop: '16px' } }, left ? h('a.btn.primary.grow', { href: '#/learn/review' }, 'Weiter (' + left + ' fällig)') : null, h('a.btn.grow', { href: '#/learn/list' }, 'Zu meinen Karteikarten')),
+        back ? h('div', { style: { marginTop: '10px' } }, undoBtn()) : null));
     };
 
     const draw = () => {
@@ -110,7 +121,7 @@
       const reveal = h('button.btn.primary.block', { type: 'button', onclick: () => show() }, Q.icon('eye', 18), 'Aufdecken');
       const hintBtn = h('button.btn.ghost.block', { type: 'button', onclick: () => { hintBtn.replaceWith(h('p.ar-big.ctx', { lang: 'ar', dir: 'rtl', style: { textAlign: 'center' } }, D.words(i).slice(0, 2).join(' ') + ' …')); } }, 'Hinweis: Anfang zeigen');
       const act = h('div.stack', { style: { marginTop: '12px' } }, reveal, hintBtn);
-      area.replaceChildren(head, front, act);
+      area.replaceChildren(...[head, front, act, back ? h('div', { style: { textAlign: 'center', marginTop: '12px' } }, undoBtn()) : null].filter(Boolean));
 
       function show() {
         revealed = true;
@@ -125,7 +136,9 @@
       }
       function play() { Q.Player.play(Q.Player.items(i, i + 1, { bsmFirst: false }), { single: true, repeatVerse: 1, ctx: 'review' }); }
       function grade(q) {
+        back = { card, lapsed: card.lapsed, entry: (S.srs[i] || [0, Q.dayNum()]).slice(), queue: queue.slice(), done, good, hard, again, counted: q !== 0 };
         S.grade(i, q, card.lapsed);
+        if (q !== 0) S.bump('r', 1);   // gleich zählen – auch wenn man die Runde nicht zu Ende bringt
         queue.shift();
         if (q === 0) { card.lapsed = true; again++; queue.splice(Math.min(queue.length, 3), 0, card); }
         else { done++; if (q === 1) hard++; else good++; }

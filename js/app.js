@@ -186,6 +186,12 @@
     else if (e.key === '/') { e.preventDefault(); Q.go('/search'); }
   });
 
+  /* In einem anderen Fenster der App wurde etwas geändert: Übersichtsseiten neu aufbauen (nie mitten in einer Übung) */
+  Q.bus.on('other-tab', Q.debounce(() => {
+    const path = (location.hash.slice(1) || '/').split('?')[0];
+    if (/^\/?$|^\/(learn|more|stats|plan|settings|learn\/(list|known|arabic))$/.test(path) && !Q.$('.sheet-back')) Q.rerender();
+  }, 300));
+
   /* ---------- Online/Offline-Hinweis ---------- */
   window.addEventListener('offline', () => Q.toast('Du bist offline – gespeicherte Inhalte funktionieren weiter.', { ms: 4000 }));
   window.addEventListener('online', () => Q.toast('Wieder online.', { ms: 2000 }));
@@ -241,6 +247,7 @@
     // Erst die arabische Schrift laden (höchstens 1,5 s): sonst verschiebt sich der Text danach und der Sprung zum Vers sitzt falsch
     try { await Promise.race([document.fonts.load('30px "Amiri Quran"', 'ا'), Q.sleep(1500)]); } catch (e) { /* egal */ }
     await run();
+    if (S.damaged) Q.toast('Dein gespeicherter Stand war nicht lesbar. Du kannst unter „Mehr → Einstellungen“ eine Sicherung einspielen.', { ms: 10000 });
     try { sessionStorage.removeItem('koran-reset'); } catch (e) { /* ignorieren */ }   // Notfall-Rücksetzung hat geklappt
     // Mit Internet: im Hintergrund prüfen, ob die Offline-Kopie vollständig ist (und fehlende Teile nachladen)
     Q.Cloud.start();
