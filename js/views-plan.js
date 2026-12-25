@@ -126,6 +126,63 @@
   }
 
   /* ====================================================================
+     TÄGLICHE ERINNERUNG IM KALENDER
+     Eine Web-App darf sich nicht selbst zu einer Uhrzeit melden – der Kalender des Geräts kann das
+     ==================================================================== */
+  /* erster und Anzahl der Erinnerungstage: ab heute (ist die Uhrzeit vorbei, ab morgen) bis zum letzten Plan-Tag */
+  P.reminder = (time) => {
+    const p = S.plan; if (!p) return null;
+    const [hh, mm] = time.split(':').map(Number), now = new Date();
+    const passed = now.getHours() * 60 + now.getMinutes() >= hh * 60 + mm;
+    const first = Math.max(p.start, Q.dayNum() + (passed ? 1 : 0)), count = p.start + p.days - first;
+    if (count < 1) return null;
+    const two = (n) => String(n).padStart(2, '0');
+    const day = new Date(first * 86400000).toISOString().slice(0, 10).replace(/-/g, '');
+    const endMin = Math.min(hh * 60 + mm + 15, 1439);
+    return {
+      count, start: day + 'T' + two(hh) + two(mm) + '00', end: day + 'T' + two(Math.floor(endMin / 60)) + two(endMin % 60) + '00',
+      title: 'Koran lesen (Leseplan)', url: location.href.split('#')[0] + '#/plan'
+    };
+  };
+  P.ics = (time) => {
+    const r = P.reminder(time); if (!r) return '';
+    const stamp = new Date().toISOString().replace(/[-:]|\.\d+/g, '');
+    return ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//Koran-App//Leseplan//DE', 'BEGIN:VEVENT',
+      'UID:leseplan-' + S.plan.start + '@koran-app', 'DTSTAMP:' + stamp,
+      'DTSTART:' + r.start, 'DTEND:' + r.end, 'RRULE:FREQ=DAILY;COUNT=' + r.count,
+      'SUMMARY:' + r.title, 'DESCRIPTION:Dein Abschnitt für heute: ' + r.url,
+      'BEGIN:VALARM', 'ACTION:DISPLAY', 'DESCRIPTION:' + r.title, 'TRIGGER:PT0M', 'END:VALARM',
+      'END:VEVENT', 'END:VCALENDAR', ''].join('\r\n');
+  };
+  const googleUrl = (r) => 'https://calendar.google.com/calendar/render?action=TEMPLATE&text=' + encodeURIComponent(r.title) +
+    '&dates=' + r.start + '/' + r.end + '&recur=' + encodeURIComponent('RRULE:FREQ=DAILY;COUNT=' + r.count) +
+    '&details=' + encodeURIComponent('Dein Abschnitt für heute: ' + r.url);
+
+  function remindSheet() {
+    const time = h('input.field.num-input', { type: 'time', value: '20:00', style: { width: '150px' } });
+    const info = h('p.muted', { 'aria-live': 'polite', style: { fontSize: '14px', margin: '10px 0 14px' } });
+    const google = h('a.btn.primary.block', { target: '_blank', rel: 'noopener' }, Q.icon('calendar', 18), 'In Google Kalender eintragen');
+    const file = h('button.btn.block', {
+      type: 'button', style: { marginTop: '8px' },
+      onclick: () => { const t = P.ics(time.value); if (t) Q.saveBlob(new Blob([t], { type: 'text/calendar;charset=utf-8' }), 'leseplan-erinnerung.ics'); }
+    }, Q.icon('download', 18), 'Anderer Kalender (z. B. iPhone)');
+    const upd = () => {
+      const r = time.value ? P.reminder(time.value) : null;
+      file.disabled = !r;
+      if (r) { google.href = googleUrl(r); google.removeAttribute('aria-disabled'); } else { google.removeAttribute('href'); google.setAttribute('aria-disabled', 'true'); }
+      info.textContent = r ? fmtN(r.count) + ' ' + Q.plural(r.count, 'Erinnerung', 'Erinnerungen') + ', jeden Tag bis zum Ende des Plans.' : 'Bitte eine Uhrzeit wählen, die noch vor dem Ende des Plans liegt.';
+    };
+    time.addEventListener('input', upd);
+    upd();
+    Q.sheet({
+      title: 'Täglich erinnern',
+      body: [h('p.muted', { style: { fontSize: '14px', marginBottom: '12px' } }, 'Die Erinnerung kommt von deinem Kalender, auch wenn die App geschlossen ist. Zum Abstellen löschst du dort den Termin.'),
+        h('label.row.gap-s.plan-own', h('span', 'Uhrzeit'), time), info, google, file],
+      focus: time
+    });
+  }
+
+  /* ====================================================================
      DIE SEITE „LESEPLAN“
      ==================================================================== */
   V.plan = () => {
@@ -230,6 +287,7 @@
     /* --- Dauer ändern, Plan beenden --- */
     function actions(x) {
       return h('div.card', h('div.menu-list',
+        x.over ? null : h('button', { type: 'button', onclick: remindSheet }, Q.icon('calendar', 22), h('div', 'Täglich erinnern', h('small', 'Uhrzeit wählen und in den Kalender eintragen'))),
         h('button', { type: 'button', onclick: () => changeSheet(x) }, Q.icon('clock', 22), h('div', 'Dauer ändern', h('small', 'Gelesenes bleibt erhalten'))),
         h('button', {
           type: 'button',

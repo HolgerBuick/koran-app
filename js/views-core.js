@@ -390,7 +390,7 @@
     const scrollToVerse = (i, flash = true) => {
       const el = els[i]; if (!el) return;
       if (i === a && kind === 'surah') window.scrollTo({ top: 0, behavior: 'instant' });
-      else el.scrollIntoView({ block: 'start', behavior: 'instant' });
+      else Q.settle(() => el.isConnected && el.scrollIntoView({ block: 'start', behavior: 'instant' }));
       if (flash) { el.classList.remove('flash'); void el.offsetWidth; el.classList.add('flash'); setTimeout(() => el.classList.remove('flash'), 1900); }
     };
     function jumpSheet() {

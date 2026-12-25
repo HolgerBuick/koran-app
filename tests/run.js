@@ -436,6 +436,42 @@ test('Start: weitere zuletzt gelesene Suren', async () => {
   await ctx.close();
 });
 
+test('Leser: lange Sure – Sprung und „Zurück“ treffen genau, Verse werden erst bei Bedarf aufgebaut', async () => {
+  const { ctx, pg: page } = await openApp('/read/2/255');
+  const top = (n) => page.evaluate((n) => Math.round(document.getElementById('v' + Q.Data.idx(2, n)).getBoundingClientRect().top), n);
+  await page.waitForSelector('.verse');
+  await page.waitForTimeout(800);
+  const t = await top(255);
+  assert(t > 40 && t < 160, 'Vers 255 steht nicht oben: ' + t);
+  assert(await page.evaluate(() => getComputedStyle(document.querySelector('.verses > .verse')).contentVisibility === 'auto'), 'content-visibility fehlt');
+  for (let k = 0; k < 8; k++) { await page.mouse.wheel(0, 700); await page.waitForTimeout(60); }
+  await page.waitForTimeout(500);
+  const at = () => page.evaluate(() => { const e = [...document.querySelectorAll('.verses .verse')].find((x) => x.getBoundingClientRect().bottom > 100); return [e.id, Math.round(e.getBoundingClientRect().top)]; });
+  const before = await at();
+  await page.evaluate(() => Q.go('/more'));
+  await page.waitForSelector('.menu-list');
+  await page.goBack();
+  await page.waitForSelector('.verse');
+  await page.waitForTimeout(800);
+  const after = await at();
+  assert(before[0] === after[0] && Math.abs(before[1] - after[1]) <= 3, 'Zurück landet woanders: ' + before + ' / ' + after);
+  await sanity(page, 'Ende'); await ctx.close();
+});
+
+test('Leseplan: tägliche Erinnerung als Kalender-Termin', async () => {
+  const { ctx, pg: page } = await openApp('/plan');
+  await page.getByRole('button', { name: /Plan starten/ }).click();
+  await page.getByRole('button', { name: /Täglich erinnern/ }).click();
+  await page.locator('input[type=time]').fill('23:59');
+  const href = await page.getByRole('link', { name: /Google Kalender/ }).getAttribute('href');
+  assert(/dates=\d{8}T235900%2F|dates=\d{8}T235900\//.test(href) && /COUNT%3D(30|29)/.test(href), 'Google-Link falsch: ' + href);
+  const [dl] = await Promise.all([page.waitForEvent('download'), page.getByRole('button', { name: /Anderer Kalender/ }).click()]);
+  const ics = require('fs').readFileSync(await dl.path(), 'utf8');
+  assert(dl.suggestedFilename() === 'leseplan-erinnerung.ics', 'Dateiname');
+  assert(/BEGIN:VEVENT\r\n/.test(ics) && /DTSTART:\d{8}T235900\r\n/.test(ics) && /RRULE:FREQ=DAILY;COUNT=(30|29)\r\n/.test(ics) && /BEGIN:VALARM/.test(ics), 'Kalenderdatei: ' + ics);
+  await sanity(page, 'Ende'); await ctx.close();
+});
+
 test('Karteikarten: letzte Bewertung zurücknehmen', async () => {
   const { ctx, pg } = await openApp('/learn/list');
   await btn(pg, 'Al-Fatiha').click();
