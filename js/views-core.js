@@ -267,6 +267,14 @@
       playBtn.setAttribute('aria-label', on ? 'Pause' : 'Alles abspielen');
     };
 
+    /* Sure ohne Versangabe geöffnet, aber früher schon weiter gekommen? Dann die Stelle anbieten.
+       Solange man oben bleibt, wird sie nicht durch „Vers 1“ überschrieben. */
+    let resume = null, resumeBar = null;
+    if (kind === 'surah' && !ayah) {
+      const i = S.places.find((x) => x >= a && x < b);
+      if (i != null && i - a >= 3) resume = i;
+    }
+
     /* Verse */
     const list = h('div.verses');
     const classes = () => { list.classList.toggle('hide-de', !set.showDe); list.classList.toggle('hide-tr', !set.showTr); };
@@ -358,6 +366,11 @@
     else for (let i = a; i < b; i++) {
       if (D.ref(i).a === 1) banner(D.sOf[i]);
       list.appendChild(buildVerse(i));
+    }
+    if (resume != null) {
+      resumeBar = h('div.resume-bar', h('button.chip', { type: 'button', onclick: () => { const i = resume; resume = null; resumeBar.remove(); scrollToVerse(i); } },
+        Q.icon('jump', 16), 'Weiter bei Vers ' + D.ref(resume).a));
+      root.appendChild(resumeBar);
     }
     root.appendChild(list);
 
@@ -462,7 +475,7 @@
     let io = null;
     const visible = new Set();
     const saveLast = Q.throttle(() => {
-      if (!visible.size) return;
+      if (!visible.size || (resume != null && window.scrollY < 120)) return;
       const i = Math.min(...visible);
       if (S.last !== i) { S.setLast(i); S.bump('v', 1); }
       S.notePlace(i);

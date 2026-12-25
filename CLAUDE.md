@@ -1,6 +1,6 @@
 # Koran-App – Projektnotizen und Übergabe für Claude Code
 
-Stand: 25. Dezember 2026 · Version 1.50.0 · Branch `main`
+Stand: 25. Dezember 2026 · Version 1.51.0 · Branch `main`
 
 ## 1. Worum es geht
 
@@ -116,6 +116,7 @@ Seit 1.48: ganz Juz Amma (78–114) dabei. `SURAS` steht in der vorgeschlagenen 
 
 **Suche (seit 1.49):** `data/suche-ar.json` = Arabisch in gewöhnlicher Schreibweise (aus `ara-quransimple`, erzeugt `build_data.py`), Wort für Wort passend zum angezeigten Text; erst bei arabischer Eingabe geladen (`D.loadSimple`), durchsucht wird beides. `D.highlightAr` markiert ganze Wörter. `ß` wird wie `ss` behandelt, Surennamen über `D.nameMatch`.
 **Lange Suren (seit 1.50):** `.verses > .verse` hat `content-visibility: auto` (nur hinter `@supports (overflow-anchor: auto)`, also nicht in Safari). Höhen sind dadurch erst geschätzt: Zum Springen immer `Q.settle()` benutzen (rückt ein paar Bilder lang nach), „Zurück“ merkt sich zusätzlich zur Pixelzahl den obersten Vers.
+**Weiter in der Sure (seit 1.51):** `/read/<sure>` ohne Vers zeigt `.resume-bar`, wenn `S.places` in dieser Sure eine Stelle ab Vers 4 hat; solange man oben bleibt, wird sie nicht überschrieben.
 **Erinnerung (seit 1.50):** Leseplan → „Täglich erinnern“ (`P.reminder`, `P.ics`): Google-Kalender-Link oder `.ics`-Datei. Auf echten Handys noch nicht geprüft.
 
 **Zwei Fenster (seit 1.49):** `takeOver()` in `store.js` übernimmt den Stand des anderen Fensters (`storage`-Ereignis und vor jedem Speichern) und führt eigene, ungespeicherte Änderungen mit `C.merge` zusammen. Geladenes und Eingespieltes läuft durch `clean()`; ein unlesbarer Stand bleibt als `quran-app/v1.defekt` liegen. `places` = zuletzt gelesene Stellen (nur auf dem Gerät).
