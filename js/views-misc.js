@@ -3,7 +3,7 @@
   'use strict';
   const Q = window.Q, h = Q.h, D = Q.Data, S = Q.Store, ui = Q.ui, O = Q.Offline;
   const V = (Q.Views = Q.Views || {});
-  Q.VERSION = '1.50.0'; // bei Änderungen zusammen mit VERSION in sw.js erhöhen
+  Q.VERSION = '1.51.0'; // bei Änderungen zusammen mit VERSION in sw.js erhöhen
 
   const pad3 = (n) => String(n).padStart(3, '0');
   const rangeOf = (n) => { const [a, b] = D.surahRange(n); const o = []; for (let i = a; i < b; i++) o.push(i); return o; };
@@ -794,11 +794,11 @@
         h('li', 'Teilen per Link, QR-Code oder als schönes Vers-Bild'))),
       ui.sec('Was ist neu'),
       h('div.card', h('dl.news', ...[
+        ['1.51', 'Öffnest du eine Sure, in der du schon weiter warst, führt dich „Weiter bei Vers …“ direkt an die Stelle.'],
         ['1.50', 'Lange Suren öffnen jetzt deutlich schneller (auf Android und am Computer). Im Leseplan gibt es „Täglich erinnern“: Uhrzeit wählen und in deinen Kalender eintragen.'],
         ['1.49', 'Die Suche findet Arabisch jetzt auch in gewöhnlicher Schreibweise (z. B. „الكتاب“), „dass“ findet „daß“, und Surennamen wie „Baqarah“ oder „Yaseen“ werden erkannt. Auf der Startseite stehen weitere zuletzt gelesene Suren, bei den Karteikarten kann man eine Bewertung zurücknehmen, und zwei offene Fenster überschreiben sich nicht mehr.'],
         ['1.48', '„Arabisch verstehen“ umfasst jetzt ganz Juz Amma: Die Suren 78 bis 92 sind dazugekommen, mit 351 neuen Wörtern. An vielen Stellen passt die Bedeutung jetzt besser zum Vers.'],
         ['1.47', 'Arabisch verstehen: ganze Suren Wort für Wort am Stück hören, Übungen nach Gehör, übersichtlichere Seite und ein eigener Bereich in der Statistik. Auch im Hifz-Trainer ist jetzt das gesprochene Wort markiert.'],
-        ['1.46', 'Wörter hören: Beim Zuhören ist das gerade gesprochene Wort markiert, und in „Wort für Wort“ und den Lektionen hörst du jedes Wort einzeln. „Arabisch verstehen“ zeigt, wie viel du von jeder Sure schon verstehst, und schlägt die nächste passende vor. Neu dabei: die Suren 96 und 98.'],
       ].flatMap(([v, t]) => [h('dt', 'Version ' + v), h('dd', t)]))),
       ui.sec('Quellen & Lizenzen'),
       h('div.card', { style: { fontSize: '14.5px', lineHeight: 1.65 } },

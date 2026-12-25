@@ -472,6 +472,24 @@ test('Leseplan: tägliche Erinnerung als Kalender-Termin', async () => {
   await sanity(page, 'Ende'); await ctx.close();
 });
 
+test('Leser: „Weiter bei Vers …“ beim erneuten Öffnen einer Sure', async () => {
+  const { ctx, pg } = await openApp('/');
+  await pg.evaluate(() => Q.Store.notePlace(Q.Data.idx(2, 100)));
+  await go(pg, '/read/2');
+  const chip = pg.locator('.resume-bar button');
+  assert((await chip.innerText()).includes('Vers 100'), 'Angebot fehlt');
+  await pg.waitForTimeout(2200);
+  assert(await pg.evaluate(() => Q.Data.ref(Q.Store.places[0]).a === 100), 'Stelle wurde oben überschrieben');
+  await chip.click();
+  await pg.waitForTimeout(600);
+  const top = await pg.evaluate(() => Math.round(document.getElementById('v' + Q.Data.idx(2, 100)).getBoundingClientRect().top));
+  assert(top > 40 && top < 160, 'Vers 100 steht nicht oben: ' + top);
+  assert(!(await pg.locator('.resume-bar').count()), 'Angebot bleibt stehen');
+  await go(pg, '/read/36');
+  assert(!(await pg.locator('.resume-bar').count()), 'Angebot ohne frühere Stelle');
+  await sanity(pg, 'Ende'); await ctx.close();
+});
+
 test('Karteikarten: letzte Bewertung zurücknehmen', async () => {
   const { ctx, pg } = await openApp('/learn/list');
   await btn(pg, 'Al-Fatiha').click();

@@ -626,6 +626,7 @@ body.has-card { padding-bottom: 32vh; }
 
 /* Start: weitere zuletzt gelesene Suren */
 .places small { display: block; margin: 0 2px 6px; }
+.resume-bar { display: flex; justify-content: center; margin: 0 0 12px; }
 
 /* Lange Suren öffnen schnell: Verse außerhalb des Bildschirms baut der Browser erst beim Näherkommen auf */
 /* Nur dort, wo der Browser beim Aufbauen die Leseposition hält (nicht Safari), sonst würde es beim Hochscrollen ruckeln */
