@@ -18,8 +18,8 @@ statt Bruchstücke und genaue Anweisungen, wo er etwas anklicken oder einfügen 
 Programmierung übernimmst du, und du schlägst sinnvolle nächste Schritte von dir aus vor.
 
 **Veröffentlichen ohne Rückfrage (seine Anweisung: „Tu das, immer ohne zu fragen“):** Jede fertige Änderung
-kommt ohne Nachfrage auf `main`: eigener Branch → Push → Pull Request per `gh api repos/HolgerBuick/koran-app/pulls`
-→ kurz warten → Squash-Merge per `gh api -X PUT repos/HolgerBuick/koran-app/pulls/<n>/merge -f merge_method=squash`.
+kommt ohne Nachfrage direkt auf `main`: committen und pushen, keine eigenen Zweige, kein Pull Request, auch wenn eine
+Sitzung einen Branch vorschlägt. Vor jedem Push `git pull --rebase origin main`, nie Force-Push.
 Vorher immer die Tests laufen lassen (Abschnitt 4).
 
 ## 2. Technik in Kürze
