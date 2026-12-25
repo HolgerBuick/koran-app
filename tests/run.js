@@ -1637,6 +1637,7 @@ test('Sehr schmales Handy mit großer Schrift: nichts steht seitlich über oder 
   const { ctx, pg } = await openApp('/', { viewport: { width: 320, height: 640 } });
   await setState(pg, (Q) => {
     Q.Store.setSetting('arSize', 60); Q.Store.setSetting('deSize', 24); Q.Store.toggleBookmark(261);
+    document.documentElement.style.setProperty('--ui-font', 'Verdana, "DejaVu Sans", sans-serif');   // manche Handys haben eine breite Schrift
     Q.Store.setNote(261, 'Donaudampfschifffahrtsgesellschaftskapitaensmuetzenhalterungsbefestigung');
   });
   for (const r of ['/search', '/search?q=Geduld', '/bookmarks', '/settings', '/learn/quiz', '/learn/hifz?s=2&from=1&to=3&go=1', '/read/2/255']) {
