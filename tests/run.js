@@ -382,6 +382,75 @@ test('Suche: Vers-Sprung, Deutsch und Arabisch', async () => {
   await ctx.close();
 });
 
+test('Suche: gewöhnliche arabische Schreibweise, ß/ss, arabische Ziffern, Surennamen', async () => {
+  const { ctx, pg } = await openApp('/search?q=' + encodeURIComponent('الكتاب'));
+  await pg.locator('#view a.result mark').first().waitFor();
+  const r = await pg.evaluate(async () => {
+    await Q.Data.loadSimple();
+    const n = (q) => Q.Data.search(q).total;
+    // jedes Wort der gewöhnlichen Schreibweise gehört zu genau einem angezeigten Wort
+    const off = Q.Data.ar.filter((t, i) => Q.Data.foldAr(t).split(' ').filter((w) => w && w !== '۞' && w !== '۩').length !== Q.Data.simple[i].split(' ').length).length;
+    return { off, ar: ['الصلاة', 'العالمين', 'السماوات', 'إبراهيم', 'يا أيها'].map(n), copy: n(Q.Data.ar[2].split(' ')[0]), de: [n('dass'), n('daß'), n('umfasst')], jump: Q.Data.search('٢:٢٥٥').jump, names: ['Baqarah', 'Yaseen', 'ya sin', 'Rahmaan'].map((q) => Q.Data.search(q).surahs.map((s) => s.n)) };
+  });
+  assert(r.off === 0, r.off + ' Verse passen nicht Wort für Wort');
+  assert(r.ar.every((x) => x > 20), 'arabische Suche: ' + r.ar);
+  assert(r.copy > 0, 'kopierter Text aus der App wird nicht gefunden');
+  assert(r.de[0] >= r.de[1] && r.de[1] > 500 && r.de[2] > 5, 'ß/ss: ' + r.de);
+  assert(r.jump && r.jump.s === 2 && r.jump.a === 255, 'arabische Ziffern');
+  assert(r.names[0].includes(2) && r.names[1].includes(36) && r.names[2].includes(36) && r.names[3].includes(55), 'Surennamen: ' + JSON.stringify(r.names));
+  await go(pg, '/search?q=dass');
+  assert((await pg.locator('#view a.result mark').first().innerText()).toLowerCase() === 'daß', 'Markierung bei ß verrutscht');
+  await sanity(pg, 'Suche');
+  await ctx.close();
+});
+
+test('Zwei Fenster überschreiben sich nicht; kaputte Sicherung und kaputter Speicher', async () => {
+  const { ctx, pg } = await openApp('/bookmarks');
+  const b = await ctx.newPage(); await b.goto(BASE + '/'); await ready(b);
+  await pg.evaluate(() => { Q.Store.toggleBookmark(10); Q.Store.setSetting('arSize', 40); Q.Store.flush(); });
+  await b.waitForFunction(() => Q.Store.isBookmarked(10) && Q.Store.settings.arSize === 40);
+  await b.evaluate(() => { Q.Store.setNote(5, 'vom zweiten Fenster'); Q.Store.flush(); });
+  await pg.waitForFunction(() => Q.Store.getNote(5) === 'vom zweiten Fenster' && Q.Store.isBookmarked(10));
+  // beide ändern gleichzeitig (noch nicht gespeichert): beides bleibt
+  await pg.evaluate(() => Q.Store.addToLearn([1]));
+  await b.evaluate(() => { Q.Store.toggleBookmark(20); Q.Store.flush(); });
+  await pg.waitForTimeout(700);
+  assert(await pg.evaluate(() => Q.Store.inLearn(1) && Q.Store.isBookmarked(20) && Q.Store.isBookmarked(10)), 'gleichzeitige Änderungen gehen verloren');
+  await b.close();
+  await pg.evaluate(() => Q.Store.importJSON(JSON.stringify({ app: 'koran-app', data: { bookmarks: null, notes: 'x', srs: { 3: null, 99999: [0, 0] }, quizLists: [null] } })));
+  await go(pg, '/learn/list'); await go(pg, '/bookmarks'); await sanity(pg, 'nach kaputter Sicherung');
+  await ctx.close();
+  const k = await openApp('/', { init: () => { if (!sessionStorage.getItem('einmal')) { sessionStorage.setItem('einmal', '1'); localStorage.setItem('quran-app/v1', '{kaputt'); } } });
+  assert(await k.pg.evaluate(() => localStorage.getItem('quran-app/v1.defekt')) === '{kaputt', 'keine Kopie des unlesbaren Stands');
+  await k.ctx.close();
+});
+
+test('Start: weitere zuletzt gelesene Suren', async () => {
+  const { ctx, pg } = await openApp('/');
+  await pg.evaluate(() => { const S = Q.Store, i = (s, a) => Q.Data.idx(s, a); S.notePlace(i(18, 10)); S.notePlace(i(2, 5)); S.notePlace(i(2, 7)); S.setLast(i(2, 7)); Q.rerender(); });
+  const chips = pg.locator('#view .places a');
+  await chips.first().waitFor();
+  assert(await chips.count() === 1 && (await chips.first().innerText()).includes('18:10'), 'Al-Kahf fehlt unter „Auch zuletzt gelesen“');
+  await chips.first().click();
+  await pg.waitForSelector('#view article.verse');
+  await ctx.close();
+});
+
+test('Karteikarten: letzte Bewertung zurücknehmen', async () => {
+  const { ctx, pg } = await openApp('/learn/list');
+  await btn(pg, 'Al-Fatiha').click();
+  await go(pg, '/learn/review');
+  await btn(pg, 'Aufdecken').click();
+  await pg.locator('.grade button.g3').click();
+  assert(await pg.evaluate(() => Q.Store.learnStats().due) === 6, 'Bewertung nicht gezählt');
+  await btn(pg, 'Letzte Bewertung zurücknehmen').click();
+  assert(await pg.evaluate(() => Q.Store.learnStats().due === 7 && !Q.Store.today().r), 'Zurücknehmen klappt nicht');
+  assert((await pg.locator('#view .session-head').innerText()).includes('0 / 7'), 'Zähler nicht zurückgesetzt');
+  assert(await btn(pg, 'Letzte Bewertung zurücknehmen').count() === 0, 'nur ein Schritt zurück');
+  await sanity(pg, 'Zurücknehmen');
+  await ctx.close();
+});
+
 test('Karteikarten: hinzufügen und wiederholen', async () => {
   const { ctx, pg } = await openApp('/learn/list');
   await btn(pg, 'Al-Fatiha').click();

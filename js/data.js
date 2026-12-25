@@ -8,14 +8,16 @@
   const AR_MAP = { 'أ': 'ا', 'إ': 'ا', 'آ': 'ا', 'ٱ': 'ا', 'ى': 'ي', 'ی': 'ي', 'ة': 'ه', 'ک': 'ك', 'ؤ': 'و', 'ئ': 'ي' };
   const foldAr = (c) => (AR_DROP.test(c) ? '' : AR_MAP[c] || c);
   const foldLa = (c) => ('-\'`’ʿʾ‘'.includes(c) ? '' : c.toLowerCase());
-  const foldDe = (c) => c.toLowerCase();
+  const foldDe = (c) => (c === 'ß' ? 'ss' : c.toLowerCase());
+  /* Surenname in allen üblichen Schreibweisen: „Baqarah“, „Yaseen“, „Ya Sin“, „Rahmaan“ */
+  const nameKey = (t) => fold(t, foldLa).replace(/\s+/g, '').replace(/ee/g, 'i').replace(/oo/g, 'u').replace(/(.)\1+/g, '$1').replace(/([^s])h$/, '$1');
 
   function fold(text, fn, withMap) {
     let s = '';
     const m = withMap ? [] : null;
     for (let i = 0; i < text.length; i++) {
       const r = fn(text[i]);
-      if (r) { s += r; if (m) m.push(i); }
+      if (r) { s += r; if (m) for (let k = 0; k < r.length; k++) m.push(i); }
     }
     return withMap ? { s, m } : s;
   }
@@ -27,6 +29,7 @@
     juzStart: [], pageStart: [], sajda: new Set(),
     sOf: null,        // globaler Index -> Surennummer
     _arN: null, _deN: null, _trN: null,
+    simple: null, _siN: null,   // Arabisch in gewöhnlicher Schreibweise (nur für die Suche)
 
     async load() {
       const inline = window.QURAN_INLINE;
@@ -50,6 +53,15 @@
       if (inline && inline.tr) this.tr = inline.tr;
       else { const r = await fetch('data/tr.json'); if (!r.ok) throw new Error('Umschrift nicht verfügbar'); this.tr = await r.json(); }
       return this.tr;
+    },
+
+    /* Der angezeigte Text nutzt die Koran-Schreibweise (ٱلۡكِتَٰبُ); getippt wird gewöhnlich (الكتاب). Beides wird durchsucht. */
+    async loadSimple() {
+      if (this.simple) return this.simple;
+      const inline = window.QURAN_INLINE;
+      if (inline && inline['suche-ar']) this.simple = inline['suche-ar'];
+      else { const r = await fetch('data/suche-ar.json'); if (!r.ok) throw new Error('Suchtext nicht verfügbar'); this.simple = await r.json(); }
+      return this.simple;
     },
 
     surah(n) { return this.S[n - 1]; },
@@ -82,11 +94,12 @@
         this._arN = this.ar.map((t) => fold(t, foldAr));
         this._deN = this.de.map((t) => fold(t, foldDe));
       }
+      if (this.simple && !this._siN) this._siN = this.simple.map((t) => fold(t, foldAr));
       if (this.tr && !this._trN) this._trN = this.tr.map((t) => fold(t, foldLa));
     },
     /* Ergebnis: { surahs: [...], jump: {s,a}|null, hits: [{i, f}], total, tokens, field } */
     search(q, scope = 'all') {
-      q = q.trim();
+      q = q.trim().replace(/[٠-٩]/g, (d) => d.charCodeAt(0) - 0x660);   // auch arabische Ziffern: ٢:٢٥٥
       const out = { surahs: [], jump: null, hits: [], total: 0, tokens: [], field: null };
       if (!q) return out;
       // Sprung: 2:255 oder 2 255
@@ -102,7 +115,7 @@
       if (nq.length >= 2 || aq.length >= 2) {
         for (const s of this.S) {
           const names = [fold(s.tr, foldLa), fold(s.de, foldLa), fold(s.ar, foldAr)];
-          if ((nq.length >= 2 && (names[0].includes(nq) || names[1].includes(nq))) || (aq.length >= 2 && names[2].includes(aq))) out.surahs.push(s);
+          if ((nq.length >= 2 && (names[1].includes(nq) || this.nameMatch(s, q))) || (aq.length >= 2 && names[2].includes(aq))) out.surahs.push(s);
         }
         if (out.surahs.length > 8) out.surahs.length = 8;
       }
@@ -114,9 +127,10 @@
       if (hasAr) {
         const t = fold(q, foldAr).split(/\s+/).filter(Boolean);
         out.tokens = t; out.field = 'ar';
-        if (scope === 'all' || scope === 'ar') for (let i = 0; i < 6236; i++) { const s = this._arN[i]; if (t.every((x) => s.includes(x))) { out.total++; if (out.hits.length < 400) out.hits.push({ i, f: 'ar' }); } }
+        const has = (s) => !!s && t.every((x) => s.includes(x));
+        if (scope === 'all' || scope === 'ar') for (let i = 0; i < 6236; i++) if (has(this._arN[i]) || (this._siN && has(this._siN[i]))) { out.total++; if (out.hits.length < 400) out.hits.push({ i, f: 'ar' }); }
       } else {
-        const tde = q.toLowerCase().split(/\s+/).filter(Boolean);
+        const tde = fold(q, foldDe).split(/\s+/).filter(Boolean);
         const ttr = fold(q, foldLa).split(/\s+/).filter(Boolean);
         out.tokens = tde; out.field = 'de';
         const doDe = scope === 'all' || scope === 'de';
@@ -128,6 +142,24 @@
         out.ttr = ttr;
       }
       return out;
+    },
+
+    nameMatch(s, q) { const k = nameKey(q); return k.length >= 2 && nameKey(s.tr).includes(k); },
+
+    /* Arabischer Treffer mit Markierung. Passt nur die gewöhnliche Schreibweise, wird das ganze Wort markiert. */
+    highlightAr(i, tokens) {
+      const u = fold(this.ar[i], foldAr);
+      if (!this.simple || tokens.every((t) => u.includes(t))) return this.highlight(this.ar[i], tokens, 'ar');
+      const plain = this.simple[i].split(' ').map((w) => fold(w, foldAr));
+      const frag = document.createDocumentFragment();
+      let k = 0;
+      this.ar[i].split(' ').forEach((w, n) => {
+        if (n) frag.appendChild(document.createTextNode(' '));
+        const word = w && w !== '۞' && w !== '۩' && fold(w, foldAr) ? plain[k++] : null;
+        if (word && tokens.some((t) => word.includes(t))) { const mk = document.createElement('mark'); mk.textContent = w; frag.appendChild(mk); }
+        else frag.appendChild(document.createTextNode(w));
+      });
+      return frag;
     },
 
     /* Markiert Treffer im Originaltext; liefert DOM-Fragment */

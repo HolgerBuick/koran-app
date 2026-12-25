@@ -6,6 +6,7 @@ Quellen (alle über https://github.com/fawazahmed0/quran-api, Branch "1"):
   - ara-quranuthmanihaf   Arabischer Text (Hafs, King Fahd Complex)
   - deu-asfbubenheimand   Deutsche Übersetzung Bubenheim & Elyas (Tanzil.net)
   - ara-quranphoneticst-la  Lautschrift/Umschrift (Tanzil.net)
+  - ara-quransimple       Arabisch in gewöhnlicher Schreibweise (nur für die Suche: data/suche-ar.json)
   - info.json             Metadaten (Suren, Juz, Seiten, Sadschda)
 
 Aufruf:  python3 tools/build_data.py
@@ -21,6 +22,7 @@ EDITIONS = {
     "de": f"{BASE}/editions/deu-asfbubenheimand.json",
     "tr": f"{BASE}/editions/ara-quranphoneticst-la.json",
     "info": f"{BASE}/info.json",
+    "einfach": f"{BASE}/editions/ara-quransimple.json",
 }
 
 # Internationale Umschrift der Sure-Namen
@@ -52,6 +54,35 @@ def fix_ar(t: str) -> str:
     t = re.sub(r"([ࣰ-ࣲ])\s+(?=[اى])", r"\1", t)
     t = t.translate({0x08F0: 0x064B, 0x08F1: 0x064C, 0x08F2: 0x064D})
     return t.replace("‏", "").strip()
+
+
+# Vokalzeichen und Zeichen der Koran-Schreibweise (keine Buchstaben)
+MARKS = re.compile("[\\u0610-\\u061a\\u064b-\\u065f\\u0670\\u06d6-\\u06ed\\u08d3-\\u08ff\\u0640\\u200c-\\u200f\\u2060]")
+
+
+def search_words(simple, uthmani, basmala):
+    """Gewöhnliche Schreibweise eines Verses, Wort für Wort passend zum angezeigten Text
+    (damit die Suche das richtige Wort markieren kann)."""
+    words = MARKS.sub("", simple).split()
+    if basmala and words[:4] == basmala:
+        words = words[4:]
+    shown = [w for w in uthmani.split() if w not in ("\u06de", "\u06e9") and MARKS.sub("", w)]
+    out, k = [], 0
+    while k < len(words):   # „يا أيها“ ist im angezeigten Text ein Wort
+        if words[k] in ("يا", "ويا", "فيا", "ها") and k + 1 < len(words):
+            out.append(words[k] + words[k + 1]); k += 2
+        else:
+            out.append(words[k]); k += 1
+    if len(out) == len(shown) - 1:   # „بعدما“ steht angezeigt als „بعد ما“
+        out = [p for w in out for p in (["بعد", "ما"] if w == "بعدما" else [w])]
+    elif len(out) == len(shown) + 1:   # zwei Wörter, die angezeigt eines sind
+        for a, b in (("لو", "ما"), ("ياابن", "أم"), ("ما", "لي"), ("وما", "لي"), ("أن", "لو"), ("وأن", "لو")):
+            hit = [j for j in range(len(out) - 1) if out[j] == a and out[j + 1] == b]
+            if hit:
+                out[hit[0]:hit[0] + 2] = [a + b]
+                break
+    assert len(out) == len(shown), (simple, uthmani)
+    return " ".join(out)
 
 
 def main():
@@ -98,6 +129,9 @@ def main():
     dump("ar.json", [fix_ar(texts["ar"][k]) for k in order])
     dump("de.json", [texts["de"][k] for k in order])
     dump("tr.json", [texts["tr"][k] for k in order])
+    simple = {(r["chapter"], r["verse"]): r["text"] for r in src["einfach"]["quran"]}
+    basmala = MARKS.sub("", simple[(1, 1)]).split()
+    dump("suche-ar.json", [search_words(simple[k], fix_ar(texts["ar"][k]), basmala if k[1] == 1 and k[0] > 1 else None) for k in order])
     for f in sorted(out.glob("*.json")):
         print(f.name, f.stat().st_size, "Bytes")
 

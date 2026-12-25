@@ -20,7 +20,7 @@ nach dem ersten Laden auch **ohne Internet**.
   - *Quiz*: Wort ergänzen, nächster Vers, Übersetzung zuordnen, Sure erkennen, Hörquiz, Verse ordnen, Wörter ordnen
     (per Ziehen); eigene Quizlisten aus Suren, Juz oder Versbereichen; ein angefangenes Quiz läuft nach einem Neustart weiter.
 - **Statistik**: wie viel vom Koran gelesen ist (je Sure und Juz), Aktivität der letzten Monate, Karteikarten, Quiz je Fragenart.
-- **Suche** auf Arabisch (Vokalzeichen egal), Deutsch und in der Umschrift; Sprung mit `2:255`; zuletzt gesuchte Begriffe.
+- **Suche** auf Arabisch (gewöhnliche oder Koran-Schreibweise, Vokalzeichen egal), Deutsch und in der Umschrift; Sprung mit `2:255`; zuletzt gesuchte Begriffe.
 - **Lesezeichen und Notizen**, Sicherung/Wiederherstellung als Datei.
 - **Online speichern** (freiwillig): derselbe Lernstand auf mehreren Geräten, verschlüsselt, mit einem persönlichen Code statt Konto.
 - **Teilen**: Link und QR-Code der App (und einzelner Verse) per WhatsApp, Telegram, E-Mail, SMS oder dem Teilen-Menü des Handys;

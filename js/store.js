@@ -33,16 +33,49 @@
   function fresh() {
     return { v: 1, settings: { ...DEFAULT_SETTINGS }, bookmarks: [], notes: {}, last: null, srs: {}, words: {}, act: {}, quiz: { played: 0, best: 0, correct: 0, total: 0 }, quizKinds: {}, read: '', known: '', hifz: null };
   }
+  /* Unpassende Einträge (beschädigter Speicher, fremde oder veränderte Sicherungsdatei) weglassen, statt daran zu scheitern */
+  const isObj = (v) => !!v && typeof v === 'object' && !Array.isArray(v);
+  const isVerse = (i) => Number.isInteger(i) && i >= 0 && i < 6236;
+  const keep = (o, ok) => Object.fromEntries(Object.entries(isObj(o) ? o : {}).filter(([k, v]) => ok(v, k)));
+  function clean(o) {
+    if (!isObj(o)) return {};
+    const c = { ...o };
+    const want = (k, ok) => { if (k in c && !ok(c[k])) delete c[k]; };
+    for (const k of ['settings', 'notes', 'srs', 'words', 'act', 'quiz', 'quizKinds']) want(k, isObj);
+    for (const k of ['bmGroups', 'bmNames', 'plan', 'quizRun', 'cloud']) want(k, (v) => v == null || isObj(v));
+    for (const k of ['bookmarks', 'quizLists', 'quizSel', 'quizModes', 'quizKnown', 'recent', 'places']) want(k, Array.isArray);
+    for (const k of ['read', 'known']) want(k, (v) => typeof v === 'string');
+    const pair = (v) => Array.isArray(v) && Number.isFinite(v[0]) && Number.isFinite(v[1]);
+    if (c.bookmarks) c.bookmarks = [...new Set(c.bookmarks.filter(isVerse))];
+    if (c.places) c.places = c.places.filter(isVerse);
+    if (c.quizLists) c.quizLists = c.quizLists.filter((l) => isObj(l) && Array.isArray(l.ranges));
+    if (c.srs) c.srs = keep(c.srs, (v, k) => isVerse(+k) && pair(v));
+    if (c.words) c.words = keep(c.words, pair);
+    if (c.notes) c.notes = keep(c.notes, (v, k) => isVerse(+k) && typeof v === 'string');
+    if (c.act) c.act = keep(c.act, isObj);
+    if (c.quiz) c.quiz = { ...fresh().quiz, ...c.quiz };
+    if ('last' in c && c.last !== null && !isVerse(c.last)) delete c.last;
+    return c;
+  }
+  /* gespeicherten Text in die Form der App bringen; wirft, wenn er nicht lesbar ist */
+  function parse(raw) {
+    const o = clean(JSON.parse(raw));
+    const st = { ...DEFAULT_SETTINGS, ...(o.settings || {}) };
+    delete st.single;   // alte Einstellung „Nach einem Vers stoppen“ gibt es nicht mehr (dafür der Einzel-Knopf am Vers)
+    return Object.assign(fresh(), o, { settings: st });
+  }
+  let disk = null;       // der Text, den dieses Fenster zuletzt gelesen oder geschrieben hat
+  let damaged = false;   // der gespeicherte Stand war nicht lesbar
   function load() {
-    const base = fresh();
     try {
       const raw = localStorage.getItem(KEY);
-      if (!raw) return base;
-      const o = JSON.parse(raw);
-      const st = { ...DEFAULT_SETTINGS, ...(o.settings || {}) };
-      delete st.single;   // alte Einstellung „Nach einem Vers stoppen“ gibt es nicht mehr (dafür der Einzel-Knopf am Vers)
-      return Object.assign(base, o, { settings: st });
-    } catch (e) { return mem || base; }
+      if (!raw) return fresh();
+      try { const st = parse(raw); disk = raw; return st; }
+      catch (e) {   // nicht einfach überschreiben: eine Kopie aufheben
+        damaged = true; localStorage.setItem(KEY + '.defekt', raw);
+        return fresh();
+      }
+    } catch (e) { return mem || fresh(); }
   }
   S = load();
 
@@ -62,16 +95,52 @@
   const derive = () => { readBits = unpackBits(S.read); knownBits = unpackBits(S.known); planBits = S.plan ? unpackBits(S.plan.bits) : null; };
   const has = (u, i) => !!u && !!(u[i >> 3] & (1 << (i & 7)));
 
-  let timer = null;
+  /* Ist die App in einem zweiten Fenster offen (Browser und installierte App), hat dort vielleicht jemand
+     etwas geändert. Dessen Stand wird übernommen und mit dem eigenen, noch nicht gespeicherten zusammengeführt –
+     sonst würde das zuletzt speichernde Fenster die Änderungen des anderen löschen. */
+  function takeOver(raw) {
+    if (!raw || raw === disk) return false;
+    let theirs, base;
+    try { theirs = parse(raw); base = disk ? parse(disk) : fresh(); } catch (e) { return false; }
+    const J = JSON.stringify, C = Q.Cloud, mine = S, next = { ...theirs };
+    const changed = (a, b) => J(a) !== J(b);
+    if (C && changed(mine, base)) {
+      for (const k of new Set([...Object.keys(mine), ...Object.keys(base)])) if (k !== 'settings' && changed(mine[k], base[k])) next[k] = mine[k];
+      const merged = C.unpack(C.merge(C.pack(mine), C.pack(theirs), C.pack(base)), mine);
+      Object.assign(next, merged);
+      if (!next.plan) delete next.plan;
+    }
+    const st = { ...theirs.settings };
+    for (const k in mine.settings) if (changed(mine.settings[k], base.settings[k])) st[k] = mine.settings[k];
+    Object.assign(mine.settings, st);   // dasselbe Objekt behalten: offene Ansichten halten es fest
+    for (const k of Object.keys(mine)) if (k !== 'settings' && !(k in next)) delete mine[k];
+    delete next.settings;
+    Object.assign(mine, next);
+    disk = raw;
+    derive();
+    return true;
+  }
+  function announce() { for (const e of ['bookmarks', 'notes', 'srs', 'known', 'plan']) Q.bus.emit(e); Q.bus.emit('settings', '*'); Q.bus.emit('other-tab'); }
+
+  let timer = null, warned = false;
   function flush(quiet) {   // quiet: eigene Buchführung des Online-Speicherns, kein neuer Lernstand
     clearTimeout(timer); timer = null;
-    try { localStorage.setItem(KEY, JSON.stringify(S)); }
-    catch (e) { mem = S; }
+    try {
+      takeOver(localStorage.getItem(KEY));
+      const raw = JSON.stringify(S);
+      localStorage.setItem(KEY, raw); disk = raw;
+    } catch (e) {
+      mem = S;
+      if (!warned && Q.toast) { warned = true; Q.toast('Speichern klappt nicht (Speicher voll oder privater Modus?). Änderungen gehen beim Schließen verloren.', { ms: 9000 }); }
+    }
     if (quiet !== true) Q.bus.emit('saved');
   }
   function save() { if (!timer) timer = setTimeout(flush, 400); }
   window.addEventListener('pagehide', () => flush());
   document.addEventListener('visibilitychange', () => { if (document.hidden) flush(); });
+  window.addEventListener('storage', (e) => { if (e.key === KEY && takeOver(e.newValue)) announce(); });
+  // aus dem „Zurück“-Speicher des Browsers wiederhergestellt: dort kam kein Ereignis an
+  window.addEventListener('pageshow', (e) => { if (e.persisted && takeOver(localStorage.getItem(KEY))) announce(); });
 
   Q.BM_NAMES = ['Lesezeichen', 'Zum Nachdenken', 'Bittgebete', 'Trost und Hoffnung', 'Zum Lernen', 'Zum Teilen'];
 
@@ -80,6 +149,7 @@
     setSetting(k, v) { S.settings[k] = v; save(); Q.bus.emit('settings', k); },
     get state() { return S; },
     flush,
+    get damaged() { return damaged; },
     touch: save, // geänderten Stand bald speichern (gebündelt)
 
     /* ----- Lesezeichen ----- */
@@ -121,6 +191,13 @@
     /* ----- Leseposition ----- */
     get last() { return S.last; },
     setLast(i) { if (S.last !== i) { S.last = i; save(); } },
+    /* die zuletzt gelesenen Stellen, je Sure eine (neueste zuerst) – nur auf diesem Gerät */
+    get places() { return S.places || []; },
+    notePlace(i) {
+      const s = Q.Data.sOf[i];
+      if (S.places && S.places[0] === i) return;
+      S.places = [i, ...(S.places || []).filter((x) => Q.Data.sOf[x] !== s)].slice(0, 4); save();
+    },
 
     /* ----- Lernliste mit Wiederholungsplan (Leitner-System) ----- */
     get srs() { return S.srs; },
@@ -276,14 +353,15 @@
     importJSON(text) {
       const o = JSON.parse(text);
       if (!o || o.app !== 'koran-app' || !o.data) throw new Error('Keine gültige Sicherungsdatei.');
-      const b = fresh(), cloud = S.cloud; delete o.data.cloud;
-      S = Object.assign(b, o.data, { settings: { ...DEFAULT_SETTINGS, ...(o.data.settings || {}) } });
+      const b = fresh(), cloud = S.cloud, data = clean(o.data); delete data.cloud;
+      S = Object.assign(b, data, { settings: { ...DEFAULT_SETTINGS, ...(data.settings || {}) } });
+      try { disk = localStorage.getItem(KEY); } catch (e) { /* egal */ }   // die Sicherung gilt: nichts vom alten Stand dazumischen
       if (cloud) S.cloud = { code: cloud.code, ver: '', base: {}, at: cloud.at };   // ohne gemeinsamen Stand: die Datei löscht online nichts, beides wird zusammengeführt
       derive(); flush(); Q.bus.emit('settings', '*'); Q.bus.emit('bookmarks'); Q.bus.emit('srs'); Q.bus.emit('notes'); Q.bus.emit('plan');
     },
     /* Lernstand vom Online-Speicher übernehmen (js/cloud.js meldet die Änderungen selbst) */
     adopt(o) { Object.assign(S, o); if (!S.plan) delete S.plan; derive(); flush(true); },
-    reset() { S = fresh(); derive(); flush(); Q.bus.emit('settings', '*'); Q.bus.emit('bookmarks'); Q.bus.emit('srs'); Q.bus.emit('notes'); Q.bus.emit('plan'); }
+    reset() { S = fresh(); derive(); try { disk = localStorage.getItem(KEY); } catch (e) { /* egal */ } flush(); Q.bus.emit('settings', '*'); Q.bus.emit('bookmarks'); Q.bus.emit('srs'); Q.bus.emit('notes'); Q.bus.emit('plan'); }
   });
   Q.INTERVALS = INTERVALS;
 })();
