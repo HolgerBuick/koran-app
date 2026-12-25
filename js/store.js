@@ -48,6 +48,7 @@
     const pair = (v) => Array.isArray(v) && Number.isFinite(v[0]) && Number.isFinite(v[1]);
     if (c.bookmarks) c.bookmarks = [...new Set(c.bookmarks.filter(isVerse))];
     if (c.places) c.places = c.places.filter(isVerse);
+    if (c.plan && !(Number.isFinite(c.plan.start) && c.plan.days >= 1)) delete c.plan;   // sonst stünde überall „NaN“
     if (c.quizLists) c.quizLists = c.quizLists.filter((l) => isObj(l) && Array.isArray(l.ranges));
     if (c.srs) c.srs = keep(c.srs, (v, k) => isVerse(+k) && pair(v));
     if (c.words) c.words = keep(c.words, pair);

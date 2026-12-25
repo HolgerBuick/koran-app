@@ -1,6 +1,6 @@
 # Koran-App – Projektnotizen und Übergabe für Claude Code
 
-Stand: 25. Dezember 2026 · Version 1.51.0 · Branch `main`
+Stand: 25. Dezember 2026 · Version 1.52.0 · Branch `main`
 
 ## 1. Worum es geht
 
@@ -118,6 +118,8 @@ Seit 1.48: ganz Juz Amma (78–114) dabei. `SURAS` steht in der vorgeschlagenen 
 **Lange Suren (seit 1.50):** `.verses > .verse` hat `content-visibility: auto` (nur hinter `@supports (overflow-anchor: auto)`, also nicht in Safari). Höhen sind dadurch erst geschätzt: Zum Springen immer `Q.settle()` benutzen (rückt ein paar Bilder lang nach), „Zurück“ merkt sich zusätzlich zur Pixelzahl den obersten Vers.
 **Weiter in der Sure (seit 1.51):** `/read/<sure>` ohne Vers zeigt `.resume-bar`, wenn `S.places` in dieser Sure eine Stelle ab Vers 4 hat; solange man oben bleibt, wird sie nicht überschrieben.
 **Erinnerung (seit 1.50):** Leseplan → „Täglich erinnern“ (`P.reminder`, `P.ics`): Google-Kalender-Link oder `.ics`-Datei. Auf echten Handys noch nicht geprüft.
+
+**Gleiche Adresse (seit 1.52):** Ein Link auf die aktuelle Adresse löst im Browser nichts aus. `app.js` fängt solche Klicks auf `a[href^="#/"]` ab und baut die Seite neu auf; aus Code `Q.open(pfad)` statt `Q.go` benutzen, wenn man schon dort sein kann.
 
 **Zwei Fenster (seit 1.49):** `takeOver()` in `store.js` übernimmt den Stand des anderen Fensters (`storage`-Ereignis und vor jedem Speichern) und führt eigene, ungespeicherte Änderungen mit `C.merge` zusammen. Geladenes und Eingespieltes läuft durch `clean()`; ein unlesbarer Stand bleibt als `quran-app/v1.defekt` liegen. `places` = zuletzt gelesene Stellen (nur auf dem Gerät).
 

@@ -3,7 +3,7 @@
   'use strict';
   const Q = window.Q, h = Q.h, D = Q.Data, S = Q.Store, ui = Q.ui, O = Q.Offline;
   const V = (Q.Views = Q.Views || {});
-  Q.VERSION = '1.51.0'; // bei Änderungen zusammen mit VERSION in sw.js erhöhen
+  Q.VERSION = '1.52.0'; // bei Änderungen zusammen mit VERSION in sw.js erhöhen
 
   const pad3 = (n) => String(n).padStart(3, '0');
   const rangeOf = (n) => { const [a, b] = D.surahRange(n); const o = []; for (let i = a; i < b; i++) o.push(i); return o; };
@@ -12,22 +12,24 @@
   const surahItem = (s) => h('a.item', { href: '#/read/' + s.n }, ui.rosette(s.n),
     h('div.tx', h('b', s.tr), h('small', s.de + ' · ' + s.v + ' ' + Q.plural(s.v, 'Vers', 'Verse') + ' · ' + (s.rev === 'M' ? 'mekkanisch' : 'medinensisch'))),
     h('span.arn', { lang: 'ar' }, s.ar));
+  const folderName = (k) => (Q.RECITERS.some((x) => x.id === k) ? Q.reciter(k).name : 'Ordner „' + k + '“ (unbekannt)');
+  const verses = (n) => n + ' ' + Q.plural(n, 'Vers', 'Verse');
   const rerender = () => window.dispatchEvent(new HashChangeEvent('hashchange'));
   const playOne = (i, ctx) => Q.Player.play([{ i }], { single: true, repeatVerse: 1, ctx });
 
   /* ====================================================================
      SUCHE
      ==================================================================== */
-  let lastSearch = { q: '', scope: 'all' };
+  let lastSearch = { q: '', scope: 'all', shown: 40 };
 
   V.search = (qs) => {
     const root = h('div');
     root.appendChild(ui.topbar({ title: 'Suche', sub: 'Arabisch · Deutsch · Umschrift · 2:255' }));
     const inp = h('input.field', { type: 'search', placeholder: 'Wort, Sure oder Vers (z. B. 2:255) …', autocomplete: 'off', autocapitalize: 'off', spellcheck: 'false', 'aria-label': 'Suche', enterkeyhint: 'search' });
     inp.value = qs.get('q') != null ? qs.get('q') : lastSearch.q;
-    let scope = lastSearch.scope, shown = 40, token = 0;
+    let scope = lastSearch.scope, shown = inp.value === lastSearch.q ? lastSearch.shown : 40, token = 0;
     const out = h('div');
-    const seg = ui.seg([{ v: 'all', t: 'Alles' }, { v: 'ar', t: 'Arabisch' }, { v: 'de', t: 'Deutsch' }, { v: 'tr', t: 'Umschrift' }], scope, (v) => { scope = lastSearch.scope = v; shown = 40; run(); });
+    const seg = ui.seg([{ v: 'all', t: 'Alles' }, { v: 'ar', t: 'Arabisch' }, { v: 'de', t: 'Deutsch' }, { v: 'tr', t: 'Umschrift' }], scope, (v) => { scope = lastSearch.scope = v; shown = lastSearch.shown = 40; run(); });
     root.append(h('div.search-box', Q.icon('search', 18), inp), h('div', { style: { height: '10px' } }), seg, h('div', { style: { height: '4px' } }), out);
 
     /* zuletzt gesucht (nur auf diesem Gerät): gemerkt wird, was zu einem Treffer geführt hat oder mit Enter bestätigt wurde */
@@ -84,7 +86,7 @@
         };
         res.hits.slice(0, shown).forEach((x) => list.appendChild(mk(x)));
         out.appendChild(list);
-        if (res.hits.length > shown) out.appendChild(h('button.btn.block', { type: 'button', style: { marginTop: '12px' }, onclick: () => { shown += 40; render(res, text); } }, 'Mehr anzeigen (' + (res.hits.length - shown) + ' weitere)'));
+        if (res.hits.length > shown) out.appendChild(h('button.btn.block', { type: 'button', style: { marginTop: '12px' }, onclick: () => { shown = lastSearch.shown = shown + 40; render(res, text); } }, 'Mehr anzeigen (' + (res.hits.length - shown) + ' weitere)'));
       } else if (!jump && !res.surahs.length) {
         out.appendChild(ui.empty('Nichts gefunden für „' + text.trim() + '“. Probiere ein kürzeres Wort oder einen anderen Suchbereich.', 'search'));
       }
@@ -103,7 +105,7 @@
       }
       render(D.search(text, scope), text);
     };
-    const runLater = Q.debounce(() => { shown = 40; run(); }, 220);
+    const runLater = Q.debounce(() => { shown = lastSearch.shown = 40; run(); }, 220);
     inp.addEventListener('input', runLater);
     inp.addEventListener('keydown', (e) => { if (e.key === 'Enter') { remember(inp.value); inp.blur(); } });
     run();
@@ -159,10 +161,11 @@
   /* ====================================================================
      LESEZEICHEN & NOTIZEN
      ==================================================================== */
+  const bmView = { tab: 'bm', group: -1, sorted: false };   // bleibt, wenn man aus dem Leser zurückkommt
   V.bookmarks = () => {
     const root = h('div');
     root.appendChild(ui.topbar({ title: 'Lesezeichen & Notizen', back: '/more' }));
-    let tab = 'bm';
+    let { tab, group, sorted } = bmView;
     const list = h('div');
     const seg = ui.seg([{ v: 'bm', t: 'Lesezeichen' }, { v: 'notes', t: 'Notizen' }], tab, (v) => { tab = v; draw(); });
     // Durchsuchen: Notiztext, Übersetzung, Surenname und Versangabe (z. B. „2:255“)
@@ -177,7 +180,6 @@
     };
     root.append(seg, h('div', { style: { height: '8px' } }), qIn, h('div', { style: { height: '8px' } }), list);
 
-    let group = -1, sorted = false;   // gewählte Farbe (-1 = alle), Reihenfolge
     const rename = (g) => {
       const inp = h('input.field', { type: 'text', value: S.bmName(g), maxlength: 30, 'aria-label': 'Name für diese Farbe' });
       const ok = () => { S.setBmName(g, inp.value.trim()); sh.close(); };
@@ -201,6 +203,7 @@
         tab === 'bm' ? h('button.bm-tag', { type: 'button', 'aria-label': 'Farbe ändern, jetzt: ' + S.bmName(S.bmGroup(i)), onclick: () => ui.bmSheet(i) }, h('i.bm-dot', { style: { background: 'var(--bm' + S.bmGroup(i) + ')' } }), S.bmName(S.bmGroup(i))) : null);
     };
     const draw = () => {
+      Object.assign(bmView, { tab, group, sorted });
       list.replaceChildren();
       if (tab === 'bm') {
         const arr = S.state.bookmarks;
@@ -248,7 +251,7 @@
   const foundText = (counts) => {
     const ks = Object.keys(counts).filter((k) => counts[k] > 0);
     if (!ks.length) return 'noch keine Aufnahmen darin.';
-    return ks.map((k) => (Q.RECITERS.some((x) => x.id === k) ? Q.reciter(k).name : 'Ordner „' + k + '“ (unbekannt)') + ': ' + counts[k] + ' Verse').join(' · ');
+    return ks.map((k) => folderName(k) + ': ' + verses(counts[k])).join(' · ');
   };
   const reportScan = (r) => {
     if (!r.total) Q.toast('Im Ordner „' + O.dirName + '“ sind noch keine Aufnahmen. Neue Downloads werden dort gespeichert.', { ms: 6000 });
@@ -569,9 +572,9 @@
     const drawPer = async () => {
       const per = O.reciterBytes(), cnt = O.reciterCounts(), ks = Object.keys(cnt).filter((k) => cnt[k] > 0);
       perHolder.replaceChildren(...(ks.length ? [h('div', { style: { padding: '0 0 4px' } }, ks.map((k) => h('div.dl-row',
-        h('div.tx', h('b', Q.RECITERS.some((x) => x.id === k) ? Q.reciter(k).name : 'Ordner „' + k + '“ (unbekannt)'), h('small', cnt[k] + ' Verse' + (per[k] ? ' · ' + Q.fmtBytes(per[k]) : ''))),
+        h('div.tx', h('b', folderName(k)), h('small', verses(cnt[k]) + (per[k] ? ' · ' + Q.fmtBytes(per[k]) : ''))),
         h('div.acts', Q.iconBtn('trash', 'Alles von diesem Rezitator löschen', async () => {
-          if (await Q.confirm('Alle gespeicherten Aufnahmen von ' + Q.reciter(k).name + ' löschen (' + cnt[k] + ' Verse)?', { ok: 'Alles löschen', danger: true })) {
+          if (await Q.confirm('Alle gespeicherten Aufnahmen von ' + folderName(k) + ' löschen (' + verses(cnt[k]) + ')?', { ok: 'Alles löschen', danger: true })) {
             const keys = []; for (let i = 0; i < 6236; i++) if (O.has(k + '/' + i)) keys.push(k + '/' + i);
             delDone(await O.del(keys));
           }
@@ -794,11 +797,11 @@
         h('li', 'Teilen per Link, QR-Code oder als schönes Vers-Bild'))),
       ui.sec('Was ist neu'),
       h('div.card', h('dl.news', ...[
+        ['1.52', 'Gründlich überarbeitet: „Weiter“ nach einer Wiederholungsrunde funktioniert wieder, auf schmalen Handys wird nichts mehr abgeschnitten, und beim Zurückkommen bleiben Suchtreffer und der Reiter „Notizen“ so, wie du sie verlassen hast.'],
         ['1.51', 'Öffnest du eine Sure, in der du schon weiter warst, führt dich „Weiter bei Vers …“ direkt an die Stelle.'],
         ['1.50', 'Lange Suren öffnen jetzt deutlich schneller (auf Android und am Computer). Im Leseplan gibt es „Täglich erinnern“: Uhrzeit wählen und in deinen Kalender eintragen.'],
         ['1.49', 'Die Suche findet Arabisch jetzt auch in gewöhnlicher Schreibweise (z. B. „الكتاب“), „dass“ findet „daß“, und Surennamen wie „Baqarah“ oder „Yaseen“ werden erkannt. Auf der Startseite stehen weitere zuletzt gelesene Suren, bei den Karteikarten kann man eine Bewertung zurücknehmen, und zwei offene Fenster überschreiben sich nicht mehr.'],
         ['1.48', '„Arabisch verstehen“ umfasst jetzt ganz Juz Amma: Die Suren 78 bis 92 sind dazugekommen, mit 351 neuen Wörtern. An vielen Stellen passt die Bedeutung jetzt besser zum Vers.'],
-        ['1.47', 'Arabisch verstehen: ganze Suren Wort für Wort am Stück hören, Übungen nach Gehör, übersichtlichere Seite und ein eigener Bereich in der Statistik. Auch im Hifz-Trainer ist jetzt das gesprochene Wort markiert.'],
       ].flatMap(([v, t]) => [h('dt', 'Version ' + v), h('dd', t)]))),
       ui.sec('Quellen & Lizenzen'),
       h('div.card', { style: { fontSize: '14.5px', lineHeight: 1.65 } },

@@ -109,6 +109,7 @@
     };
 
     const draw = () => {
+      Q.Player.stop();   // die Aufnahme der vorigen Karte nicht in die nächste hineinsprechen lassen
       if (!queue.length) return finish();
       const card = queue[0], i = card.i, r = D.ref(i), s = D.S[r.s - 1];
       revealed = false;
@@ -386,7 +387,7 @@
           h('div.row.between', h('div', h('b', D.S[s - 1].tr + ' · Vers ' + from + (to > from ? '–' + to : '')), h('div.muted', { style: { fontSize: '13px' } }, D.S[s - 1].de)),
             h('button.btn.small', { type: 'button', onclick: () => { Q.Player.stop(); setup(); } }, 'Ändern')),
           stat, h('div.chips', { style: { justifyContent: 'center', marginTop: '10px' } }, knownBtn),
-          h('div.row.gap-s', { style: { marginTop: '14px', alignItems: 'center' } },
+          h('div.row.gap-s.lvl-row', { style: { marginTop: '14px', alignItems: 'center' } },
             h('button.btn.small', { type: 'button', 'aria-label': 'Weniger verbergen', onclick: () => setLevel(level - 1) }, Q.icon('eye', 16), 'Weniger'),
             h('div.grow', { style: { textAlign: 'center', fontSize: '14px' } }, lvlLabel),
             h('button.btn.small', { type: 'button', 'aria-label': 'Mehr verbergen', onclick: () => setLevel(level + 1) }, Q.icon('eye-off', 16), 'Mehr')),
@@ -498,7 +499,8 @@
       const bag = []; for (const x of Q.shuffle(P).slice(0, 60)) for (const w of D.words(x)) { const f = D.foldAr(w); if (f !== fa && f.length >= 2 && Math.abs(f.length - fa.length) <= 2) bag.push(w); }
       const opts = [answer], seen = new Set([fa]);
       for (const w of Q.shuffle(bag)) { const f = D.foldAr(w); if (seen.has(f)) continue; seen.add(f); opts.push(w); if (opts.length === 4) break; }
-      while (opts.length < 4) opts.push(Q.pick(D.words(Q.pick(P))));
+      // sehr kleiner Bereich: Wörter aus dem ganzen Koran dazunehmen, nie zweimal dasselbe
+      for (let t = 0; opts.length < 4 && t < 500; t++) { const w = Q.pick(D.words(Math.floor(Math.random() * 6236))), f = D.foldAr(w); if (f.length >= 2 && !seen.has(f)) { seen.add(f); opts.push(w); } }
       return { kind, i, words, k, options: Q.shuffle(opts), correct: answer, ar: true };
     }
     if (kind === 'next') {
@@ -625,7 +627,7 @@
       } }, Q.icon('plus', 18), 'Zur Liste hinzufügen');
 
       // Listenverwaltung
-      const sel = h('select.field', { 'aria-label': 'Quizliste wählen' }, lists().map((l) => h('option', { value: l.id }, l.name + ' (' + poolFor(l.ranges).length + ' Verse)')));
+      const sel = h('select.field', { 'aria-label': 'Quizliste wählen' }, lists().map((l) => h('option', { value: l.id }, l.name + ' (' + poolFor(l.ranges).length + ' ' + Q.plural(poolFor(l.ranges).length, 'Vers', 'Verse') + ')')));
       sel.value = S.state.quizActive;
       sel.addEventListener('change', () => { S.state.quizActive = sel.value; keep(); setup(); });
       const listBtns = h('div.row.gap-s', { style: { flexWrap: 'wrap', marginTop: '8px' } },
@@ -661,7 +663,7 @@
         ui.sec('Quizliste'),
         h('div.card', h('b', { style: { fontSize: '17px' } }, active().name), h('p.muted', { style: { fontSize: '13px', margin: '2px 0 8px' } }, 'Alles, was du auswählst, wird automatisch in dieser Liste gespeichert. Du kannst mehrere Listen anlegen und jederzeit oben wechseln.'), listBtns,
           h('div', { style: { height: '14px' } }), h('b', { style: { fontSize: '14px' } }, 'Inhalt der Liste'), h('div', { style: { height: '6px' } }), chips,
-          h('small.muted', poolSize + ' Verse in der Auswahl'),
+          h('small.muted', poolSize + ' ' + Q.plural(poolSize, 'Vers', 'Verse') + ' in der Auswahl'),
           h('div.row.gap-s', { style: { flexWrap: 'wrap', margin: '10px 0' } }, quick('Juz Amma', { t: 's', a: 78, b: 114 }), quick('Kurze Suren', { t: 's', a: 100, b: 114 }), quick('Karteikarten', { t: 'l' }), S.knownCount() ? quick('Auswendig gelernt', { t: 'k' }) : null, quick('Ganzer Koran', { t: 's', a: 1, b: 114 }),
             ranges.length ? h('button.btn.small.ghost', { type: 'button', onclick: () => { ranges.length = 0; keep(); setup(); } }, 'Leeren') : null)),
         ui.sec('Zur Liste hinzufügen'),
@@ -937,7 +939,7 @@
         h('div.stack', { style: { marginTop: '12px' } },
           uniq.length ? h('button.btn.primary.block', { type: 'button', onclick: () => play(uniq, null, known) }, Q.icon('refresh', 18), 'Falsche nochmal üben (' + uniq.length + ' ' + Q.plural(uniq.length, 'Vers', 'Verse') + ')') : null,
           uniq.length && known ? h('div.notice', 'Die Verse mit Fehlern liegen jetzt in deinen Karteikarten und sind heute zum Wiederholen dran.') : null,
-          uniq.length && !known ? h('button.btn.block', { type: 'button', onclick: () => { const k = S.addToLearn(uniq); Q.toast(k ? k + ' Verse zu den Karteikarten hinzugefügt.' : 'Schon in den Karteikarten.'); } }, Q.icon('layers', 18), 'Falsche Verse zu den Karteikarten (' + uniq.length + ')') : null,
+          uniq.length && !known ? h('button.btn.block', { type: 'button', onclick: () => { const k = S.addToLearn(uniq); Q.toast(k ? k + ' ' + Q.plural(k, 'Vers', 'Verse') + ' zu den Karteikarten hinzugefügt.' : 'Schon in den Karteikarten.'); } }, Q.icon('layers', 18), 'Falsche Verse zu den Karteikarten (' + uniq.length + ')') : null,
           h('button.btn' + (uniq.length ? '' : '.primary') + '.block', { type: 'button', onclick: () => play(pool, null, known) }, Q.icon('refresh', 18), 'Nochmal spielen'),
           h('button.btn.block.ghost', { type: 'button', onclick: setup }, 'Einstellungen ändern')));
       };

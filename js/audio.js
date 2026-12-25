@@ -743,8 +743,10 @@
     function prev() {
       if (!queue.length) return;
       clearGap(); rep = 0;
-      if (el.currentTime > 3) { el.currentTime = 0; return; }
+      // Während des Ladens steht in el noch der alte Vers – dessen Zeit zählt nicht
+      if (state !== 'loading' && el.currentTime > 3) { el.currentTime = 0; return; }
       if (pos > 0) { pos--; load(); }
+      else if (state !== 'loading') { if (needLoad || !el.src) load(); else el.currentTime = 0; }   // am ersten Vers: von vorn
     }
     function stop() {
       clearGap(); token++; el.pause(); try { el.removeAttribute('src'); el.load(); } catch (e) { /* ignore */ }

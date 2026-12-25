@@ -631,3 +631,19 @@ body.has-card { padding-bottom: 32vh; }
 /* Lange Suren öffnen schnell: Verse außerhalb des Bildschirms baut der Browser erst beim Näherkommen auf */
 /* Nur dort, wo der Browser beim Aufbauen die Leseposition hält (nicht Safari), sonst würde es beim Hochscrollen ruckeln */
 @supports (overflow-anchor: auto) { .verses > .verse { content-visibility: auto; contain-intrinsic-size: auto 300px; } }
+
+/* ===== Schmale Handys und lange Wörter ===== */
+.notice, .result, .verse .note, .flow-card .note, .confirm-text, .toast { overflow-wrap: anywhere; }
+.seg button { min-width: 0; }
+@media (max-width: 359px) {
+  .seg button { padding-left: 3px; padding-right: 3px; font-size: 13px; }
+  .topbar { gap: 4px; padding-left: 6px; padding-right: 6px; }
+  .topbar .icon-btn { width: 36px; height: 40px; }
+  .topbar .acts { gap: 0; }
+  .topbar h1 { font-size: 19px; }
+  .quiz-start .form-grid { grid-template-columns: 1fr; }
+  .setrow .seg { flex: 1 1 100%; }
+  .lvl-row { gap: 4px; }
+  .lvl-row .btn { padding-left: 8px; padding-right: 8px; gap: 4px; }
+  .lvl-row b { font-size: 13px; }
+}
