@@ -1,6 +1,6 @@
 # Koran-App – Projektnotizen und Übergabe für Claude Code
 
-Stand: 25. Dezember 2026 · Version 1.49.0 · Branch `main`
+Stand: 25. Dezember 2026 · Version 1.50.0 · Branch `main`
 
 ## 1. Worum es geht
 
@@ -115,6 +115,9 @@ Seit 1.47: Markierung auch im Hifz-Trainer (`#h<i> .w`), „Ganze Sure hören“
 Seit 1.48: ganz Juz Amma (78–114) dabei. `SURAS` steht in der vorgeschlagenen Reihenfolge, nicht nach Nummer. In `stellen.tsv` heißt „=“ am Anfang: fester Text statt gebeugtem Zeitwort („=verflucht sei“).
 
 **Suche (seit 1.49):** `data/suche-ar.json` = Arabisch in gewöhnlicher Schreibweise (aus `ara-quransimple`, erzeugt `build_data.py`), Wort für Wort passend zum angezeigten Text; erst bei arabischer Eingabe geladen (`D.loadSimple`), durchsucht wird beides. `D.highlightAr` markiert ganze Wörter. `ß` wird wie `ss` behandelt, Surennamen über `D.nameMatch`.
+**Lange Suren (seit 1.50):** `.verses > .verse` hat `content-visibility: auto` (nur hinter `@supports (overflow-anchor: auto)`, also nicht in Safari). Höhen sind dadurch erst geschätzt: Zum Springen immer `Q.settle()` benutzen (rückt ein paar Bilder lang nach), „Zurück“ merkt sich zusätzlich zur Pixelzahl den obersten Vers.
+**Erinnerung (seit 1.50):** Leseplan → „Täglich erinnern“ (`P.reminder`, `P.ics`): Google-Kalender-Link oder `.ics`-Datei. Auf echten Handys noch nicht geprüft.
+
 **Zwei Fenster (seit 1.49):** `takeOver()` in `store.js` übernimmt den Stand des anderen Fensters (`storage`-Ereignis und vor jedem Speichern) und führt eigene, ungespeicherte Änderungen mit `C.merge` zusammen. Geladenes und Eingespieltes läuft durch `clean()`; ein unlesbarer Stand bleibt als `quran-app/v1.defekt` liegen. `places` = zuletzt gelesene Stellen (nur auf dem Gerät).
 
 **Online speichern (seit 1.45, Holgers Wunsch „auf Hetzner Server wie bei der Study-App“):** nutzt den vorhandenen Speicherdienst der Study-App (`https://insel.tsoo.de/api/lernstand`, Code `learning-app/server/lernstand.mjs` im Repository `colab-knowledge-graph`, eingerichtet mit dessen `install.sh`); am Server war nichts zu ändern. Freiwillig, 16-stelliger Code statt Konto, AES-GCM auf dem Gerät, eigene Kennung (`koran-id:`/`koran-key:`), daher getrennt von der Study-App. `C.pack()` macht aus dem Lernstand einzelne Einträge, `C.merge(l, r, b)` führt sie mit dem letzten gemeinsamen Stand `state.cloud.base` zusammen (steht bewusst im selben Speicher-Eintrag wie der Lernstand). Neue Felder in `Q.Store.state`, die mitwandern sollen, in `pack`, `unpack` und `OWN` eintragen. Nicht abgeglichen: Einstellungen, angefangenes Quiz, Suchverlauf. Zurücksetzen trennt die Verbindung; der Code steht nie in der Sicherungsdatei. Am echten Server und auf echten Handys noch nicht geprüft.

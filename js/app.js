@@ -38,12 +38,36 @@
   let entry = null;
   try { history.scrollRestoration = 'manual'; } catch (e) { /* egal */ }
   function trackEntry() {
-    if (entry) scrolls.set(entry, window.scrollY);
+    if (entry) scrolls.set(entry, { y: window.scrollY, v: topVerse() });
     const was = entry;
     entry = history.state && history.state.k;
     if (!entry) { entry = Date.now().toString(36) + Math.random().toString(36).slice(2, 7); try { history.replaceState({ k: entry }, ''); } catch (e) { /* egal */ } return null; }
     return entry !== was && scrolls.has(entry) ? scrolls.get(entry) : null;
   }
+  // Im Leser zusätzlich den obersten sichtbaren Vers merken: Verse außerhalb des Bildschirms haben nur eine
+  // geschätzte Höhe (content-visibility), eine reine Pixelzahl würde daneben landen
+  function topVerse() {
+    const el = window.scrollY > 0 && Q.$$('.verses .verse').find((x) => x.getBoundingClientRect().bottom > 100);
+    return el && el.id ? { id: el.id, top: el.getBoundingClientRect().top } : null;
+  }
+  function restoreScroll(at) {
+    const place = () => {
+      const el = at.v && document.getElementById(at.v.id);
+      const top = el ? window.scrollY + el.getBoundingClientRect().top - at.v.top : at.y;
+      window.scrollTo({ top, behavior: 'instant' });
+    };
+    if (at.v) Q.settle(place); else place();
+  }
+  /* Zu einem Vers springen und ein paar Bilder lang nachrücken, bis die Höhen der Verse rundherum feststehen.
+     Sobald man selbst scrollt oder die Seite wechselt, hört das auf. */
+  Q.settle = (place) => {
+    const my = runToken; let n = 0, stop = false;
+    const end = () => { stop = true; };
+    ['touchstart', 'wheel', 'keydown', 'mousedown'].forEach((t) => window.addEventListener(t, end, { once: true, passive: true }));
+    const step = () => { if (stop || my !== runToken) return; place(); if (++n < 8) requestAnimationFrame(step); };
+    place();
+    requestAnimationFrame(step);
+  };
   async function run() {
     const view = Q.$('#view');
     const backTo = trackEntry();
@@ -73,7 +97,7 @@
     const h1 = navCount > 1 && view.querySelector('h1');
     if (h1 && !view.contains(document.activeElement)) { h1.tabIndex = -1; h1.focus({ preventScroll: true }); }
     res.mounted && res.mounted();
-    if (backTo != null) window.scrollTo({ top: backTo, behavior: 'instant' });
+    if (backTo) restoreScroll(backTo);
   }
 
   /* ---------- Navigation ---------- */
