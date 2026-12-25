@@ -1571,6 +1571,84 @@ test('Online speichern: zwei Geräte, Zusammenführen, Löschen, Ausfall, Aussch
   await ctx.close(); await ctx2.close();
 });
 
+test('Gleiche Seite: „Weiter“ nach der Wiederholung und „weiter auswendig lernen“ tun etwas', async () => {
+  const { ctx, pg } = await openApp('/');
+  await setState(pg, (Q) => Q.Store.addToLearn(Array.from({ length: 31 }, (_, i) => i)));
+  await go(pg, '/learn/review');
+  for (let k = 0; k < 30; k++) { await btn(pg, 'Aufdecken').click(); await pg.locator('#view .grade .g2').click(); }
+  await btn(pg, /^Weiter \(1 fällig\)/).click();
+  await btn(pg, 'Aufdecken').waitFor({ timeout: 3000 });
+  assert(await pg.evaluate(() => !Q.Player.active), 'die Aufnahme der vorigen Karte läuft weiter');
+  await setState(pg, (Q) => Q.Store.setHifz({ s: 2, from: 1, to: 5, rv: 3, rb: 2, level: 0, pos: 2, blk: 0 }));
+  await go(pg, '/learn/hifz?weiter=1');
+  await btn(pg, 'Ändern').click();
+  await pg.locator('#view a.hifz-resume').click();
+  await btn(pg, 'Ändern').waitFor({ timeout: 3000 });
+  await sanity(pg, 'gleiche Seite');
+  await ctx.close();
+});
+
+test('Pfeiltasten im Diagramm blättern nicht im Player; Zurück am ersten Vers', async () => {
+  const { ctx, pg } = await openApp('/stats');
+  await pg.evaluate(() => Q.Player.play([{ i: 0 }, { i: 1 }], { repeatVerse: 100, ctx: 'read' }));
+  await pg.locator('#view .mosaic').focus();
+  await pg.keyboard.press('ArrowRight');
+  assert(await pg.evaluate(() => Q.Player.pos) === 0, 'Pfeiltaste im Diagramm hat den Vers gewechselt');
+  // während des Ladens zweimal zurück: die Zeit des alten Verses zählt nicht
+  const pos = await pg.evaluate(() => {
+    Object.defineProperty(Q.Player.el, 'currentTime', { configurable: true, get: () => 9, set: () => {} });
+    Q.Player.play([{ i: 0 }, { i: 1 }, { i: 2 }], { start: 2, ctx: 'read' });
+    Q.Player.prev(); Q.Player.prev();
+    delete Q.Player.el.currentTime;
+    return Q.Player.pos;
+  });
+  assert(pos === 0, 'zweimal Zurück während des Ladens: Stelle ' + pos);
+  await ctx.close();
+});
+
+test('Zurück aus dem Leser: Lesezeichen-Reiter und „Mehr anzeigen“ bleiben', async () => {
+  const { ctx, pg } = await openApp('/search');
+  await pg.locator('#view input[type=search]').fill('Paradies');
+  await btn(pg, /^Mehr anzeigen/).click();
+  const n = await pg.locator('#view .result').count();
+  await go(pg, '/read/1'); await pg.goBack(); await pg.waitForTimeout(400);
+  assert(await pg.locator('#view .result').count() === n && n > 40, 'Suchtreffer wieder eingeklappt');
+  await setState(pg, (Q) => Q.Store.setNote(3, 'Merken'));
+  await go(pg, '/bookmarks'); await btn(pg, 'Notizen').click();
+  await go(pg, '/read/1'); await pg.goBack(); await pg.waitForTimeout(400);
+  assert(await pg.locator('#view .result').count() === 1, 'Reiter „Notizen“ nicht gemerkt');
+  await ctx.close();
+});
+
+test('Unbekannter Ordner und kaputter Leseplan', async () => {
+  const { ctx, pg } = await openApp('/');
+  await pg.evaluate(() => Q.Store.importJSON(JSON.stringify({ app: 'koran-app', data: { plan: {} } })));
+  await go(pg, '/plan'); await go(pg, '/'); await sanity(pg, 'kaputter Plan');
+  await pg.evaluate(() => Q.Offline.put('Mein_Ordner/0', new Blob([new Uint8Array(400)], { type: 'audio/mpeg' })));
+  await go(pg, '/offline');
+  await pg.locator('#view details.more-box > summary').click();
+  await pg.locator('#view button[aria-label="Alles von diesem Rezitator löschen"]').click();
+  const t = await pg.locator('.sheet .confirm-text').innerText();
+  assert(t.includes('Mein_Ordner') && t.includes('1 Vers)'), 'falsche Rückfrage: ' + t);
+  await ctx.close();
+});
+
+test('Sehr schmales Handy mit großer Schrift: nichts steht seitlich über oder ist abgeschnitten', async () => {
+  const { ctx, pg } = await openApp('/', { viewport: { width: 320, height: 640 } });
+  await setState(pg, (Q) => {
+    Q.Store.setSetting('arSize', 60); Q.Store.setSetting('deSize', 24); Q.Store.toggleBookmark(261);
+    document.documentElement.style.setProperty('--ui-font', 'Verdana, "DejaVu Sans", sans-serif');   // manche Handys haben eine breite Schrift
+    Q.Store.setNote(261, 'Donaudampfschifffahrtsgesellschaftskapitaensmuetzenhalterungsbefestigung');
+  });
+  for (const r of ['/search', '/search?q=Geduld', '/bookmarks', '/settings', '/learn/quiz', '/learn/hifz?s=2&from=1&to=3&go=1', '/read/2/255']) {
+    await go(pg, r); await sanity(pg, r);
+    const cut = await pg.evaluate(() => [...document.querySelectorAll('#view button, #view .topbar h1')].filter((e) => e.clientWidth && e.scrollWidth > e.clientWidth + 2).map((e) => e.innerText));
+    assert(!cut.length, r + ': abgeschnitten – ' + cut.join(', '));
+    assert(await pg.evaluate(() => { const b = document.querySelector('.lvl-row b'); return !b || b.scrollWidth <= b.clientWidth + 1 && b.getBoundingClientRect().right <= b.parentElement.getBoundingClientRect().right; }), r + ': Stufe abgeschnitten');
+  }
+  await ctx.close();
+});
+
 /* =====================================================================
    Ablauf
    ===================================================================== */

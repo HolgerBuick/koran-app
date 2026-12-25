@@ -30,6 +30,14 @@
   Q.rerender = () => { replacing = true; return run(); };   // aktuelle Seite neu aufbauen
   Q.back = (fallback = '/') => { if (history.length > 1 && navCount > 1) history.back(); else Q.go(fallback); };
 
+  /* Ein Link auf die Seite, auf der man schon ist, löst im Browser nichts aus („Weiter“ wirkte tot) – dann neu aufbauen */
+  Q.open = (path) => { if ((location.hash || '#/') === '#' + path) { Q.closeSheets(); Q.rerender(); } else Q.go(path); };
+  document.addEventListener('click', (e) => {
+    if (e.defaultPrevented || e.button || e.ctrlKey || e.metaKey || e.shiftKey) return;
+    const a = e.target.closest && e.target.closest('a[href^="#/"]');
+    if (a && a.getAttribute('href') === (location.hash || '#/')) { e.preventDefault(); Q.open(a.getAttribute('href').slice(1)); }
+  });
+
   function setNav(id) {
     Q.$$('#nav a').forEach((a) => { const on = a.dataset.id === id; a.classList.toggle('on', on); if (on) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current'); });
   }
@@ -39,6 +47,7 @@
   try { history.scrollRestoration = 'manual'; } catch (e) { /* egal */ }
   function trackEntry() {
     if (entry) scrolls.set(entry, { y: window.scrollY, v: topVerse() });
+    if (scrolls.size > 100) scrolls.delete(scrolls.keys().next().value);
     const was = entry;
     entry = history.state && history.state.k;
     if (!entry) { entry = Date.now().toString(36) + Math.random().toString(36).slice(2, 7); try { history.replaceState({ k: entry }, ''); } catch (e) { /* egal */ } return null; }
@@ -62,9 +71,10 @@
      Sobald man selbst scrollt oder die Seite wechselt, hört das auf. */
   Q.settle = (place) => {
     const my = runToken; let n = 0, stop = false;
-    const end = () => { stop = true; };
-    ['touchstart', 'wheel', 'keydown', 'mousedown'].forEach((t) => window.addEventListener(t, end, { once: true, passive: true }));
-    const step = () => { if (stop || my !== runToken) return; place(); if (++n < 8) requestAnimationFrame(step); };
+    const inputs = ['touchstart', 'wheel', 'keydown', 'mousedown'];
+    const end = () => { stop = true; inputs.forEach((t) => window.removeEventListener(t, end)); };
+    inputs.forEach((t) => window.addEventListener(t, end, { passive: true }));
+    const step = () => { if (stop || my !== runToken) return end(); place(); if (++n < 8) requestAnimationFrame(step); else end(); };
     place();
     requestAnimationFrame(step);
   };
@@ -122,7 +132,7 @@
     const bar = h('div.mini-bar', { onclick: (e) => { const rc = e.currentTarget.getBoundingClientRect(); P.seek((e.clientX - rc.left) / rc.width); } }, h('span', fill));
     const pp = h('button.icon-btn.play', { type: 'button', onclick: () => P.toggle() });
     const el = h('div.mini', bar,
-      h('button.mini-main', { type: 'button', onclick: () => { const it = P.item; if (!it) return; const r = D.ref(it.i); Q.go('/read/' + r.s + '/' + (it.bsm ? 1 : r.a)); } }, name, sub),
+      h('button.mini-main', { type: 'button', onclick: () => { const it = P.item; if (!it) return; const r = D.ref(it.i); Q.open('/read/' + r.s + '/' + (it.bsm ? 1 : r.a)); } }, name, sub),
       Q.iconBtn('sliders', 'Wiedergabe-Optionen', () => Q.ui.playerSheet()),
       Q.iconBtn('prev', 'Zurück', () => P.prev()),
       pp,
@@ -202,7 +212,7 @@
   document.addEventListener('keydown', (e) => {
     const t = e.target;
     if (t && (/^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName) || t.isContentEditable)) return;
-    if (e.ctrlKey || e.metaKey || e.altKey) return;
+    if (e.ctrlKey || e.metaKey || e.altKey || e.defaultPrevented) return;   // z. B. Pfeiltasten, die schon ein Diagramm bewegt haben
     if (document.body.classList.contains('modal-open')) return;
     if (e.key === ' ' && Q.Player.active && !(t && t.closest && t.closest('button, a, summary'))) { e.preventDefault(); Q.Player.toggle(); }
     else if (e.key === 'ArrowRight' && Q.Player.active) { Q.Player.next(); }
