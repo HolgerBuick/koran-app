@@ -699,6 +699,7 @@
         const kind = kinds[order[n % order.length]];
         const qn = makeQuestion(kind === 'listen' ? 'surah' : kind, pool); if (kind === 'listen') qn.kind = 'listen';
         n++; show(qn);
+        window.scrollTo(0, 0); // neue Frage immer von oben
       };
       /* Vers/Verse im Quiz anhören (bei Bedarf) */
       // zweites Antippen beendet das Abspielen wieder
@@ -843,14 +844,14 @@
           if (isWords) hintBox.replaceChildren(h('p', { style: { fontSize: '15px', margin: '0' } }, '„' + D.de[qn.i] + '“'));
           if (!replay) S.recordAnswer(qn.kind, solved && !mistakes);
           actions.replaceChildren();
+          fb.className = 'q-done' + (solved ? '' : ' wrong');
           fb.replaceChildren(
-            h('div.notice' + (solved && !mistakes ? '' : '.warn'), { style: { marginTop: '12px' } },
+            h('div.notice' + (solved ? '.good' : '.warn'),
               bonusNow ? h('b', '⭐ Bonuspunkt – ohne Übersetzung gelöst! ') : null,
               h('b', !solved ? (isWords ? 'So lautet der Vers. ' : 'Hier die richtige Reihenfolge. ') : mistakes ? 'Geschafft – mit ' + mistakes + ' ' + Q.plural(mistakes, 'Fehlversuch', 'Fehlversuchen') + '. ' : 'Richtig! '),
               refLink(isWords ? [qn.i] : ids, su.tr + ' ' + r.s + ':' + r.a + (isWords ? '' : '–' + (r.a + ids.length - 1)))),
-            h('div.row.gap-s', { style: { flexWrap: 'wrap' } }, isWords ? listen([qn.i], 'Vers anhören') : listen(ids, 'Alle Verse anhören'), cardBtn(isWords ? [qn.i] : ids)),
-            h('button.btn.primary.block', { type: 'button', style: { marginTop: '12px' }, onclick: nextQ }, n >= cfg.count ? 'Ergebnis ansehen' : 'Weiter', Q.icon('right', 18)));
-          if (!replay) fb.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+            h('div.row.gap-s', { style: { flexWrap: 'wrap' } }, listen(isWords ? [qn.i] : ids), cardBtn(isWords ? [qn.i] : ids)),
+            h('button.btn.primary.block', { type: 'button', onclick: nextQ }, n >= cfg.count ? 'Ergebnis ansehen' : 'Weiter', Q.icon('right', 18)));
         };
         const check = () => {
           const cur = items().map((e) => +e.dataset.v);
@@ -860,7 +861,7 @@
           fb.replaceChildren(h('div.notice.warn', { style: { marginTop: '12px' } }, 'Noch nicht ganz – die roten Zeilen stehen an der falschen Stelle. Verschiebe sie und prüfe nochmal.'));
           if (mistakes >= 2 && !actions.querySelector('.show-sol')) actions.appendChild(h('button.btn.block.ghost.show-sol', { type: 'button', style: { marginTop: '8px' }, onclick: () => {
             ids.forEach((id) => list.appendChild(items().find((e) => +e.dataset.v === id)));
-            items().forEach((e) => e.classList.add('ok')); finish(false);
+            clearMarks(); items().forEach((e) => e.classList.add('ok')); finish(false); // die Lösung ist grün, nicht rot
           } }, 'Lösung zeigen'));
         };
         actions.appendChild(h('button.btn.primary.block', { type: 'button', style: { marginTop: '12px' }, onclick: check }, Q.icon('check', 18), 'Prüfen'));
@@ -913,11 +914,15 @@
             const pBtn = prompt.querySelector('button'); if (pBtn) pBtn.remove(); // nur ein Abspielknopf: unten bei der Antwort
             opts.querySelectorAll('.opt').forEach((x) => { x.disabled = true; if (+x.dataset.v === qn.correct || x.dataset.v === qn.correct) x.classList.add('ok'); });
             if (!ok) b.classList.add('bad');
+            fb.className = 'q-done' + (ok ? '' : ' wrong');
             fb.replaceChildren(
-              h('div.notice' + (ok ? '' : '.warn'), { style: { marginTop: '12px' } }, h('b', ok ? 'Richtig! ' : 'Leider nicht. '), qn.kind === 'cloze' ? 'Vers ' : '', refLink([i], s.tr + ' ' + r.s + ':' + r.a), qn.kind === 'trans' || qn.kind === 'next' || qn.kind === 'prev' ? '' : ' – „' + D.shortText(i, 80) + '“'),
-              h('div.row.gap-s', { style: { flexWrap: 'wrap' } }, listen(both, both.length > 1 ? 'Beide Verse anhören' : 'Vers anhören'), cardBtn(both)),
-              h('button.btn.primary.block', { type: 'button', style: { marginTop: '12px' }, onclick: nextQ }, n >= cfg.count ? 'Ergebnis ansehen' : 'Weiter', Q.icon('right', 18)));
-            if (!replay) fb.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+              h('div.notice' + (ok ? '.good' : '.warn'), h('b', ok ? 'Richtig! ' : 'Leider nicht. '), qn.kind === 'cloze' ? 'Vers ' : '', refLink([i], s.tr + ' ' + r.s + ':' + r.a), qn.kind === 'trans' || qn.kind === 'next' || qn.kind === 'prev' ? '' : ' – „' + D.shortText(i, 80) + '“'),
+              h('div.row.gap-s', { style: { flexWrap: 'wrap' } }, listen(both), cardBtn(both)),
+              h('button.btn.primary.block', { type: 'button', onclick: nextQ }, n >= cfg.count ? 'Ergebnis ansehen' : 'Weiter', Q.icon('right', 18)));
+            if (!replay && !ok) { // die richtige Antwort soll nicht hinter der Leiste verschwinden
+              const good = opts.querySelector('.opt.ok');
+              if (good) { good.style.scrollMarginBottom = (innerHeight - fb.getBoundingClientRect().top + 10) + 'px'; good.scrollIntoView({ block: 'nearest', behavior: 'smooth' }); }
+            }
           };
           b.addEventListener('click', () => answer(false));
           if (view && view.chosen === o) replayAnswer = () => answer(true);

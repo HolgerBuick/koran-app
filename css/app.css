@@ -15,7 +15,7 @@
   --bg: #f6f2e8; --surface: #fffdf8; --surface2: #efe9da; --text: #1c2a26; --muted: #5a6862;
   --primary: #0f6a58; --primary-2: #0a4d40; --on-primary: #ffffff;
   --accent: #b58a2a; --accent-soft: rgba(181, 138, 42, .15); --accent-text: #8a6516;
-  --border: #e3dbc6; --danger: #b3382c; --on-danger: #ffffff; --ok: #1f8a5b;
+  --border: #e3dbc6; --danger: #b3382c; --on-danger: #ffffff; --ok: #18752e;
   --shadow: 0 1px 2px rgba(40, 30, 10, .06), 0 6px 20px rgba(40, 30, 10, .07);
   --hero-1: #0d5c4c; --hero-2: #0a3f35;
   --radius: 16px; --nav-h: 62px; --mini-h: 0px;
@@ -29,7 +29,7 @@
   --bg: #0c1613; --surface: #13211d; --surface2: #1a2b26; --text: #e6eee9; --muted: #93a69e;
   --primary: #45b99d; --primary-2: #2f9a82; --on-primary: #05201a;
   --accent: #d8b255; --accent-soft: rgba(216, 178, 85, .14); --accent-text: #e0be6a;
-  --border: #25372f; --danger: #e5675a; --on-danger: #1f0805; --ok: #4cc58f;
+  --border: #25372f; --danger: #e5675a; --on-danger: #1f0805; --ok: #5fce6c;
   --shadow: 0 1px 2px rgba(0, 0, 0, .4), 0 8px 24px rgba(0, 0, 0, .35);
   --hero-1: #123c33; --hero-2: #0b2721;
   color-scheme: dark;
@@ -38,7 +38,7 @@
   --bg: #f0e3c6; --surface: #f8eed8; --surface2: #e9d8b2; --text: #3a2d1b; --muted: #615239;
   --primary: #7a4b17; --primary-2: #5e3a10; --on-primary: #fff8ea;
   --accent: #a0621c; --accent-soft: rgba(160, 98, 28, .16); --accent-text: #7a4a10;
-  --border: #dac89d; --danger: #a3341f; --ok: #3d7a3a;
+  --border: #dac89d; --danger: #a3341f; --ok: #2f692d;
   --hero-1: #7a4b17; --hero-2: #55320c;
 }
 
@@ -133,6 +133,7 @@ body.has-mini { --mini-h: 76px; }
 .empty { text-align: center; padding: 36px 16px; color: var(--muted); }
 .empty .ic { margin-bottom: 8px; opacity: .6; }
 .notice { padding: 12px 14px; border-radius: 12px; background: var(--accent-soft); border: 1px solid color-mix(in srgb, var(--accent) 35%, transparent); font-size: 14px; }
+.notice.good { background: color-mix(in srgb, var(--ok) 14%, transparent); border-color: color-mix(in srgb, var(--ok) 45%, transparent); }
 .notice.warn { background: color-mix(in srgb, var(--danger) 10%, transparent); border-color: color-mix(in srgb, var(--danger) 35%, transparent); }
 
 /* Achtstern-Rosette für Zahlen */
@@ -334,6 +335,12 @@ body.has-card { padding-bottom: 32vh; }
 .opt:hover { border-color: var(--primary); }
 .opt.ok { border-color: var(--ok); background: color-mix(in srgb, var(--ok) 14%, transparent); }
 .opt.bad { border-color: var(--danger); background: color-mix(in srgb, var(--danger) 12%, transparent); }
+/* Rückmeldung im Quiz: klebt am unteren Rand, „Weiter“ ist so ohne Scrollen erreichbar */
+.q-done { position: sticky; z-index: 15; bottom: calc(var(--nav-h) + var(--mini-h) + env(safe-area-inset-bottom) + 8px); display: grid; gap: 10px; margin-top: 12px; padding: 10px; border-radius: 18px; background: var(--surface); border: 2px solid var(--ok); box-shadow: 0 -2px 18px rgba(0, 0, 0, .16); }
+.q-done.wrong { border-color: var(--danger); }
+.q-done .btn.small { flex: 1 1 auto; margin-top: 0 !important; }
+.q-done .notice b { color: var(--ok); }
+.q-done.wrong .notice b { color: var(--danger); }
 .opt[disabled] { pointer-events: none; }
 .q-prompt { text-align: center; padding: 8px 4px 4px; }
 .q-prompt .ar-big { font-family: var(--ar-font); direction: rtl; font-size: calc(var(--ar-size) * 1.05); line-height: 2.1; }

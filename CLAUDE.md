@@ -1,6 +1,6 @@
 # Koran-App – Projektnotizen und Übergabe für Claude Code
 
-Stand: 25. Dezember 2026 · Version 1.52.0 · Branch `main`
+Stand: 26. Dezember 2026 · Version 1.53.0 · Branch `main`
 
 ## 1. Worum es geht
 
@@ -120,6 +120,8 @@ Seit 1.48: ganz Juz Amma (78–114) dabei. `SURAS` steht in der vorgeschlagenen 
 **Erinnerung (seit 1.50):** Leseplan → „Täglich erinnern“ (`P.reminder`, `P.ics`): Google-Kalender-Link oder `.ics`-Datei. Auf echten Handys noch nicht geprüft.
 
 **Gleiche Adresse (seit 1.52):** Ein Link auf die aktuelle Adresse löst im Browser nichts aus. `app.js` fängt solche Klicks auf `a[href^="#/"]` ab und baut die Seite neu auf; aus Code `Q.open(pfad)` statt `Q.go` benutzen, wenn man schon dort sein kann.
+
+**Quiz-Rückmeldung (seit 1.53, Holgers Wunsch: nicht scrollen müssen):** `.q-done` klebt nach jeder Antwort per `position: sticky` am unteren Rand (Ergebnis, Anhören, „Weiter“); richtig = grün (`--ok`, `.notice.good`), falsch = rot, nie gelb. App-Symbol: Koran auf dem Buchständer, erzeugt mit `node tools/make_icons.js` (die zwei verdrehten Quadrate wollte Holger dafür nicht).
 
 **Zwei Fenster (seit 1.49):** `takeOver()` in `store.js` übernimmt den Stand des anderen Fensters (`storage`-Ereignis und vor jedem Speichern) und führt eigene, ungespeicherte Änderungen mit `C.merge` zusammen. Geladenes und Eingespieltes läuft durch `clean()`; ein unlesbarer Stand bleibt als `quran-app/v1.defekt` liegen. `places` = zuletzt gelesene Stellen (nur auf dem Gerät).
 
