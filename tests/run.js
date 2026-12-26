@@ -563,6 +563,39 @@ test('Quiz: Verse ordnen – auf einen Vers ziehen tauscht, an den Rand ziehen s
   await ctx.close();
 });
 
+test('Quiz: „Weiter“ ist nach jeder Antwort ohne Scrollen sichtbar', async () => {
+  for (const kind of ['prev', 'meaning', 'trans', 'words', 'order']) {
+    const st = { quizKnown: ['cloze','end','next','prev','trans','meaning','surah','order','words','listen'], quizModes: [kind], quizLists: [{ id: 'x', name: 'Lang', ranges: [{ t: 's', a: 2, b: 2 }] }], quizActive: 'x' };
+    const { ctx, pg } = await openApp('/learn', { viewport: { width: 360, height: 640 }, init: `localStorage.setItem('quran-app/v1', ${JSON.stringify(JSON.stringify(st))})` });
+    await go(pg, '/learn/quiz');
+    await btn(pg, 'Quiz starten').click();
+    for (let k = 0; k < 4; k++) {
+      assert(await pg.evaluate(() => scrollY) === 0, kind + ': neue Frage beginnt nicht oben');
+      const good = k % 2 === 0;
+      if (await pg.locator('.opts > button.opt').count()) {
+        const c = await pg.evaluate(() => Q.Store.state.quizRun.qn.correct);
+        await pg.locator('.opts > button.opt' + (good ? '[data-v="' + c + '"]' : ':not([data-v="' + c + '"])')).first().click();
+      } else {
+        for (let j = 0; j < 4 && !(await pg.locator('.q-done').count()); j++) {
+          if (await btn(pg, 'Lösung zeigen').count()) await btn(pg, 'Lösung zeigen').click(); else await btn(pg, 'Prüfen').click();
+        }
+      }
+      await pg.waitForTimeout(500);
+      const r = await pg.evaluate(() => {
+        const b = document.querySelector('.q-done .btn.primary.block').getBoundingClientRect(), nav = document.querySelector('#nav').getBoundingClientRect();
+        return { ok: b.top > 0 && b.bottom <= nav.top, b: b.bottom, nav: nav.top, green: !!document.querySelector('.q-done .notice.good') };
+      });
+      assert(r.ok, kind + ': „Weiter“ liegt außerhalb des Bildschirms (' + r.b + ' / ' + r.nav + ')');
+      if (['prev', 'meaning', 'trans'].includes(kind)) assert(r.green === good, kind + ': Farbe der Rückmeldung stimmt nicht');
+      assert(!(await pg.locator('.opts > .opt.ok.bad').count()), kind + ': Lösung ist rot statt grün');
+      if (process.env.BILD) await pg.screenshot({ path: process.env.BILD + '/' + kind + k + '.png' });
+      await btn(pg, /^(Weiter|Ergebnis ansehen)/).click();
+    }
+    await sanity(pg, kind + ' Leiste');
+    await ctx.close();
+  }
+});
+
 test('Quiz: sehr kleiner Bereich (nur letzte Verse von Suren)', async () => {
   const ranges = [{ t: 'v', s: 114, a: 6, b: 6 }, { t: 'v', s: 113, a: 5, b: 5 }, { t: 'v', s: 112, a: 4, b: 4 }, { t: 'v', s: 111, a: 5, b: 5 }];
   for (const kind of ['next', 'prev', 'cloze', 'end', 'meaning', 'order', 'words']) {

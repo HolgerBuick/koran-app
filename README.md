@@ -91,7 +91,7 @@ tests/run.js          automatische Tests (siehe unten)
 data/                 meta.json, ar.json, de.json, tr.json (erzeugt, siehe unten)
 fonts/                Amiri Quran (SIL OFL 1.1)
 icons/                App-Symbole
-tools/                build_data.py (Daten erzeugen), make_icons.py
+tools/                build_data.py (Daten erzeugen), make_icons.js
 ```
 
 ## Daten neu erzeugen
