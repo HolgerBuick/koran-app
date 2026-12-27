@@ -28,6 +28,8 @@ css = (ROOT / "css" / "app.css").read_text(encoding="utf-8")
 css = css.replace("url(../fonts/amiri-quran-latin.woff2)", f"url({b64('fonts/amiri-quran-latin.woff2', 'font/woff2')})")
 css = css.replace("url(../fonts/amiri-quran-arabic.woff2)", f"url({b64('fonts/amiri-quran-arabic.woff2', 'font/woff2')})")
 assert "../fonts/" not in css
+css = css.replace("url(../icons/icon.svg)", f"url({b64('icons/icon.svg', 'image/svg+xml')})")
+assert "../icons/" not in css
 
 # Kopfzeilen: Manifest/Preload weg, Symbol eingebettet
 html = re.sub(r'\s*<link rel="manifest"[^>]*>', "", html)

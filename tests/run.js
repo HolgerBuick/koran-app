@@ -1407,6 +1407,23 @@ test('Arabisch verstehen: Lektion lernen, wiederholen, Sicherung', async () => {
   await ctx.close();
 });
 
+test('Wörterlernen: „Weiter“ ohne Scrollen, App-Symbol am Ende', async () => {
+  const { ctx, pg } = await openApp('/learn/arabic/lektion/1');
+  await pg.setViewportSize({ width: 360, height: 560 });
+  const seen = (sel) => pg.evaluate((q) => { const b = document.querySelector(q).getBoundingClientRect(); return b.top > 0 && b.bottom <= document.querySelector('#nav').getBoundingClientRect().top; }, sel);
+  await pg.waitForSelector('.ar-next .btn');
+  assert(await seen('.ar-next .btn'), '„Weiter“ beim neuen Wort nicht im Bild');
+  for (let k = 0; k < 6 && !(await pg.locator('.opt').count()); k++) await btn(pg, 'Weiter').click();
+  const wrong = await pg.evaluate(() => { const A = Q.Arabic, ar = document.querySelector('.q-prompt .ar-big').textContent; return [...document.querySelectorAll('.opt')].findIndex((o) => !Array.from({ length: A.size }, (_, k) => A.voc(k)).some((w) => w.ar === ar && w.de === o.textContent)); });
+  await pg.locator('.opt').nth(wrong).click();
+  assert(await seen('.q-done .btn'), '„Weiter“ nach falscher Antwort nicht im Bild');
+  await btn(pg, 'Weiter').click();
+  await playWords(pg);
+  assert(/icon\.svg/.test(await pg.locator('.done-icon').evaluate((e) => getComputedStyle(e).backgroundImage)), 'App-Symbol fehlt am Ende der Lektion');
+  assert(!pg.errors.length, pg.errors.join(' | '));
+  await ctx.close();
+});
+
 test('Arabisch verstehen: Sure Wort für Wort und Erklärung im Leser', async () => {
   const { ctx, pg } = await openApp('/learn/arabic/sure/112');
   await pg.waitForSelector('.wt');

@@ -164,7 +164,7 @@
       const s = steps[0];
       if (!s) { area.replaceChildren(finish(right, asked)); window.scrollTo(0, 0); return; }
       const w = A.voc(s.k);
-      if (s.t === 'card') { show(wordCard(s.k, ex(s.k)), h('button.btn.primary.block', { type: 'button', style: { marginTop: '12px' }, onclick: () => { done++; next(); } }, 'Weiter')); return; }
+      if (s.t === 'card') { show(wordCard(s.k, ex(s.k)), h('div.ar-next', h('button.btn.primary.block', { type: 'button', onclick: () => { done++; next(); } }, 'Weiter'))); return; }
       if (s.t === 'ohr' && !(S.settings.wordTap && Q.Timing.ready(at(s.k)[0]))) s.t = 'de';   // ohne Ton: dieselbe Frage zum Lesen
       const ohr = s.t === 'ohr', toDe = s.t !== 'ar', foot = h('div', { 'aria-live': 'polite' });
       const btns = choices(s.k, ids.concat(Object.keys(S.words).map(Number))).map((k) => {
@@ -179,11 +179,12 @@
         if (mode === 'new' && ok) S.learnWord(s.k);
         if (mode === 'review' && !seen.has(s.k)) { S.gradeWord(s.k, ok); S.bump('q', 1); if (ok) S.bump('c', 1); }
         seen.add(s.k);
+        foot.className = 'q-done' + (ok ? '' : ' wrong');   // bleibt unten im Bild, ohne Scrollen
         if (ok) { foot.replaceChildren(h('p.ar-res.good', 'Richtig!')); timer = setTimeout(next, 700); return; }
         b.classList.add('bad');
         steps.splice(Math.min(steps.length, 4), 0, { k: s.k, t: s.t, redo: true });
         foot.replaceChildren(h('p.ar-res', h('span', { lang: 'ar', dir: 'rtl' }, w.ar), ' heißt „' + w.de + '“. Das kommt gleich noch einmal.'), h('button.btn.primary.block', { type: 'button', onclick: next }, 'Weiter'));
-        foot.lastChild.focus();
+        foot.lastChild.focus({ preventScroll: true });
       };
       if (ohr) {
         const [i, pos] = at(s.k), say = sayBtn(i, pos, 'Anhören'), word = h('div.ohr-w', h('button.btn.small.ghost', { type: 'button', onclick: () => { word.replaceChildren(arP('ar-big', D.words(i)[pos])); } }, 'Wort zeigen'));
@@ -197,8 +198,8 @@
     draw();
     return () => clearTimeout(timer);
   }
-  /* Abschluss einer Lektion: Achtstern wie bei den Suren-Nummern, mit Häkchen */
-  const star = () => h('div.rosette.done-star', { role: 'img', 'aria-label': 'Geschafft' }, h('span', Q.icon('check', 34)));
+  /* Abschluss einer Lektion: das App-Symbol (Koran auf dem Buchständer) */
+  const star = () => h('div.done-icon', { role: 'img', 'aria-label': 'Geschafft' });
   const result = (head, text, ...btns) => h('div.card', { style: { textAlign: 'center' } }, h('div.big-num', head), h('p', text), h('div.stack', { style: { marginTop: '16px' } }, ...btns));
   const toOverview = () => h('a.btn.block', { href: '#/learn/arabic' }, 'Zur Übersicht');
   const covText = () => 'Du erkennst jetzt etwa ' + pct(A.coverage()) + '\u00a0% der Wörter im Koran.';
