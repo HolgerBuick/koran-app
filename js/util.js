@@ -119,8 +119,6 @@
   Q.pad3 = (n) => String(n).padStart(3, '0');
   const AI = '٠١٢٣٤٥٦٧٨٩';
   Q.toAI = (n) => String(n).replace(/\d/g, (d) => AI[+d]);
-  Q.esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
-  Q.escRe = (s) => String(s).replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
   Q.fmtBytes = (n) => {
     if (!n) return '0 MB';
     if (n < 1024 * 1024) return Math.max(1, Math.round(n / 1024)) + ' KB';
@@ -133,11 +131,6 @@
     const on = st === 'playing' || st === 'loading';
     if (btn.dataset.on !== String(on)) { btn.dataset.on = on; btn.replaceChildren(Q.icon(on ? 'pause' : 'play', 24)); btn.setAttribute('aria-label', on ? 'Pause' : 'Play'); }
     btn.classList.toggle('busy', st === 'loading');
-  };
-  Q.fmtTime = (s) => {
-    s = Math.max(0, Math.round(s));
-    const m = Math.floor(s / 60);
-    return m + ':' + String(s % 60).padStart(2, '0');
   };
   Q.plural = (n, one, many) => (n === 1 ? one : many);
 
@@ -164,14 +157,12 @@
   })();
 
   /* ---------- Zufall (deterministisch möglich) ---------- */
-  Q.hash32 = (str) => { let x = 2166136261; for (let i = 0; i < str.length; i++) { x ^= str.charCodeAt(i); x = Math.imul(x, 16777619); } return x >>> 0; };
   Q.rng = (seed) => () => { seed |= 0; seed = (seed + 0x6D2B79F5) | 0; let t = Math.imul(seed ^ (seed >>> 15), 1 | seed); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
   Q.shuffle = (arr, rnd = Math.random) => { const a = arr.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(rnd() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
   Q.pick = (arr, rnd = Math.random) => arr[Math.floor(rnd() * arr.length)];
 
   /* ---------- Zeit ---------- */
   Q.dayNum = (d = new Date()) => Math.floor((d.getTime() - d.getTimezoneOffset() * 60000) / 86400000);
-  Q.dayLabel = (n) => new Date(n * 86400000).toLocaleDateString('de-DE', { day: '2-digit', month: '2-digit', year: 'numeric', timeZone: 'UTC' });
 
   /* ---------- Beschriftungen mit ihren Feldern verbinden (für Vorleseprogramme) ----------
      <label>Sure</label><select> wird zu <label for="f1">… <select id="f1"> – läuft nach jeder Änderung der Seite */

@@ -565,7 +565,6 @@
     parts.push(end.buffer);
     return new Blob(parts, { type: 'application/zip' });
   }
-  Q.buildZip = buildZip;
 
   /* =============================================================
      Player

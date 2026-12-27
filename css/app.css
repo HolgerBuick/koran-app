@@ -60,7 +60,6 @@ h1[tabindex='-1']:focus { outline: none; }
 button .ic, a .ic { pointer-events: none; }   /* Tippen trifft immer den Knopf, auch wenn das Symbol gerade wechselt */
 .ar { font-family: var(--ar-font); direction: rtl; }
 .muted { color: var(--muted); }
-.sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
 
 #splash { position: fixed; inset: 0; z-index: 100; display: grid; place-items: center; background: var(--hero-2); color: #f3e7c3; text-align: center; transition: opacity .4s; }
 #splash .ar { font-size: 54px; line-height: 1.6; }

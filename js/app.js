@@ -289,6 +289,5 @@
     splash.classList.add('hide');
     setTimeout(() => splash.remove(), 500);
   }
-  Q.boot = boot;
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot); else boot();
 })();
