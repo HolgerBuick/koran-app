@@ -1,6 +1,15 @@
 # Koran-App – Projektnotizen und Übergabe für Claude Code
 
-Stand: 2. Januar 2027 · Version 1.55.0 · Branch `main`
+## Gehört zur Konsole
+Die App heißt in der Oberfläche **Quran** (App-Namen sind englisch). Sie steht als App `koran` im Katalog der Console.
+**Vertrag** (Konsole, `VERTRAG.md`, „Die Konsole und ihre Apps“): Diese App läuft auch allein, wird aber zuerst für die Konsole entworfen und geprüft. Fertig ist sie erst, wenn sie dort läuft.
+**Daten ergänzen**: erst `DATEN.md` in der Konsole (`HolgerBuick/baukasten`) lesen.
+- `js/konsole.js` ist die ganze Verbindung: Adresse `#s=quran/<Sure>[-<Vers>]`, Meldungen `bereit` und `gewaehlt {id}`, Suche (`window.hbSuche`). Nicht umbenennen, ohne in der Konsole mitzuändern.
+- `aussehen.js`, `stand.js`, `menue.js` kommen aus `/baukasten/` (Tests: Ordner `../baukasten`). Hell/dunkel ist gemeinsam; Reiter sind `hb-werk`.
+- Welche Verse zu welchen Begriffen gehören, steht in der Konsole (`inhalte/querverweise.json`).
+- Der Lernstand geht weiter über „Online speichern“ dieser App, nicht über den Code der Console.
+
+Stand: 2. Januar 2027 · Version 1.56.0 · Branch `main`
 
 ## 1. Worum es geht
 

@@ -29,6 +29,13 @@ function serve() {
     const srv = http.createServer((req, res) => {
       let p = decodeURIComponent(new URL(req.url, 'http://x').pathname);
       if (p.endsWith('/')) p += 'index.html';
+      // Das Gemeinsame aller Apps liegt in der Konsole nebenan; fehlt sie (GitHub), reicht eine leere Datei
+      if (p.startsWith('/baukasten/')) {
+        const f = path.join(ROOT, '..', 'baukasten', path.basename(p));
+        res.writeHead(200, { 'Content-Type': TYPES[path.extname(p)] || 'text/javascript', 'Cache-Control': 'no-store' });
+        res.end(fs.existsSync(f) ? fs.readFileSync(f) : '');
+        return;
+      }
       const file = path.join(ROOT, p);
       if (!file.startsWith(ROOT) || !fs.existsSync(file) || fs.statSync(file).isDirectory()) { res.writeHead(404); res.end('Nicht gefunden'); return; }
       res.writeHead(200, { 'Content-Type': TYPES[path.extname(file)] || 'application/octet-stream', 'Cache-Control': 'no-store' });

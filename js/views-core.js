@@ -34,8 +34,9 @@
     const today = S.today();
 
     root.appendChild(h('section.hero',
+      Q.kopf(),
       h('div.row',
-        h('div', h('h1', 'Koran'), h('p', 'Lesen · Hören · Lernen')),
+        h('div', h('h1.vh', 'Quran'), h('p', 'Lesen · Hören · Lernen')),
         h('div.ar', { lang: 'ar' }, 'القرآن الكريم')),
       h('p.hero-date', dateLine())));
 
@@ -107,21 +108,10 @@
       T('#/juz/30', 'جزء عم', 'Juz Amma', 'Der 30. Teil'),
       T('#/read/112', D.surah(112).ar, 'Al-Ikhlas', 'Die Aufrichtigkeit')));
 
-    /* Installation / Offline-Hinweis */
-    const hint = h('div');
-    root.appendChild(h('div', { style: { marginTop: '18px' } }, hint));
-    const drawInstall = () => {
-      hint.innerHTML = '';
-      if (Q.isStandalone()) return;
-      if (Q.canInstall()) hint.appendChild(h('div.card.row', h('div.grow', h('b', 'Als App installieren'), h('p.muted', { style: { fontSize: '14px' } }, 'Startet wie eine App und funktioniert offline.')), h('button.btn.primary', { type: 'button', onclick: () => Q.install() }, Q.icon('download', 18), 'Installieren')));
-      else if (Q.isIOS()) hint.appendChild(h('div.notice', Q.icon('info', 16), ' Auf dem iPhone: Teilen-Symbol antippen → „Zum Home-Bildschirm“, dann läuft die App wie eine normale App und offline.'));
-    };
-    drawInstall();
     root.appendChild(h('div.card.row', { style: { marginTop: '14px' } },
       h('div.grow', h('b', 'App weitergeben'), h('p.muted', { style: { fontSize: '14px' } }, 'Link und QR-Code an Familie und Freunde schicken.')),
       h('button.btn.primary', { type: 'button', onclick: () => Q.share() }, Q.icon('share', 18), 'Teilen')));
-    const off = Q.bus.on('install', drawInstall);
-    return { el: root, title: 'Koran', destroy: off };
+    return { el: root, title: 'Quran' };
   };
 
   /* ====================================================================

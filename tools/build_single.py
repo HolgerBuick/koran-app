@@ -38,6 +38,9 @@ html = re.sub(r'\s*<link rel="apple-touch-icon"[^>]*>', "", html)
 html = html.replace('href="icons/icon.svg"', f'href="{b64("icons/icon.svg", "image/svg+xml")}"')
 html = html.replace('<link rel="stylesheet" href="css/app.css">', "<style>\n" + css + "\n</style>")
 
+# Was aus der Konsole (/baukasten/) käme, gibt es in der einzelnen Datei nicht
+html = re.sub(r'\s*<script src="/baukasten/[^>]*></script>', "", html)
+
 # Daten
 data = {n: json.loads((ROOT / "data" / f"{n}.json").read_text(encoding="utf-8")) for n in ("meta", "ar", "de", "tr", "words", "suche-ar")}
 inline = "window.QURAN_INLINE=" + json.dumps(data, ensure_ascii=False, separators=(",", ":")) + ";"

@@ -10,6 +10,11 @@
     const s = S.settings;
     let t = s.theme;
     if (t === 'auto') t = mq && mq.matches ? 'dark' : 'light';
+    // Hell oder dunkel gilt für alle Apps gemeinsam (aussehen.js); Sepia bleibt als Ton von Hell
+    let alle = null;
+    try { alle = localStorage.getItem('hb:aussehen'); } catch (e) { /* dann die eigene Wahl */ }
+    if (!alle && window.parent !== window) alle = 'dunkel';
+    if (alle) t = alle === 'hell' || (alle === 'auto' && !(mq && mq.matches)) ? (s.theme === 'sepia' ? 'sepia' : 'light') : 'dark';
     const root = document.documentElement;
     root.dataset.theme = t;
     root.style.setProperty('--ar-size', s.arSize + 'px');
@@ -19,6 +24,7 @@
   }
   applyTheme();
   Q.bus.on('settings', applyTheme);
+  window.addEventListener('aussehen', applyTheme);
   mq && mq.addEventListener && mq.addEventListener('change', applyTheme);
 
   /* ---------- Router ---------- */
@@ -159,12 +165,7 @@
     draw();
   }
 
-  /* ---------- Installation (PWA) ---------- */
-  let installEvt = null;
-  window.addEventListener('beforeinstallprompt', (e) => { e.preventDefault(); installEvt = e; Q.bus.emit('install'); });
-  window.addEventListener('appinstalled', () => { installEvt = null; Q.bus.emit('install'); Q.toast('App installiert.'); });
-  Q.canInstall = () => !!installEvt;
-  Q.install = async () => { if (!installEvt) return; installEvt.prompt(); try { await installEvt.userChoice; } catch (e) { /* ignore */ } installEvt = null; Q.bus.emit('install'); };
+  /* ---------- Gerät ---------- */
   Q.isStandalone = () => (window.matchMedia && matchMedia('(display-mode: standalone)').matches) || navigator.standalone === true;
   Q.isIOS = () => /iphone|ipad|ipod/i.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
 
@@ -287,6 +288,7 @@
     Q.Cloud.start();
     if (navigator.onLine !== false) setTimeout(() => Q.repairOffline().catch(() => {}), 4000);
     splash.classList.add('hide');
+    Q.konsoleBereit();
     setTimeout(() => splash.remove(), 500);
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot); else boot();

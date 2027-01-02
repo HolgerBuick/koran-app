@@ -3,7 +3,7 @@
   'use strict';
   const Q = window.Q, h = Q.h, D = Q.Data, S = Q.Store, ui = Q.ui, O = Q.Offline;
   const V = (Q.Views = Q.Views || {});
-  Q.VERSION = '1.55.1'; // bei Änderungen zusammen mit VERSION in sw.js erhöhen
+  Q.VERSION = '1.56.0'; // bei Änderungen zusammen mit VERSION in sw.js erhöhen
 
   const pad3 = (n) => String(n).padStart(3, '0');
   const rangeOf = (n) => { const [a, b] = D.surahRange(n); const o = []; for (let i = a; i < b; i++) o.push(i); return o; };
@@ -134,8 +134,6 @@
           h('div.stat', h('b', rd ? Math.max(1, Math.round((100 * rd) / 6236)) + ' %' : '0 %'), h('small', 'gelesen')),
           h('div.stat', h('b', Math.round((t.l || 0) / 60)), h('small', 'Minuten gehört')),
           h('div.stat', h('b', st.solid), h('small', 'Verse gefestigt')))));
-      if (Q.canInstall()) body.appendChild(h('div.card.row', h('div.grow', h('b', 'Als App installieren'), h('p.muted', { style: { fontSize: '14px' } }, 'Startet wie eine normale App und funktioniert offline.')), h('button.btn.primary', { type: 'button', onclick: () => Q.install() }, Q.icon('download', 18), 'Installieren')));
-      else if (Q.isIOS() && !Q.isStandalone()) body.appendChild(h('div.notice', Q.icon('info', 16), ' iPhone/iPad: Teilen-Symbol antippen → „Zum Home-Bildschirm“. Dann läuft die App wie eine normale App – auch ohne Internet.'));
       body.appendChild(h('div.card.row',
         h('div.grow', h('b', 'App teilen'), h('p.muted', { style: { fontSize: '14px' } }, 'Link und QR-Code für Familie und Freunde.')),
         h('button.btn.primary', { type: 'button', onclick: () => Q.share() }, Q.icon('share', 18), 'Teilen'),
@@ -154,7 +152,7 @@
       body.appendChild(h('p.muted.keys-hint', { style: { textAlign: 'center', fontSize: '13px', marginTop: '6px' } }, 'Tastenkürzel: Leertaste = Pause · ← → = Vers wechseln · / = Suche'));
     };
     draw();
-    const offs = [Q.bus.on('install', draw), Q.bus.on('bookmarks', draw), Q.bus.on('notes', draw), Q.bus.on('srs', draw), Q.bus.on('offline', draw)];
+    const offs = [Q.bus.on('bookmarks', draw), Q.bus.on('notes', draw), Q.bus.on('srs', draw), Q.bus.on('offline', draw)];
     return { el: root, title: 'Mehr – Koran', destroy: () => offs.forEach((f) => f()) };
   };
 
@@ -282,7 +280,7 @@
       h('summary', 'So wählst du die SD-Karte'),
       h('ol',
         h('li', 'Auf „Eigener Ordner / SD-Karte“ tippen.'),
-        h('li', 'Oben links auf ', h('b', '☰'), ' tippen und die ', h('b', 'SD-Karte'), ' wählen.'),
+        h('li', 'Oben links auf ', h('b', 'Menü (drei Striche)'), ' tippen und die ', h('b', 'SD-Karte'), ' wählen.'),
         h('li', h('b', '„Neuer Ordner“'), ' antippen, z. B. ', h('b', '„Koran“'), ' nennen und hineingehen. Hast du schon Aufnahmen, gehe in ihren Ordner.'),
         h('li', h('b', '„Diesen Ordner verwenden“'), ' und ', h('b', '„Zulassen“'), ' antippen – fertig.'))) : null;
     const sh = Q.sheet({
@@ -706,7 +704,10 @@
     const root = h('div');
     root.appendChild(ui.topbar({ title: 'Einstellungen', back: '/more' }));
     const st = S.settings;
-    const themeSeg = ui.seg([{ v: 'auto', t: 'Auto' }, { v: 'light', t: 'Hell' }, { v: 'sepia', t: 'Sepia' }, { v: 'dark', t: 'Dunkel' }], st.theme, (v) => S.setSetting('theme', v));
+    const themeSeg = ui.seg([{ v: 'auto', t: 'Auto' }, { v: 'light', t: 'Hell' }, { v: 'sepia', t: 'Sepia' }, { v: 'dark', t: 'Dunkel' }], st.theme, (v) => {
+      S.setSetting('theme', v);
+      if (window.Aussehen) window.Aussehen.setze({ light: 'hell', sepia: 'hell', dark: 'dunkel', auto: 'auto' }[v]);   // gilt dann in allen Apps
+    });
     const preview = h('div.card', { style: { textAlign: 'center' } },
       h('p', { lang: 'ar', dir: 'rtl', style: { fontFamily: 'var(--ar-font)', fontSize: 'var(--ar-size)', lineHeight: 2, margin: 0 } }, D.ar[D.idx(1, 2)]),
       h('p.muted', { style: { margin: '2px 0 0', fontSize: 'var(--de-size)' } }, D.de[D.idx(1, 2)]));
@@ -768,8 +769,7 @@
           fileIn),
         ...sec('App',
           h('div.setrow', h('div.lbl', 'Offline-Kopie der App', h('small', 'Prüft, ob alles für die Nutzung ohne Internet gespeichert ist, und lädt Fehlendes nach')), rep),
-          h('div.setrow', h('div.lbl', 'Version ' + Q.VERSION, h('small', Q.isStandalone() ? 'Läuft als installierte App' : 'Läuft im Browser')), upd),
-          Q.canInstall() ? h('div.setrow', h('div.lbl', 'Als App installieren'), h('button.btn.small.primary', { type: 'button', onclick: () => Q.install() }, 'Installieren')) : null)));
+          h('div.setrow', h('div.lbl', 'Version ' + Q.VERSION, h('small', Q.isStandalone() ? 'Läuft als installierte App' : 'Läuft im Browser')), upd))));
     return { el: root, title: 'Einstellungen – Koran' };
   };
 
@@ -783,7 +783,7 @@
     root.appendChild(h('div.stack',
       h('div.card', { style: { textAlign: 'center' } },
         h('div.ar', { lang: 'ar', style: { fontFamily: 'var(--ar-font)', fontSize: '44px', color: 'var(--primary)', lineHeight: 2 } }, 'القرآن الكريم'),
-        h('h2', 'Koran – Lesen, Hören, Lernen'),
+        h('h2', 'Quran – Lesen, Hören, Lernen'),
         h('p.muted', { style: { fontSize: '14.5px', marginTop: '6px' } }, 'Arabischer Text mit deutscher Übersetzung und Umschrift, Rezitationen Vers für Vers, Karteikarten, Hifz-Trainer und Quiz. Läuft ohne Installation im Browser und nach dem ersten Laden auch ohne Internet.')),
       h('div.row.gap-s', h('button.btn.primary.grow', { type: 'button', onclick: () => Q.share() }, Q.icon('share', 18), 'App teilen'), h('button.btn.grow', { type: 'button', onclick: () => Q.share({ sheet: true }) }, Q.icon('qr', 18), 'QR-Code')),
       ui.sec('Was drin ist'),
@@ -799,6 +799,7 @@
         h('li', 'Teilen per Link, QR-Code oder als schönes Vers-Bild'))),
       ui.sec('Was ist neu'),
       h('div.card', h('dl.news', ...[
+        ['1.56', 'Die App heißt jetzt Quran und gehört zur Console: Dort führen die Schaubilder zu den Religionen direkt zu den passenden Versen. Oben auf der Startseite gibt es Suche, Console und Menü; Hell oder Dunkel gilt für alle Apps zusammen.'],
         ['1.55', 'Wiederholungszeiten selbst einstellen (Einstellungen → Lernen): wann und wie oft Karten und Wörter wiederkommen, und ob danach immer wieder.'],
         ['1.54', 'Beim Wörterlernen steht „Weiter“ sofort unten am Bildschirm, ohne Scrollen. Ist eine Lektion geschafft, erscheint jetzt das App-Symbol mit dem Koran.'],
         ['1.53', 'Neues App-Symbol: ein aufgeschlagener Koran auf dem Buchständer. Im Quiz steht „Weiter“ nach jeder Antwort sofort unten am Bildschirm, ohne Scrollen, und richtige Antworten sind jetzt klar grün.'],

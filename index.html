@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <title>Koran – Lesen, Hören, Lernen</title>
+  <title>Quran – Lesen, Hören, Lernen</title>
   <meta name="description" content="Koran-App: Arabischer Text mit deutscher Übersetzung, Rezitationen von Every Ayah, Lernmodus mit Wiederholungsplan, Quiz, Suche – auch offline nutzbar.">
   <meta name="theme-color" content="#0f5c4d">
   <link rel="manifest" href="manifest.webmanifest">
@@ -11,8 +11,11 @@
   <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-capable" content="yes">
-  <meta name="apple-mobile-web-app-title" content="Koran">
+  <meta name="apple-mobile-web-app-title" content="Quran">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <script src="/baukasten/aussehen.js"></script>
+  <script src="/baukasten/stand.js" data-app="koran"></script>
+  <script src="/baukasten/menue.js"></script>
   <link rel="preload" href="fonts/amiri-quran-arabic.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="css/app.css">
   <meta property="og:type" content="website">
@@ -28,8 +31,20 @@
   <div id="app">
     <main id="view"></main>
     <div id="mini"></div>
-    <nav id="nav" aria-label="Hauptnavigation"></nav>
+    <nav id="nav" class="hb-werk" aria-label="Hauptnavigation"></nav>
   </div>
+  <template id="hb-kopf">
+    <header class="kopf-leiste">
+      <span class="hb-name">Quran</span>
+      <span class="rechts"><hb-suche platz="Sure oder Wort suchen"></hb-suche><a class="bk-knopf" target="_blank" rel="noopener" aria-label="In der Console öffnen" title="In der Console öffnen" href="https://holgerbuick.github.io/baukasten/?apps=koran"><svg viewBox="0 0 500 500" aria-hidden="true" style="width:28px;height:28px;flex:none;stroke:none;fill:none"><rect width="500" height="500" rx="112" fill="#223249"/><g fill="#6f88a8"><rect x="80" y="108" width="92" height="150" rx="18"/><rect x="204" y="108" width="92" height="150" rx="18"/><rect x="328" y="108" width="92" height="150" rx="18"/></g><path d="M126 262V330Q126 376 172 376H328Q374 376 374 330V262M250 262V376M160 184H216M284 184H340" fill="none" style="stroke:#45dcf5;stroke-width:22;stroke-linecap:round"/><circle cx="250" cy="376" r="40" fill="#45dcf5"/><circle cx="250" cy="376" r="15" fill="#0c3a55"/></svg></a>
+      <button type="button" class="hb-rund hb-mehr" aria-haspopup="dialog" aria-label="Menü">⋯</button></span>
+    </header>
+  </template>
+  <dialog id="menue" aria-label="Menü">
+    <div class="hb-kopf"><b class="hb-titel">Quran</b><button type="button" class="hb-zu" aria-label="Menü schließen">✕</button></div>
+    <hb-menue name="Quran"></hb-menue>
+    <p>Lernstand auf andere Geräte bringen: <a href="#/online">Online speichern</a>.</p>
+  </dialog>
   <noscript><p style="padding:24px;font-family:sans-serif">Diese App benötigt JavaScript.</p></noscript>
   <script src="js/util.js"></script>
   <script src="js/vendor/qrcode.js"></script>
@@ -48,6 +63,7 @@
   <script src="js/views-stats.js"></script>
   <script src="js/views-plan.js"></script>
   <script src="js/verse-image.js"></script>
+  <script src="js/konsole.js"></script>
   <script src="js/app.js"></script>
 </body>
 </html>

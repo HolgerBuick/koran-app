@@ -845,7 +845,7 @@
           fb.className = 'q-done' + (solved ? '' : ' wrong');
           fb.replaceChildren(
             h('div.notice' + (solved ? '.good' : '.warn'),
-              bonusNow ? h('b', '⭐ Bonuspunkt – ohne Übersetzung gelöst! ') : null,
+              bonusNow ? h('b', 'Bonuspunkt – ohne Übersetzung gelöst! ') : null,
               h('b', !solved ? (isWords ? 'So lautet der Vers. ' : 'Hier die richtige Reihenfolge. ') : mistakes ? 'Geschafft – mit ' + mistakes + ' ' + Q.plural(mistakes, 'Fehlversuch', 'Fehlversuchen') + '. ' : 'Richtig! '),
               refLink(isWords ? [qn.i] : ids, su.tr + ' ' + r.s + ':' + r.a + (isWords ? '' : '–' + (r.a + ids.length - 1)))),
             h('div.row.gap-s', { style: { flexWrap: 'wrap' } }, listen(isWords ? [qn.i] : ids), cardBtn(isWords ? [qn.i] : ids)),
@@ -937,7 +937,7 @@
         area.replaceChildren(h('div.card', { style: { textAlign: 'center' } },
           h('div.score-ring', { style: { '--p': pct } }, h('div', pct + '%')),
           h('h2', score + ' von ' + cfg.count + ' richtig'),
-          bonus ? h('p', { style: { fontWeight: 600, margin: '0 0 6px' } }, '⭐ ' + bonus + ' ' + Q.plural(bonus, 'Bonuspunkt', 'Bonuspunkte') + ' – Gesamt: ' + (score + bonus) + ' Punkte') : null,
+          bonus ? h('p', { style: { fontWeight: 600, margin: '0 0 6px' } }, bonus + ' ' + Q.plural(bonus, 'Bonuspunkt', 'Bonuspunkte') + ' – Gesamt: ' + (score + bonus) + ' Punkte') : null,
           h('p.muted', pct >= 90 ? 'Ausgezeichnet! Māshā’Allāh.' : pct >= 60 ? 'Gut gemacht – weiter so!' : 'Übung macht den Meister – probier es gleich nochmal.')),
         h('div.stack', { style: { marginTop: '12px' } },
           uniq.length ? h('button.btn.primary.block', { type: 'button', onclick: () => play(uniq, null, known) }, Q.icon('refresh', 18), 'Falsche nochmal üben (' + uniq.length + ' ' + Q.plural(uniq.length, 'Vers', 'Verse') + ')') : null,

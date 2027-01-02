@@ -197,7 +197,7 @@
   Q.sheet = function sheet({ title, body, footer, onClose, cls = '', focus = null }) {
     const prevFocus = document.activeElement;
     const bodyEl = h('div.sheet-body', body);
-    const closeBtn = h('button.icon-btn', { type: 'button', 'aria-label': 'Schließen', onclick: () => api.close() }, Q.icon('x'));
+    const closeBtn = h('button.hb-zu', { type: 'button', 'aria-label': 'Schließen', onclick: () => api.close() }, '✕');
     const el = h('div.sheet' + (cls ? '.' + cls : ''), { role: 'dialog', 'aria-modal': 'true', 'aria-label': title || 'Dialog' },
       h('div.sheet-head', h('h2', title || ''), closeBtn), bodyEl, footer ? h('div.sheet-foot', footer) : null);
     const back = h('div.sheet-back', { onclick: (e) => { if (e.target === back) api.close(); } }, el);
