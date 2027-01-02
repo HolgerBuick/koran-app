@@ -81,11 +81,9 @@
     let back = null;   // Stand vor der letzten Bewertung (vertippt?)
 
     const nextLabel = (i, q, lapsed) => {
-      const e = S.srs[i] || [0]; let box = e[0];
       if (q === 0) return 'gleich wieder';
-      if (q === 1) box = Math.max(1, box); else if (q === 2) box = lapsed ? 1 : Math.min(8, box + 1); else box = lapsed ? 1 : Math.min(8, box + 2);
-      let d = Q.INTERVALS[box]; if (q === 1) d = Math.max(1, Math.round(d / 2));
-      return d === 1 ? 'in 1 Tag' : 'in ' + d + ' Tagen';
+      const { days } = S.nextStep(i, q, lapsed);
+      return S.isDone(days) ? 'fertig' : days === 1 ? 'in 1 Tag' : 'in ' + days + ' Tagen';
     };
 
     const undo = () => {
@@ -1019,7 +1017,7 @@
       const card = h('div.card');
       for (const [s, idxs] of groups) {
         const su = D.S[s - 1];
-        const solid = idxs.filter((i) => S.srs[i][0] >= 4).length, due = idxs.filter((i) => S.srs[i][1] <= Q.dayNum()).length;
+        const solid = idxs.filter((i) => S.isFirm(S.srs[i][0])).length, due = idxs.filter((i) => S.srs[i][1] <= Q.dayNum()).length;
         card.appendChild(h('div.learn-group',
           h('div.row.between', h('div', h('b', su.n + '. ' + su.tr), h('div.muted', { style: { fontSize: '13px' } }, summarize(idxs) + ' · ' + idxs.length + ' ' + Q.plural(idxs.length, 'Vers', 'Verse') + (due ? ' · ' + due + ' fällig' : ''))),
             h('div.row.gap-s',
@@ -1031,7 +1029,8 @@
     };
     // Erklärung unten
     const how = h('div.card', { style: { marginTop: '18px' } }, h('h2', 'So funktioniert die Wiederholung'),
-      h('p.muted', { style: { fontSize: '14.5px', marginTop: '4px' } }, 'Jede Karte zeigt dir den vorherigen Vers und die Übersetzung – du sprichst den Vers aus dem Gedächtnis, deckst auf und bewertest dich. Je besser du ihn kannst, desto später kommt er wieder: ' + Q.INTERVALS.slice(1, 7).join(', ') + ' Tage …'));
+      h('p.muted', { style: { fontSize: '14.5px', marginTop: '4px' } }, 'Jede Karte zeigt dir den vorherigen Vers und die Übersetzung – du sprichst den Vers aus dem Gedächtnis, deckst auf und bewertest dich. Je besser du ihn kannst, desto später kommt er wieder. Wann genau, bestimmst du selbst.'),
+      h('button.btn.block', { type: 'button', style: { marginTop: '12px' }, onclick: () => ui.rhythmSheet() }, Q.icon('refresh', 18), 'Wiederholungszeiten einstellen'));
     root.appendChild(how);
     drawStats(); drawAdd(); draw();
     const off = Q.bus.on('srs', () => { drawStats(); draw(); });

@@ -651,3 +651,16 @@ body.has-card { padding-bottom: 32vh; }
   .lvl-row .btn { padding-left: 8px; padding-right: 8px; gap: 4px; }
   .lvl-row b { font-size: 13px; }
 }
+
+/* Wiederholungszeiten */
+.rhythm .rh-info { margin: 0 0 12px; font-size: 14px; }
+.rh-row { display: flex; align-items: center; gap: 8px; margin-bottom: 8px; }
+.rh-row[hidden] { display: none; }
+.rh-no { min-width: 24px; }
+.rh-row input.field { width: 68px; flex: none; padding-left: 10px; padding-right: 6px; }
+.rh-row select.field { flex: 1; min-width: 0; padding-left: 8px; padding-right: 4px; }
+.rh-info:focus { outline: none; }
+.rh-gap { width: 40px; flex: none; }
+.rhythm .setrow { margin-top: 10px; border-bottom: 0; }
+.rh-err { color: var(--danger, #b3261e); margin: 8px 0 0; font-size: 14px; }
+.rh-err:empty { display: none; }

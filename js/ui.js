@@ -57,6 +57,65 @@
     return sel;
   };
 
+  /* ---------- Wiederholungszeiten (Karteikarten und Arabisch-Wörter) ---------- */
+  const UNITS = [[1, 'Tag', 'Tage'], [7, 'Woche', 'Wochen'], [30, 'Monat', 'Monate']];
+  const split = (days) => { const u = [30, 7, 1].find((x) => days % x === 0); return [days / u, u]; };
+  /* Zahl + Einheit; value() liefert Tage oder NaN */
+  function span(days, name) {
+    const [n, u] = split(days);
+    const num = h('input.field', { type: 'number', min: 1, max: 999, step: 1, inputmode: 'numeric', 'aria-label': name + ': Anzahl', value: n });
+    const unit = h('select.field', { 'aria-label': name + ': Tage, Wochen oder Monate' }, UNITS.map(([v, , many]) => h('option', { value: v }, many)));
+    unit.value = u;
+    const name1 = () => UNITS.forEach(([, one, many], k) => { unit.options[k].textContent = Number(num.value) === 1 ? one : many; });
+    num.addEventListener('input', name1); name1();
+    return { num, unit, value: () => { const d = Number(num.value) * Number(unit.value); return Number.isInteger(Number(num.value)) && d >= 1 && d <= 3650 ? d : NaN; } };
+  }
+  ui.rhythmSheet = () => {
+    const S = Q.Store;
+    let rows = [], cycle;
+    const list = h('div'), cyc = h('div.rh-row'), err = h('p.rh-err', { role: 'alert' });
+    const again = h('input.switch', { type: 'checkbox', role: 'switch', 'aria-label': 'Danach immer wieder wiederholen' });
+    const after = h('small');
+    const sync = () => {
+      cyc.hidden = !again.checked;
+      after.textContent = again.checked ? 'Nach der letzten Wiederholung kommt die Karte in diesem Abstand immer wieder.' : 'Nach der letzten Wiederholung ist die Karte fertig und wird nicht mehr abgefragt.';
+      rows.forEach((r, k) => { r.no.textContent = k + 1 + '.'; r.del.disabled = rows.length === 1; });
+      add.disabled = rows.length >= 20;
+    };
+    const row = (days) => {
+      const f = span(days, 'Wiederholung'), no = h('b.rh-no');
+      const r = { f, no };
+      r.del = Q.iconBtn('trash', 'Diese Wiederholung entfernen', () => { rows.splice(rows.indexOf(r), 1); r.el.remove(); sync(); });
+      r.el = h('div.rh-row', no, h('span', 'nach'), f.num, f.unit, r.del);
+      rows.push(r); list.appendChild(r.el);
+    };
+    const add = h('button.btn.small', { type: 'button', onclick: () => { const last = rows[rows.length - 1].f.value(); row(Math.min(3650, last ? last * 2 : 1)); sync(); } }, Q.icon('plus', 16), 'Wiederholung hinzufügen');
+    const fill = (r) => {
+      rows = []; list.replaceChildren(); r.steps.forEach(row);
+      again.checked = !!r.cycle;
+      cycle = span(r.cycle || S.rhythmDefault.cycle, 'Immer wieder');
+      cyc.replaceChildren(h('b.rh-no'), h('span', 'alle'), cycle.num, cycle.unit, h('span.rh-gap'));
+      err.textContent = ''; sync();
+    };
+    again.addEventListener('change', sync);
+    const save = () => {
+      const steps = rows.map((r) => r.f.value()), c = again.checked ? cycle.value() : 0;
+      if (steps.some(Number.isNaN) || Number.isNaN(c)) { err.textContent = 'Bitte überall eine ganze Zahl ab 1 eintragen (höchstens 10 Jahre).'; return; }
+      S.setRhythm({ steps, cycle: c }); sheet.close(); Q.toast('Wiederholungszeiten gespeichert.');
+    };
+    fill(S.rhythm);
+    const info = h('p.muted.rh-info', { tabindex: '-1' }, 'Jedes „gewusst“ rückt die Karte eine Zeile weiter. Bei „nicht gewusst“ fängt sie wieder oben an. Gilt für die Vers-Karten und die arabischen Wörter.');
+    const sheet = Q.sheet({
+      title: 'Wiederholungszeiten',
+      body: h('div.rhythm', info, list, add,
+        h('label.setrow', h('div.lbl', 'Danach immer wieder', after), again), cyc, err),
+      footer: [h('button.btn.ghost', { type: 'button', onclick: () => fill(S.rhythmDefault) }, 'Standard'),
+        h('button.btn.primary', { type: 'button', onclick: save }, 'Speichern')],
+      focus: info   // sonst geht auf dem Handy gleich die Tastatur auf
+    });
+    return sheet;
+  };
+
   /* ---------- Schnell-Einstellungen im Leser ---------- */
   ui.quickSettings = () => {
     const S = Q.Store.settings;

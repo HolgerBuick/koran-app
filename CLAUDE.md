@@ -1,6 +1,6 @@
 # Koran-App – Projektnotizen und Übergabe für Claude Code
 
-Stand: 26. Dezember 2026 · Version 1.54.1 · Branch `main`
+Stand: 2. Januar 2027 · Version 1.55.0 · Branch `main`
 
 ## 1. Worum es geht
 
@@ -92,7 +92,7 @@ erneutes Antippen spielt ihn nach dem Ende noch einmal. „Alles abspielen“ is
 **Leser „Wie im Buch“ (seit 1.39):** Einstellung `flow`; `buildFlow()` in `V.reader` baut je Medina-Seite einen Rahmen `.flow-page` mit fortlaufendem Text, jeder Vers ist ein `span.fv` in `els[i]` (gleiche Funktionen wie sonst: Gelesen, Mitscrollen, Markierung). Antippen öffnet unten die Karte `.flow-card` (Übersetzung, Knöpfe, Notiz); sie wandert beim Hören mit. Umschalter über dem Text und im Fenster „Darstellung“. Die Zeilen brechen je nach Schriftgröße um, sind also nicht zeilengleich mit dem Druck.
 **Router (seit 1.39):** `trackEntry()` merkt die Scrollstelle je Verlaufseintrag (`history.state.k`), „Zurück“ stellt sie wieder her; `Q.rerender()` baut die aktuelle Seite neu auf; offene Fenster schließen beim Seitenwechsel (nicht bei `Q.replace`), auf Android auch per Zurück-Taste (`CloseWatcher`). Nach neuer Version wird beim Zurückkommen in die App höchstens stündlich gesehen. `cacheLater` pausiert nach 3 Fehlern 10 Minuten.
 
-**Lernen:** Leitner-Wiederholung, Stufen 0–8, Abstände `[0,1,3,7,14,30,60,120,240]` Tage; Hifz blendet Wörter deterministisch aus.
+**Wiederholungszeiten (seit 1.55, Holgers Wunsch):** Leitner-Wiederholung für Vers-Karten und Wörter. Standard: feste Abstände `[1,3,7,14,30,60,120]` Tage, danach immer wieder alle 240. Eigener Plan in `state.rhythm` `{steps, cycle}` (`cycle` 0 = Karte ist danach fertig, fällig am Tag 999999); Stufe 0 = neu, 1…n = Abstände, n+1 = danach. „Nicht gewusst“ → Stufe 1. `S.setRhythm` zieht Termine nur vor, nie nach hinten. Fenster `ui.rhythmSheet()`; wird online mit abgeglichen. Die Lern-App (`colab-knowledge-graph`) hat dieselbe Einstellung. Hifz blendet Wörter deterministisch aus.
 Quiz-Arten: `cloze` (Wort ergänzen), `end` (Vers weiterführen: Anfang gezeigt, Ende wählen), `next` (nächster Vers), `prev` (Vers davor),
 `trans` (Übersetzung → arabischer Vers), `meaning` (arabischer Vers → deutsche Bedeutung), `surah` (Sure erkennen), `order` (Verse ordnen),
 `words` (Wörter ordnen), `listen` (Hörquiz). Neue Arten werden bei gespeicherter Auswahl einmal automatisch eingeschaltet (`quizKnown` merkt,

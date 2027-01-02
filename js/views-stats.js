@@ -172,7 +172,7 @@
   function wordsCard() {
     const n = S.wordCount(), due = S.dueWords().length;
     if (!n) return h('div.card', h('p.muted', { style: { margin: 0 } }, 'Noch keine Wörter gelernt. ', h('a.inline-link', { href: '#/learn/arabic' }, 'Mit Lektion 1 beginnen')));
-    const firm = Object.values(S.words).filter((w) => w[0] >= 4).length, cov = h('p', { style: { margin: '0 0 12px' } });
+    const firm = Object.values(S.words).filter((w) => S.isFirm(w[0])).length, cov = h('p', { style: { margin: '0 0 12px' } });
     Q.Arabic.load().then(() => { cov.append('Du erkennst etwa ', h('b', Math.round(100 * Q.Arabic.coverage()) + '\u00a0%'), ' aller Wörter im Koran.'); }).catch(() => cov.remove());
     return h('div.card.words-card', cov, h('div.stat-row', { style: { marginTop: 0 } }, [[n, 'gelernt'], [firm, 'gefestigt'], [due, 'heute fällig']].map(([x, t]) => h('div.stat', h('b', fmtN(x)), h('small', t)))),
       h('a.btn.block', { href: '#/learn/arabic' + (due ? '/wiederholen' : ''), style: { marginTop: '12px' } }, due ? 'Jetzt wiederholen' : 'Weiterlernen'));
@@ -182,12 +182,13 @@
     const srs = S.srs, keys = Object.keys(srs);
     if (!keys.length) return h('div.card', h('p.muted', { style: { margin: 0 } }, 'Noch keine Karteikarten. ', h('a.inline-link', { href: '#/learn/list' }, 'Verse hinzufügen')));
     const today = Q.dayNum();
-    // Stufen des Wiederholungsplans (0 = neu … 8 = alle 240 Tage)
+    // nach dem Abstand, in dem die Karte nach dem eigenen Wiederholungsplan wiederkommt
+    const days = (b) => S.boxDays(Math.min(b, S.topBox()));
     const groups = [
       ['Neu', 'noch nie wiederholt', (b) => b === 0],
-      ['Im Lernen', 'kommen nach 1 bis 7 Tagen wieder', (b) => b >= 1 && b <= 3],
-      ['Gefestigt', 'nach 2 Wochen bis 2 Monaten', (b) => b >= 4 && b <= 6],
-      ['Sicher', 'erst nach 4 Monaten oder später', (b) => b >= 7]
+      ['Im Lernen', 'kommen innerhalb von 2 Wochen wieder', (b) => b >= 1 && days(b) < 14],
+      ['Gefestigt', 'nach 2 Wochen bis 3 Monaten', (b) => b >= 1 && days(b) >= 14 && days(b) <= 90],
+      ['Sicher', 'erst nach mehr als 3 Monaten oder fertig', (b) => b >= 1 && days(b) > 90]
     ].map(([name, sub, f]) => ({ name, sub, n: keys.filter((k) => f(srs[k][0])).length }));
     const max = Math.max(...groups.map((g) => g.n), 1);
     const bars = h('div.hbars', groups.flatMap((g) => [

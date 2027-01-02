@@ -127,6 +127,7 @@
       others.length ? h('details.card.more-box', h('summary', h('span', 'Weitere Suren'), h('small', others.length + ' Stück' + (ready ? ', ' + ready + ' davon geschafft' : ''))), h('div.list', others.map(suraRow))) : null,
       h('details.card.more-box', h('summary', h('span', 'Die häufigsten Wörter'), h('small', baseDone ? baseDone + ' von ' + A.baseLessons + ' Lektionen geschafft' : A.baseLessons + ' Lektionen')), h('div.list', lesRows.slice(0, A.baseLessons))),
       h('details.card.more-box', { open: next >= A.baseLessons }, h('summary', h('span', 'Aufbau: 300 weitere Wörter'), h('small', 'Lektion ' + (A.baseLessons + 1) + ' bis ' + les.length)), h('div.list', lesRows.slice(A.baseLessons))),
+      h('button.btn.block', { type: 'button', onclick: () => ui.rhythmSheet() }, Q.icon('refresh', 18), 'Wiederholungszeiten einstellen'),
       h('p.muted.small-note', 'Die Bedeutungen sind kurze Grundbedeutungen, mit KI-Hilfe geschrieben und mit der englischen Wort-für-Wort-Übersetzung von quran.com verglichen. Eine Fachperson hat sie noch nicht geprüft. Sie ersetzen keine Übersetzung. Im Leser findest du jeden Vers so erklärt: Tippe beim Vers auf die drei Punkte und dann auf „Wort für Wort“.')));
   });
 
@@ -210,7 +211,7 @@
     const les = A.lessons(), l = les[n - 1];
     if (!l) { area.replaceChildren(ui.empty('Diese Lektion gibt es nicht.'), toOverview()); return null; }
     const open = l.filter((k) => !S.words[k]); let stop = null;
-    if (open.length) return session(area, { ids: open, mode: 'new', finish: () => result(star(), nWords(open.length) + ' gelernt. ' + covText() + ' Morgen fragen wir sie noch einmal ab.',
+    if (open.length) return session(area, { ids: open, mode: 'new', finish: () => result(star(), nWords(open.length) + ' gelernt. ' + covText() + (S.boxDays(1) === 1 ? ' Morgen' : ' In ' + S.boxDays(1) + ' Tagen') + ' fragen wir sie noch einmal ab.',
       n < les.length ? h('a.btn.primary.block', { href: '#/learn/arabic/lektion/' + (n + 1) }, 'Nächste Lektion') : null, toOverview()) });
     const list = () => area.replaceChildren(h('div.stack', h('button.btn.primary.block', { type: 'button', onclick: () => {
       stop = session(area, { ids: l, mode: 'again', finish: (r, a) => result(r + ' / ' + a, 'richtig beim ersten Mal', h('button.btn.primary.block', { type: 'button', onclick: list }, 'Zur Wörterliste'), toOverview()) });
@@ -224,7 +225,7 @@
     if (!ids.length) { area.replaceChildren(ui.empty(S.wordCount() ? 'Heute ist nichts fällig. Du kannst aber ein paar neue Wörter lernen.' : 'Du hast noch keine Wörter gelernt.', 'check'), toOverview()); return null; }
     return session(area, { ids, mode: 'review', finish: (r, a) => {
       const left = S.dueWords().length;
-      return result(r + ' / ' + a, 'richtig beim ersten Mal. Schwierige Wörter kommen morgen wieder, die anderen später.',
+      return result(r + ' / ' + a, 'richtig beim ersten Mal. Schwierige Wörter kommen bald wieder, die anderen später.',
         left ? h('button.btn.primary.block', { type: 'button', onclick: () => Q.rerender() }, 'Weiter (' + left + ' fällig)') : null, toOverview());
     } });
   });

@@ -35,7 +35,7 @@
   }
 
   /* ---------- Lernstand <-> einzelne Einträge {Schlüssel: Text} ---------- */
-  const OWN = /^([bnswlmk]\||a\||q\||(read|known|plan|planBits|last|hifz|order)$)/;
+  const OWN = /^([bnswlmk]\||a\||q\||(read|known|plan|planBits|last|hifz|order|rhythm)$)/;
   const bytes = (t) => { const u = new Uint8Array(780); try { const b = atob(t || ''); for (let k = 0; k < Math.min(b.length, 780); k++) u[k] = b.charCodeAt(k); } catch (e) { /* unlesbar */ } return u; };
   const text = (u) => { let s = ''; for (const x of u) s += String.fromCharCode(x); return btoa(s); };
   const bits = (t) => { const u = bytes(t); return u.some(Boolean) ? text(u) : ''; };
@@ -52,13 +52,13 @@
     for (const k in st.quizKinds || {}) put('k|' + k, st.quizKinds[k]);
     for (const l of st.quizLists || []) if (l.id) put('l|' + l.id, [l.name, l.ranges]);
     for (const g in st.bmNames || {}) put('m|' + g, st.bmNames[g]);
-    put('read', bits(st.read)); put('known', bits(st.known)); put('last', st.last); put('hifz', st.hifz);
+    put('read', bits(st.read)); put('known', bits(st.known)); put('last', st.last); put('hifz', st.hifz); put('rhythm', st.rhythm);
     if (st.plan) { put('plan', [st.plan.start, st.plan.days, st.plan.from, st.plan.done || null]); put('planBits', bits(st.plan.bits)); }
     return m;
   };
   /* zurück in die Form des Speichers; `now` liefert, was nicht abgeglichen wird */
   C.unpack = (m, now = S.state) => {
-    const o = { bookmarks: [], bmGroups: {}, bmNames: {}, notes: {}, srs: {}, words: {}, act: {}, quiz: { played: 0, best: 0, correct: 0, total: 0 }, quizKinds: {}, quizLists: [], read: '', known: '', last: null, hifz: null, plan: undefined };
+    const o = { bookmarks: [], bmGroups: {}, bmNames: {}, notes: {}, srs: {}, words: {}, act: {}, quiz: { played: 0, best: 0, correct: 0, total: 0 }, quizKinds: {}, quizLists: [], read: '', known: '', last: null, hifz: null, plan: undefined, rhythm: undefined };
     const marks = new Set();
     for (const key of Object.keys(m)) {
       const [t, a, b] = key.split('|'), v = JSON.parse(m[key]);
@@ -67,7 +67,7 @@
       else if (t === 'a') (o.act[a] = o.act[a] || {})[b] = v;
       else if (t === 'q') o.quiz[a] = v; else if (t === 'k') o.quizKinds[a] = v; else if (t === 'm') o.bmNames[a] = v;
       else if (t === 'l') o.quizLists.push({ id: a, name: v[0], ranges: v[1] });
-      else if (key === 'read' || key === 'known' || key === 'last' || key === 'hifz') o[key] = v;
+      else if (key === 'read' || key === 'known' || key === 'last' || key === 'hifz' || key === 'rhythm') o[key] = v;
     }
     const order = (m.order ? JSON.parse(m.order) : []).filter((i) => marks.has(i));
     o.bookmarks = [...new Set([...[...marks].filter((i) => !order.includes(i)), ...order])];
@@ -99,7 +99,7 @@
     }
     if (k === 'hifz') return (y.day || 0) > (x.day || 0) ? r : l;
     if (k === 'plan') return y[0] > x[0] ? r : l;
-    if (k === 'last' || k === 'order') return b === undefined ? r : l;
+    if (k === 'last' || k === 'order' || k === 'rhythm') return b === undefined ? r : l;
     return l;
   }
   C.merge = (l, r, b) => {

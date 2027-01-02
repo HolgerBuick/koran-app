@@ -25,7 +25,12 @@
     storeAsked: false       // beim ersten Download wurde nach dem Speicherort gefragt
   };
 
-  const INTERVALS = [0, 1, 3, 7, 14, 30, 60, 120, 240]; // Tage je Lern-Stufe
+  /* Wiederholungsplan: feste Abstände in Tagen, danach immer wieder alle `cycle` Tage (0 = dann ist die Karte fertig).
+     Ein eigener Plan steht in state.rhythm, sonst gilt dieser. */
+  const RHYTHM = { steps: [1, 3, 7, 14, 30, 60, 120], cycle: 240 };
+  const NEVER = 999999;  // „fällig am Tag“ einer fertigen Karte
+  const isDays = (n) => Number.isInteger(n) && n >= 1 && n <= 3650;
+  const isRhythm = (r) => !!r && Array.isArray(r.steps) && r.steps.length >= 1 && r.steps.length <= 20 && r.steps.every(isDays) && (r.cycle === 0 || isDays(r.cycle));
 
   let mem = null; // Fallback, falls localStorage nicht erlaubt ist
   let S;
@@ -45,6 +50,7 @@
     for (const k of ['bmGroups', 'bmNames', 'plan', 'quizRun', 'cloud']) want(k, (v) => v == null || isObj(v));
     for (const k of ['bookmarks', 'quizLists', 'quizSel', 'quizModes', 'quizKnown', 'recent', 'places']) want(k, Array.isArray);
     for (const k of ['read', 'known']) want(k, (v) => typeof v === 'string');
+    want('rhythm', isRhythm);
     const pair = (v) => Array.isArray(v) && Number.isFinite(v[0]) && Number.isFinite(v[1]);
     if (c.bookmarks) c.bookmarks = [...new Set(c.bookmarks.filter(isVerse))];
     if (c.places) c.places = c.places.filter(isVerse);
@@ -110,6 +116,7 @@
       const merged = C.unpack(C.merge(C.pack(mine), C.pack(theirs), C.pack(base)), mine);
       Object.assign(next, merged);
       if (!next.plan) delete next.plan;
+      if (!next.rhythm) delete next.rhythm;
     }
     const st = { ...theirs.settings };
     for (const k in mine.settings) if (changed(mine.settings[k], base.settings[k])) st[k] = mine.settings[k];
@@ -212,7 +219,12 @@
     /* Fehler bei auswendig gelernten Versen: als Karteikarte anlegen oder heute wieder fällig machen */
     recall(idxs) {
       const t = Q.dayNum();
-      for (const i of idxs) { if (!S.srs[i]) S.srs[i] = [0, t]; else if (S.srs[i][1] > t) S.srs[i][1] = t; }
+      for (const i of idxs) {
+        const e = S.srs[i];
+        if (!e) { S.srs[i] = [0, t]; continue; }
+        if (e[0] >= this.topBox()) e[0] = 1;   // die festen Abstände lagen schon hinter ihr: wieder von vorn
+        e[1] = Math.min(e[1], t);
+      }
       save(); Q.bus.emit('srs');
     },
     removeFromLearn(idxs) {
@@ -224,23 +236,48 @@
     dueList(today = Q.dayNum()) {
       return Object.keys(S.srs).map(Number).filter((i) => S.srs[i][1] <= today).sort((a, b) => S.srs[a][1] - S.srs[b][1] || a - b);
     },
+    /* ----- Wiederholungsplan ----- */
+    get rhythm() { return S.rhythm || RHYTHM; },
+    get rhythmDefault() { return RHYTHM; },
+    /* Stufe 0 = neu, 1…n = die festen Abstände, n+1 = danach (immer wieder oder fertig) */
+    topBox() { return this.rhythm.steps.length + 1; },
+    boxDays(box) { const r = this.rhythm; return box <= 0 ? 0 : box <= r.steps.length ? r.steps[box - 1] : r.cycle || NEVER; },
+    isDone(due) { return due >= NEVER; },
+    /* gefestigt: kommt erst nach zwei Wochen oder später wieder */
+    isFirm(box) { return this.boxDays(Math.min(box, this.topBox())) >= 14; },
+    /* Neuer Plan (null = Standard). Wo der neue Abstand kürzer ist, rückt der Termin vor – nie nach hinten. */
+    setRhythm(r) {
+      if (r && isRhythm(r) && JSON.stringify(r) !== JSON.stringify(RHYTHM)) S.rhythm = { steps: r.steps.slice(), cycle: r.cycle };
+      else delete S.rhythm;
+      const t = Q.dayNum();
+      for (const list of [S.srs, S.words || {}]) for (const k in list) {
+        const e = list[k]; if (e[0] < 1) continue;
+        const d = this.boxDays(Math.min(e[0], this.topBox()));
+        if (d < NEVER) e[1] = Math.min(e[1], t + d);
+      }
+      flush(); Q.bus.emit('srs');
+    },
+
     /* q: 0 = nochmal, 1 = schwer, 2 = gut, 3 = leicht ; lapsed = wurde in dieser Runde schon vergessen */
-    grade(i, q, lapsed = false) {
-      const e = S.srs[i] || (S.srs[i] = [0, Q.dayNum()]);
-      let box = e[0];
+    nextStep(i, q, lapsed = false) {
+      const top = this.topBox();
+      let box = Math.min((S.srs[i] || [0])[0], top);
       if (q === 0) box = 1;
       else if (q === 1) box = Math.max(1, box);
-      else if (q === 2) box = lapsed ? 1 : Math.min(8, box + 1);
-      else box = lapsed ? 1 : Math.min(8, box + 2);
-      let days = INTERVALS[box];
-      if (q === 1) days = Math.max(1, Math.round(days / 2));
-      if (q === 0) days = 0;
-      e[0] = box; e[1] = Q.dayNum() + days;
+      else box = lapsed ? 1 : Math.min(top, box + (q === 2 ? 1 : 2));
+      let days = q === 0 ? 0 : this.boxDays(box);
+      if (q === 1 && days < NEVER) days = Math.max(1, Math.round(days / 2));
+      return { box, days };
+    },
+    grade(i, q, lapsed = false) {
+      const { box, days } = this.nextStep(i, q, lapsed);
+      const e = S.srs[i] || (S.srs[i] = [0, Q.dayNum()]);
+      e[0] = box; e[1] = days >= NEVER ? NEVER : Q.dayNum() + days;
       save(); Q.bus.emit('srs');
     },
     learnStats() {
       const t = Q.dayNum(); let total = 0, due = 0, solid = 0, fresh = 0;
-      for (const k in S.srs) { total++; const e = S.srs[k]; if (e[1] <= t) due++; if (e[0] >= 4) solid++; if (e[0] === 0) fresh++; }
+      for (const k in S.srs) { total++; const e = S.srs[k]; if (e[1] <= t) due++; if (this.isFirm(e[0])) solid++; if (e[0] === 0) fresh++; }
       return { total, due, solid, fresh };
     },
 
@@ -325,10 +362,11 @@
 
     /* ----- Arabisch verstehen: gelernte Wörter {Nummer: [Stufe, fällig am Tag]} ----- */
     get words() { return S.words || (S.words = {}); },
-    learnWord(k) { if (!this.words[k]) { this.words[k] = [1, Q.dayNum() + 1]; flush(); } },
+    learnWord(k) { if (!this.words[k]) { this.words[k] = [1, Q.dayNum() + this.boxDays(1)]; flush(); } },
     gradeWord(k, ok) {
       const w = this.words[k]; if (!w) return;
-      w[0] = ok ? Math.min(INTERVALS.length - 1, w[0] + 1) : 1; w[1] = Q.dayNum() + INTERVALS[w[0]]; flush();
+      w[0] = ok ? Math.min(this.topBox(), w[0] + 1) : 1;
+      const d = this.boxDays(w[0]); w[1] = d >= NEVER ? NEVER : Q.dayNum() + d; flush();
     },
     forgetWord(k) { delete this.words[k]; flush(); },
     wordCount() { return Object.keys(this.words).length; },
@@ -361,8 +399,7 @@
       derive(); flush(); Q.bus.emit('settings', '*'); Q.bus.emit('bookmarks'); Q.bus.emit('srs'); Q.bus.emit('notes'); Q.bus.emit('plan');
     },
     /* Lernstand vom Online-Speicher übernehmen (js/cloud.js meldet die Änderungen selbst) */
-    adopt(o) { Object.assign(S, o); if (!S.plan) delete S.plan; derive(); flush(true); },
+    adopt(o) { Object.assign(S, o); if (!S.plan) delete S.plan; if (!S.rhythm) delete S.rhythm; derive(); flush(true); },
     reset() { S = fresh(); derive(); try { disk = localStorage.getItem(KEY); } catch (e) { /* egal */ } flush(); Q.bus.emit('settings', '*'); Q.bus.emit('bookmarks'); Q.bus.emit('srs'); Q.bus.emit('notes'); Q.bus.emit('plan'); }
   });
-  Q.INTERVALS = INTERVALS;
 })();

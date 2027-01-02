@@ -3,7 +3,7 @@
   'use strict';
   const Q = window.Q, h = Q.h, D = Q.Data, S = Q.Store, ui = Q.ui, O = Q.Offline;
   const V = (Q.Views = Q.Views || {});
-  Q.VERSION = '1.54.1'; // bei Änderungen zusammen mit VERSION in sw.js erhöhen
+  Q.VERSION = '1.55.0'; // bei Änderungen zusammen mit VERSION in sw.js erhöhen
 
   const pad3 = (n) => String(n).padStart(3, '0');
   const rangeOf = (n) => { const [a, b] = D.surahRange(n); const o = []; for (let i = a; i < b; i++) o.push(i); return o; };
@@ -756,6 +756,8 @@
           ui.switchRow('Gesprochenes Wort markieren', 'Für fast alle Rezitatoren', 'wordMark'),
           ui.switchRow('Angetippte Wörter vorsprechen', 'In „Wort für Wort“', 'wordTap'),
           ui.switchRow('Bildschirm anlassen', 'Solange etwas abgespielt wird', 'wake')),
+        ...sec('Lernen',
+          h('div.setrow', h('div.lbl', 'Wiederholungszeiten', h('small', 'Wann Karten und Wörter wiederkommen')), h('button.btn.small', { type: 'button', onclick: () => ui.rhythmSheet() }, 'Einstellen'))),
         ...sec('Deine Daten',
           h('div.setrow', h('div.lbl', 'Online speichern', h('small', Q.Cloud.on() ? 'Eingeschaltet' : 'Derselbe Stand auf mehreren Geräten')), h('a.btn.small', { href: '#/online' }, Q.Cloud.on() ? 'Ansehen' : 'Einrichten')),
           h('div.setrow', h('div.lbl', 'Sicherung herunterladen', h('small', 'Lesezeichen, Notizen, Lernfortschritt, Einstellungen als Datei')),
@@ -797,11 +799,11 @@
         h('li', 'Teilen per Link, QR-Code oder als schönes Vers-Bild'))),
       ui.sec('Was ist neu'),
       h('div.card', h('dl.news', ...[
+        ['1.55', 'Wiederholungszeiten selbst einstellen (Einstellungen → Lernen): wann und wie oft Karten und Wörter wiederkommen, und ob danach immer wieder.'],
         ['1.54', 'Beim Wörterlernen steht „Weiter“ sofort unten am Bildschirm, ohne Scrollen. Ist eine Lektion geschafft, erscheint jetzt das App-Symbol mit dem Koran.'],
         ['1.53', 'Neues App-Symbol: ein aufgeschlagener Koran auf dem Buchständer. Im Quiz steht „Weiter“ nach jeder Antwort sofort unten am Bildschirm, ohne Scrollen, und richtige Antworten sind jetzt klar grün.'],
         ['1.52', 'Gründlich überarbeitet: „Weiter“ nach einer Wiederholungsrunde funktioniert wieder, auf schmalen Handys wird nichts mehr abgeschnitten, und beim Zurückkommen bleiben Suchtreffer und der Reiter „Notizen“ so, wie du sie verlassen hast.'],
         ['1.51', 'Öffnest du eine Sure, in der du schon weiter warst, führt dich „Weiter bei Vers …“ direkt an die Stelle.'],
-        ['1.50', 'Lange Suren öffnen jetzt deutlich schneller (auf Android und am Computer). Im Leseplan gibt es „Täglich erinnern“: Uhrzeit wählen und in deinen Kalender eintragen.'],
       ].flatMap(([v, t]) => [h('dt', 'Version ' + v), h('dd', t)]))),
       ui.sec('Quellen & Lizenzen'),
       h('div.card', { style: { fontSize: '14.5px', lineHeight: 1.65 } },

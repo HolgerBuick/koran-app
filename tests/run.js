@@ -505,6 +505,54 @@ test('Karteikarten: letzte Bewertung zurücknehmen', async () => {
   await ctx.close();
 });
 
+test('Wiederholungszeiten selbst einstellen: Plan, immer wieder, fertig, zurück an den Anfang', async () => {
+  const { ctx, pg } = await openApp('/learn/list');
+  await btn(pg, 'Al-Fatiha').click();
+  await btn(pg, 'Wiederholungszeiten einstellen').click();
+  await sanity(pg, 'Fenster Standard');
+  assert(await pg.locator('.sheet .rh-row input').count() === 8, 'Standard: 7 Zeilen und „immer wieder“');
+  // zwei Wiederholungen (2 Tage, 1 Woche), danach jeden Monat
+  for (let k = 0; k < 5; k++) await pg.locator('.sheet .rh-row button').last().click();
+  await pg.getByLabel('Wiederholung: Anzahl').nth(0).fill('2');
+  await pg.getByLabel('Wiederholung: Anzahl').nth(1).fill('1');
+  await pg.getByLabel('Wiederholung: Tage, Wochen oder Monate').nth(1).selectOption('7');
+  await pg.getByLabel('Immer wieder: Anzahl').fill('');
+  await btn(pg, 'Speichern').click();
+  assert((await pg.locator('.sheet .rh-err').innerText()).includes('ganze Zahl'), 'leeres Feld nicht gemeldet');
+  await pg.getByLabel('Immer wieder: Anzahl').fill('1');
+  await btn(pg, 'Speichern').click();
+  assert(JSON.stringify(await pg.evaluate(() => Q.Store.rhythm)) === '{"steps":[2,7],"cycle":30}', 'Plan nicht gespeichert');
+  const run = await pg.evaluate(() => {
+    const S = Q.Store, i = 0, t = Q.dayNum(), at = () => [S.srs[i][0], S.srs[i][1] - t], out = [];
+    for (let k = 0; k < 4; k++) { S.grade(i, 2); out.push(at()); }
+    S.grade(i, 0); out.push(at()); S.grade(i, 2, true); out.push(at());
+    return out;
+  });
+  assert(JSON.stringify(run) === '[[1,2],[2,7],[3,30],[3,30],[1,0],[1,2]]', 'Abstände falsch: ' + JSON.stringify(run));
+  // ohne „immer wieder“: nach der letzten Wiederholung ist die Karte fertig; ein Fehler holt sie zurück
+  const done = await pg.evaluate(() => {
+    const S = Q.Store, t = Q.dayNum();
+    S.setRhythm({ steps: [2, 7], cycle: 0 }); S.srs[1] = [2, t]; const next = S.nextStep(1, 2).days; S.grade(1, 2);
+    const o = { fertig: S.isDone(next) && S.isDone(S.srs[1][1]), faellig: S.dueList(t + 5000).includes(1) };
+    S.recall([1]); o.zurueck = [S.srs[1][0], S.srs[1][1] - t];
+    S.srs[2] = [3, 999999]; S.setRhythm({ steps: [2, 7], cycle: 30 }); o.wieder = S.srs[2][1] - t;
+    S.learnWord(5); o.wort = S.words[5][1] - t; S.gradeWord(5, true); o.wort2 = S.words[5][1] - t; S.gradeWord(5, false); o.wort3 = S.words[5][1] - t;
+    return o;
+  });
+  assert(JSON.stringify(done) === '{"fertig":true,"faellig":false,"zurueck":[1,0],"wieder":30,"wort":2,"wort2":7,"wort3":2}', 'fertig/zurück falsch: ' + JSON.stringify(done));
+  await pg.reload(); await pg.waitForFunction(() => window.Q && Q.Store);
+  assert(await pg.evaluate(() => Q.Store.rhythm.cycle) === 30, 'Plan nach Neustart weg');
+  // Online-Abgleich und Sicherung nehmen den Plan mit; „Standard“ entfernt ihn wieder
+  const sync = await pg.evaluate(() => { const C = Q.Cloud, o = C.unpack(C.merge(C.pack(), {}, {})); const j = Q.Store.exportJSON(); Q.Store.setRhythm(null); const weg = !Q.Store.state.rhythm; Q.Store.importJSON(j); return [o.rhythm.cycle, weg, Q.Store.rhythm.cycle]; });
+  assert(JSON.stringify(sync) === '[30,true,30]', 'Abgleich/Sicherung: ' + JSON.stringify(sync));
+  await go(pg, '/settings');
+  await btn(pg, 'Einstellen').click();
+  await btn(pg, 'Standard').click();
+  await btn(pg, 'Speichern').click();
+  assert(await pg.evaluate(() => !Q.Store.state.rhythm && Q.Store.rhythm.cycle === 240), 'Standard nicht wiederhergestellt');
+  await ctx.close();
+});
+
 test('Karteikarten: hinzufügen und wiederholen', async () => {
   const { ctx, pg } = await openApp('/learn/list');
   await btn(pg, 'Al-Fatiha').click();
