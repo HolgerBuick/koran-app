@@ -94,7 +94,7 @@
       rows = []; list.replaceChildren(); r.steps.forEach(row);
       again.checked = !!r.cycle;
       cycle = span(r.cycle || S.rhythmDefault.cycle, 'Immer wieder');
-      cyc.replaceChildren(h('b.rh-no'), h('span', 'alle'), cycle.num, cycle.unit, h('span.rh-gap'));
+      cyc.replaceChildren(h('b.rh-no'), h('span', 'nach'), cycle.num, cycle.unit, h('span.rh-gap'));
       err.textContent = ''; sync();
     };
     again.addEventListener('change', sync);
