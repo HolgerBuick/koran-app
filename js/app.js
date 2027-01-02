@@ -6,15 +6,25 @@
 
   /* ---------- Theme & Schriftgrößen ---------- */
   const mq = window.matchMedia ? matchMedia('(prefers-color-scheme: dark)') : null;
-  function applyTheme() {
-    const s = S.settings;
-    let t = s.theme;
-    if (t === 'auto') t = mq && mq.matches ? 'dark' : 'light';
-    // Hell oder dunkel gilt für alle Apps gemeinsam (aussehen.js); Sepia bleibt als Ton von Hell
+  /* Hell oder dunkel gilt für alle Apps gemeinsam (aussehen.js, Anfang dunkel); Sepia ist hier ein Ton von Hell.
+     Wer im Koran früher selbst Hell oder Dunkel gewählt hat, behält das, bis er gemeinsam etwas wählt. */
+  const wahl = () => {
     let alle = null;
     try { alle = localStorage.getItem('hb:aussehen'); } catch (e) { /* dann die eigene Wahl */ }
-    if (!alle && window.parent !== window) alle = 'dunkel';
-    if (alle) t = alle === 'hell' || (alle === 'auto' && !(mq && mq.matches)) ? (s.theme === 'sepia' ? 'sepia' : 'light') : 'dark';
+    const t = S.settings.theme;
+    if (alle) return alle;
+    if (t === 'auto') return window.Aussehen || window.parent !== window ? 'dunkel' : 'auto';
+    return t === 'dark' ? 'dunkel' : 'hell';
+  };
+  const hell = (w) => w === 'hell' || (w === 'auto' && !(mq && mq.matches));
+  /* was die Auswahl „Farbschema“ hier zeigt und setzt */
+  Q.farbe = {
+    get: () => { const w = wahl(); return w === 'auto' ? 'auto' : !hell(w) ? 'dark' : S.settings.theme === 'sepia' ? 'sepia' : 'light'; },
+    set: (v) => { S.setSetting('theme', v); if (window.Aussehen) window.Aussehen.setze({ auto: 'auto', light: 'hell', sepia: 'hell', dark: 'dunkel' }[v]); }
+  };
+  function applyTheme() {
+    const s = S.settings;
+    const t = hell(wahl()) ? (s.theme === 'sepia' ? 'sepia' : 'light') : 'dark';
     const root = document.documentElement;
     root.dataset.theme = t;
     root.style.setProperty('--ar-size', s.arSize + 'px');

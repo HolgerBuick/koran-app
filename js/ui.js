@@ -119,7 +119,7 @@
   /* ---------- Schnell-Einstellungen im Leser ---------- */
   ui.quickSettings = () => {
     const S = Q.Store.settings;
-    const themeSeg = ui.seg([{ v: 'auto', t: 'Auto' }, { v: 'light', t: 'Hell' }, { v: 'sepia', t: 'Sepia' }, { v: 'dark', t: 'Dunkel' }], S.theme, (v) => Q.Store.setSetting('theme', v));
+    const themeSeg = ui.seg([{ v: 'auto', t: 'Auto' }, { v: 'light', t: 'Hell' }, { v: 'sepia', t: 'Sepia' }, { v: 'dark', t: 'Dunkel' }], Q.farbe.get(), (v) => Q.farbe.set(v));
     const body = h('div',
       ui.switchRow('Wie im gedruckten Koran', 'Fortlaufender Text – tippe auf einen Vers für die Übersetzung', 'flow'),
       ui.switchRow('Deutsche Übersetzung', 'Bubenheim & Elyas', 'showDe'),

@@ -89,6 +89,14 @@
   document.addEventListener('click', (e) => { const d = document.getElementById('menue'); if (d && d.open && (e.target === d || e.target.closest('#menue a[href^="#"]'))) d.close(); });
   document.addEventListener('DOMContentLoaded', () => { const z = document.querySelector('#menue > .hb-kopf .hb-zu'); if (z) z.addEventListener('click', () => z.closest('dialog').close()); });
 
+  Q.konsoleKnopf = (sure) => {
+    const vorlage = document.getElementById('hb-kopf'), vorbild = vorlage && vorlage.content.querySelector('.bk-knopf');
+    if (!vorbild || drin) return null;
+    const el = document.importNode(vorbild, true), basis = el.getAttribute('href');
+    el.addEventListener('click', () => { el.setAttribute('href', basis + '#quran/' + sure()); });
+    return el;
+  };
+
   /* ---------- Bereit melden, sobald die Daten und die erste Ansicht stehen ---------- */
   Q.konsoleBereit = () => {
     sage('bereit');

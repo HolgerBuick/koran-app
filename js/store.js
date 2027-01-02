@@ -131,7 +131,7 @@
   function announce() { for (const e of ['bookmarks', 'notes', 'srs', 'known', 'plan']) Q.bus.emit(e); Q.bus.emit('settings', '*'); Q.bus.emit('other-tab'); }
 
   let timer = null, warned = false;
-  function flush(quiet) {   // quiet: eigene Buchführung des Online-Speicherns, kein neuer Lernstand
+  function flush(quiet) {   // quiet: eigene Buchführung des Abgleichs, kein neuer Lernstand
     clearTimeout(timer); timer = null;
     try {
       takeOver(localStorage.getItem(KEY));
@@ -387,7 +387,7 @@
     },
 
     /* ----- Sicherung ----- */
-    // der Code fürs Online-Speichern gehört nicht in die Datei: Wer ihn hat, kann den Lernstand lesen
+    // der Code gehört nicht in die Datei: Wer ihn hat, kann den Lernstand lesen
     exportJSON() { flush(); return JSON.stringify({ app: 'koran-app', exportedAt: new Date().toISOString(), data: { ...S, cloud: undefined } }, null, 1); },
     importJSON(text) {
       const o = JSON.parse(text);
@@ -395,11 +395,11 @@
       const b = fresh(), cloud = S.cloud, data = clean(o.data); delete data.cloud;
       S = Object.assign(b, data, { settings: { ...DEFAULT_SETTINGS, ...(data.settings || {}) } });
       try { disk = localStorage.getItem(KEY); } catch (e) { /* egal */ }   // die Sicherung gilt: nichts vom alten Stand dazumischen
-      if (cloud) S.cloud = { code: cloud.code, ver: '', base: {}, at: cloud.at };   // ohne gemeinsamen Stand: die Datei löscht online nichts, beides wird zusammengeführt
+      if (cloud) S.cloud = { code: cloud.code, ver: '', base: {}, g: 1 };   // ohne gemeinsamen Stand: die Datei löscht online nichts, beides wird zusammengeführt
       derive(); flush(); Q.bus.emit('settings', '*'); Q.bus.emit('bookmarks'); Q.bus.emit('srs'); Q.bus.emit('notes'); Q.bus.emit('plan');
     },
-    /* Lernstand vom Online-Speicher übernehmen (js/cloud.js meldet die Änderungen selbst) */
+    /* Lernstand vom anderen Gerät übernehmen (js/cloud.js meldet die Änderungen selbst) */
     adopt(o) { Object.assign(S, o); if (!S.plan) delete S.plan; if (!S.rhythm) delete S.rhythm; derive(); flush(true); },
-    reset() { S = fresh(); derive(); try { disk = localStorage.getItem(KEY); } catch (e) { /* egal */ } flush(); Q.bus.emit('settings', '*'); Q.bus.emit('bookmarks'); Q.bus.emit('srs'); Q.bus.emit('notes'); Q.bus.emit('plan'); }
+    reset() { if (Q.Cloud) Q.Cloud.off(); S = fresh(); derive(); try { disk = localStorage.getItem(KEY); } catch (e) { /* egal */ } flush(); Q.bus.emit('settings', '*'); Q.bus.emit('bookmarks'); Q.bus.emit('srs'); Q.bus.emit('notes'); Q.bus.emit('plan'); }
   });
 })();

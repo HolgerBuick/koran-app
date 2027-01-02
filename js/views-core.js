@@ -185,7 +185,8 @@
       if (!(n >= 1 && n <= 114)) return V.notFound();
       const s = D.surah(n); [a, b] = D.surahRange(n);
       title = s.n + '. ' + s.tr;
-      sub = s.de + ' · Juz ' + D.juzOf(a) + ' · ' + s.v + ' Verse';
+      // Auf schmalen Handys neben dem Console-Knopf ohne den Juz, damit nichts abgeschnitten wird
+      sub = s.de + (window.parent === window && window.innerWidth < 420 ? '' : ' · Juz ' + D.juzOf(a)) + ' · ' + s.v + ' Verse';
       if (n > 1) { prevHref = '#/read/' + (n - 1); prevTxt = D.surah(n - 1).tr; }
       if (n < 114) { nextHref = '#/read/' + (n + 1); nextTxt = D.surah(n + 1).tr; }
     } else if (kind === 'juz') {
@@ -248,6 +249,9 @@
     const acts = [playBtn];
     if (kind === 'surah' && D.S[n - 1].v > 15) acts.push(Q.iconBtn('jump', 'Zu Vers springen', () => jumpSheet()));
     acts.push(Q.iconBtn('type', 'Darstellung', () => ui.quickSettings()));
+    // Derselbe Console-Knopf wie oben auf der Startseite; er nimmt die Sure mit, die gerade zu sehen ist
+    const konsole = Q.konsoleKnopf && Q.konsoleKnopf(() => D.ref(topIdx()).s);
+    if (konsole) acts.push(konsole);
     const top = ui.topbar({ title, sub, back: kind === 'surah' ? '/quran' : '/quran/' + kind, actions: acts });
     const prog = h('i'); top.appendChild(h('div.read-prog', { 'aria-hidden': 'true' }, prog));   // feine Linie: wie weit man in der Sure ist
     root.appendChild(top);

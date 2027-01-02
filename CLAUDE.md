@@ -7,7 +7,7 @@ Die App heißt in der Oberfläche **Quran** (App-Namen sind englisch). Sie steht
 - `js/konsole.js` ist die ganze Verbindung: Adresse `#s=quran/<Sure>[-<Vers>]`, Meldungen `bereit` und `gewaehlt {id}`, Suche (`window.hbSuche`). Nicht umbenennen, ohne in der Konsole mitzuändern.
 - `aussehen.js`, `stand.js`, `menue.js` kommen aus `/baukasten/` (Tests: Ordner `../baukasten`). Hell/dunkel ist gemeinsam; Reiter sind `hb-werk`.
 - Welche Verse zu welchen Begriffen gehören, steht in der Konsole (`inhalte/querverweise.json`).
-- Der Lernstand geht weiter über „Online speichern“ dieser App, nicht über den Code der Console.
+- Der Lernstand geht über „Auf allen Geräten“ mit dem Code aller Apps (`/baukasten/stand.js`, Eintrag `koran` mit `eigen`). Wie zwei Stände zusammenkommen, steht in `js/cloud.js`.
 
 Stand: 2. Januar 2027 · Version 1.56.0 · Branch `main`
 
@@ -42,7 +42,7 @@ js/util.js            Q.h (DOM-Helfer), Symbole (Q.icon/iconBtn), Formatierer, b
                       Option focus), confirm, saveBlob, linkLabels (verbindet <label> mit dem folgenden Feld)
 js/vendor/qrcode.js   qrcode-generator (MIT) – nur fürs Teilen
 js/store.js           Q.Store: Einstellungen, Lesezeichen, Notizen, Lernstand, gelesene Verse, Leseplan (localStorage "quran-app/v1")
-js/cloud.js           Q.Cloud: Lernstand online speichern (Code, Verschlüsselung, Zusammenführen)
+js/cloud.js           Q.Cloud: Lernstand zwischen Geräten zusammenführen (Übertragung: /baukasten/stand.js)
 js/data.js            Q.Data: Koran-Daten laden, Suche (Falten von Arabisch/Umschrift/Deutsch), Hervorhebung
 js/arabic.js          Q.Arabic: Wortschatz, Lektionen, Erklärung einzelner Wörter (data/words.json, erst bei Bedarf geladen)
 js/audio.js           Q.RECITERS, Q.Player, Q.Offline (IndexedDB "koran-offline"), ZIP-Export
@@ -136,7 +136,7 @@ Seit 1.48: ganz Juz Amma (78–114) dabei. `SURAS` steht in der vorgeschlagenen 
 
 **Zwei Fenster (seit 1.49):** `takeOver()` in `store.js` übernimmt den Stand des anderen Fensters (`storage`-Ereignis und vor jedem Speichern) und führt eigene, ungespeicherte Änderungen mit `C.merge` zusammen. Geladenes und Eingespieltes läuft durch `clean()`; ein unlesbarer Stand bleibt als `quran-app/v1.defekt` liegen. `places` = zuletzt gelesene Stellen (nur auf dem Gerät).
 
-**Online speichern (seit 1.45, Holgers Wunsch „auf Hetzner Server wie bei der Study-App“):** nutzt den vorhandenen Speicherdienst der Study-App (`https://insel.tsoo.de/api/lernstand`, Code `learning-app/server/lernstand.mjs` im Repository `colab-knowledge-graph`, eingerichtet mit dessen `install.sh`); am Server war nichts zu ändern. Freiwillig, 16-stelliger Code statt Konto, AES-GCM auf dem Gerät, eigene Kennung (`koran-id:`/`koran-key:`), daher getrennt von der Study-App. `C.pack()` macht aus dem Lernstand einzelne Einträge, `C.merge(l, r, b)` führt sie mit dem letzten gemeinsamen Stand `state.cloud.base` zusammen (steht bewusst im selben Speicher-Eintrag wie der Lernstand). Neue Felder in `Q.Store.state`, die mitwandern sollen, in `pack`, `unpack` und `OWN` eintragen. Nicht abgeglichen: Einstellungen, angefangenes Quiz, Suchverlauf. Zurücksetzen trennt die Verbindung; der Code steht nie in der Sicherungsdatei. Am echten Server und auf echten Handys noch nicht geprüft.
+**Auf allen Geräten (seit 1.57, Holgers Wunsch; vorher eigenes „Online speichern“ seit 1.45):** Code, Verschlüsselung, Server (`https://insel.tsoo.de/api/lernstand`), Live-Abgleich und Fenster kommen aus `/baukasten/stand.js`; `js/cloud.js` gibt nur `hbStand.quelle('koran', …)` an. Kennung und Schlüssel (`koran-id:`/`koran-key:`) und das Format sind wie früher, alte Codes gelten weiter. `C.pack()` macht aus dem Lernstand einzelne Einträge, `C.merge(l, r, b)` führt sie mit dem letzten gemeinsamen Stand `state.cloud.base` zusammen (steht bewusst im selben Speicher-Eintrag wie der Lernstand). Neue Felder in `Q.Store.state`, die mitwandern sollen, in `pack`, `unpack` und `OWN` eintragen. Nicht abgeglichen: Einstellungen, angefangenes Quiz, Suchverlauf. Zurücksetzen meldet das Gerät ab. Am echten Server und auf echten Handys noch nicht geprüft.
 
 **Leseplan:** 604 Seiten (ab Seite `from`) gleichmäßig auf `days` Tage verteilt, Tag k = Seiten `from+floor(n·(k-1)/d)` bis `from+floor(n·k/d)-1`.
 Eine Seite gilt als geschafft, wenn alle ihre Verse seit Planstart gelesen wurden (eigene Bit-Liste `plan.bits`). Abhaken (`S.markRange`) ist

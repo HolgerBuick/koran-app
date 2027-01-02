@@ -3,7 +3,7 @@
   'use strict';
   const Q = window.Q, h = Q.h, D = Q.Data, S = Q.Store, ui = Q.ui, O = Q.Offline;
   const V = (Q.Views = Q.Views || {});
-  Q.VERSION = '1.56.0'; // bei Änderungen zusammen mit VERSION in sw.js erhöhen
+  Q.VERSION = '1.57.0'; // bei Änderungen zusammen mit VERSION in sw.js erhöhen
 
   const pad3 = (n) => String(n).padStart(3, '0');
   const rangeOf = (n) => { const [a, b] = D.surahRange(n); const o = []; for (let i = a; i < b; i++) o.push(i); return o; };
@@ -146,7 +146,7 @@
         item('#/plan', 'calendar', 'Leseplan', planSub()),
         item('#/bookmarks', 'bookmark', 'Lesezeichen & Notizen', nB + ' ' + Q.plural(nB, 'Lesezeichen', 'Lesezeichen') + ' · ' + nN + ' ' + Q.plural(nN, 'Notiz', 'Notizen')),
         item('#/offline', 'cloud', 'Offline-Audio', (Q.Offline.mode === 'dir' ? 'Ordner „' + Q.Offline.dirName + '“' + (stored ? ' · ' : '') : '') + (stored ? Q.fmtBytes(stored) + ' gespeichert' : (Q.Offline.mode === 'dir' ? '' : 'Rezitationen für unterwegs speichern'))),
-        item('#/online', 'refresh', 'Lernstand online speichern', Q.Cloud.on() ? 'Eingeschaltet' : 'Derselbe Stand auf Handy und Tablet'),
+        window.hbStand && window.parent === window ? item('#/online', 'refresh', 'Auf allen Geräten', Q.Cloud.on() ? 'Verbunden' : 'Derselbe Stand auf Handy und Tablet') : null,
         item('#/settings', 'sliders', 'Einstellungen', 'Darstellung, Wiedergabe, Sicherung'),
         item('#/about', 'info', 'Über die App & Quellen', 'Version ' + Q.VERSION))));
       body.appendChild(h('p.muted.keys-hint', { style: { textAlign: 'center', fontSize: '13px', marginTop: '6px' } }, 'Tastenkürzel: Leertaste = Pause · ← → = Vers wechseln · / = Suche'));
@@ -629,72 +629,11 @@
     return { el: root, title: 'Offline-Audio – Koran', destroy: () => { offs.forEach((f) => f()); clearTimeout(pending); if (chkCtrl) chkCtrl.abort(); } };
   };
 
-  /* ====================================================================
-     ONLINE SPEICHERN
-     ==================================================================== */
+  /* Alte Links und QR-Codes auf „#/online“: das gemeinsame Fenster „Auf allen Geräten“ */
   V.online = (query) => {
-    const C = Q.Cloud, root = h('div'), body = h('div.stack');
-    root.append(ui.topbar({ title: 'Online speichern', back: '/more' }), body);
-    let link = C.read(query && query.get('code')), working = false, showQr = false, enter = false, typed = '';
-    if (query && query.get('code')) { try { history.replaceState(history.state, '', '#/online'); } catch (e) { /* egal */ } }   // der Code soll nicht in der Adresse stehen bleiben
-    const say = (why) => Q.toast(C.WHY[why] || C.WHY.net, { ms: 6000 });
-    const act = async (fn, done) => {
-      if (working) return; working = true; draw();
-      let why; try { why = await fn(); } catch (e) { why = 'net'; }
-      working = false; if (why) say(why); else if (done) done();
-      draw();
-    };
-    const b = (cls, label, fn, icon) => h('button.btn' + cls, { type: 'button', disabled: working, onclick: fn }, icon ? Q.icon(icon, 18) : null, label);
-    const small = (...t) => h('p.muted', { style: { fontSize: '14px', margin: '8px 0 0' } }, ...t);
-    const join = (code) => act(() => C.join(code), () => { link = ''; enter = false; typed = ''; Q.toast('Verbunden. Beide Geräte haben jetzt denselben Stand.', { ms: 5000 }); });
-
-    const privacy = () => h('div.card', h('h3', { style: { margin: '0 0 6px' } }, 'Was wird gespeichert?'),
-      h('p', { style: { margin: 0, fontSize: '15px' } }, 'Karteikarten, gelernte Wörter, Auswendiggelerntes, Gelesenes, Leseplan, Lesezeichen, Notizen, Statistik und Quizlisten. Einstellungen und Aufnahmen bleiben auf jedem Gerät für sich.'),
-      small('Dein Gerät verschlüsselt alles, bevor es auf den Server ' + new URL(C.url).hostname + ' geht. Er gehört dem Betreiber dieser App und bekommt weder Namen noch E-Mail, nur technische Daten wie die Internet-Adresse. Lesen kann den Lernstand nur, wer deinen Code hat. Wird eine Online-Kopie zwei Jahre lang nicht benutzt, wird sie gelöscht.'));
-
-    const linkCard = () => h('div.card', h('h3', { style: { margin: '0 0 6px' } }, 'Dieses Gerät verbinden?'),
-      h('p', { style: { margin: '0 0 12px' } }, 'Der Lernstand beider Geräte wird zusammengeführt und bleibt danach gleich. Stimme nur zu, wenn du den Code gerade von deinem eigenen Gerät gescannt hast.' + (C.on() ? ' Die Verbindung mit deinem bisherigen Code endet hier.' : '')),
-      h('div.row.gap-s', b('.primary.grow', working ? 'Verbinde …' : 'Verbinden', () => join(link)), b('', 'Nein', () => { link = ''; draw(); })));
-
-    const offView = () => {
-      if (!C.possible()) return [h('div.notice.warn', 'Dieser Browser kann den Lernstand hier nicht verschlüsseln. Öffne die App über ihre normale Internet-Adresse.')];
-      const inp = h('input.field', { type: 'text', value: typed, autocomplete: 'off', autocapitalize: 'characters', spellcheck: false, placeholder: 'XXXX-XXXX-XXXX-XXXX', 'aria-label': 'Dein Code', oninput: (e) => { typed = e.target.value; }, onkeydown: (e) => { if (e.key === 'Enter') go(); } });
-      const go = () => { const c = C.read(typed); if (!c) { Q.toast('Der Code hat 16 Zeichen. Bitte prüfe ihn noch einmal.'); inp.focus(); return; } join(c); };
-      return [h('div.card', h('p', { style: { margin: '0 0 14px' } }, 'Bisher liegt dein Lernstand nur auf diesem Gerät. Online gespeichert geht er nicht verloren, und Handy und Tablet haben immer denselben Stand.'),
-        h('div.stack', { style: { gap: '10px' } },
-          b('.primary.block', working && !enter ? 'Einen Moment …' : 'Einschalten', () => { enter = false; act(() => C.create(), () => Q.toast('Eingeschaltet. Schreibe dir jetzt den Code auf.', { ms: 6000 })); }),
-          enter ? h('div', inp, h('div', { style: { height: '10px' } }), b('.block', working ? 'Verbinde …' : 'Mit diesem Code verbinden', go))
-            : b('.block', 'Ich habe schon einen Code', () => { enter = true; draw(); const f = body.querySelector('input'); if (f) f.focus(); }))),
-      privacy()];
-    };
-
-    const onView = () => {
-      const c = C.state(), t = c.at && new Date(c.at);
-      const status = C.busy ? 'Wird abgeglichen …' : C.error ? C.WHY[C.error] || C.WHY.net : t ? 'Gespeichert: ' + (Q.dayNum(t) === Q.dayNum() ? 'heute' : t.toLocaleDateString('de-DE', { day: 'numeric', month: 'long' })) + ' um ' + t.toLocaleTimeString('de-DE', { hour: '2-digit', minute: '2-digit' }) + ' Uhr' : 'Noch nicht gespeichert';
-      let qr = null;
-      if (showQr) { const q = window.qrcode(0, 'M'); q.addData(Q.appUrl() + '#/online?code=' + c.code); q.make(); qr = h('div.qr-box', { role: 'img', 'aria-label': 'QR-Code zum Verbinden eines Geräts' }); qr.innerHTML = q.createSvgTag({ cellSize: 4, margin: 16, scalable: true }); }
-      return [
-        h('div.card.row', Q.icon(C.error ? 'info' : 'check', 24), h('div.grow.cloud-state', { role: 'status' }, h('b', 'Online speichern ist eingeschaltet'), h('p.muted', { style: { margin: '2px 0 0', fontSize: '14px' } }, status)),
-          b('.small', 'Jetzt', () => act(async () => (await C.sync() ? '' : C.error || 'net')))),
-        h('div.card', { style: { textAlign: 'center' } }, h('h3', { style: { margin: 0 } }, 'Dein Code'), h('p.cloud-code', C.show(c.code)),
-          b('.small', 'Kopieren', async () => { await Q.copyText(C.show(c.code)); Q.toast('Code kopiert.'); }, 'copy'),
-          small('Schreibe ihn auf und behalte ihn für dich. Ohne den Code kann niemand deinen Lernstand zurückholen, auch der Betreiber nicht.')),
-        h('div.card', h('h3', { style: { margin: '0 0 6px' } }, 'Zweites Gerät verbinden'),
-          h('p', { style: { margin: '0 0 12px', fontSize: '15px' } }, 'Scanne den QR-Code mit der Kamera des anderen Geräts. Oder öffne dort die App, tippe auf „Mehr“, dann „Lernstand online speichern“, und gib den Code ein. Auf dem iPhone mit installierter App bitte den Code eingeben.'),
-          b('.block', showQr ? 'QR-Code verbergen' : 'QR-Code zeigen', () => { showQr = !showQr; draw(); }, 'qr'), qr ? h('div', { style: { textAlign: 'center', marginTop: '14px' } }, qr) : null),
-        privacy(),
-        h('div.card', { style: { padding: '2px 14px' } },
-          h('div.setrow', h('div.lbl', 'Hier ausschalten', h('small', 'Dein Lernstand bleibt auf diesem Gerät, die Online-Kopie auch.')), b('.small', 'Ausschalten', async () => { if (await Q.confirm('Notiere dir vorher den Code, falls du später weitermachen willst: ' + C.show(c.code), { ok: 'Ausschalten', title: 'Online speichern ausschalten?' })) { C.off(); Q.toast('Ausgeschaltet.'); } })),
-          h('div.setrow', h('div.lbl', 'Online-Kopie löschen', h('small', 'Schaltet hier auch das Online-Speichern aus.')), b('.small.danger', 'Löschen', async () => { if (await Q.confirm('Der Lernstand auf diesem Gerät bleibt. Schalte das Online-Speichern vorher auf deinen anderen Geräten aus, sonst legen sie die Kopie neu an.', { ok: 'Löschen', danger: true, title: 'Online-Kopie löschen?' })) act(async () => (await C.wipe() ? '' : 'net'), () => Q.toast('Online-Kopie gelöscht.')); })))
-      ];
-    };
-    const draw = () => {
-      if (link && C.on() && C.state().code === link && !working) { link = ''; Q.toast('Dieses Gerät ist schon verbunden.'); }
-      body.replaceChildren(...(link ? [linkCard()] : C.on() && !(working && !C.state().at) ? onView() : offView()));
-    };
-    draw();
-    const off = Q.bus.on('cloud', draw);
-    return { el: root, title: 'Online speichern – Koran', destroy: off };
+    if (window.hbStand) window.hbStand.oeffne(query && query.get('code'));
+    Q.replace('/more');
+    return { el: h('div'), title: 'Quran' };
   };
 
   /* ====================================================================
@@ -704,8 +643,8 @@
     const root = h('div');
     root.appendChild(ui.topbar({ title: 'Einstellungen', back: '/more' }));
     const st = S.settings;
-    const themeSeg = ui.seg([{ v: 'auto', t: 'Auto' }, { v: 'light', t: 'Hell' }, { v: 'sepia', t: 'Sepia' }, { v: 'dark', t: 'Dunkel' }], st.theme, (v) => {
-      S.setSetting('theme', v);
+    const themeSeg = ui.seg([{ v: 'auto', t: 'Auto' }, { v: 'light', t: 'Hell' }, { v: 'sepia', t: 'Sepia' }, { v: 'dark', t: 'Dunkel' }], Q.farbe.get(), (v) => {
+      Q.farbe.set(v);
       if (window.Aussehen) window.Aussehen.setze({ light: 'hell', sepia: 'hell', dark: 'dunkel', auto: 'auto' }[v]);   // gilt dann in allen Apps
     });
     const preview = h('div.card', { style: { textAlign: 'center' } },
@@ -715,7 +654,7 @@
     const sec = (title, ...rows) => [ui.sec(title), h('div.card', { style: { padding: '2px 14px' } }, rows)];
     const fileIn = h('input', { type: 'file', accept: 'application/json,.json', style: { display: 'none' }, onchange: async (e) => {
       const f = e.target.files[0]; e.target.value = ''; if (!f) return;
-      if (!(await Q.confirm('Die aktuellen Daten (Lesezeichen, Notizen, Lernfortschritt, Einstellungen) werden durch die Sicherung ersetzt.' + (Q.Cloud.on() ? ' Weil das Online-Speichern eingeschaltet ist, kommt danach der Online-Stand wieder dazu.' : ''), { ok: 'Einspielen', title: 'Sicherung einspielen?' }))) return;
+      if (!(await Q.confirm('Die aktuellen Daten (Lesezeichen, Notizen, Lernfortschritt, Einstellungen) werden durch die Sicherung ersetzt.' + (Q.Cloud.on() ? ' Weil dieses Gerät verbunden ist, kommt danach der Online-Stand wieder dazu.' : ''), { ok: 'Einspielen', title: 'Sicherung einspielen?' }))) return;
       try { S.importJSON(await f.text()); Q.toast('Sicherung eingespielt.'); rerender(); } catch (err) { Q.toast(err && err.message ? err.message : 'Die Datei konnte nicht gelesen werden.', { ms: 5000 }); }
     } });
     const upd = h('button.btn.small', { type: 'button' }, 'Nach Updates suchen');
@@ -760,12 +699,11 @@
         ...sec('Lernen',
           h('div.setrow', h('div.lbl', 'Wiederholungszeiten', h('small', 'Wann Karten und Wörter wiederkommen')), h('button.btn.small', { type: 'button', onclick: () => ui.rhythmSheet() }, 'Einstellen'))),
         ...sec('Deine Daten',
-          h('div.setrow', h('div.lbl', 'Online speichern', h('small', Q.Cloud.on() ? 'Eingeschaltet' : 'Derselbe Stand auf mehreren Geräten')), h('a.btn.small', { href: '#/online' }, Q.Cloud.on() ? 'Ansehen' : 'Einrichten')),
           h('div.setrow', h('div.lbl', 'Sicherung herunterladen', h('small', 'Lesezeichen, Notizen, Lernfortschritt, Einstellungen als Datei')),
             h('button.btn.small', { type: 'button', onclick: () => { Q.saveBlob(new Blob([S.exportJSON()], { type: 'application/json' }), 'koran-sicherung-' + new Date().toISOString().slice(0, 10) + '.json'); Q.toast('Sicherung gespeichert.'); } }, Q.icon('download', 16), 'Sichern')),
           h('div.setrow', h('div.lbl', 'Sicherung einspielen', h('small', 'Auch zum Umzug auf ein anderes Gerät')), h('button.btn.small', { type: 'button', onclick: () => fileIn.click() }, Q.icon('upload', 16), 'Datei wählen')),
           h('div.setrow', h('div.lbl', 'Alles zurücksetzen', h('small', 'Löscht Lesezeichen, Notizen, Lernfortschritt und Einstellungen. Offline-Audio bleibt.')),
-            h('button.btn.small.danger', { type: 'button', onclick: async () => { if (await Q.confirm('Wirklich alles zurücksetzen? Das lässt sich nicht rückgängig machen. Tipp: Lade vorher eine Sicherung herunter.' + (Q.Cloud.on() ? ' Das Online-Speichern wird hier ausgeschaltet, die Online-Kopie bleibt. Notiere dir vorher den Code.' : ''), { ok: 'Zurücksetzen', danger: true })) { S.reset(); Q.toast('Zurückgesetzt.'); rerender(); } } }, 'Zurücksetzen')),
+            h('button.btn.small.danger', { type: 'button', onclick: async () => { if (await Q.confirm('Wirklich alles zurücksetzen? Das lässt sich nicht rückgängig machen. Tipp: Lade vorher eine Sicherung herunter.' + (Q.Cloud.on() ? ' Dieses Gerät wird dabei für alle Apps abgemeldet, damit deine anderen Geräte ihren Stand behalten. Notiere dir vorher den Code („Auf allen Geräten“).' : ''), { ok: 'Zurücksetzen', danger: true })) { S.reset(); Q.toast('Zurückgesetzt.'); rerender(); } } }, 'Zurücksetzen')),
           fileIn),
         ...sec('App',
           h('div.setrow', h('div.lbl', 'Offline-Kopie der App', h('small', 'Prüft, ob alles für die Nutzung ohne Internet gespeichert ist, und lädt Fehlendes nach')), rep),
@@ -799,6 +737,7 @@
         h('li', 'Teilen per Link, QR-Code oder als schönes Vers-Bild'))),
       ui.sec('Was ist neu'),
       h('div.card', h('dl.news', ...[
+        ['1.57', 'Dein Lernstand läuft jetzt über „Auf allen Geräten“ wie in den anderen Apps: ein Code für alles. Wer schon „Online speichern“ eingeschaltet hatte, behält seinen Code.'],
         ['1.56', 'Die App heißt jetzt Quran und gehört zur Console: Dort führen die Schaubilder zu den Religionen direkt zu den passenden Versen. Oben auf der Startseite gibt es Suche, Console und Menü; Hell oder Dunkel gilt für alle Apps zusammen.'],
         ['1.55', 'Wiederholungszeiten selbst einstellen (Einstellungen → Lernen): wann und wie oft Karten und Wörter wiederkommen, und ob danach immer wieder.'],
         ['1.54', 'Beim Wörterlernen steht „Weiter“ sofort unten am Bildschirm, ohne Scrollen. Ist eine Lektion geschafft, erscheint jetzt das App-Symbol mit dem Koran.'],
